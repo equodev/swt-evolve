@@ -35,6 +35,21 @@ public final class WireFrames {
         return properties;
     }
 
+    /**
+     * What [r] holds as the wire definitions read it: a widget record's id and type, then its
+     * properties; fails on a property the definitions could not read.
+     */
+    @SuppressWarnings("unchecked")
+    public static Map<String, Object> state(WireDump.Record r) {
+        Map<String, Object> state = new java.util.LinkedHashMap<>();
+        if (r.kind == WidgetWire.WHOLE || r.kind == WidgetWire.CHANGE) {
+            state.put("id", r.id);
+            state.put("swt", r.type);
+        }
+        state.putAll((Map<String, Object>) WireValues.plain(readable(r.channel(), r.properties)));
+        return state;
+    }
+
     /** The records of the frame body, in order. */
     @SuppressWarnings("unchecked")
     public static List<Record> records(byte[] body) {
@@ -42,12 +57,7 @@ public final class WireFrames {
         WireDump.records(body, 0, body.length);
         List<Record> out = new ArrayList<>();
         for (WireDump.Record r : WireDump.records(body, 0, body.length)) {
-            Map<String, Object> state = new java.util.LinkedHashMap<>();
-            if (r.kind == WidgetWire.WHOLE || r.kind == WidgetWire.CHANGE) {
-                state.put("id", r.id);
-                state.put("swt", r.type);
-            }
-            state.putAll((Map<String, Object>) WireValues.plain(readable(r.channel(), r.properties)));
+            Map<String, Object> state = state(r);
             if (r.kind == WidgetWire.CHANGE) {
                 state.put("_d", new ArrayList<>(r.properties.keySet()));
                 state.put("_b", r.base);

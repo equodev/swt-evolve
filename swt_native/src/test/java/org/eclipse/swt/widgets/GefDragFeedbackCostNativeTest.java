@@ -75,7 +75,7 @@ class GefDragFeedbackCostNativeTest {
         FlutterBridge.set(null);
         Display display = DartMocks.dartDisplay();
         DartDisplay impl = (DartDisplay) display.getImpl();
-        doNothing().when(display).asyncExec(any(Runnable.class));
+        doNothing().when(display.getImpl()).asyncExec(any(Runnable.class));
         doNothing().when(impl).sendEvent(any(EventTable.class), any(Event.class));
         impl.thread = displayThread;
     }
@@ -139,7 +139,7 @@ class GefDragFeedbackCostNativeTest {
             doAnswer(inv -> {
                 ((Runnable) inv.getArgument(0)).run();
                 return null;
-            }).when(display).asyncExec(any(Runnable.class));
+            }).when(display.getImpl()).asyncExec(any(Runnable.class));
             // DartMocks stubs the Display whole, and dispatch is one of the things it stubs out --
             // so without this no listener runs, draw2d's SWT.Paint hook included.
             DartDisplay impl = (DartDisplay) display.getImpl();

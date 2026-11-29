@@ -112,7 +112,7 @@ class DateTimeImplementationNativeTest {
         DartDisplay displayImpl = (DartDisplay) display.getImpl();
         doCallRealMethod().when(displayImpl).sendEvent(any(EventTable.class), any(Event.class));
         List<Runnable> queued = new ArrayList<>();
-        doAnswer(inv -> queued.add(inv.getArgument(0))).when(display).asyncExec(any(Runnable.class));
+        doAnswer(inv -> queued.add(inv.getArgument(0))).when(display.getImpl()).asyncExec(any(Runnable.class));
         return queued;
     }
 

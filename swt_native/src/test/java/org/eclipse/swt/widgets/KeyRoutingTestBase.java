@@ -46,8 +46,8 @@ abstract class KeyRoutingTestBase {
     void keepDisplayData() {
         Display display = Mocks.display();
         Map<String, Object> data = new HashMap<>();
-        doAnswer(inv -> data.put(inv.getArgument(0), inv.getArgument(1))).when(display).setData(anyString(), any());
-        doAnswer(inv -> data.get(inv.getArgument(0))).when(display).getData(anyString());
+        doAnswer(inv -> data.put(inv.getArgument(0), inv.getArgument(1))).when(display.getImpl()).setData(anyString(), any());
+        doAnswer(inv -> data.get(inv.getArgument(0))).when(display.getImpl()).getData(anyString());
     }
 
     private Thread displayThread;
@@ -76,8 +76,8 @@ abstract class KeyRoutingTestBase {
         DartDisplay displayImpl = (DartDisplay) display.getImpl();
         doAnswer(inv -> inv.callRealMethod()).when(displayImpl).sendEvent(any(EventTable.class), any(Event.class));
         // The display mock is shared by the JVM and other tests leave asyncExec running at once; this drops the runnables again.
-        doNothing().when(display).asyncExec(any(Runnable.class));
-        doReturn(Thread.currentThread()).when(display).getThread();
+        doNothing().when(display.getImpl()).asyncExec(any(Runnable.class));
+        doReturn(Thread.currentThread()).when(display.getImpl()).getThread();
         return shell;
     }
 

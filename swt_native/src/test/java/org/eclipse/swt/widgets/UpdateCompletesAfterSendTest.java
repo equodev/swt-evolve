@@ -53,8 +53,8 @@ class UpdateCompletesAfterSendTest {
     void tearDown() {
         // The mock Display is shared by the whole suite: it is handed back as it was found.
         Display display = Mocks.display();
-        doNothing().when(display).asyncExec(any(Runnable.class));
-        doCallRealMethod().when(display).getThread();
+        doNothing().when(display.getImpl()).asyncExec(any(Runnable.class));
+        doCallRealMethod().when(display.getImpl()).getThread();
         FlutterBridge.set(null);
     }
 
@@ -70,8 +70,8 @@ class UpdateCompletesAfterSendTest {
         // The Display runs on another thread: what is handed to it waits until it gets to it.
         Display display = shell.getDisplay();
         List<Runnable> handed = new ArrayList<>();
-        doAnswer(inv -> handed.add(inv.getArgument(0))).when(display).asyncExec(any(Runnable.class));
-        doReturn(new Thread()).when(display).getThread();
+        doAnswer(inv -> handed.add(inv.getArgument(0))).when(display.getImpl()).asyncExec(any(Runnable.class));
+        doReturn(new Thread()).when(display.getImpl()).getThread();
 
         label.setText("changed");
         CompletableFuture<Void> sent = FlutterBridge.update();

@@ -76,7 +76,7 @@ class ComboSelectionFiresModifyTest {
         doAnswer(inv -> {
             ((Runnable) inv.getArgument(0)).run();
             return null;
-        }).when(display).asyncExec(any(Runnable.class));
+        }).when(display.getImpl()).asyncExec(any(Runnable.class));
 
         Combo combo = new Combo(shell, style);
         combo.setItems(new String[] {"B", "KB", "MB", "GB"});

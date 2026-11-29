@@ -47,7 +47,7 @@ class ExpandBarSerializeTest extends SerializeTestBase {
             setAll(w);
             fillUnsettable(w);
             return w;
-        }, unwritable("horizontalBar", "checkStyle drops H_SCROLL, so the widget never has a horizontal bar", "hasOwnBackground", "the client never reads it off a ExpandBar"), SWT.NONE, SWT.V_SCROLL, SWT.NO_BACKGROUND, SWT.NO_FOCUS, SWT.NO_MERGE_PAINTS, SWT.NO_REDRAW_RESIZE, SWT.NO_RADIO_GROUP, SWT.EMBEDDED, SWT.DOUBLE_BUFFERED, SWT.H_SCROLL, SWT.BORDER, SWT.LEFT_TO_RIGHT, SWT.RIGHT_TO_LEFT, SWT.FLIP_TEXT_DIRECTION);
+        }, unwritable("horizontalBar", "checkStyle drops H_SCROLL, so the widget never has a horizontal bar", "hasOwnBackground", "the client never reads it off a ExpandBar"), SWT.NONE, SWT.NO_FOCUS, SWT.NO_RADIO_GROUP, SWT.V_SCROLL | SWT.H_SCROLL);
     }
 
     @Test
@@ -58,7 +58,7 @@ class ExpandBarSerializeTest extends SerializeTestBase {
 
     @Test
     void should_name_nothing_set_again_ExpandBar() {
-        assertSetAgainNamesNothing(style -> new ExpandBar(shell(), style), this::setAll, unwritable("horizontalBar", "checkStyle drops H_SCROLL, so the widget never has a horizontal bar", "hasOwnBackground", "the client never reads it off a ExpandBar"), SWT.NONE, SWT.V_SCROLL, SWT.NO_BACKGROUND, SWT.NO_FOCUS, SWT.NO_MERGE_PAINTS, SWT.NO_REDRAW_RESIZE, SWT.NO_RADIO_GROUP, SWT.EMBEDDED, SWT.DOUBLE_BUFFERED, SWT.H_SCROLL, SWT.BORDER, SWT.LEFT_TO_RIGHT, SWT.RIGHT_TO_LEFT, SWT.FLIP_TEXT_DIRECTION);
+        assertSetAgainNamesNothing(style -> new ExpandBar(shell(), style), this::setAll, unwritable("horizontalBar", "checkStyle drops H_SCROLL, so the widget never has a horizontal bar", "hasOwnBackground", "the client never reads it off a ExpandBar"), SWT.NONE, SWT.NO_FOCUS, SWT.NO_RADIO_GROUP, SWT.V_SCROLL | SWT.H_SCROLL);
     }
 
     VExpandBar value(ExpandBar w) {

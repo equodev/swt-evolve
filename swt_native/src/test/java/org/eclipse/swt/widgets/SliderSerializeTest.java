@@ -50,7 +50,7 @@ class SliderSerializeTest extends SerializeTestBase {
             setAll(w);
             fillUnsettable(w);
             return w;
-        }, unwritable("tabStop", "the client never reads it off a Slider", "font", "the client never reads it off a Slider", "hasOwnBackground", "the client never reads it off a Slider", "inheritsBackground", "the client never reads it off a Slider"), SWT.NONE, SWT.HORIZONTAL, SWT.VERTICAL, SWT.BORDER, SWT.LEFT_TO_RIGHT, SWT.RIGHT_TO_LEFT, SWT.FLIP_TEXT_DIRECTION);
+        }, unwritable("tabStop", "the client never reads it off a Slider", "font", "the client never reads it off a Slider", "hasOwnBackground", "the client never reads it off a Slider", "inheritsBackground", "the client never reads it off a Slider"), SWT.NONE, SWT.HORIZONTAL, SWT.VERTICAL);
     }
 
     @Test
@@ -61,7 +61,7 @@ class SliderSerializeTest extends SerializeTestBase {
 
     @Test
     void should_name_nothing_set_again_Slider() {
-        assertSetAgainNamesNothing(style -> new Slider(shell(), style), this::setAll, unwritable("tabStop", "the client never reads it off a Slider", "font", "the client never reads it off a Slider", "hasOwnBackground", "the client never reads it off a Slider", "inheritsBackground", "the client never reads it off a Slider"), SWT.NONE, SWT.HORIZONTAL, SWT.VERTICAL, SWT.BORDER, SWT.LEFT_TO_RIGHT, SWT.RIGHT_TO_LEFT, SWT.FLIP_TEXT_DIRECTION);
+        assertSetAgainNamesNothing(style -> new Slider(shell(), style), this::setAll, unwritable("tabStop", "the client never reads it off a Slider", "font", "the client never reads it off a Slider", "hasOwnBackground", "the client never reads it off a Slider", "inheritsBackground", "the client never reads it off a Slider"), SWT.NONE, SWT.HORIZONTAL, SWT.VERTICAL);
     }
 
     VSlider value(Slider w) {

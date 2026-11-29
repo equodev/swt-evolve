@@ -44,7 +44,7 @@ class ButtonSelectionDeliveryNativeTest {
         doAnswer(invocation -> {
             ((Runnable) invocation.getArgument(0)).run();
             return null;
-        }).when(display).asyncExec(any(Runnable.class));
+        }).when(display.getImpl()).asyncExec(any(Runnable.class));
         return DartMocks.dartShell(display);
     }
 

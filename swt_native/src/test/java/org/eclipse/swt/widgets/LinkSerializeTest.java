@@ -47,7 +47,7 @@ class LinkSerializeTest extends SerializeTestBase {
             setAll(w);
             fillUnsettable(w);
             return w;
-        }, unwritable("hasOwnBackground", "the client never reads it off a Link", "inheritsBackground", "the client never reads it off a Link"), SWT.NONE, SWT.BORDER, SWT.LEFT_TO_RIGHT, SWT.RIGHT_TO_LEFT, SWT.FLIP_TEXT_DIRECTION);
+        }, unwritable("hasOwnBackground", "the client never reads it off a Link", "inheritsBackground", "the client never reads it off a Link"), SWT.NONE);
     }
 
     @Test
@@ -58,7 +58,7 @@ class LinkSerializeTest extends SerializeTestBase {
 
     @Test
     void should_name_nothing_set_again_Link() {
-        assertSetAgainNamesNothing(style -> new Link(shell(), style), this::setAll, unwritable("hasOwnBackground", "the client never reads it off a Link", "inheritsBackground", "the client never reads it off a Link"), SWT.NONE, SWT.BORDER, SWT.LEFT_TO_RIGHT, SWT.RIGHT_TO_LEFT, SWT.FLIP_TEXT_DIRECTION);
+        assertSetAgainNamesNothing(style -> new Link(shell(), style), this::setAll, unwritable("hasOwnBackground", "the client never reads it off a Link", "inheritsBackground", "the client never reads it off a Link"), SWT.NONE);
     }
 
     VLink value(Link w) {

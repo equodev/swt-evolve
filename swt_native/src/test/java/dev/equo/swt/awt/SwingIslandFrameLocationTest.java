@@ -76,7 +76,7 @@ class SwingIslandFrameLocationTest {
         doAnswer(call -> {
             call.<Runnable>getArgument(0).run();
             return null;
-        }).when(display).asyncExec(any());
+        }).when(display.getImpl()).asyncExec(any());
     }
 
     /** The one listener {@code followIsland} put on {@code control} for {@code type}. */

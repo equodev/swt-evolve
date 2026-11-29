@@ -29,7 +29,7 @@ abstract class EventsFromFlutterNativeTestBase {
         bridge = new RecordingBridge();
         FlutterBridge.set(bridge);
         display = DartMocks.dartDisplay();
-        doAnswer(invocation -> queued.add(invocation.getArgument(0))).when(display).asyncExec(any(Runnable.class));
+        doAnswer(invocation -> queued.add(invocation.getArgument(0))).when(display.getImpl()).asyncExec(any(Runnable.class));
         // The mock display would swallow every event; its real dispatch only needs the listener table.
         DartDisplay impl = dartDisplay();
         doCallRealMethod().when(impl).sendEvent(any(EventTable.class), any(Event.class));
@@ -40,7 +40,7 @@ abstract class EventsFromFlutterNativeTestBase {
     @AfterEach
     void handBackTheDisplay() {
         // The display mock is shared by the whole suite: hand it back as the other tests expect it.
-        doNothing().when(display).asyncExec(any(Runnable.class));
+        doNothing().when(display.getImpl()).asyncExec(any(Runnable.class));
         DartDisplay impl = dartDisplay();
         doNothing().when(impl).sendEvent(any(EventTable.class), any(Event.class));
         impl.eventQueue = null;

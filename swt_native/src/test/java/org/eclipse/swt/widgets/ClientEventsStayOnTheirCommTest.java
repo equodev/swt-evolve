@@ -51,7 +51,7 @@ class ClientEventsStayOnTheirCommTest {
         Shell shell = Mocks.shell();
         Display display = shell.getDisplay();
         List<Runnable> handed = new ArrayList<>();
-        doAnswer(inv -> handed.add(inv.getArgument(0))).when(display).asyncExec(any(Runnable.class));
+        doAnswer(inv -> handed.add(inv.getArgument(0))).when(display.getImpl()).asyncExec(any(Runnable.class));
         FlutterBridge.set(new RecordingBridge(first));
         Button mine = new Button(shell, SWT.PUSH);
         FlutterBridge.set(new RecordingBridge(second));

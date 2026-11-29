@@ -61,7 +61,7 @@ class SashFormWeightsSyncTest {
         doAnswer(inv -> {
             ((Runnable) inv.getArgument(0)).run();
             return null;
-        }).when(display).asyncExec(any(Runnable.class));
+        }).when(display.getImpl()).asyncExec(any(Runnable.class));
         SashForm form = new SashForm(shell, SWT.HORIZONTAL);
         form.setBounds(0, 0, 400, 300);
         new Composite(form, SWT.NONE);

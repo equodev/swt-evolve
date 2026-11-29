@@ -55,7 +55,7 @@ class TableTopIndexFollowsScrollTest {
         Shell shell = Mocks.shell();
         List<Runnable> handed = new ArrayList<>();
         Display display = shell.getDisplay();
-        doAnswer(inv -> handed.add(inv.getArgument(0))).when(display).asyncExec(any(Runnable.class));
+        doAnswer(inv -> handed.add(inv.getArgument(0))).when(display.getImpl()).asyncExec(any(Runnable.class));
         Table table = new Table(shell, SWT.NONE);
         for (int i = 0; i < 100; i++) new TableItem(table, SWT.NONE).setText("Row " + i);
 

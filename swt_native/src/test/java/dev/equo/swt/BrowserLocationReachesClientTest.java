@@ -49,14 +49,14 @@ class BrowserLocationReachesClientTest {
         doAnswer(invocation -> {
             ((Runnable) invocation.getArgument(0)).run();
             return null;
-        }).when(display).asyncExec(any(Runnable.class));
+        }).when(display.getImpl()).asyncExec(any(Runnable.class));
         shell = Mocks.shell();
     }
 
     @AfterEach
     void tearDown() {
         if (shell != null && !shell.isDisposed()) shell.dispose();
-        doNothing().when(display).asyncExec(any(Runnable.class));
+        doNothing().when(display.getImpl()).asyncExec(any(Runnable.class));
         FlutterBridge.set(null);
         Config.clear(Browser.class);
         Config.defaultToEquo();

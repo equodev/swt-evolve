@@ -166,7 +166,7 @@ class TabFolderStripScrollTest {
         DartTabFolder impl = (DartTabFolder) folder.getImpl();
         Display display = folder.getDisplay();
         List<Runnable> handed = new ArrayList<>();
-        doAnswer(inv -> handed.add(inv.getArgument(0))).when(display).asyncExec(any(Runnable.class));
+        doAnswer(inv -> handed.add(inv.getArgument(0))).when(display.getImpl()).asyncExec(any(Runnable.class));
         try {
             int unscrolled = folder.getItem(3).getBounds().x;
             Event e = new Event();
@@ -183,7 +183,7 @@ class TabFolderStripScrollTest {
             handed.get(1).run();
             assertThat(impl.shownStrip).as("a report that arrives after the folder went is dropped").isNull();
         } finally {
-            doNothing().when(display).asyncExec(any(Runnable.class));
+            doNothing().when(display.getImpl()).asyncExec(any(Runnable.class));
         }
     }
 }

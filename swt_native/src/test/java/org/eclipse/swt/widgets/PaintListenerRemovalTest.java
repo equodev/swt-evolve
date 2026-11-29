@@ -77,7 +77,7 @@ class PaintListenerRemovalTest {
         doAnswer(inv -> {
             asyncQueue.add(inv.getArgument(0));
             return null;
-        }).when(display).asyncExec(any(Runnable.class));
+        }).when(display.getImpl()).asyncExec(any(Runnable.class));
         Composite composite = new Composite(shell, SWT.NONE);
         composite.setBounds(0, 0, 400, 300);
         pumpAsync();

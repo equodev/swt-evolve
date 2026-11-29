@@ -41,12 +41,12 @@ class DialogHostDisposedNativeTest extends DialogBridgeTestBase {
         doAnswer(invocation -> {
             disposed.set(true);
             return true;
-        }).when(display).readAndDispatch();
+        }).when(display.getImpl()).readAndDispatch();
     }
 
     @AfterEach
     void tearDown() {
-        doReturn(false).when(display).readAndDispatch();
+        doReturn(false).when(display.getImpl()).readAndDispatch();
     }
 
     @Test

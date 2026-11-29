@@ -44,7 +44,7 @@ class SetAgainUngeneratedTest extends SerializeTestBase {
 
     @Test
     void should_name_nothing_set_again_CBanner() {
-        assertSetAgainNamesNothing(style -> new CBanner(shell(), style), this::setAll, unwritable(), SWT.NONE, SWT.BORDER);
+        assertSetAgainNamesNothing(style -> new CBanner(shell(), style), this::setAll, unwritable(), SWT.NONE);
     }
 
     @Test

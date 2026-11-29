@@ -36,8 +36,8 @@ class ToolTipAndScrollBarEventsFromFlutterNativeTest {
         bridge = new RecordingBridge();
         FlutterBridge.set(bridge);
         display = DartMocks.dartDisplay();
-        doAnswer(invocation -> queued.add(invocation.getArgument(0))).when(display).asyncExec(any(Runnable.class));
-        doReturn(new Point(0, 0)).when(display).getCursorLocation();
+        doAnswer(invocation -> queued.add(invocation.getArgument(0))).when(display.getImpl()).asyncExec(any(Runnable.class));
+        doReturn(new Point(0, 0)).when(display.getImpl()).getCursorLocation();
         DartDisplay impl = (DartDisplay) display.getImpl();
         doCallRealMethod().when(impl).sendEvent(any(EventTable.class), any(Event.class));
         shell = DartMocks.dartShell(display);
@@ -45,7 +45,7 @@ class ToolTipAndScrollBarEventsFromFlutterNativeTest {
 
     @AfterEach
     void tearDown() {
-        doNothing().when(display).asyncExec(any(Runnable.class));
+        doNothing().when(display.getImpl()).asyncExec(any(Runnable.class));
         DartDisplay impl = (DartDisplay) display.getImpl();
         doNothing().when(impl).sendEvent(any(EventTable.class), any(Event.class));
         FlutterBridge.set(null);

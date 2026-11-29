@@ -171,17 +171,22 @@ public class DartMocks {
             makeCurrent(display);
             return display;
         }
-        Display d = mock(Display.class);
+        // A real Display over a mock impl: every API call delegates to the impl, which takes the
+        // stubs. A mock Display would make each getImpl() a mock call, and product code asks for it
+        // on every Display.getCurrent() and widget colour.
         DartDisplay dartDisplay = mock(DartDisplay.class);
         dartDisplay.thread = Thread.currentThread();
+        // The real setApi is what points the Display at its impl.
+        org.mockito.Mockito.doCallRealMethod().when(dartDisplay).setApi(any());
+        Display d = new SharedDisplay(dartDisplay);
         makeCurrent(d);
-        stubBase(d, dartDisplay);
+        stubBase(dartDisplay);
         systemColor = new Color(d, red(), green(), blue());
         cursor = mock(Cursor.class);
         monitor = mock(Monitor.class);
         when(monitor.getClientArea()).thenReturn(new Rectangle(0, 0, 1280, 720));
         defaultFont = new DartFont(d, "System", 14, org.eclipse.swt.SWT.NORMAL, null).getApi();
-        stubShared(d, dartDisplay);
+        stubShared(dartDisplay);
         setDeviceField(dartDisplay, "systemFont", defaultFont);
         setDeviceField(dartDisplay, "dpi", mock(Point.class));
         keepsData(d);
@@ -190,32 +195,49 @@ public class DartMocks {
         return d;
     }
 
+    /** The shared display: a real Display over a mock impl, not auto-scalable unless a test says so. */
+    private static final class SharedDisplay extends Display {
+        boolean autoScalable;
+
+        SharedDisplay(DartDisplay impl) {
+            super(impl);
+        }
+
+        // Not @Override: the oldest SWT releases have no Drawable.isAutoScalable.
+        public boolean isAutoScalable() {
+            return autoScalable;
+        }
+    }
+
+    /** Whether the shared display scales images to the zoom, as a real one does; off until a test turns it on. */
+    public static void autoScalable(boolean on) {
+        ((SharedDisplay) dartDisplay()).autoScalable = on;
+    }
+
     private static Color systemColor;
     private static Cursor cursor;
     private static Monitor monitor;
     private static Font defaultFont;
 
     /** What the display answers before anything it hands out exists. */
-    private static void stubBase(Display d, DartDisplay dartDisplay) {
+    private static void stubBase(DartDisplay dartDisplay) {
         // Widget.dispose() and every checkWidget() ask the display whether this is its thread; a
         // mock answers false and they raise ERROR_THREAD_INVALID_ACCESS instead of doing the work.
         when(dartDisplay.isValidThread()).thenReturn(true);
-        when(d.getThread()).thenCallRealMethod();
-        when(d.getImpl()).thenReturn(dartDisplay);
-        when(d.getDPI()).thenReturn(dev.equo.swt.FontMetricsUtil.screenDPI());
+        when(dartDisplay.getDPI()).thenReturn(dev.equo.swt.FontMetricsUtil.screenDPI());
         when(dartDisplay.getThread()).thenCallRealMethod();
     }
 
     /** The colour, cursor, monitor and font the display hands out, built once. */
-    private static void stubShared(Display d, DartDisplay dartDisplay) {
-        when(d.getSystemColor(anyInt())).thenReturn(systemColor);
+    private static void stubShared(DartDisplay dartDisplay) {
+        when(dartDisplay.getSystemColor(anyInt())).thenReturn(systemColor);
         // A control with no colour of its own resolves one through defaultForeground(), which asks
         // the impl rather than the API. Unstubbed it answers null, and the control hands that to
         // whatever reads its handle.
         when(dartDisplay.getWidgetColor(anyInt())).thenReturn(systemColor);
-        when(d.getSystemCursor(anyInt())).thenReturn(cursor);
-        when(d.getMonitors()).thenReturn(new Monitor[] {monitor});
-        when(d.getSystemFont()).thenReturn(defaultFont);
+        when(dartDisplay.getSystemCursor(anyInt())).thenReturn(cursor);
+        when(dartDisplay.getMonitors()).thenReturn(new Monitor[] {monitor});
+        when(dartDisplay.getSystemFont()).thenReturn(defaultFont);
     }
 
     /**
@@ -252,22 +274,32 @@ public class DartMocks {
         // made every later call slower, and a Table or Tree, which sends an event per cell, minutes
         // slower by the end of a fork.
         DartDisplay impl = (DartDisplay) display.getImpl();
-        org.mockito.Mockito.reset(display);
         org.mockito.Mockito.reset(impl);
-        stubBase(display, impl);
-        stubShared(display, impl);
+        ((SharedDisplay) display).autoScalable = false;
+        stubBase(impl);
+        stubShared(impl);
         // What a display with no shells answers; a test that stubbed it otherwise must not leave a
         // later one disposing a shell against null.
-        when(display.getShells()).thenReturn(new Shell[0]);
+        when(impl.getShells()).thenReturn(new Shell[0]);
         // Data set on it by one test must not reach the next: paint-ahead keeps its rows there.
         keepsData(display);
     }
 
-    /** Gives a mock display an empty data map of its own, which keeps what is set on it. */
+    /**
+     * Gives a display an empty data map of its own, which keeps what is set on it: on the display
+     * when it is a mock, on its mock impl when it is the shared one, which hands every call there.
+     */
     public static Display keepsData(Display d) {
         Map<String, Object> data = new HashMap<>();
-        doAnswer(inv -> data.put(inv.getArgument(0), inv.getArgument(1))).when(d).setData(anyString(), any());
-        doAnswer(inv -> data.get(inv.<String>getArgument(0))).when(d).getData(anyString());
+        org.mockito.stubbing.Answer<Object> put = inv -> data.put(inv.getArgument(0), inv.getArgument(1));
+        org.mockito.stubbing.Answer<Object> get = inv -> data.get(inv.<String>getArgument(0));
+        if (org.mockito.Mockito.mockingDetails(d).isMock()) {
+            doAnswer(put).when(d).setData(anyString(), any());
+            doAnswer(get).when(d).getData(anyString());
+        } else {
+            doAnswer(put).when(d.getImpl()).setData(anyString(), any());
+            doAnswer(get).when(d.getImpl()).getData(anyString());
+        }
         return d;
     }
 

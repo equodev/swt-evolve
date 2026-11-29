@@ -31,10 +31,11 @@ public class FlutterNativeLinkageNativeTest {
 
     /**
      * Not called: Initialize opens a window, the loader has already called SetBundleDir, Pump drains
-     * the calling thread's event queue, and WaitEvents makes the calling thread the runner's waiter.
+     * the calling thread's event queue, PumpMessages runs the platform's message loop and does not
+     * return, and WaitEvents makes the calling thread the runner's waiter.
      */
     private static final Set<String> NOT_CALLED =
-            new HashSet<>(Arrays.asList("Initialize", "SetBundleDir", "Pump", "WaitEvents"));
+            new HashSet<>(Arrays.asList("Initialize", "SetBundleDir", "Pump", "PumpMessages", "WaitEvents"));
 
     @Test
     void everyNativeMethodIsBound() throws Exception {

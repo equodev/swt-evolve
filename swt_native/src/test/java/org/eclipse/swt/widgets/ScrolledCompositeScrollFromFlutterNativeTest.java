@@ -51,7 +51,7 @@ class ScrolledCompositeScrollFromFlutterNativeTest {
         bridge = new RecordingBridge();
         FlutterBridge.set(bridge);
         display = DartMocks.dartDisplay();
-        doAnswer(invocation -> queued.add(invocation.getArgument(0))).when(display).asyncExec(any(Runnable.class));
+        doAnswer(invocation -> queued.add(invocation.getArgument(0))).when(display.getImpl()).asyncExec(any(Runnable.class));
         DartDisplay impl = (DartDisplay) display.getImpl();
         doCallRealMethod().when(impl).sendEvent(any(EventTable.class), any(Event.class));
         doAnswer(invocation -> {
@@ -64,7 +64,7 @@ class ScrolledCompositeScrollFromFlutterNativeTest {
 
     @AfterEach
     void tearDown() {
-        doNothing().when(display).asyncExec(any(Runnable.class));
+        doNothing().when(display.getImpl()).asyncExec(any(Runnable.class));
         DartDisplay impl = (DartDisplay) display.getImpl();
         doNothing().when(impl).sendEvent(any(EventTable.class), any(Event.class));
         doNothing().when(impl).postEvent(any(Event.class));

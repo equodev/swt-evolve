@@ -43,12 +43,12 @@ class DialogOpenNativeTest extends DialogBridgeTestBase {
                 return true;
             disposed.set(true);
             return false;
-        }).when(display).readAndDispatch();
+        }).when(display.getImpl()).readAndDispatch();
     }
 
     @AfterEach
     void tearDown() {
-        doReturn(false).when(display).readAndDispatch();
+        doReturn(false).when(display.getImpl()).readAndDispatch();
         when(display.getActiveShell()).thenReturn(null);
     }
 
@@ -66,7 +66,7 @@ class DialogOpenNativeTest extends DialogBridgeTestBase {
 
         assertThat(box.open()).isEqualTo(SWT.CANCEL);
         assertThat(events.get()).isEqualTo(2);
-        verify(display).sleep();
+        verify(display.getImpl()).sleep();
     }
 
     @Test

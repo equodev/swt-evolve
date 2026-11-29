@@ -76,7 +76,7 @@ class CanvasDamageRectPaintTest {
         doAnswer(inv -> {
             asyncQueue.add(inv.getArgument(0));
             return null;
-        }).when(display).asyncExec(any(Runnable.class));
+        }).when(display.getImpl()).asyncExec(any(Runnable.class));
         return shell;
     }
 

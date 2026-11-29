@@ -59,11 +59,11 @@ class SharedMockDisplayResetTest {
         DartDisplay impl = (DartDisplay) display.getImpl();
         doCallRealMethod().when(impl).sendEvent(any(EventTable.class), any(Event.class));
         Map<String, Object> data = new HashMap<>();
-        doAnswer(inv -> data.put(inv.getArgument(0), inv.getArgument(1))).when(display).setData(anyString(), any());
-        doAnswer(inv -> data.get(inv.getArgument(0))).when(display).getData(anyString());
+        doAnswer(inv -> data.put(inv.getArgument(0), inv.getArgument(1))).when(display.getImpl()).setData(anyString(), any());
+        doAnswer(inv -> data.get(inv.getArgument(0))).when(display.getImpl()).getData(anyString());
         display.setData("key", "left over");
-        doReturn(new Rectangle(0, 0, 1920, 1080)).when(display).getBounds();
-        doReturn(new Point(10, 20)).when(display).getCursorLocation();
+        doReturn(new Rectangle(0, 0, 1920, 1080)).when(display.getImpl()).getBounds();
+        doReturn(new Point(10, 20)).when(display.getImpl()).getCursorLocation();
     }
 
     @Test

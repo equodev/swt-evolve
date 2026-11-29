@@ -1,7 +1,6 @@
 package dev.equo.swt;
 
 import dev.equo.swt.delivery.Canon;
-import dev.equo.swt.harness.WireFrames;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.widgets.DartWidget;
@@ -233,13 +232,13 @@ final class SetAgainSweep {
     }
 
     /**
-     * The display mock is shared by the whole JVM and Mockito keeps every call made on it; a sweep
-     * makes millions, which outgrow the test heap unless they are dropped as it goes.
+     * The shared display's impl is a mock, and Mockito keeps every call made on it; a sweep makes
+     * millions, which outgrow the test heap unless they are dropped as it goes.
      */
     private static void forgetDisplayCalls(Widget w) {
         org.eclipse.swt.widgets.Display display = w.isDisposed() ? null : w.getDisplay();
-        if (display == null || !org.mockito.Mockito.mockingDetails(display).isMock()) return;
-        org.mockito.Mockito.clearInvocations(display);
+        if (display == null) return;
+        if (org.mockito.Mockito.mockingDetails(display).isMock()) org.mockito.Mockito.clearInvocations(display);
         if (org.mockito.Mockito.mockingDetails(display.getImpl()).isMock()) org.mockito.Mockito.clearInvocations(display.getImpl());
     }
 
@@ -343,7 +342,7 @@ final class SetAgainSweep {
             if (threw) continue;
             for (String name : e.getValue()) {
                 boolean same = was != null && now != null
-                        && java.util.Objects.equals(Canon.canon(was.get(name)), Canon.canon(now.get(name)));
+                        && java.util.Objects.equals(was.get(name), now.get(name));
                 if (same) {
                     String where = widget.getApi() == w ? "" : widget.getApi().getClass().getSimpleName() + ".";
                     result.marked.computeIfAbsent(phase + signature(setter), k -> new TreeSet<>()).add(where + name);
@@ -368,7 +367,7 @@ final class SetAgainSweep {
         keys.addAll(now.keySet());
         for (String name : keys) {
             if (names.contains(name)) continue;
-            if (java.util.Objects.equals(Canon.canon(before.get(name)), Canon.canon(now.get(name)))) continue;
+            if (java.util.Objects.equals(before.get(name), now.get(name))) continue;
             result.unmarked.computeIfAbsent(phase + setter, k -> new TreeSet<>()).add(name);
         }
     }
@@ -391,9 +390,9 @@ final class SetAgainSweep {
     }
 
     /**
-     * [widget]'s whole record as it travels, or null when it cannot be described. An image or a region
-     * stays the name it travels under rather than what it resolves to: a new image with the same
-     * pixels is another image to the client.
+     * [widget]'s whole record as it travels, in canonical form so two compare with equals, or null
+     * when it cannot be described. An image or a region stays the name it travels under rather than
+     * what it resolves to: a new image with the same pixels is another image to the client.
      */
     private static Map<String, Object> describe(DartWidget widget) {
         Object api = widget.getApi();
@@ -402,14 +401,44 @@ final class SetAgainSweep {
             Serializer.Tape tape = new Serializer.Tape(0);
             tape.describe(widget);
             Serializer.discardWritten();
-            String id = "/" + api.hashCode();
-            for (WireFrames.Record record : WireFrames.records(tape.frame().payload())) {
-                if (record.channel().endsWith(id)) return Canon.canon(record.state());
-            }
-            return null;
+            return ownRecord(tape.frame().payload(), "/" + api.hashCode());
         } catch (RuntimeException | AssertionError e) {
             return null;
         }
+    }
+
+    /**
+     * The canonical state of the record whose channel ends in [id], read in one pass over the frame.
+     * A reference to a widget described further down the frame has no type yet in one pass, so
+     * references are compared by id, which names one widget of one type.
+     */
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> ownRecord(byte[] body, String id) {
+        for (WireDump.Record r : WireDump.records(body, 0, body.length)) {
+            if (!r.channel().endsWith(id)) continue;
+            return (Map<String, Object>) byId(Canon.canon(dev.equo.swt.harness.WireFrames.state(r)), true);
+        }
+        return null;
+    }
+
+    /** [value] with the type left out of every reference ({@code {id, swt}}) below the record itself. */
+    @SuppressWarnings("unchecked")
+    private static Object byId(Object value, boolean record) {
+        if (value instanceof Map) {
+            Map<String, Object> in = (Map<String, Object>) value;
+            Map<String, Object> out = new java.util.LinkedHashMap<>();
+            for (Map.Entry<String, Object> e : in.entrySet()) {
+                if (!record && "swt".equals(e.getKey()) && in.containsKey("id")) continue;
+                out.put(e.getKey(), byId(e.getValue(), false));
+            }
+            return out;
+        }
+        if (value instanceof List) {
+            List<Object> out = new ArrayList<>();
+            for (Object item : (List<?>) value) out.add(byId(item, false));
+            return out;
+        }
+        return value;
     }
 
     /** The names of every wire property of [value]. */

@@ -31,7 +31,7 @@ class BusyIndicatorCallerContextNativeTest {
     @BeforeEach
     void setUp() {
         display = Mocks.display();
-        doReturn(new Shell[0]).when(display).getShells();
+        doReturn(new Shell[0]).when(display.getImpl()).getShells();
     }
 
     @AfterEach
@@ -41,7 +41,7 @@ class BusyIndicatorCallerContextNativeTest {
         pool.shutdownNow();
         assertThat(pool.awaitTermination(10, TimeUnit.SECONDS)).isTrue();
         CarriedContext.uninstall();
-        doReturn(null).when(display).getShells();
+        doReturn(null).when(display.getImpl()).getShells();
     }
 
     @Test

@@ -44,16 +44,16 @@ class BusyIndicatorCurrentReleaseNativeTest {
     @BeforeEach
     void setUp() {
         display = Mocks.display();
-        doReturn(new Shell[0]).when(display).getShells();
-        doAnswer(invocation -> disposed.get()).when(display).isDisposed();
+        doReturn(new Shell[0]).when(display.getImpl()).getShells();
+        doAnswer(invocation -> disposed.get()).when(display.getImpl()).isDisposed();
     }
 
     @AfterEach
     void tearDown() {
-        doReturn(null).when(display).getShells();
-        doReturn(false).when(display).isDisposed();
-        doReturn(false).when(display).readAndDispatch();
-        org.mockito.Mockito.doNothing().when(display).asyncExec(any());
+        doReturn(null).when(display.getImpl()).getShells();
+        doReturn(false).when(display.getImpl()).isDisposed();
+        doReturn(false).when(display.getImpl()).readAndDispatch();
+        org.mockito.Mockito.doNothing().when(display.getImpl()).asyncExec(any());
     }
 
     @Test
@@ -62,28 +62,28 @@ class BusyIndicatorCurrentReleaseNativeTest {
         doAnswer(invocation -> {
             disposed.set(true);
             return false;
-        }).when(display).readAndDispatch();
+        }).when(display.getImpl()).readAndDispatch();
 
         BusyIndicator.showWhile(future);
         assertThat(future).isNotDone();
-        verify(display, times(1)).getShells();
+        verify(display.getImpl(), times(1)).getShells();
 
         future.complete("late");
-        verify(display, never()).asyncExec(any());
+        verify(display.getImpl(), never()).asyncExec(any());
     }
 
     @Test
     void aWakeRefusedByADisplayGoingAwayIsIgnored() {
         CompletableFuture<String> future = new CompletableFuture<>();
-        doThrow(new SWTException(SWT.ERROR_DEVICE_DISPOSED)).when(display).asyncExec(any());
+        doThrow(new SWTException(SWT.ERROR_DEVICE_DISPOSED)).when(display.getImpl()).asyncExec(any());
         doAnswer(invocation -> {
             future.complete("done");
             return false;
-        }).when(display).readAndDispatch();
+        }).when(display.getImpl()).readAndDispatch();
 
         BusyIndicator.showWhile(future);
         assertThat(future).isDone();
-        verify(display).asyncExec(any());
+        verify(display.getImpl()).asyncExec(any());
     }
 
     @Test
@@ -92,24 +92,24 @@ class BusyIndicatorCurrentReleaseNativeTest {
         doAnswer(invocation -> {
             disposed.set(true);
             return false;
-        }).when(display).readAndDispatch();
+        }).when(display.getImpl()).readAndDispatch();
         BusyIndicator.showWhile(task);
         ArgumentCaptor<Runnable> timer = ArgumentCaptor.forClass(Runnable.class);
-        verify(display).timerExec(eq(10), timer.capture());
+        verify(display.getImpl()).timerExec(eq(10), timer.capture());
         Runnable poll = timer.getValue();
 
-        org.mockito.Mockito.clearInvocations(display);
+        org.mockito.Mockito.clearInvocations(display.getImpl());
         poll.run();
-        verify(display, never()).timerExec(anyInt(), any());
+        verify(display.getImpl(), never()).timerExec(anyInt(), any());
 
         disposed.set(false);
         poll.run();
-        verify(display).timerExec(10, poll);
+        verify(display.getImpl()).timerExec(10, poll);
 
         task.run();
-        org.mockito.Mockito.clearInvocations(display);
+        org.mockito.Mockito.clearInvocations(display.getImpl());
         poll.run();
-        verify(display, never()).timerExec(anyInt(), any());
+        verify(display.getImpl(), never()).timerExec(anyInt(), any());
     }
 
     @Test

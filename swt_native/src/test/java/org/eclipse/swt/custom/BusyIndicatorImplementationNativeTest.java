@@ -35,16 +35,16 @@ class BusyIndicatorImplementationNativeTest {
     @BeforeEach
     void setUp() {
         display = Mocks.display();
-        doReturn(new Shell[0]).when(display).getShells();
-        doAnswer(invocation -> disposed.get()).when(display).isDisposed();
+        doReturn(new Shell[0]).when(display.getImpl()).getShells();
+        doAnswer(invocation -> disposed.get()).when(display.getImpl()).isDisposed();
     }
 
     @AfterEach
     void tearDown() {
-        doReturn(null).when(display).getShells();
-        doReturn(false).when(display).isDisposed();
-        doReturn(false).when(display).readAndDispatch();
-        org.mockito.Mockito.doNothing().when(display).asyncExec(any());
+        doReturn(null).when(display.getImpl()).getShells();
+        doReturn(false).when(display.getImpl()).isDisposed();
+        doReturn(false).when(display.getImpl()).readAndDispatch();
+        org.mockito.Mockito.doNothing().when(display.getImpl()).asyncExec(any());
     }
 
     @Test

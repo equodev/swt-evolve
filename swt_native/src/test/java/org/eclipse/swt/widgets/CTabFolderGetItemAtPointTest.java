@@ -46,7 +46,7 @@ class CTabFolderGetItemAtPointTest extends SerializeTestBase {
      */
     @BeforeEach
     void giveTheDisplayAScreen() {
-        org.mockito.Mockito.when(display().getBounds())
+        org.mockito.Mockito.when(display().getImpl().getBounds())
                 .thenReturn(new Rectangle(0, 0, 1920, 1080));
     }
 

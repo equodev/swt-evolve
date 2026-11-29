@@ -70,7 +70,7 @@ class SashSelectionMovesSashTest {
         doAnswer(inv -> {
             ((Runnable) inv.getArgument(0)).run();
             return null;
-        }).when(display).asyncExec(any(Runnable.class));
+        }).when(display.getImpl()).asyncExec(any(Runnable.class));
 
         Composite parent = new Composite(shell, SWT.NONE);
         parent.setBounds(0, 0, 390, 260);
@@ -289,7 +289,7 @@ class SashSelectionMovesSashTest {
     void eventsForADisposedSashAreDropped() {
         Sash sash = sash();
         List<Runnable> queued = new ArrayList<>();
-        doAnswer(inv -> queued.add(inv.getArgument(0))).when(sash.getDisplay()).asyncExec(any(Runnable.class));
+        doAnswer(inv -> queued.add(inv.getArgument(0))).when(sash.getDisplay().getImpl()).asyncExec(any(Runnable.class));
         List<Event> heard = new ArrayList<>();
         sash.addListener(SWT.Selection, heard::add);
         sash.addListener(SWT.DefaultSelection, heard::add);

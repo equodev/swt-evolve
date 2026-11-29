@@ -47,7 +47,7 @@ class ScaleSerializeTest extends SerializeTestBase {
             setAll(w);
             fillUnsettable(w);
             return w;
-        }, unwritable("font", "the client never reads it off a Scale", "hasOwnBackground", "the client never reads it off a Scale", "inheritsBackground", "the client never reads it off a Scale", "tabStop", "the client never reads it off a Scale"), SWT.NONE, SWT.HORIZONTAL, SWT.VERTICAL, SWT.BORDER, SWT.LEFT_TO_RIGHT, SWT.RIGHT_TO_LEFT, SWT.FLIP_TEXT_DIRECTION);
+        }, unwritable("font", "the client never reads it off a Scale", "hasOwnBackground", "the client never reads it off a Scale", "inheritsBackground", "the client never reads it off a Scale", "tabStop", "the client never reads it off a Scale"), SWT.NONE, SWT.HORIZONTAL, SWT.VERTICAL);
     }
 
     @Test
@@ -58,7 +58,7 @@ class ScaleSerializeTest extends SerializeTestBase {
 
     @Test
     void should_name_nothing_set_again_Scale() {
-        assertSetAgainNamesNothing(style -> new Scale(shell(), style), this::setAll, unwritable("font", "the client never reads it off a Scale", "hasOwnBackground", "the client never reads it off a Scale", "inheritsBackground", "the client never reads it off a Scale", "tabStop", "the client never reads it off a Scale"), SWT.NONE, SWT.HORIZONTAL, SWT.VERTICAL, SWT.BORDER, SWT.LEFT_TO_RIGHT, SWT.RIGHT_TO_LEFT, SWT.FLIP_TEXT_DIRECTION);
+        assertSetAgainNamesNothing(style -> new Scale(shell(), style), this::setAll, unwritable("font", "the client never reads it off a Scale", "hasOwnBackground", "the client never reads it off a Scale", "inheritsBackground", "the client never reads it off a Scale", "tabStop", "the client never reads it off a Scale"), SWT.NONE, SWT.HORIZONTAL, SWT.VERTICAL);
     }
 
     VScale value(Scale w) {

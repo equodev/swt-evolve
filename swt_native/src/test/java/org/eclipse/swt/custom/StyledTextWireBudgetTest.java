@@ -275,7 +275,7 @@ class StyledTextWireBudgetTest {
             org.mockito.Mockito.doAnswer(call -> {
                 ((Runnable) call.getArgument(0)).run();
                 return null;
-            }).when(widget.getDisplay()).asyncExec(org.mockito.ArgumentMatchers.any(Runnable.class));
+            }).when(widget.getDisplay().getImpl()).asyncExec(org.mockito.ArgumentMatchers.any(Runnable.class));
         }
 
         /** The bytes of the edits sent and of the next flush, the whole text a drift asks for included. */

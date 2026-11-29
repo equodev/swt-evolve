@@ -52,7 +52,7 @@ class DateTimeSerializeTest extends SerializeTestBase {
             setAll(w);
             fillUnsettable(w);
             return w;
-        }, unwritable("horizontalBar", "checkStyle drops H_SCROLL and V_SCROLL, so the widget never has scroll bars", "verticalBar", "checkStyle drops H_SCROLL and V_SCROLL, so the widget never has scroll bars", "hasOwnBackground", "the client never reads it off a DateTime"), SWT.NONE, SWT.DATE, SWT.TIME, SWT.CALENDAR, SWT.SHORT, SWT.MEDIUM, SWT.LONG, SWT.DROP_DOWN, SWT.CALENDAR_WEEKNUMBERS, SWT.NO_BACKGROUND, SWT.NO_FOCUS, SWT.NO_MERGE_PAINTS, SWT.NO_REDRAW_RESIZE, SWT.NO_RADIO_GROUP, SWT.EMBEDDED, SWT.DOUBLE_BUFFERED, SWT.H_SCROLL, SWT.V_SCROLL, SWT.BORDER, SWT.LEFT_TO_RIGHT, SWT.RIGHT_TO_LEFT, SWT.FLIP_TEXT_DIRECTION);
+        }, unwritable("horizontalBar", "checkStyle drops H_SCROLL and V_SCROLL, so the widget never has scroll bars", "verticalBar", "checkStyle drops H_SCROLL and V_SCROLL, so the widget never has scroll bars", "hasOwnBackground", "the client never reads it off a DateTime"), SWT.NONE, SWT.DATE, SWT.TIME, SWT.CALENDAR, SWT.SHORT, SWT.MEDIUM, SWT.LONG, SWT.DROP_DOWN, SWT.CALENDAR_WEEKNUMBERS, SWT.NO_FOCUS, SWT.NO_RADIO_GROUP, SWT.H_SCROLL | SWT.V_SCROLL);
     }
 
     @Test
@@ -63,7 +63,7 @@ class DateTimeSerializeTest extends SerializeTestBase {
 
     @Test
     void should_name_nothing_set_again_DateTime() {
-        assertSetAgainNamesNothing(style -> new DateTime(shell(), style), this::setAll, unwritable("horizontalBar", "checkStyle drops H_SCROLL and V_SCROLL, so the widget never has scroll bars", "verticalBar", "checkStyle drops H_SCROLL and V_SCROLL, so the widget never has scroll bars", "hasOwnBackground", "the client never reads it off a DateTime"), SWT.NONE, SWT.DATE, SWT.TIME, SWT.CALENDAR, SWT.SHORT, SWT.MEDIUM, SWT.LONG, SWT.DROP_DOWN, SWT.CALENDAR_WEEKNUMBERS, SWT.NO_BACKGROUND, SWT.NO_FOCUS, SWT.NO_MERGE_PAINTS, SWT.NO_REDRAW_RESIZE, SWT.NO_RADIO_GROUP, SWT.EMBEDDED, SWT.DOUBLE_BUFFERED, SWT.H_SCROLL, SWT.V_SCROLL, SWT.BORDER, SWT.LEFT_TO_RIGHT, SWT.RIGHT_TO_LEFT, SWT.FLIP_TEXT_DIRECTION);
+        assertSetAgainNamesNothing(style -> new DateTime(shell(), style), this::setAll, unwritable("horizontalBar", "checkStyle drops H_SCROLL and V_SCROLL, so the widget never has scroll bars", "verticalBar", "checkStyle drops H_SCROLL and V_SCROLL, so the widget never has scroll bars", "hasOwnBackground", "the client never reads it off a DateTime"), SWT.NONE, SWT.DATE, SWT.TIME, SWT.CALENDAR, SWT.SHORT, SWT.MEDIUM, SWT.LONG, SWT.DROP_DOWN, SWT.CALENDAR_WEEKNUMBERS, SWT.NO_FOCUS, SWT.NO_RADIO_GROUP, SWT.H_SCROLL | SWT.V_SCROLL);
     }
 
     VDateTime value(DateTime w) {

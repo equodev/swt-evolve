@@ -67,7 +67,7 @@ class GCInheritsDrawableColorsTest {
         doAnswer(inv -> {
             asyncQueue.add(inv.getArgument(0));
             return null;
-        }).when(display).asyncExec(any(Runnable.class));
+        }).when(display.getImpl()).asyncExec(any(Runnable.class));
         Canvas canvas = new Canvas(shell, SWT.NONE);
         canvas.setBounds(0, 0, 400, 400);
         canvas.setBackground(new Color(display, DARK_BACKGROUND));

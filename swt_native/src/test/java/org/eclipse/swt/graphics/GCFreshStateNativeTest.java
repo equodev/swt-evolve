@@ -42,7 +42,7 @@ class GCFreshStateNativeTest {
         doAnswer(invocation -> {
             ((Runnable) invocation.getArgument(0)).run();
             return null;
-        }).when(display).asyncExec(any(Runnable.class));
+        }).when(display.getImpl()).asyncExec(any(Runnable.class));
         Shell shell = DartMocks.dartShell(display);
         canvas = new Canvas(shell, SWT.NONE);
         canvas.setBounds(0, 0, 200, 100);

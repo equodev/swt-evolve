@@ -318,15 +318,15 @@ class PaintPacingTest {
         doAnswer(inv -> {
             asyncQueue.add(inv.getArgument(0));
             return null;
-        }).when(display).asyncExec(any(Runnable.class));
+        }).when(displayImpl).asyncExec(any(Runnable.class));
         doAnswer(inv -> {
             timers.add(inv.getArgument(1));
             return null;
-        }).when(display).timerExec(anyInt(), any(Runnable.class));
+        }).when(displayImpl).timerExec(anyInt(), any(Runnable.class));
         doAnswer(inv -> {
             disposeExecs.add(inv.getArgument(0));
             return null;
-        }).when(display).disposeExec(any(Runnable.class));
+        }).when(displayImpl).disposeExec(any(Runnable.class));
         PaintPacing.pacer(display, now::get);
         Canvas canvas = new Canvas(shell, SWT.NONE);
         canvas.setBounds(0, 0, 100, 100);

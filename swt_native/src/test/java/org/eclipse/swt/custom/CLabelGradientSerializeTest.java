@@ -40,12 +40,12 @@ public class CLabelGradientSerializeTest extends SerializeTestBase {
      */
     @BeforeEach
     void aColourDisplay() {
-        when(device().getDepth()).thenReturn(24);
+        when(device().getImpl().getDepth()).thenReturn(24);
     }
 
     @AfterEach
     void backToTheMocksDefault() {
-        when(device().getDepth()).thenReturn(0);
+        when(device().getImpl().getDepth()).thenReturn(0);
     }
 
     /** A label sent whole once, so that what changes next is all that is outstanding. */

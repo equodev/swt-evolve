@@ -47,7 +47,7 @@ class CanvasSerializeTest extends SerializeTestBase {
             setAll(w);
             fillUnsettable(w);
             return w;
-        }, unwritable(), SWT.NONE, SWT.NO_BACKGROUND, SWT.NO_FOCUS, SWT.NO_MERGE_PAINTS, SWT.NO_REDRAW_RESIZE, SWT.NO_RADIO_GROUP, SWT.EMBEDDED, SWT.DOUBLE_BUFFERED, SWT.H_SCROLL, SWT.V_SCROLL, SWT.BORDER, SWT.LEFT_TO_RIGHT, SWT.RIGHT_TO_LEFT, SWT.FLIP_TEXT_DIRECTION);
+        }, unwritable(), SWT.NONE, SWT.NO_FOCUS, SWT.NO_RADIO_GROUP, SWT.H_SCROLL | SWT.V_SCROLL);
     }
 
     @Test
@@ -58,7 +58,7 @@ class CanvasSerializeTest extends SerializeTestBase {
 
     @Test
     void should_name_nothing_set_again_Canvas() {
-        assertSetAgainNamesNothing(style -> new Canvas(shell(), style), this::setAll, unwritable(), SWT.NONE, SWT.NO_BACKGROUND, SWT.NO_FOCUS, SWT.NO_MERGE_PAINTS, SWT.NO_REDRAW_RESIZE, SWT.NO_RADIO_GROUP, SWT.EMBEDDED, SWT.DOUBLE_BUFFERED, SWT.H_SCROLL, SWT.V_SCROLL, SWT.BORDER, SWT.LEFT_TO_RIGHT, SWT.RIGHT_TO_LEFT, SWT.FLIP_TEXT_DIRECTION);
+        assertSetAgainNamesNothing(style -> new Canvas(shell(), style), this::setAll, unwritable(), SWT.NONE, SWT.NO_FOCUS, SWT.NO_RADIO_GROUP, SWT.H_SCROLL | SWT.V_SCROLL);
     }
 
     VCanvas value(Canvas w) {

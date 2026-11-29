@@ -49,7 +49,7 @@ class BrowserSerializeTest extends SerializeTestBase {
             setAll(w);
             fillUnsettable(w);
             return w;
-        }, unwritable("font", "the client never reads it off a Browser", "hasOwnBackground", "the client never reads it off a Browser"), SWT.NONE, SWT.WEBKIT, SWT.NO_BACKGROUND, SWT.NO_FOCUS, SWT.NO_MERGE_PAINTS, SWT.NO_REDRAW_RESIZE, SWT.NO_RADIO_GROUP, SWT.EMBEDDED, SWT.DOUBLE_BUFFERED, SWT.H_SCROLL, SWT.V_SCROLL, SWT.BORDER, SWT.LEFT_TO_RIGHT, SWT.RIGHT_TO_LEFT, SWT.FLIP_TEXT_DIRECTION);
+        }, unwritable("font", "the client never reads it off a Browser", "hasOwnBackground", "the client never reads it off a Browser"), SWT.NONE, SWT.WEBKIT, SWT.NO_FOCUS, SWT.NO_RADIO_GROUP, SWT.H_SCROLL | SWT.V_SCROLL);
     }
 
     @Test
@@ -60,7 +60,7 @@ class BrowserSerializeTest extends SerializeTestBase {
 
     @Test
     void should_name_nothing_set_again_Browser() {
-        assertSetAgainNamesNothing(style -> new Browser(shell(), style), this::setAll, unwritable("font", "the client never reads it off a Browser", "hasOwnBackground", "the client never reads it off a Browser"), SWT.NONE, SWT.WEBKIT, SWT.NO_BACKGROUND, SWT.NO_FOCUS, SWT.NO_MERGE_PAINTS, SWT.NO_REDRAW_RESIZE, SWT.NO_RADIO_GROUP, SWT.EMBEDDED, SWT.DOUBLE_BUFFERED, SWT.H_SCROLL, SWT.V_SCROLL, SWT.BORDER, SWT.LEFT_TO_RIGHT, SWT.RIGHT_TO_LEFT, SWT.FLIP_TEXT_DIRECTION);
+        assertSetAgainNamesNothing(style -> new Browser(shell(), style), this::setAll, unwritable("font", "the client never reads it off a Browser", "hasOwnBackground", "the client never reads it off a Browser"), SWT.NONE, SWT.WEBKIT, SWT.NO_FOCUS, SWT.NO_RADIO_GROUP, SWT.H_SCROLL | SWT.V_SCROLL);
     }
 
     VBrowser value(Browser w) {

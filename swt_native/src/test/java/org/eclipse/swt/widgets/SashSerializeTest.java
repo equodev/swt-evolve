@@ -44,7 +44,7 @@ class SashSerializeTest extends SerializeTestBase {
             setAll(w);
             fillUnsettable(w);
             return w;
-        }, unwritable("tabStop", "the client never reads it off a Sash", "font", "the client never reads it off a Sash", "hasOwnBackground", "the client never reads it off a Sash", "inheritsBackground", "the client never reads it off a Sash"), SWT.NONE, SWT.HORIZONTAL, SWT.VERTICAL, SWT.SMOOTH, SWT.BORDER, SWT.LEFT_TO_RIGHT, SWT.RIGHT_TO_LEFT, SWT.FLIP_TEXT_DIRECTION);
+        }, unwritable("tabStop", "the client never reads it off a Sash", "font", "the client never reads it off a Sash", "hasOwnBackground", "the client never reads it off a Sash", "inheritsBackground", "the client never reads it off a Sash"), SWT.NONE, SWT.HORIZONTAL, SWT.VERTICAL, SWT.SMOOTH);
     }
 
     @Test
@@ -55,7 +55,7 @@ class SashSerializeTest extends SerializeTestBase {
 
     @Test
     void should_name_nothing_set_again_Sash() {
-        assertSetAgainNamesNothing(style -> new Sash(shell(), style), this::setAll, unwritable("tabStop", "the client never reads it off a Sash", "font", "the client never reads it off a Sash", "hasOwnBackground", "the client never reads it off a Sash", "inheritsBackground", "the client never reads it off a Sash"), SWT.NONE, SWT.HORIZONTAL, SWT.VERTICAL, SWT.SMOOTH, SWT.BORDER, SWT.LEFT_TO_RIGHT, SWT.RIGHT_TO_LEFT, SWT.FLIP_TEXT_DIRECTION);
+        assertSetAgainNamesNothing(style -> new Sash(shell(), style), this::setAll, unwritable("tabStop", "the client never reads it off a Sash", "font", "the client never reads it off a Sash", "hasOwnBackground", "the client never reads it off a Sash", "inheritsBackground", "the client never reads it off a Sash"), SWT.NONE, SWT.HORIZONTAL, SWT.VERTICAL, SWT.SMOOTH);
     }
 
     VSash value(Sash w) {

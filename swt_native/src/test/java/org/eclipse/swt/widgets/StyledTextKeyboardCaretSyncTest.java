@@ -80,7 +80,7 @@ class StyledTextKeyboardCaretSyncTest {
         doAnswer(inv -> {
             asyncQueue.add(inv.getArgument(0));
             return null;
-        }).when(display).asyncExec(any(Runnable.class));
+        }).when(display.getImpl()).asyncExec(any(Runnable.class));
         StyledText st = new StyledText(shell, SWT.MULTI);
         st.setText("int alpha = 1;\nint beta = alpha;\n");
         st.setBounds(0, 0, 400, 300);

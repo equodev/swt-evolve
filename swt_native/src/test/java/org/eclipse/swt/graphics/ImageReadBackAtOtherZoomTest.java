@@ -46,8 +46,8 @@ class ImageReadBackAtOtherZoomTest extends SerializeTestBase {
         System.clearProperty(ConfigFlags.MODE_PROPERTY);
         System.clearProperty("swt.autoScale");
         Config.setClientDeviceZoom(150);
-        // A real Display is auto-scalable; the mock answers false, and DPIUtil then skips scaling.
-        when(device().isAutoScalable()).thenReturn(true);
+        // A real Display is auto-scalable; the shared one is not, and DPIUtil then skips scaling.
+        org.eclipse.swt.widgets.DartMocks.autoScalable(true);
 
         Field field;
         try {
@@ -66,7 +66,7 @@ class ImageReadBackAtOtherZoomTest extends SerializeTestBase {
     @AfterEach
     void restore() throws Exception {
         if (scaleMethod != null) scaleMethod.set(null, savedScaleMethod);
-        when(device().isAutoScalable()).thenReturn(false);
+        org.eclipse.swt.widgets.DartMocks.autoScalable(false);
         Config.setClientDeviceZoom(100);
         restoreProperty(ConfigFlags.MODE_PROPERTY, savedMode);
         restoreProperty("swt.autoScale", savedAutoScale);

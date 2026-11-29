@@ -51,7 +51,7 @@ class ComboListVisibleFromFlutterTest {
         doAnswer(inv -> {
             queued.add(inv.getArgument(0));
             return null;
-        }).when(display).asyncExec(any(Runnable.class));
+        }).when(display.getImpl()).asyncExec(any(Runnable.class));
         Combo combo = new Combo(shell, style);
         combo.setItems(new String[] {"Alpha", "Bravo", "Charlie"});
         combo.select(0);

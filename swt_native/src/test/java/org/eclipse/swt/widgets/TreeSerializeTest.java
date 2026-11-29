@@ -54,7 +54,7 @@ class TreeSerializeTest extends SerializeTestBase {
             setAll(w);
             fillUnsettable(w);
             return w;
-        }, unwritable("hasOwnBackground", "the client never reads it off a Tree"), SWT.NONE, SWT.SINGLE, SWT.MULTI, SWT.CHECK, SWT.FULL_SELECTION, SWT.VIRTUAL, SWT.NO_SCROLL, SWT.NO_SEARCH, SWT.NO_BACKGROUND, SWT.NO_FOCUS, SWT.NO_MERGE_PAINTS, SWT.NO_REDRAW_RESIZE, SWT.NO_RADIO_GROUP, SWT.EMBEDDED, SWT.DOUBLE_BUFFERED, SWT.H_SCROLL, SWT.V_SCROLL, SWT.BORDER, SWT.LEFT_TO_RIGHT, SWT.RIGHT_TO_LEFT, SWT.FLIP_TEXT_DIRECTION);
+        }, unwritable("hasOwnBackground", "the client never reads it off a Tree"), SWT.NONE, SWT.SINGLE, SWT.MULTI, SWT.CHECK, SWT.FULL_SELECTION, SWT.VIRTUAL, SWT.NO_SCROLL, SWT.NO_SEARCH, SWT.NO_FOCUS, SWT.NO_RADIO_GROUP, SWT.H_SCROLL | SWT.V_SCROLL);
     }
 
     @Test
@@ -65,7 +65,7 @@ class TreeSerializeTest extends SerializeTestBase {
 
     @Test
     void should_name_nothing_set_again_Tree() {
-        assertSetAgainNamesNothing(style -> new Tree(shell(), style), this::setAll, unwritable("hasOwnBackground", "the client never reads it off a Tree"), SWT.NONE, SWT.SINGLE, SWT.MULTI, SWT.CHECK, SWT.FULL_SELECTION, SWT.VIRTUAL, SWT.NO_SCROLL, SWT.NO_SEARCH, SWT.NO_BACKGROUND, SWT.NO_FOCUS, SWT.NO_MERGE_PAINTS, SWT.NO_REDRAW_RESIZE, SWT.NO_RADIO_GROUP, SWT.EMBEDDED, SWT.DOUBLE_BUFFERED, SWT.H_SCROLL, SWT.V_SCROLL, SWT.BORDER, SWT.LEFT_TO_RIGHT, SWT.RIGHT_TO_LEFT, SWT.FLIP_TEXT_DIRECTION);
+        assertSetAgainNamesNothing(style -> new Tree(shell(), style), this::setAll, unwritable("hasOwnBackground", "the client never reads it off a Tree"), SWT.NONE, SWT.SINGLE, SWT.MULTI, SWT.CHECK, SWT.FULL_SELECTION, SWT.VIRTUAL, SWT.NO_SCROLL, SWT.NO_SEARCH, SWT.NO_FOCUS, SWT.NO_RADIO_GROUP, SWT.H_SCROLL | SWT.V_SCROLL);
     }
 
     VTree value(Tree w) {

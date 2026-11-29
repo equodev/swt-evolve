@@ -122,7 +122,7 @@ class DialogPagesNativeTest {
         doNothing().when(impl).sendEvent(any(EventTable.class), any(Event.class));
         doNothing().when(impl).setModalShell(any(Shell.class));
         doNothing().when(impl).clearModal(any(Shell.class));
-        doNothing().when(display).asyncExec(any());
+        doNothing().when(display.getImpl()).asyncExec(any());
         impl.modalShells = null;
         Config.getConfigFlags().modern_dialogs = savedFlag;
         FlutterBridge.set(null);
@@ -366,7 +366,7 @@ class DialogPagesNativeTest {
     @SuppressWarnings("unchecked")
     void maximizeFromTheStrip() {
         java.util.List<Runnable> queued = new java.util.ArrayList<>();
-        org.mockito.Mockito.doAnswer(i -> queued.add(i.getArgument(0))).when(display).asyncExec(any());
+        org.mockito.Mockito.doAnswer(i -> queued.add(i.getArgument(0))).when(display.getImpl()).asyncExec(any());
         Shell page = pageNeeding(300);
         page.open();
         java.util.function.Consumer<org.eclipse.swt.widgets.Event> maximize = (java.util.function.Consumer<org.eclipse.swt.widgets.Event>)

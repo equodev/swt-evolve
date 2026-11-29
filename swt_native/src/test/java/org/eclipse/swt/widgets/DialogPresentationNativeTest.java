@@ -219,7 +219,7 @@ class DialogPresentationNativeTest {
         Shell shell = new Shell(main, DIALOG);
         when(display.getShells()).thenReturn(new Shell[] { main, shell });
         java.util.Map<String, Object> data = new java.util.HashMap<>();
-        doAnswer(i -> data.put(i.getArgument(0), i.getArgument(1))).when(display).setData(anyString(), any());
+        doAnswer(i -> data.put(i.getArgument(0), i.getArgument(1))).when(display.getImpl()).setData(anyString(), any());
         when(display.getData(anyString())).thenAnswer(i -> data.get(i.<String>getArgument(0)));
         DartDisplay impl = (DartDisplay) display.getImpl();
         DisplayBridge client = org.mockito.Mockito.mock(DisplayBridge.class);

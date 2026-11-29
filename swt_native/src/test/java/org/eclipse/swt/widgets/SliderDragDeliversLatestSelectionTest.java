@@ -55,7 +55,7 @@ class SliderDragDeliversLatestSelectionTest {
         doAnswer(inv -> {
             displayQueue.add(inv.getArgument(0));
             return null;
-        }).when(display).asyncExec(any(Runnable.class));
+        }).when(display.getImpl()).asyncExec(any(Runnable.class));
 
         Slider slider = new Slider(shell, SWT.VERTICAL);
         slider.setValues(0, 0, 3014, 414, 1, 10);

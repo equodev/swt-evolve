@@ -48,7 +48,7 @@ class CComboOpenListEscapeTest {
     @AfterEach
     void tearDown() {
         // The mock display is shared by every test in the JVM: a synchronous asyncExec must not outlive this one.
-        doNothing().when(Mocks.display()).asyncExec(any(Runnable.class));
+        doNothing().when(Mocks.display().getImpl()).asyncExec(any(Runnable.class));
         FlutterBridge.set(null);
     }
 
@@ -58,7 +58,7 @@ class CComboOpenListEscapeTest {
         doAnswer(inv -> {
             ((Runnable) inv.getArgument(0)).run();
             return null;
-        }).when(display).asyncExec(any(Runnable.class));
+        }).when(display.getImpl()).asyncExec(any(Runnable.class));
         DartDisplay displayImpl = (DartDisplay) display.getImpl();
         doAnswer(inv -> inv.callRealMethod()).when(displayImpl).sendEvent(any(EventTable.class), any(Event.class));
         ToolBar toolBar = new ToolBar(shell, SWT.FLAT);

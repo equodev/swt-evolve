@@ -71,12 +71,12 @@ public class SerializeTestBase {
         // Shell bounds and pop-up locations read these. The display mock is shared by every test
         // in the JVM, so they are undone after each test.
         Display display = DartMocks.dartDisplay();
-        Mockito.when(display.getBounds()).thenReturn(new Rectangle(0, 0, 1280, 720));
-        Mockito.when(display.getCursorLocation()).thenReturn(new Point(0, 0));
-        Mockito.when(display.getDepth()).thenReturn(32);
+        Mockito.when(display.getImpl().getBounds()).thenReturn(new Rectangle(0, 0, 1280, 720));
+        Mockito.when(display.getImpl().getCursorLocation()).thenReturn(new Point(0, 0));
+        Mockito.when(display.getImpl().getDepth()).thenReturn(32);
         // Queued work runs only when a test runs it. Another class may have left the shared mock
         // running it inline, which lays a CTabFolder out, tooltip reset included, while it is filled.
-        Mockito.doNothing().when(display).asyncExec(Mockito.any());
+        Mockito.doNothing().when(display.getImpl()).asyncExec(Mockito.any());
         // A caret blinks at the display's rate, which a mock answers 0 for: a caret that never blinks.
         Mockito.when(((DartDisplay) display.getImpl()).getCaretBlinkTime()).thenReturn(500);
 
@@ -90,9 +90,9 @@ public class SerializeTestBase {
         FlutterBridge.set(null);
         mockedStatic.close();
         Display display = DartMocks.dartDisplay();
-        Mockito.when(display.getBounds()).thenReturn(null);
-        Mockito.when(display.getCursorLocation()).thenReturn(null);
-        Mockito.when(display.getDepth()).thenReturn(0);
+        Mockito.when(display.getImpl().getBounds()).thenReturn(null);
+        Mockito.when(display.getImpl().getCursorLocation()).thenReturn(null);
+        Mockito.when(display.getImpl().getDepth()).thenReturn(0);
         Mockito.when(((DartDisplay) display.getImpl()).getCaretBlinkTime()).thenReturn(0);
         try {
             focusCaret(null);

@@ -71,7 +71,7 @@ class OwnerDrawShownRowsTest extends SerializeTestBase {
         impl.items = new TreeItem[] { collapsed, expanded };
         ((DartTreeItem) collapsed.getImpl()).items = new TreeItem[] { child };
         ((DartTreeItem) expanded.getImpl()).items = new TreeItem[] { shownChild };
-        clearInvocations(tree.getDisplay());
+        clearInvocations(tree.getDisplay().getImpl());
         TreeHelper.nameOwnerDrawnCells(impl);
         List<TreeItem> all = List.of(collapsed, child, expanded, shownChild);
         all.forEach(OwnerDrawShownRowsTest::clean);
@@ -88,7 +88,7 @@ class OwnerDrawShownRowsTest extends SerializeTestBase {
         List<TableItem> rows = new ArrayList<>();
         for (int i = 0; i < ROWS; i++) rows.add(new TableItem(table, SWT.NONE));
         impl.items = rows.toArray(new TableItem[0]);
-        clearInvocations(table.getDisplay());
+        clearInvocations(table.getDisplay().getImpl());
         TableHelper.nameOwnerDrawnCells(impl);
         rows.forEach(OwnerDrawShownRowsTest::clean);
 
@@ -112,7 +112,7 @@ class OwnerDrawShownRowsTest extends SerializeTestBase {
         Runnable rowsLeft = settle(tree.getDisplay());
         rowsLeft.run();
         assertThat(named(rows)).hasSize(OwnerDrawRowsLeft.ROWS_PER_STEP);
-        verify(tree.getDisplay()).timerExec(OwnerDrawRowsLeft.STEP_MS, rowsLeft);
+        verify(tree.getDisplay().getImpl()).timerExec(OwnerDrawRowsLeft.STEP_MS, rowsLeft);
 
         rowsLeft.run();
         rowsLeft.run();
@@ -147,7 +147,7 @@ class OwnerDrawShownRowsTest extends SerializeTestBase {
         ((DartTreeItem) parent.getImpl()).items = new TreeItem[] { child };
         clean(parent);
         clean(child);
-        clearInvocations(tree.getDisplay());
+        clearInvocations(tree.getDisplay().getImpl());
 
         TreeHelper.nameOwnerDrawnCells(impl);
 
@@ -165,7 +165,7 @@ class OwnerDrawShownRowsTest extends SerializeTestBase {
         for (int i = 0; i < ROWS; i++) rows.add(new TableItem(table, SWT.NONE));
         impl.items = rows.toArray(new TableItem[0]);
         rows.forEach(OwnerDrawShownRowsTest::clean);
-        clearInvocations(table.getDisplay());
+        clearInvocations(table.getDisplay().getImpl());
 
         Event scrolled = new Event();
         scrolled.y = 20 * ROW;
@@ -206,14 +206,14 @@ class OwnerDrawShownRowsTest extends SerializeTestBase {
         when(tree.getItems()).thenReturn(rows.toArray(new TreeItem[0]));
         impl.items = rows.toArray(new TreeItem[0]);
         rows.forEach(OwnerDrawShownRowsTest::clean);
-        clearInvocations(tree.getDisplay());
+        clearInvocations(tree.getDisplay().getImpl());
         return rows;
     }
 
     /** The settle timer the last repaint armed. */
     private static Runnable settle(Display display) {
         ArgumentCaptor<Runnable> armed = ArgumentCaptor.forClass(Runnable.class);
-        verify(display, atLeastOnce()).timerExec(eq(TreeHelper.OWNER_DRAW_SETTLE_MS), armed.capture());
+        verify(display.getImpl(), atLeastOnce()).timerExec(eq(TreeHelper.OWNER_DRAW_SETTLE_MS), armed.capture());
         return armed.getValue();
     }
 

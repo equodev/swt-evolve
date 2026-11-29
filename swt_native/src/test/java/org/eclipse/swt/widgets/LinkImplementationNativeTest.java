@@ -77,7 +77,7 @@ class LinkImplementationNativeTest {
         FlutterBridge.set(bridge);
         Display display = shell.getDisplay();
         List<Runnable> queued = new ArrayList<>();
-        doAnswer(inv -> queued.add(inv.getArgument(0))).when(display).asyncExec(any(Runnable.class));
+        doAnswer(inv -> queued.add(inv.getArgument(0))).when(display.getImpl()).asyncExec(any(Runnable.class));
         Link link = new Link(shell, SWT.NONE);
         link.setText("<a>go</a>");
         List<Integer> heard = new ArrayList<>();

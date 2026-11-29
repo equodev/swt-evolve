@@ -64,7 +64,7 @@ class DragDetectGateTest {
         doAnswer(inv -> {
             ((Runnable) inv.getArgument(0)).run();
             return null;
-        }).when(display).asyncExec(any(Runnable.class));
+        }).when(display.getImpl()).asyncExec(any(Runnable.class));
         return new Canvas(shell, SWT.NONE);
     }
 

@@ -25,7 +25,7 @@ class SashKeyboardMovesSashTest extends KeyRoutingTestBase {
         parent.setBounds(0, 0, 300, 200);
         Sash sash = new Sash(parent, style);
         sash.setBounds(x, y, width, height);
-        clearInvocations(sash.getDisplay());
+        clearInvocations(sash.getDisplay().getImpl());
         return sash;
     }
 
@@ -112,7 +112,7 @@ class SashKeyboardMovesSashTest extends KeyRoutingTestBase {
         press(sash, SWT.ARROW_DOWN);
 
         assertThat(sash.getBounds().y).isEqualTo(50);
-        verify(sash.getDisplay(), never()).setCursorLocation(any(Point.class));
+        verify(sash.getDisplay().getImpl(), never()).setCursorLocation(any(Point.class));
     }
 
     @Test
@@ -123,7 +123,7 @@ class SashKeyboardMovesSashTest extends KeyRoutingTestBase {
 
         press(sash, SWT.ARROW_DOWN);
 
-        verify(sash.getDisplay()).setCursorLocation(expected);
+        verify(sash.getDisplay().getImpl()).setCursorLocation(expected);
     }
 
     @Test
@@ -149,7 +149,7 @@ class SashKeyboardMovesSashTest extends KeyRoutingTestBase {
         press(sash, SWT.ARROW_DOWN);
 
         assertThat(sash.isDisposed()).isTrue();
-        verify(display, never()).setCursorLocation(any(Point.class));
+        verify(display.getImpl(), never()).setCursorLocation(any(Point.class));
     }
 
     @Test
@@ -162,7 +162,7 @@ class SashKeyboardMovesSashTest extends KeyRoutingTestBase {
         press(sash, SWT.ARROW_DOWN);
 
         assertThat(sash.isDisposed()).isTrue();
-        verify(display, never()).setCursorLocation(any(Point.class));
+        verify(display.getImpl(), never()).setCursorLocation(any(Point.class));
     }
 
     @Test

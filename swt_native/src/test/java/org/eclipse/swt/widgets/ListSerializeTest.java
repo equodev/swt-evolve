@@ -48,7 +48,7 @@ class ListSerializeTest extends SerializeTestBase {
             setAll(w);
             fillUnsettable(w);
             return w;
-        }, unwritable("hasOwnBackground", "the client never reads it off a List", "inheritsBackground", "the client never reads it off a List", "tabStop", "the client never reads it off a List"), SWT.NONE, SWT.SINGLE, SWT.MULTI, SWT.NO_SEARCH, SWT.H_SCROLL, SWT.V_SCROLL, SWT.BORDER, SWT.LEFT_TO_RIGHT, SWT.RIGHT_TO_LEFT, SWT.FLIP_TEXT_DIRECTION);
+        }, unwritable("hasOwnBackground", "the client never reads it off a List", "inheritsBackground", "the client never reads it off a List", "tabStop", "the client never reads it off a List"), SWT.NONE, SWT.SINGLE, SWT.MULTI, SWT.NO_SEARCH, SWT.H_SCROLL | SWT.V_SCROLL);
     }
 
     @Test
@@ -59,7 +59,7 @@ class ListSerializeTest extends SerializeTestBase {
 
     @Test
     void should_name_nothing_set_again_List() {
-        assertSetAgainNamesNothing(style -> new List(shell(), style), this::setAll, unwritable("hasOwnBackground", "the client never reads it off a List", "inheritsBackground", "the client never reads it off a List", "tabStop", "the client never reads it off a List"), SWT.NONE, SWT.SINGLE, SWT.MULTI, SWT.NO_SEARCH, SWT.H_SCROLL, SWT.V_SCROLL, SWT.BORDER, SWT.LEFT_TO_RIGHT, SWT.RIGHT_TO_LEFT, SWT.FLIP_TEXT_DIRECTION);
+        assertSetAgainNamesNothing(style -> new List(shell(), style), this::setAll, unwritable("hasOwnBackground", "the client never reads it off a List", "inheritsBackground", "the client never reads it off a List", "tabStop", "the client never reads it off a List"), SWT.NONE, SWT.SINGLE, SWT.MULTI, SWT.NO_SEARCH, SWT.H_SCROLL | SWT.V_SCROLL);
     }
 
     VList value(List w) {

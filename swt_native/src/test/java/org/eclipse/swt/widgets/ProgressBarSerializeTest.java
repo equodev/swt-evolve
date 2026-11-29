@@ -47,7 +47,7 @@ class ProgressBarSerializeTest extends SerializeTestBase {
             setAll(w);
             fillUnsettable(w);
             return w;
-        }, unwritable("tabStop", "the client never reads it off a ProgressBar", "font", "the client never reads it off a ProgressBar", "hasOwnBackground", "the client never reads it off a ProgressBar", "inheritsBackground", "the client never reads it off a ProgressBar"), SWT.NONE, SWT.SMOOTH, SWT.HORIZONTAL, SWT.VERTICAL, SWT.INDETERMINATE, SWT.BORDER, SWT.LEFT_TO_RIGHT, SWT.RIGHT_TO_LEFT, SWT.FLIP_TEXT_DIRECTION);
+        }, unwritable("tabStop", "the client never reads it off a ProgressBar", "font", "the client never reads it off a ProgressBar", "hasOwnBackground", "the client never reads it off a ProgressBar", "inheritsBackground", "the client never reads it off a ProgressBar"), SWT.NONE, SWT.SMOOTH, SWT.HORIZONTAL, SWT.VERTICAL, SWT.INDETERMINATE);
     }
 
     @Test
@@ -58,7 +58,7 @@ class ProgressBarSerializeTest extends SerializeTestBase {
 
     @Test
     void should_name_nothing_set_again_ProgressBar() {
-        assertSetAgainNamesNothing(style -> new ProgressBar(shell(), style), this::setAll, unwritable("tabStop", "the client never reads it off a ProgressBar", "font", "the client never reads it off a ProgressBar", "hasOwnBackground", "the client never reads it off a ProgressBar", "inheritsBackground", "the client never reads it off a ProgressBar"), SWT.NONE, SWT.SMOOTH, SWT.HORIZONTAL, SWT.VERTICAL, SWT.INDETERMINATE, SWT.BORDER, SWT.LEFT_TO_RIGHT, SWT.RIGHT_TO_LEFT, SWT.FLIP_TEXT_DIRECTION);
+        assertSetAgainNamesNothing(style -> new ProgressBar(shell(), style), this::setAll, unwritable("tabStop", "the client never reads it off a ProgressBar", "font", "the client never reads it off a ProgressBar", "hasOwnBackground", "the client never reads it off a ProgressBar", "inheritsBackground", "the client never reads it off a ProgressBar"), SWT.NONE, SWT.SMOOTH, SWT.HORIZONTAL, SWT.VERTICAL, SWT.INDETERMINATE);
     }
 
     VProgressBar value(ProgressBar w) {

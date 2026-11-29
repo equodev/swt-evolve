@@ -50,7 +50,7 @@ class ComboSerializeTest extends SerializeTestBase {
             setAll(w);
             fillUnsettable(w);
             return w;
-        }, unwritable("horizontalBar", "checkStyle drops H_SCROLL and V_SCROLL, so the widget never has scroll bars", "verticalBar", "checkStyle drops H_SCROLL and V_SCROLL, so the widget never has scroll bars", "caretPosition", "only the client's caret reports move it; no setter does", "hasOwnBackground", "the client never reads it off a Combo"), SWT.NONE, SWT.DROP_DOWN, SWT.READ_ONLY, SWT.SIMPLE, SWT.NO_BACKGROUND, SWT.NO_FOCUS, SWT.NO_MERGE_PAINTS, SWT.NO_REDRAW_RESIZE, SWT.NO_RADIO_GROUP, SWT.EMBEDDED, SWT.DOUBLE_BUFFERED, SWT.H_SCROLL, SWT.V_SCROLL, SWT.BORDER, SWT.LEFT_TO_RIGHT, SWT.RIGHT_TO_LEFT, SWT.FLIP_TEXT_DIRECTION);
+        }, unwritable("horizontalBar", "checkStyle drops H_SCROLL and V_SCROLL, so the widget never has scroll bars", "verticalBar", "checkStyle drops H_SCROLL and V_SCROLL, so the widget never has scroll bars", "caretPosition", "only the client's caret reports move it; no setter does", "hasOwnBackground", "the client never reads it off a Combo"), SWT.NONE, SWT.DROP_DOWN, SWT.READ_ONLY, SWT.SIMPLE, SWT.NO_FOCUS, SWT.NO_RADIO_GROUP, SWT.H_SCROLL | SWT.V_SCROLL);
     }
 
     @Test
@@ -61,7 +61,7 @@ class ComboSerializeTest extends SerializeTestBase {
 
     @Test
     void should_name_nothing_set_again_Combo() {
-        assertSetAgainNamesNothing(style -> new Combo(shell(), style), this::setAll, unwritable("horizontalBar", "checkStyle drops H_SCROLL and V_SCROLL, so the widget never has scroll bars", "verticalBar", "checkStyle drops H_SCROLL and V_SCROLL, so the widget never has scroll bars", "caretPosition", "only the client's caret reports move it; no setter does", "hasOwnBackground", "the client never reads it off a Combo"), SWT.NONE, SWT.DROP_DOWN, SWT.READ_ONLY, SWT.SIMPLE, SWT.NO_BACKGROUND, SWT.NO_FOCUS, SWT.NO_MERGE_PAINTS, SWT.NO_REDRAW_RESIZE, SWT.NO_RADIO_GROUP, SWT.EMBEDDED, SWT.DOUBLE_BUFFERED, SWT.H_SCROLL, SWT.V_SCROLL, SWT.BORDER, SWT.LEFT_TO_RIGHT, SWT.RIGHT_TO_LEFT, SWT.FLIP_TEXT_DIRECTION);
+        assertSetAgainNamesNothing(style -> new Combo(shell(), style), this::setAll, unwritable("horizontalBar", "checkStyle drops H_SCROLL and V_SCROLL, so the widget never has scroll bars", "verticalBar", "checkStyle drops H_SCROLL and V_SCROLL, so the widget never has scroll bars", "caretPosition", "only the client's caret reports move it; no setter does", "hasOwnBackground", "the client never reads it off a Combo"), SWT.NONE, SWT.DROP_DOWN, SWT.READ_ONLY, SWT.SIMPLE, SWT.NO_FOCUS, SWT.NO_RADIO_GROUP, SWT.H_SCROLL | SWT.V_SCROLL);
     }
 
     VCombo value(Combo w) {

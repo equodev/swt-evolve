@@ -413,7 +413,7 @@ class CompactItemHeightNativeTest extends SerializeTestBase {
             made[1] = gc.getFont();
         });
         org.mockito.ArgumentCaptor<Runnable> onDispose = org.mockito.ArgumentCaptor.forClass(Runnable.class);
-        org.mockito.Mockito.verify(display, org.mockito.Mockito.atLeastOnce()).disposeExec(onDispose.capture());
+        org.mockito.Mockito.verify(display.getImpl(), org.mockito.Mockito.atLeastOnce()).disposeExec(onDispose.capture());
         onDispose.getAllValues().forEach(Runnable::run);
 
         assertThat(made[0].isDisposed()).isTrue();

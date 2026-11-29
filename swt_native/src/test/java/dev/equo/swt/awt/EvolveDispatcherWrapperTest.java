@@ -60,7 +60,7 @@ class EvolveDispatcherWrapperTest {
         Runnable task = () -> {};
         wrapper.scheduleDispatch(task);
 
-        verify(display).asyncExec(task);
+        verify(display.getImpl()).asyncExec(task);
     }
 
     @Test
@@ -71,7 +71,7 @@ class EvolveDispatcherWrapperTest {
 
         wrapper.scheduleDispatch(() -> {});
 
-        verify(display, org.mockito.Mockito.never()).asyncExec(org.mockito.ArgumentMatchers.any());
+        verify(display.getImpl(), org.mockito.Mockito.never()).asyncExec(org.mockito.ArgumentMatchers.any());
     }
 
     /**
@@ -92,14 +92,14 @@ class EvolveDispatcherWrapperTest {
                 throw new NullPointerException("synchronizer is null");
             }
             return null;
-        }).when(display).asyncExec(org.mockito.ArgumentMatchers.any());
+        }).when(display.getImpl()).asyncExec(org.mockito.ArgumentMatchers.any());
         EvolveSwingHost.EvolveDispatcherWrapper wrapper = new EvolveSwingHost.EvolveDispatcherWrapper(display);
         Runnable task = () -> {};
 
         java.awt.EventQueue.invokeAndWait(() -> wrapper.scheduleDispatch(task));
 
         assertThat(dispatched.await(2, TimeUnit.SECONDS)).isTrue();
-        verify(display, org.mockito.Mockito.times(2)).asyncExec(task);
+        verify(display.getImpl(), org.mockito.Mockito.times(2)).asyncExec(task);
     }
 
     /**
@@ -149,13 +149,13 @@ class EvolveDispatcherWrapperTest {
 
         // The mock's Display thread is this one, so here the event is dispatched in place.
         queue.dispatch(new ActionEvent(new Object(), ActionEvent.ACTION_PERFORMED, ""));
-        verify(display, never()).asyncExec(org.mockito.ArgumentMatchers.any());
+        verify(display.getImpl(), never()).asyncExec(org.mockito.ArgumentMatchers.any());
 
         Thread other = new Thread(() -> queue.dispatch(new ActionEvent(new Object(), ActionEvent.ACTION_PERFORMED, "")));
         other.start();
         other.join();
 
-        verify(display).asyncExec(org.mockito.ArgumentMatchers.any());
+        verify(display.getImpl()).asyncExec(org.mockito.ArgumentMatchers.any());
     }
 
     /** A wrapper left bound to a disposed Display is replaced by one for the live Display. */
