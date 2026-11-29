@@ -114,6 +114,38 @@ void main() {
     expect(platform.loads, ['https://example.com/'], reason: 'selecting the tab reloaded its page');
   });
 
+  testWidgets('a Browser in a tab that is not selected loads its page on desktop', (tester) async {
+    browserHiddenStaysPainted = false;
+    addTearDown(() => browserHiddenStaysPainted = kIsWeb);
+    await tester.pumpWidget(EvolveApp(
+      theme: ThemeMode.light,
+      contentWidget: SizedBox(
+        width: 400,
+        height: 300,
+        child: CTabFolderSwt<VCTabFolder>(value: _folder(selection: 0)),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    _drainPaintExceptions(tester);
+
+    expect(platform.loads, ['https://example.com/'],
+        reason: 'the Browser in the tab that is not selected loaded nothing');
+    expect(await _paintsAfterRepaint(tester), 0,
+        reason: 'the Browser in the tab that is not selected paints its native view');
+    expect(
+        find.byWidgetPredicate((w) => w is CanvasSwt && w.value.id == _otherCanvasId), findsNothing,
+        reason: 'a hidden page with no Browser in it is still built');
+
+    await deliverWhole(_folder(selection: 1, seq: 10));
+    await tester.pumpAndSettle();
+    _drainPaintExceptions(tester);
+    expect(await _paintsAfterRepaint(tester), greaterThan(0),
+        reason: 'the selected tab paints no web view');
+    expect(platform.controllers, 1, reason: 'selecting the tab recreated its web view');
+    expect(_PlatformView.mounts, 1, reason: 'selecting the tab remounted its web view');
+    expect(platform.loads, ['https://example.com/'], reason: 'selecting the tab reloaded its page');
+  });
+
   // A hidden Group, folder or ExpandBar hides its Browser as a hidden page Composite does.
   for (final (name, hiddenHolder, build) in <(String, VControl Function(bool, int), Widget Function(VControl))>[
     ('Group', _group, (v) => GroupSwt<VGroup>(value: v as VGroup)),
@@ -142,6 +174,34 @@ void main() {
       await tester.pumpAndSettle();
       _drainPaintExceptions(tester);
       expect(_subPixelClip(tester), isNull, reason: 'the shown $name hides its Browser');
+      expect(_PlatformView.mounts, 1, reason: 'showing the $name remounted its web view');
+      expect(platform.loads, ['https://example.com/'],
+          reason: 'showing the $name reloaded its page');
+    });
+
+    testWidgets('a Browser in a hidden $name loads its page, unpainted, on desktop',
+        (tester) async {
+      browserHiddenStaysPainted = false;
+      addTearDown(() => browserHiddenStaysPainted = kIsWeb);
+      await tester.pumpWidget(EvolveApp(
+        theme: ThemeMode.light,
+        contentWidget: Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(width: 400, height: 300, child: build(hiddenHolder(false, 0))),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      _drainPaintExceptions(tester);
+      expect(platform.loads, ['https://example.com/'],
+          reason: 'the Browser in the hidden $name loaded nothing');
+      expect(await _paintsAfterRepaint(tester), 0,
+          reason: 'the hidden $name paints the native view of its Browser');
+
+      await deliverWhole(hiddenHolder(true, 10));
+      await tester.pumpAndSettle();
+      _drainPaintExceptions(tester);
+      expect(await _paintsAfterRepaint(tester), greaterThan(0),
+          reason: 'the shown $name paints no web view');
       expect(_PlatformView.mounts, 1, reason: 'showing the $name remounted its web view');
       expect(platform.loads, ['https://example.com/'],
           reason: 'showing the $name reloaded its page');

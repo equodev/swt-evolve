@@ -7,11 +7,13 @@ import '../../gen/browser.dart';
 import '../../gen/composite.dart';
 import '../../gen/control.dart';
 
-/// Whether a hidden control holding a Browser is still painted, out of sight (a hidden Browser
-/// itself always is, see BrowserImpl.build): on the web, where Flutter takes the iframe of a platform view it does not paint out of the
-/// document, and an iframe out of the document loads nothing. Natively a hidden Browser loads its
-/// page, whatever its own or its parents' visibility: Eclipse's notification views keep theirs
-/// hidden until the page completes, in tabs that are not selected.
+/// Natively a hidden Browser loads its page, whatever its own or its parents' visibility: Eclipse's
+/// notification views keep theirs hidden until the page completes, in tabs that are not selected.
+/// So a hidden control holding a Browser stays built and laid out, and this says whether it is also
+/// painted, out of sight (a hidden Browser itself always is, see BrowserImpl.build): on the web,
+/// where Flutter takes the iframe of a platform view it does not paint out of the document, and an
+/// iframe out of the document loads nothing. On desktop it is not painted: a webview loads there
+/// unpainted, and a native view painted under a clip may show past it.
 bool get browserHiddenStaysPainted => _browserHiddenStaysPainted;
 
 @visibleForTesting
@@ -40,10 +42,10 @@ bool holdsBrowser(VControl control) {
 final Expando<(int, bool)> _holdsBrowser = Expando();
 
 /// What [build] makes, for a control that is [hidden] or not. Hidden, it is dropped, unless it holds
-/// a Browser while [browserHiddenStaysPainted]: then it is kept, out of sight, in the shape it has
-/// shown, so that showing it neither remounts it nor reloads a page in it.
+/// a Browser: then it is kept, out of sight, in the shape it has shown, so that showing it neither
+/// remounts it nor reloads a page in it.
 Widget keepBrowserOutOfSight(VControl state, bool hidden, Widget Function() build) {
-  final kept = browserHiddenStaysPainted && holdsBrowser(state);
+  final kept = holdsBrowser(state);
   if (hidden && !kept) return const SizedBox.shrink();
   final built = build();
   return kept ? OutOfSight(hidden: hidden, child: built) : built;
@@ -57,9 +59,10 @@ Widget pageStack(
         ? PageStack(index: index, pages: pages, children: children)
         : IndexedStack(index: index, children: children);
 
-/// [child] while [hidden] is painted under a clip that shows none of it, and takes no pointer,
-/// focus or semantics. The widget shape is the same hidden or shown, so toggling [hidden] neither
-/// remounts [child] nor reloads a page in it.
+/// [child] while [hidden] is laid out but takes no pointer, focus or semantics, and is either
+/// painted under a clip that shows none of it ([browserHiddenStaysPainted]) or not painted. The
+/// widget shape is the same hidden or shown, so toggling [hidden] neither remounts [child] nor
+/// reloads a page in it.
 class OutOfSight extends StatelessWidget {
   const OutOfSight({super.key, required this.hidden, required this.child});
 
@@ -73,11 +76,14 @@ class OutOfSight extends StatelessWidget {
           excluding: hidden,
           child: ExcludeSemantics(
             excluding: hidden,
-            // No clipper while shown: a clipper also limits hit testing, whatever the clip behavior.
-            child: ClipRect(
-              clipper: hidden ? const _SpeckClipper() : null,
-              clipBehavior: hidden ? Clip.hardEdge : Clip.none,
-              child: child,
+            child: _Painted(
+              painted: !hidden || browserHiddenStaysPainted,
+              // No clipper while shown: a clipper also limits hit testing, whatever the clip behavior.
+              child: ClipRect(
+                clipper: hidden ? const _SpeckClipper() : null,
+                clipBehavior: hidden ? Clip.hardEdge : Clip.none,
+                child: child,
+              ),
             ),
           ),
         ),
@@ -120,8 +126,7 @@ class PageStack extends StatelessWidget {
       ]);
 }
 
-/// [child], laid out whether it is [painted] or not, so the stack around it sizes as
-/// [IndexedStack] does.
+/// [child], laid out whether it is [painted] or not, so what holds it sizes as if it were.
 class _Painted extends SingleChildRenderObjectWidget {
   const _Painted({required this.painted, super.child});
 
@@ -145,6 +150,11 @@ class _RenderPainted extends RenderProxyBox {
     _painted = value;
     markNeedsPaint();
   }
+
+  // The desktop webviews ask their ancestors whether they paint them, to attach or show the native
+  // surface.
+  @override
+  bool paintsChild(RenderBox child) => _painted;
 
   @override
   void paint(PaintingContext context, Offset offset) {
