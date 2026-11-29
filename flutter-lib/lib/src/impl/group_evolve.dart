@@ -10,6 +10,7 @@ import '../gen/widget.dart';
 import '../gen/widgets.dart';
 import '../impl/composite_evolve.dart';
 import 'utils/focus_report.dart';
+import 'utils/out_of_sight.dart';
 import 'utils/widget_utils.dart';
 import 'utils/mnemonic_text.dart';
 import 'utils/text_utils.dart';
@@ -33,8 +34,10 @@ class GroupImpl<T extends GroupSwt, V extends VGroup>
   }
 
   @override
-  Widget build(BuildContext context) {
-    if (hidden) return const SizedBox.shrink();
+  Widget build(BuildContext context) =>
+      keepBrowserOutOfSight(state, hidden, () => _buildShown(context));
+
+  Widget _buildShown(BuildContext context) {
     final widgetTheme = Theme.of(context).extension<GroupThemeExtension>()!;
     final children = state.children;
 

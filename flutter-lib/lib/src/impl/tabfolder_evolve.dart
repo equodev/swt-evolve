@@ -18,6 +18,7 @@ import '../impl/ctabfolder_evolve.dart';
 import '../theme/theme_extensions/tabfolder_theme_extension.dart';
 import 'utils/double_tap_detector.dart';
 import 'utils/focus_report.dart';
+import 'utils/out_of_sight.dart';
 import 'utils/strip_scroll.dart';
 import 'utils/widget_utils.dart';
 import 'widget_config.dart';
@@ -134,8 +135,10 @@ class TabFolderImpl<T extends TabFolderSwt, V extends VTabFolder>
   }
 
   @override
-  Widget build(BuildContext context) {
-    if (hidden) return const SizedBox.shrink();
+  Widget build(BuildContext context) =>
+      keepBrowserOutOfSight(state, hidden, () => _buildShown(context));
+
+  Widget _buildShown(BuildContext context) {
     final widgetTheme = Theme.of(context).extension<TabFolderThemeExtension>()!;
     final tabItems = getTabItems();
     final tabBodies = getTabBodies();
@@ -189,8 +192,9 @@ class TabFolderImpl<T extends TabFolderSwt, V extends VTabFolder>
   bool get _tabsAtBottom => hasStyle(state.style, SWT.BOTTOM);
 
   Widget _buildTabContent(List<Widget> tabBodies) {
-    return IndexedStack(
+    return pageStack(
       index: _selectedIndex >= 0 && _selectedIndex < tabBodies.length ? _selectedIndex : null,
+      pages: [for (final item in state.items ?? const <VTabItem>[]) item.control],
       children: tabBodies,
     );
   }

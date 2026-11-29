@@ -43,6 +43,7 @@ import 'utils/strip_scroll.dart';
 import 'utils/layered_layout_builder.dart';
 import 'utils/tracker_session.dart';
 import 'utils/image_utils.dart';
+import 'utils/out_of_sight.dart';
 import 'utils/widget_utils.dart';
 import 'color_utils.dart';
 import 'utils/quiet_animations.dart';
@@ -289,8 +290,10 @@ class CTabFolderImpl<T extends CTabFolderSwt, V extends VCTabFolder>
       height == 0 ? const SizedBox.shrink() : strip;
 
   @override
-  Widget build(BuildContext context) {
-    if (hidden) return const SizedBox.shrink();
+  Widget build(BuildContext context) =>
+      keepBrowserOutOfSight(state, hidden, () => _buildShown(context));
+
+  Widget _buildShown(BuildContext context) {
     builtAtBounds();
     final tabItems = getTabItems();
     final tabBodies = getTabBodies();
@@ -405,8 +408,11 @@ class CTabFolderImpl<T extends CTabFolderSwt, V extends VCTabFolder>
                       bottom: isTabBottom ? BorderSide.none : bodyFrame,
                     ),
                   ),
-            child: IndexedStack(
+            child: pageStack(
               index: _selectedIndex < tabBodies.length ? _selectedIndex : 0,
+              pages: [
+                for (final item in (state.items ?? const []).whereType<VCTabItem>()) item.control,
+              ],
               children: tabBodies,
             ),
           ),

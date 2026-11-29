@@ -157,6 +157,20 @@ void browserOnFrameLoad(
   params.iFrame.onLoad.listen((_) => onLoad());
 }
 
+/// Calls [onTitle] with each title a document this server served reports while it loads and after
+/// (the `equo-browser-title` event of `BrowserFunctionBootstrap`).
+void browserOnFrameTitle(
+    PlatformWebViewControllerCreationParams? params, void Function(String title) onTitle) {
+  if (params is! WebWebViewControllerCreationParams) return;
+  // ignore: invalid_use_of_visible_for_testing_member
+  params.iFrame.addEventListener(
+      'equo-browser-title',
+      (web.Event event) {
+        final detail = (event as JSObject).getProperty<JSAny?>('detail'.toJS);
+        if (detail.isA<JSString>()) onTitle((detail as JSString).toDart);
+      }.toJS);
+}
+
 /// Evaluates [script] directly in the iframe's content window and returns the
 /// dartified result (`null`/`bool`/`double`/`String`/`List`/`Map`, recursively).
 /// Works only when the content is same-origin (e.g. served via the proxy);

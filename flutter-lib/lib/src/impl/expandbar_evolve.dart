@@ -14,6 +14,7 @@ import '../theme/theme_extensions/expanditem_theme_extension.dart';
 import 'expanditem_header.dart';
 import 'utils/widget_utils.dart';
 import 'utils/image_utils.dart';
+import 'utils/out_of_sight.dart';
 
 class ExpandBarImpl<T extends ExpandBarSwt, V extends VExpandBar>
     extends CompositeImpl<T, V> {
@@ -37,8 +38,10 @@ class ExpandBarImpl<T extends ExpandBarSwt, V extends VExpandBar>
   }
 
   @override
-  Widget build(BuildContext context) {
-    if (hidden) return const SizedBox.shrink();
+  Widget build(BuildContext context) =>
+      keepBrowserOutOfSight(state, hidden, () => _buildShown(context));
+
+  Widget _buildShown(BuildContext context) {
     final widgetTheme = Theme.of(context).extension<ExpandBarThemeExtension>()!;
     final itemTheme = Theme.of(context).extension<ExpandItemThemeExtension>()!;
     final style = StyleBits(state.style);

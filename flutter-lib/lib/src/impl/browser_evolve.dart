@@ -24,6 +24,7 @@ import 'browser_frame_params_stub.dart'
 import 'key_mapping.dart';
 import 'utils/held_size.dart';
 import 'utils/layered_layout_builder.dart';
+import 'utils/non_empty_size.dart';
 import 'utils/test_anchors.dart';
 
 /// Browser implementation backed by the `webview_all` plugin (the federated
@@ -79,6 +80,8 @@ class BrowserImpl<T extends BrowserSwt, V extends VBrowser>
   // Desktop-only JS channel: native webviews have no sync JS<->Dart bridge, so
   // BrowserFunction calls go one-way through this instead. See _injectBrowserFunction.
   static const String _kFunctionChannel = 'EquoBrowserFunction';
+  // Desktop-only JS channel the page posts its new title to when it changes it after load.
+  static const String _kTitleChannel = 'EquoBrowserTitle';
 
   /// The lowest opacity Flutter still paints (one alpha step): a hidden Browser stays painted.
   static const double _hiddenOpacity = 1 / 255;
@@ -125,6 +128,7 @@ class BrowserImpl<T extends BrowserSwt, V extends VBrowser>
               widget.sendLocationchanged(state, VEvent()..text = real);
               widget.sendProgresscompleted(state, null);
               _emitTitle();
+              _watchTitle();
               // A few pages set document.title just after load; re-check once.
               Future.delayed(const Duration(milliseconds: 150), () {
                 if (mounted) _emitTitle();
@@ -172,6 +176,10 @@ class BrowserImpl<T extends BrowserSwt, V extends VBrowser>
       }
       installBrowserFrameNavigationHandling(_params, _followFrameLink);
     });
+    // Web: a document this server served reports its title while it is still loading.
+    browserOnFrameTitle(_params, (title) {
+      if (mounted && !_inlineDocuments.pending && _urlChangeIsLive()) _sendTitle(title);
+    });
 
     // Desktop only (web uses the sync-XHR shim). Must be added before the first
     // load -- a channel only takes effect starting with the next navigation.
@@ -180,6 +188,21 @@ class BrowserImpl<T extends BrowserSwt, V extends VBrowser>
         _kFunctionChannel,
         onMessageReceived: _handleBrowserFunctionChannelMessage,
       ).catchError((e) {});
+      controller.addJavaScriptChannel(
+        _kTitleChannel,
+        onMessageReceived: (message) {
+          if (mounted) _sendTitle(message.message);
+        },
+      ).catchError((e) {});
+      // The title watcher also runs as each document starts, so the title is sent once parsed,
+      // not only at load.
+      controller
+          .isUserScriptInjectionSupported(WebViewUserScriptInjectionTime.documentStart)
+          .then((supported) async {
+        if (supported && mounted) {
+          await controller.addUserScript(const WebViewUserScript(source: _titleWatchSource));
+        }
+      }).catchError((e) {});
     }
 
     _onOp(WireChannel.locationchangingResult, (args) {
@@ -500,18 +523,61 @@ class BrowserImpl<T extends BrowserSwt, V extends VBrowser>
     }
   }
 
-  /// Emits the iframe's current document title (same-origin only) as an SWT
-  /// TitleEvent, deduped against the last one pushed. Called on page load (with
-  /// one short re-check, since a few pages set the title slightly after load).
+  /// Emits the current document's title (on web, of a same-origin iframe only) as an SWT
+  /// TitleEvent. Called on page load (with one short re-check, since a few pages set the title
+  /// slightly after load).
   void _emitTitle() {
-    if (_params == null) return;
+    if (_params == null) {
+      _controller.getTitle().then((t) {
+        if (mounted) _sendTitle(t);
+      }).catchError((e) {});
+      return;
+    }
     try {
-      final t = browserEvalInFrame(_params, 'document.title');
-      if (t is String && t.isNotEmpty && t != _lastTitle) {
-        _lastTitle = t;
-        widget.sendTitlechanged(state, VEvent()..text = t);
-      }
+      _sendTitle(browserEvalInFrame(_params, 'document.title'));
     } catch (_) {}
+  }
+
+  /// Sends [title] as a TitleEvent unless it is empty or the last one sent for this document.
+  void _sendTitle(Object? title) {
+    if (title is String && title.isNotEmpty && title != _lastTitle) {
+      _lastTitle = title;
+      widget.sendTitlechanged(state, VEvent()..text = title);
+    }
+  }
+
+  /// Desktop: posts the document's title to [_kTitleChannel] as soon as it is parsed and on each
+  /// change, since the webviews report a title only when asked. It watches the whole document until
+  /// the body starts, then only the head. The web's copy, which reports through an event on the
+  /// iframe, is `BrowserFunctionBootstrap.SCRIPT` in swt_native: a change to one goes to both.
+  static const String _titleWatchSource = '''
+    (function() {
+      if (window.__equoTitleWatched) return;
+      window.__equoTitleWatched = true;
+      var opts = {subtree: true, childList: true, characterData: true};
+      var last = '', inHead = false, observer = new MutationObserver(report);
+      function report() {
+        var title = document.title;
+        if (title && title !== last) {
+          last = title;
+          try { $_kTitleChannel.postMessage(title); } catch (e) {}
+        }
+        if (!inHead && document.body && document.head) {
+          inHead = true;
+          observer.disconnect();
+          observer.observe(document.head, opts);
+        }
+      }
+      observer.observe(document, opts);
+      report();
+    })();
+  ''';
+
+  /// Desktop: starts the title watcher in a loaded document the document-start user script did not
+  /// reach.
+  void _watchTitle() {
+    if (_params != null) return;
+    _controller.runJavaScript(_titleWatchSource).catchError((e) {});
   }
 
   /// Reads window.status from the same-origin iframe and emits StatusText on
@@ -873,6 +939,7 @@ class BrowserImpl<T extends BrowserSwt, V extends VBrowser>
   /// process has drawn itself at its new size.
   Widget _unzoomed(Widget webview, double zoom) {
     if (kIsWeb) return HeldSize(child: webview);
+    webview = NonEmptySize(child: webview);
     if (zoom <= 0 || zoom == 1.0) return webview;
     return LayeredLayoutBuilder(builder: (context, constraints) {
       if (!constraints.hasBoundedWidth || !constraints.hasBoundedHeight) return webview;

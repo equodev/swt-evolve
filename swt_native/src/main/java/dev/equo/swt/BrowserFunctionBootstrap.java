@@ -15,14 +15,30 @@ import java.util.regex.Pattern;
  * {@code _injectBrowserFunction} in {@code browser_evolve.dart}, which re-defines them after load
  * for functions registered later. The endpoint is resolved against the embedding page's base URI,
  * because the served document's own {@code <base href>} may point at the proxied site.
+ *
+ * <p>It also reports the document's title to the Browser as soon as the parser reaches it, and
+ * each later change, as the native backends do: an {@value #TITLE_EVENT} event on the iframe,
+ * whose {@code detail} is the title. The page's {@code load} can come seconds later. Until the
+ * body starts it watches the whole document, then only the {@code <head>}. The desktop's copy of
+ * this watcher, which posts to a JavaScript channel, is {@code _titleWatchSource} in
+ * {@code browser_evolve.dart}: a change to one goes to both.
  */
 final class BrowserFunctionBootstrap {
 
     private BrowserFunctionBootstrap() {
     }
 
+    /** The event the iframe receives with each new title of its document. */
+    static final String TITLE_EVENT = "equo-browser-title";
+
     static final String SCRIPT = "<script>(function(){try{"
             + "var f=window.frameElement,m=f&&/^equo-browser-(-?\\d+)$/.exec(f.name);if(!m)return;"
+            + "var w={subtree:true,childList:true,characterData:true},o=new MutationObserver(t),"
+            + "last='',inHead=false;"
+            + "function t(){var s=document.title;if(s&&s!==last){last=s;"
+            + "try{f.dispatchEvent(new CustomEvent('" + TITLE_EVENT + "',{detail:s}));}catch(e){}}"
+            + "if(!inHead&&document.body&&document.head){inHead=true;o.disconnect();o.observe(document.head,w);}}"
+            + "o.observe(document,w);t();"
             + "var id=+m[1],ep=new URL('equo-browser-function',f.ownerDocument.baseURI).href;"
             + "var x=new XMLHttpRequest();x.open('GET',ep+'?browserId='+id,false);x.send();"
             + "if(x.status!==200)return;"

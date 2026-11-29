@@ -33,6 +33,11 @@ const int wireHolder = 4;
 /// `WidgetWire.LIST_CHANGE`): one past what any Java array's length plus one can be.
 const int wireListChange = 2147483649;
 
+/// How many lists of widgets by id (a Composite's children among them) have been read: what is
+/// worked out from such lists holds until this moves.
+int get widgetListsRead => _widgetListsRead;
+int _widgetListsRead = 0;
+
 /// The checksum Java sends with a list change, over the ids of the list it makes. Kept below 2^30 at
 /// every step, so the arithmetic is exact in a JavaScript double as well.
 int wireListChecksum(List<VWidget> list) {
@@ -970,6 +975,7 @@ class WidgetWireReader {
   /// Widgets named by id. One nothing here holds is left out, and asked for by the caller. [held] is
   /// the list the value holds, which a change to it ([wireListChange]) is applied to.
   List<T>? refs<T extends VWidget>([List<T>? held]) {
+    _widgetListsRead++;
     final count = varint();
     if (count == 0) return null;
     if (count == wireListChange) return _changedList<T>(held, () => ref<T>());

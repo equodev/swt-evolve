@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import '../nolayout.dart';
 import 'utils/no_directional_focus_node.dart';
+import 'utils/out_of_sight.dart';
 import '../gen/color.dart';
 import '../gen/composite.dart';
 import '../gen/decorations.dart';
@@ -439,13 +440,16 @@ class CompositeImpl<T extends CompositeSwt, V extends VComposite>
       backgroundImage: state.backgroundImage,
       child: NoLayout(children: children, composite: state),
     );
-    if (hidden) {
-      // Dropped, not kept alive out of sight: what a hidden control holds lives in the registry and
-      // goes on being updated with nothing rendering it, so there is nothing to preserve here and
-      // no reason to go on building and laying out a subtree nobody can see.
-      return const SizedBox.shrink();
-    }
+    // Dropped, not kept alive out of sight: what a hidden control holds lives in the registry and
+    // goes on being updated with nothing rendering it, so there is nothing to preserve here and no
+    // reason to go on building and laying out a subtree nobody can see. A Browser in it is the
+    // exception, where it would load nothing unpainted (browserHiddenStaysPainted).
+    return keepBrowserOutOfSight(state, hidden, () => _buildShown(rawLayout, paintBackground,
+        tabStop: tabStop, isPanelChild: isPanelChild));
+  }
 
+  Widget _buildShown(Widget rawLayout, Widget Function(Widget) paintBackground,
+      {required bool tabStop, required bool isPanelChild}) {
     final Widget inner = isPanelChild
         ? SashPanelMarker(active: false, child: rawLayout)
         : rawLayout;

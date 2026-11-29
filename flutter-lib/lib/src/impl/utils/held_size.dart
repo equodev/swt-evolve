@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 
+import 'clipped_at_size.dart';
+
 /// Lays [child] out at the size it was last given while that size keeps changing, and at the new one
 /// once it has stayed put for [settle]; meanwhile the child is placed where its parent puts it and
 /// clipped to the space it is given.
@@ -51,17 +53,7 @@ class _HeldSizeState extends State<HeldSize> {
         _settling?.cancel();
         _settling = null;
       }
-      final shown = _held!;
-      return ClipRect(
-        child: OverflowBox(
-          alignment: Alignment.topLeft,
-          minWidth: shown.width,
-          maxWidth: shown.width,
-          minHeight: shown.height,
-          maxHeight: shown.height,
-          child: widget.child,
-        ),
-      );
+      return ClippedAtSize(size: _held, child: widget.child);
     });
   }
 }

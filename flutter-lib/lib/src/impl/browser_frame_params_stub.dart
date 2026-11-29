@@ -78,6 +78,9 @@ void browserRevokeInlineDocumentUrl(String url) {
 /// re-injection from the `onPageFinished` navigation delegate instead.
 void browserOnFrameLoad(dynamic params, void Function() onLoad) {}
 
+/// No iframe on non-web platforms; desktop titles come through a document-start user script.
+void browserOnFrameTitle(dynamic params, void Function(String title) onTitle) {}
+
 /// Only the web iframe swallows the keys typed inside it; native webviews route them through
 /// Flutter's keyboard.
 bool installBrowserFrameKeyHandling(
