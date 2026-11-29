@@ -82,31 +82,47 @@ class ConfigWorkspaceThemeTest {
         openWorkspace();
         System.setProperty(Config.FORCE_THEME, "dark");
 
-        int changes = Config.workspaceThemeChanges();
+        int changes = Config.flagsChanges();
 
         assertThat(Config.appTheme()).isEqualTo("dark");
-        assertThat(Config.workspaceThemeChanges()).isEqualTo(changes);
+        assertThat(Config.flagsChanges()).isEqualTo(changes);
     }
 
     @Test
     void aWorkspaceChosenAfterTheDisplayStartedNamesTheTheme() throws IOException {
         workspaceWithTheme(E4_LIGHT);
         assertThat(Config.appTheme()).as("no workspace yet").isNull();
-        int changes = Config.workspaceThemeChanges();
+        int changes = Config.flagsChanges();
 
         openWorkspace();
 
         assertThat(Config.appTheme()).as("read as soon as the workspace is there").isEqualTo("light");
-        assertThat(Config.workspaceThemeChanges()).as("counted once").isEqualTo(changes + 1);
+        assertThat(Config.flagsChanges()).as("counted once").isEqualTo(changes + 1);
+    }
+
+    @Test
+    void flagsAnApplicationReplacesWhileItRunsAreCounted() {
+        ConfigFlags before = Config.getConfigFlags();
+        ConfigFlags light = before.copy();
+        light.force_theme = "light";
+        int changes = Config.flagsChanges();
+        try {
+            Config.setConfigFlags(light);
+
+            assertThat(Config.getConfigFlags()).isSameAs(light);
+            assertThat(Config.flagsChanges()).as("counted once").isEqualTo(changes + 1);
+        } finally {
+            Config.setConfigFlags(before);
+        }
     }
 
     @Test
     void aWorkspaceWithoutAThemeLeavesItToTheSystem() {
-        int changes = Config.workspaceThemeChanges();
+        int changes = Config.flagsChanges();
 
         openWorkspace();
 
-        assertThat(Config.workspaceThemeChanges()).isEqualTo(changes);
+        assertThat(Config.flagsChanges()).isEqualTo(changes);
         assertThat(Config.darkTheme(dark())).isTrue();
     }
 }

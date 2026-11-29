@@ -69,21 +69,27 @@ public class NatTableHoverThemingSnippet {
         Display display = new Display();
         Shell shell = new Shell(display);
         shell.setText("NatTable hover/selection under Canvas theming");
-        shell.setLayout(new GridLayout(3, true));
-
-        label(shell, "Application colors");
-        label(shell, "Themed");
-        label(shell, "Themed, roles declared");
-        table(shell, AppColorsNatTable::new);
-        table(shell, (parent, grid) -> new NatTable(parent, grid, false));
-        table(shell, DeclaredRolesNatTable::new);
-
+        build(shell);
         shell.setSize(1400, 450);
         shell.open();
         while (!shell.isDisposed()) {
             if (!display.readAndDispatch()) display.sleep();
         }
         display.dispose();
+    }
+
+    /**
+     * The three tables in {@code parent}, which the gallery hosts too, under the canvas flags
+     * {@link #main} sets for their classes.
+     */
+    public static void build(Composite parent) {
+        parent.setLayout(new GridLayout(3, true));
+        label(parent, "Application colors");
+        label(parent, "Themed");
+        label(parent, "Themed, roles declared");
+        table(parent, AppColorsNatTable::new);
+        table(parent, (composite, grid) -> new NatTable(composite, grid, false));
+        table(parent, DeclaredRolesNatTable::new);
     }
 
     private static void label(Composite parent, String text) {

@@ -29,25 +29,40 @@ public class TrimFrameGripDragSnippet {
 
     private static final int GRIP = 12;
 
-    private static Text text;
-    private static Label status;
-    private static int drops;
-    private static int focusOutsSincePress;
+    private final Text text;
+    private final Label status;
+    private int drops;
+    private int focusOutsSincePress;
 
     public static void main(String[] args) {
         Display display = new Display();
         Shell shell = new Shell(display);
         shell.setText("TrimFrameGripDragSnippet");
         shell.setSize(700, 300);
+        build(shell);
+        shell.open();
+        while (!shell.isDisposed()) {
+            if (!display.readAndDispatch()) {
+                display.sleep();
+            }
+        }
+        display.dispose();
+    }
 
+    /** The snippet's content in {@code parent}, the text focused once it shows; the gallery hosts it too. */
+    public static void build(Composite parent) {
+        new TrimFrameGripDragSnippet(parent);
+    }
+
+    private TrimFrameGripDragSnippet(Composite parent) {
         TrimmedPartLayout trim = new TrimmedPartLayout();
-        shell.setLayout(trim);
-        Composite top = trim.getTrimComposite(shell, SWT.TOP);
+        parent.setLayout(trim);
+        Composite top = trim.getTrimComposite(parent, SWT.TOP);
         top.setLayout(new RowLayout(SWT.HORIZONTAL));
         createFrame(top, "Edit", "Cut", "Copy", "Paste");
         createFrame(top, "Run", "Debug", "Profile");
 
-        Composite body = trim.getClientArea(shell);
+        Composite body = trim.getClientArea(parent);
         body.setLayout(new FillLayout());
         text = new Text(body, SWT.MULTI | SWT.BORDER);
         text.setText("The keyboard focus stays here while a contribution is dragged.");
@@ -57,22 +72,17 @@ public class TrimFrameGripDragSnippet {
             showStatus();
         });
 
-        Composite bottom = trim.getTrimComposite(shell, SWT.BOTTOM);
+        Composite bottom = trim.getTrimComposite(parent, SWT.BOTTOM);
         bottom.setLayout(new FillLayout());
         status = new Label(bottom, SWT.NONE);
         showStatus();
 
-        shell.open();
-        text.setFocus();
-        while (!shell.isDisposed()) {
-            if (!display.readAndDispatch()) {
-                display.sleep();
-            }
-        }
-        display.dispose();
+        parent.getDisplay().asyncExec(() -> {
+            if (!text.isDisposed()) text.setFocus();
+        });
     }
 
-    private static void createFrame(Composite top, String... labels) {
+    private void createFrame(Composite top, String... labels) {
         Canvas frame = new Canvas(top, SWT.NONE);
         ToolBar toolBar = new ToolBar(frame, SWT.FLAT | SWT.RIGHT);
         for (String label : labels) {
@@ -105,7 +115,7 @@ public class TrimFrameGripDragSnippet {
         });
     }
 
-    private static void showStatus() {
+    private void showStatus() {
         Control focus = status.getDisplay().getFocusControl();
         status.setText("drops " + drops + ", focus on " + (focus == text ? "text" : String.valueOf(focus))
                 + ", text focus-outs since the press " + focusOutsSincePress);

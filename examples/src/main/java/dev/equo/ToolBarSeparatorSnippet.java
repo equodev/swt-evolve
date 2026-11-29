@@ -4,6 +4,7 @@ import dev.equo.swt.Config;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
+import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.ToolBar;
@@ -27,22 +28,26 @@ public class ToolBarSeparatorSnippet {
         Display display = new Display();
         Shell shell = new Shell(display);
         shell.setText("ToolBar separators");
-        shell.setLayout(new GridLayout(1, false));
-
-        ToolBar horizontal = new ToolBar(shell, SWT.HORIZONTAL | SWT.FLAT);
-        fill(horizontal);
-        horizontal.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false));
-
-        ToolBar vertical = new ToolBar(shell, SWT.VERTICAL | SWT.FLAT);
-        fill(vertical);
-        vertical.setLayoutData(new GridData(SWT.BEGINNING, SWT.BEGINNING, false, false));
-
+        build(shell);
         shell.setSize(360, 260);
         shell.open();
         while (!shell.isDisposed()) {
             if (!display.readAndDispatch()) display.sleep();
         }
         display.dispose();
+    }
+
+    /** The snippet's content in {@code parent}; the gallery hosts it too. */
+    public static void build(Composite parent) {
+        parent.setLayout(new GridLayout(1, false));
+
+        ToolBar horizontal = new ToolBar(parent, SWT.HORIZONTAL | SWT.FLAT);
+        fill(horizontal);
+        horizontal.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false));
+
+        ToolBar vertical = new ToolBar(parent, SWT.VERTICAL | SWT.FLAT);
+        fill(vertical);
+        vertical.setLayoutData(new GridData(SWT.BEGINNING, SWT.BEGINNING, false, false));
     }
 
     private static void fill(ToolBar bar) {

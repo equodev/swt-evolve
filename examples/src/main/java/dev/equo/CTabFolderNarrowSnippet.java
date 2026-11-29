@@ -5,6 +5,7 @@ import org.eclipse.swt.custom.CTabFolder;
 import org.eclipse.swt.custom.CTabItem;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
+import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
@@ -18,8 +19,24 @@ public class CTabFolderNarrowSnippet {
         Display display = new Display();
         Shell shell = new Shell(display);
         shell.setText("CTabFolderNarrowSnippet");
-        shell.setLayout(new GridLayout());
-        CTabFolder folder = new CTabFolder(shell, SWT.BORDER);
+        build(shell);
+        shell.setSize(400, 300);
+        shell.open();
+        while (!shell.isDisposed()) {
+            if (!display.readAndDispatch()) display.sleep();
+        }
+        display.dispose();
+    }
+
+    /** The snippet's content in {@code parent}; the gallery hosts it too. */
+    public static void build(Composite parent) {
+        createFolder(parent);
+    }
+
+    /** The narrow folder, in {@code parent}, which it lays out in a grid. */
+    static CTabFolder createFolder(Composite parent) {
+        parent.setLayout(new GridLayout());
+        CTabFolder folder = new CTabFolder(parent, SWT.BORDER);
         folder.setMinimumCharacters(3);
         GridData data = new GridData(SWT.BEGINNING, SWT.BEGINNING, false, false);
         data.widthHint = 240;
@@ -33,11 +50,6 @@ public class CTabFolderNarrowSnippet {
             item.setControl(body);
         }
         folder.setSelection(0);
-        shell.setSize(400, 300);
-        shell.open();
-        while (!shell.isDisposed()) {
-            if (!display.readAndDispatch()) display.sleep();
-        }
-        display.dispose();
+        return folder;
     }
 }

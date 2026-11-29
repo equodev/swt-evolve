@@ -31,41 +31,11 @@ import org.eclipse.swt.widgets.*;
  */
 public class HyperlinkListSnippet {
 
-    /** Names the link opened last and the text it selected, for a test to read. */
-    private static Label status;
-
     public static void main(String[] args) {
         Display display = new Display();
         Shell shell = new Shell(display);
         shell.setText("Hyperlink list");
-        shell.setLayout(new GridLayout());
-
-        // The first word is a link too, so a test finds it at the text's top-left corner.
-        StringBuilder text = new StringBuilder("target of two links\nfirst line\n");
-        for (int i = 0; i < 10; i++)
-            text.append("call target here ").append(i).append('\n');
-        text.append("last line");
-        Document document = new Document(text.toString());
-
-        SourceViewer viewer = new SourceViewer(shell, null, SWT.MULTI | SWT.V_SCROLL | SWT.H_SCROLL);
-        viewer.configure(new SourceViewerConfiguration() {
-            @Override
-            public IHyperlinkDetector[] getHyperlinkDetectors(ISourceViewer sourceViewer) {
-                return new IHyperlinkDetector[] {new TwoTargetDetector(document)};
-            }
-
-            @Override
-            public IHyperlinkPresenter getHyperlinkPresenter(ISourceViewer sourceViewer) {
-                return new MultipleHyperlinkPresenter(new RGB(0, 0, 255));
-            }
-        });
-        viewer.setDocument(document);
-        StyledText st = viewer.getTextWidget();
-        st.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
-
-        status = new Label(shell, SWT.NONE);
-        status.setText("No link opened");
-        status.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+        StyledText st = build(shell);
 
         display.addFilter(SWT.MouseDown, e -> logTableEvent("MouseDown", e));
         display.addFilter(SWT.MouseUp, e -> logTableEvent("MouseUp", e));
@@ -94,6 +64,43 @@ public class HyperlinkListSnippet {
         System.out.println("[editor] final selection " + st.getSelection());
     }
 
+    /**
+     * The snippet's content in {@code parent}, which the gallery hosts too: the viewer, and below it
+     * a Label that names the link opened last and the text it selected, for a test to read.
+     */
+    public static StyledText build(Composite parent) {
+        parent.setLayout(new GridLayout());
+
+        // The first word is a link too, so a test finds it at the text's top-left corner.
+        StringBuilder text = new StringBuilder("target of two links\nfirst line\n");
+        for (int i = 0; i < 10; i++)
+            text.append("call target here ").append(i).append('\n');
+        text.append("last line");
+        Document document = new Document(text.toString());
+
+        Label[] status = new Label[1];
+        SourceViewer viewer = new SourceViewer(parent, null, SWT.MULTI | SWT.V_SCROLL | SWT.H_SCROLL);
+        viewer.configure(new SourceViewerConfiguration() {
+            @Override
+            public IHyperlinkDetector[] getHyperlinkDetectors(ISourceViewer sourceViewer) {
+                return new IHyperlinkDetector[] {new TwoTargetDetector(document, status)};
+            }
+
+            @Override
+            public IHyperlinkPresenter getHyperlinkPresenter(ISourceViewer sourceViewer) {
+                return new MultipleHyperlinkPresenter(new RGB(0, 0, 255));
+            }
+        });
+        viewer.setDocument(document);
+        StyledText st = viewer.getTextWidget();
+        st.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
+
+        status[0] = new Label(parent, SWT.NONE);
+        status[0].setText("No link opened");
+        status[0].setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+        return st;
+    }
+
     private static String typeName(int type) {
         return switch (type) {
             case SWT.FocusIn -> "FocusIn";
@@ -118,9 +125,11 @@ public class HyperlinkListSnippet {
 
     static class TwoTargetDetector extends AbstractHyperlinkDetector {
         private final Document document;
+        private final Label[] status;
 
-        TwoTargetDetector(Document document) {
+        TwoTargetDetector(Document document, Label[] status) {
             this.document = document;
+            this.status = status;
         }
 
         @Override
@@ -132,12 +141,13 @@ public class HyperlinkListSnippet {
                 return null;
             IRegion word = new Region(start, "target".length());
             return new IHyperlink[] {
-                    new LineLink(textViewer, word, "Go to first line", all.indexOf("first line"), "first line".length()),
-                    new LineLink(textViewer, word, "Go to last line", all.lastIndexOf("last line"), "last line".length())};
+                    new LineLink(textViewer, word, "Go to first line", all.indexOf("first line"), "first line".length(), status),
+                    new LineLink(textViewer, word, "Go to last line", all.lastIndexOf("last line"), "last line".length(), status)};
         }
     }
 
-    record LineLink(ITextViewer viewer, IRegion region, String label, int offset, int length) implements IHyperlink {
+    record LineLink(ITextViewer viewer, IRegion region, String label, int offset, int length, Label[] status)
+            implements IHyperlink {
         @Override
         public IRegion getHyperlinkRegion() {
             return region;
@@ -158,7 +168,7 @@ public class HyperlinkListSnippet {
             System.out.println("[link] open " + label);
             viewer.setSelectedRange(offset, length);
             viewer.revealRange(offset, length);
-            status.setText("Opened " + label + ", selected " + viewer.getTextWidget().getSelectionText());
+            status[0].setText("Opened " + label + ", selected " + viewer.getTextWidget().getSelectionText());
             Display.getCurrent().asyncExec(() -> System.out.println(
                     "[editor] selection after open " + viewer.getTextWidget().getSelection()));
         }

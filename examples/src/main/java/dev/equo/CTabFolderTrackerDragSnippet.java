@@ -24,10 +24,22 @@ public class CTabFolderTrackerDragSnippet {
         Display display = new Display();
         Shell shell = new Shell(display);
         shell.setText("CTabFolderTrackerDragSnippet");
-        shell.setLayout(new FillLayout(SWT.HORIZONTAL));
+        build(shell);
+        shell.setSize(700, 300);
+        shell.open();
+        while (!shell.isDisposed()) {
+            if (!display.readAndDispatch()) display.sleep();
+        }
+        display.dispose();
+    }
 
-        CTabFolder source = createFolder(shell, "Navigator", "Outline");
-        CTabFolder target = createFolder(shell, "Connections", "Projects");
+    /** The snippet's content in {@code parent}; the gallery hosts it too. */
+    public static void build(Composite parent) {
+        Display display = parent.getDisplay();
+        parent.setLayout(new FillLayout(SWT.HORIZONTAL));
+
+        CTabFolder source = createFolder(parent, "Navigator", "Outline");
+        CTabFolder target = createFolder(parent, "Connections", "Projects");
         Composite topRight = new Composite(target, SWT.NONE);
         topRight.setLayout(new FillLayout());
         ToolBar toolBar = new ToolBar(topRight, SWT.FLAT | SWT.RIGHT);
@@ -51,17 +63,10 @@ public class CTabFolderTrackerDragSnippet {
             tracker.open();
             tracker.dispose();
         });
-
-        shell.setSize(700, 300);
-        shell.open();
-        while (!shell.isDisposed()) {
-            if (!display.readAndDispatch()) display.sleep();
-        }
-        display.dispose();
     }
 
-    private static CTabFolder createFolder(Shell shell, String... labels) {
-        CTabFolder folder = new CTabFolder(shell, SWT.BORDER);
+    private static CTabFolder createFolder(Composite parent, String... labels) {
+        CTabFolder folder = new CTabFolder(parent, SWT.BORDER);
         for (String label : labels) {
             CTabItem item = new CTabItem(folder, SWT.CLOSE);
             item.setText(label);

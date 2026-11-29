@@ -28,6 +28,7 @@ import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Button;
+import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
@@ -46,22 +47,7 @@ public class NatTableColumnHeaderSnippet {
         Display display = new Display();
         Shell shell = new Shell(display);
         shell.setText("NatTable column header");
-        shell.setLayout(new GridLayout());
-
-        Button open = new Button(shell, SWT.PUSH);
-        open.setText("Add data");
-        Label heights = new Label(shell, SWT.NONE);
-        heights.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
-
-        open.addListener(SWT.Selection, e -> {
-            open.setEnabled(false);
-            NatTable natTable = createTable(shell);
-            natTable.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
-            heights.setText("Header row " + natTable.getRowHeightByPosition(0)
-                    + " px, header text " + headerTextHeight(natTable) + " px");
-            shell.layout(true, true);
-        });
-
+        build(shell);
         shell.setSize(600, 340);
         shell.open();
         while (!shell.isDisposed()) {
@@ -70,7 +56,26 @@ public class NatTableColumnHeaderSnippet {
         display.dispose();
     }
 
-    private static NatTable createTable(Shell shell) {
+    /** The snippet's content in {@code parent}; the gallery hosts it too. */
+    public static void build(Composite parent) {
+        parent.setLayout(new GridLayout());
+
+        Button open = new Button(parent, SWT.PUSH);
+        open.setText("Add data");
+        Label heights = new Label(parent, SWT.NONE);
+        heights.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+
+        open.addListener(SWT.Selection, e -> {
+            open.setEnabled(false);
+            NatTable natTable = createTable(parent);
+            natTable.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
+            heights.setText("Header row " + natTable.getRowHeightByPosition(0)
+                    + " px, header text " + headerTextHeight(natTable) + " px");
+            parent.layout(true, true);
+        });
+    }
+
+    private static NatTable createTable(Composite parent) {
         IDataProvider body = new ListDataProvider<>(people(),
                 new ReflectiveColumnPropertyAccessor<SimplePerson>(PROPERTIES));
         DefaultColumnHeaderDataProvider columnHeader = new DefaultColumnHeaderDataProvider(PROPERTIES);
@@ -80,7 +85,7 @@ public class NatTableColumnHeaderSnippet {
                 new DefaultRowHeaderDataLayer(rowHeader),
                 new DataLayer(new DefaultCornerDataProvider(columnHeader, rowHeader)));
 
-        NatTable natTable = new NatTable(shell, grid, false);
+        NatTable natTable = new NatTable(parent, grid, false);
         natTable.addConfiguration(new DefaultNatTableStyleConfiguration());
         natTable.configure();
         natTable.setBackground(GUIHelper.COLOR_WHITE);

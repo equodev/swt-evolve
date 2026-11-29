@@ -3,6 +3,7 @@ package dev.equo;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
+import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
@@ -18,8 +19,19 @@ public class TabFolderOverflowSnippet {
         Display display = new Display();
         Shell shell = new Shell(display);
         shell.setText("TabFolderOverflowSnippet");
-        shell.setLayout(new GridLayout());
-        TabFolder folder = new TabFolder(shell, SWT.NONE);
+        build(shell);
+        shell.setSize(400, 220);
+        shell.open();
+        while (!shell.isDisposed()) {
+            if (!display.readAndDispatch()) display.sleep();
+        }
+        display.dispose();
+    }
+
+    /** The snippet's content in {@code parent}; the gallery hosts it too. */
+    public static void build(Composite parent) {
+        parent.setLayout(new GridLayout());
+        TabFolder folder = new TabFolder(parent, SWT.NONE);
         GridData data = new GridData(SWT.BEGINNING, SWT.BEGINNING, false, false);
         data.widthHint = 300;
         data.heightHint = 120;
@@ -32,11 +44,5 @@ public class TabFolderOverflowSnippet {
             item.setControl(body);
         }
         folder.setSelection(11);
-        shell.setSize(400, 220);
-        shell.open();
-        while (!shell.isDisposed()) {
-            if (!display.readAndDispatch()) display.sleep();
-        }
-        display.dispose();
     }
 }

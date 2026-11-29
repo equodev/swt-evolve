@@ -7,6 +7,7 @@ import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
+import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
@@ -24,8 +25,20 @@ public class CTabFolderChevronFitSnippet {
         Display display = new Display();
         Shell shell = new Shell(display);
         shell.setText("CTabFolderChevronFitSnippet");
-        shell.setLayout(new GridLayout());
-        CTabFolder folder = new CTabFolder(shell, SWT.BORDER | SWT.CLOSE);
+        build(shell);
+        shell.setSize(800, 300);
+        shell.open();
+        while (!shell.isDisposed()) {
+            if (!display.readAndDispatch()) display.sleep();
+        }
+        display.dispose();
+    }
+
+    /** The snippet's content in {@code parent}, widened as soon as it shows; the gallery hosts it too. */
+    public static void build(Composite parent) {
+        Display display = parent.getDisplay();
+        parent.setLayout(new GridLayout());
+        CTabFolder folder = new CTabFolder(parent, SWT.BORDER | SWT.CLOSE);
         folder.setMinimumCharacters(1);
         folder.setMinimizeVisible(true);
         folder.setMaximizeVisible(true);
@@ -34,6 +47,7 @@ public class CTabFolderChevronFitSnippet {
         gc.setBackground(display.getSystemColor(SWT.COLOR_DARK_BLUE));
         gc.fillOval(2, 2, 12, 12);
         gc.dispose();
+        folder.addDisposeListener(e -> icon.dispose());
         for (String label : LABELS) {
             CTabItem item = new CTabItem(folder, SWT.NONE);
             item.setText(label);
@@ -46,22 +60,15 @@ public class CTabFolderChevronFitSnippet {
         GridData data = new GridData(SWT.BEGINNING, SWT.FILL, false, true);
         data.widthHint = 200;
         folder.setLayoutData(data);
-        shell.setSize(800, 300);
-        shell.open();
         Runnable widen = new Runnable() {
             @Override
             public void run() {
-                if (shell.isDisposed() || data.widthHint >= 760) return;
+                if (folder.isDisposed() || data.widthHint >= 760) return;
                 data.widthHint += 10;
-                shell.layout(true, true);
-                display.timerExec(300, this);
+                parent.layout(true, true);
+                display.timerExec(50, this);
             }
         };
-        display.timerExec(1000, widen);
-        while (!shell.isDisposed()) {
-            if (!display.readAndDispatch()) display.sleep();
-        }
-        icon.dispose();
-        display.dispose();
+        display.timerExec(200, widen);
     }
 }

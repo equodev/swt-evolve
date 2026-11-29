@@ -8,6 +8,7 @@ import org.eclipse.swt.graphics.TextStyle;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Button;
+import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Label;
@@ -34,10 +35,7 @@ public class QuickAccessPopupSnippet {
         Display display = new Display();
         Shell shell = new Shell(display);
         shell.setText("Quick Access popup");
-        shell.setLayout(new GridLayout());
-        Button open = new Button(shell, SWT.PUSH);
-        open.setText("Open popup");
-        open.addListener(SWT.Selection, e -> openPopup(shell));
+        addOpenButton(shell);
         shell.setSize(700, 500);
         shell.open();
         display.timerExec(3000, () -> openPopup(shell));
@@ -46,6 +44,23 @@ public class QuickAccessPopupSnippet {
                 display.sleep();
         }
         display.dispose();
+    }
+
+    /** The snippet's content in {@code parent}, the popup opened once it shows; the gallery hosts it too. */
+    public static void build(Composite parent) {
+        addOpenButton(parent);
+        // A second after it shows, as main opens it once its window has settled: the window's own
+        // focus reports are in by then.
+        parent.getDisplay().timerExec(1000, () -> {
+            if (!parent.isDisposed()) openPopup(parent.getShell());
+        });
+    }
+
+    private static void addOpenButton(Composite parent) {
+        parent.setLayout(new GridLayout());
+        Button open = new Button(parent, SWT.PUSH);
+        open.setText("Open popup");
+        open.addListener(SWT.Selection, e -> openPopup(parent.getShell()));
     }
 
     private static void openPopup(Shell parent) {

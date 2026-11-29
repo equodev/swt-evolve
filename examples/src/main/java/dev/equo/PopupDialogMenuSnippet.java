@@ -24,10 +24,7 @@ public class PopupDialogMenuSnippet {
         Display display = new Display();
         Shell shell = new Shell(display);
         shell.setText("PopupDialog menu");
-        shell.setLayout(new GridLayout());
-        Button open = new Button(shell, SWT.PUSH);
-        open.setText("Open popup");
-        open.addListener(SWT.Selection, e -> new FilterPopup(shell).open());
+        addOpenButton(shell);
         display.addFilter(SWT.Show, e -> {
             if (e.widget instanceof Menu) System.out.println("menu=show");
         });
@@ -42,6 +39,21 @@ public class PopupDialogMenuSnippet {
                 display.sleep();
         }
         display.dispose();
+    }
+
+    /** The snippet's content in {@code parent}, the popup opened once it shows; the gallery hosts it too. */
+    public static void build(Composite parent) {
+        addOpenButton(parent);
+        parent.getDisplay().asyncExec(() -> {
+            if (!parent.isDisposed()) new FilterPopup(parent.getShell()).open();
+        });
+    }
+
+    private static void addOpenButton(Composite parent) {
+        parent.setLayout(new GridLayout());
+        Button open = new Button(parent, SWT.PUSH);
+        open.setText("Open popup");
+        open.addListener(SWT.Selection, e -> new FilterPopup(parent.getShell()).open());
     }
 
     private static final class FilterPopup extends PopupDialog {

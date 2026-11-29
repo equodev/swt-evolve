@@ -99,6 +99,15 @@ public class GallerySnippet {
 
         GridData fillH = new GridData(SWT.FILL, SWT.CENTER, true, false);
 
+        // The E2E suite's row, filled in below: on top, so it stays in a window sized for a snippet.
+        Composite resetRow = new Composite(root, SWT.NONE);
+        GridLayout resetRowLayout = new GridLayout(2, false);
+        resetRowLayout.marginWidth = resetRowLayout.marginHeight = 0;
+        resetRow.setLayout(resetRowLayout);
+        GridData resetRowData = new GridData(SWT.FILL, SWT.CENTER, true, false);
+        resetRowData.horizontalSpan = 2;
+        resetRow.setLayoutData(resetRowData);
+
         // Status — the only observable signal for widgets below that have no other Dart-side
         // state of their own to check (a plain push Button, a ToolItem, a column header): each
         // of their listeners updates this text, which the E2E suite reads back instead of just
@@ -193,7 +202,9 @@ public class GallerySnippet {
         // text that must NOT trigger it — proves per-span hit-testing, not just "the widget".
         Link link = new Link(labelGroup, SWT.NONE);
         link.setText("<a href=\"https://equo.dev\">Click</a> not-this");
-        link.addSelectionListener(widgetSelectedAdapter(e -> status.setText("Link clicked: " + e.text)));
+        // Counted, so a scenario proves a click did not reach the link by the count the next one reads.
+        int[] linkClicks = {0};
+        link.addSelectionListener(widgetSelectedAdapter(e -> status.setText("Link clicked: " + e.text + " (" + ++linkClicks[0] + ")")));
         // A Link whose anchor label and plain tail both carry SWT mnemonic markers ('&'):
         // SWT strips them for display, so the rendered text must read "Open equo.dev and more"
         // with no literal '&'. The href keeps its raw value.
@@ -687,10 +698,12 @@ public class GallerySnippet {
             e.gc.setBackground(e.display.getSystemColor(SWT.COLOR_DARK_CYAN));
             e.gc.fillRectangle(10, 10, 100, 40);
         });
+        // Counted, like the link's clicks.
+        int[] canvasClicks = {0};
         canvas.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseDown(MouseEvent e) {
-                status.setText("Canvas clicked");
+                status.setText("Canvas clicked (" + ++canvasClicks[0] + ")");
             }
         });
         // A hidden Canvas hosting a Text (a custom combo's shape): neither may paint. Not excluded
@@ -914,12 +927,30 @@ public class GallerySnippet {
         // The status Label is set back to baseline *last*: WebSocket delivery and Flutter processing
         // both preserve order, so once the suite sees the status at baseline every earlier restore
         // has already been applied — that's the signal it waits on (see GalleryInstance.reset).
-        Button resetGallery = new Button(root, SWT.PUSH);
+        Button resetGallery = new Button(resetRow, SWT.PUSH);
         resetGallery.setText("Reset Gallery");
-        GridData resetData = new GridData(SWT.FILL, SWT.CENTER, true, false);
-        resetData.horizontalSpan = 2;
-        resetGallery.setLayoutData(resetData);
+        resetGallery.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+        // A snippet named here and confirmed with Enter takes the place of the sections until the
+        // reset, for scenarios that need a screen the gallery does not have.
+        Text snippetField = new Text(resetRow, SWT.BORDER | SWT.SINGLE);
+        snippetField.setMessage("Snippet");
+        GridData snippetFieldData = new GridData(SWT.END, SWT.CENTER, false, false);
+        snippetFieldData.widthHint = 200;
+        snippetField.setLayoutData(snippetFieldData);
+        GallerySnippetHost snippets = new GallerySnippetHost(shell, resetGallery);
+        snippetField.addSelectionListener(widgetDefaultSelectedAdapter(e -> {
+            String name = snippetField.getText().trim();
+            if (snippets.show(name)) {
+                snippetField.setText("");
+            } else {
+                status.setText("No snippet named " + name);
+            }
+        }));
         resetGallery.addSelectionListener(widgetSelectedAdapter(e -> {
+            snippets.close();
+            if (!snippetField.getText().isEmpty()) {
+                snippetField.setText("");
+            }
             for (Shell child : shell.getShells()) {
                 child.dispose();
             }
@@ -997,6 +1028,8 @@ public class GallerySnippet {
             sashForm.setWeights(new int[] {1, 1});
             sashDragEvents[0] = 0;
             sashEventsLabel.setText("Sash events: 0");
+            linkClicks[0] = 0;
+            canvasClicks[0] = 0;
             status.setText("Status: (no interaction yet)");
         }));
 

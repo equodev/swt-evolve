@@ -898,8 +898,10 @@ public class Config {
         return ms > 0 ? ms : DOUBLE_CLICK_TIME_MS;
     }
 
-    public static ConfigFlags setConfigFlags(ConfigFlags flags) {
+    /** Replaces the flags; a Display already running sends its client the new ones. */
+    public static synchronized ConfigFlags setConfigFlags(ConfigFlags flags) {
         configFlags = flags;
+        flagsChanges++;
         return configFlags;
     }
 
@@ -1362,17 +1364,18 @@ public class Config {
     /** The workspace the theme was last read from, and the variant read there: the JVM's, like the flags. */
     private static String workspaceThemeArea;
     private static String workspaceTheme;
-    /** How many times a workspace changed the theme; each Display counts the ones it has followed. */
-    private static int workspaceThemeChanges;
+    /** How many times the flags changed while the application ran; each Display counts the ones it has followed. */
+    private static int flagsChanges;
 
     /**
-     * How many times a workspace has changed the theme. An Eclipse IDE started without {@code -data}
-     * chooses its workspace after its Display starts, past the first read of the flags; a Display that
-     * sees this count move sends its client the flags again.
+     * How many times the flags have changed while the application ran: a workspace that changed the
+     * theme, or {@link #setConfigFlags}. An Eclipse IDE started without {@code -data} chooses its
+     * workspace after its Display starts, past the first read of the flags. A Display that sees this
+     * count move sends its client the flags again and follows their theme.
      */
-    public static synchronized int workspaceThemeChanges() {
+    public static synchronized int flagsChanges() {
         followWorkspace();
-        return workspaceThemeChanges;
+        return flagsChanges;
     }
 
     /** Takes the variant of a workspace that appeared since the last read. */
@@ -1382,7 +1385,7 @@ public class Config {
         if (area == null || area.equals(workspaceThemeArea)) return;
         String before = flags.force_theme;
         readWorkspaceTheme(flags);
-        if (!java.util.Objects.equals(before, flags.force_theme)) workspaceThemeChanges++;
+        if (!java.util.Objects.equals(before, flags.force_theme)) flagsChanges++;
     }
 
     /** The flag outranks the workspace, and so does a theme a {@link ConfigFlagsDefaults} chose. */
