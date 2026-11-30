@@ -191,7 +191,12 @@ class TreeImpl<T extends TreeSwt, V extends VTree> extends CompositeImpl<T, V> {
   void didUpdateWidget(covariant T oldWidget) {
     _beyondSelection = true;
     _treeChanged = true;
+    final id = state.id;
+    final ownerDrawItemHeight = state.ownerDrawItemHeight;
     super.didUpdateWidget(oldWidget);
+    // Java sends the height only when it changes, so a whole value of the same Tree that leaves it
+    // out keeps the one held.
+    if (state.id == id) state.ownerDrawItemHeight ??= ownerDrawItemHeight;
   }
 
   /// The rows on screen, by item id.
@@ -330,10 +335,12 @@ class TreeImpl<T extends TreeSwt, V extends VTree> extends CompositeImpl<T, V> {
     );
   }
 
-  /// The one height every row is laid out, hit-tested and reported at, as `TreeSizes.getItemHeight`
-  /// computes it: the theme's row, or the font's line and the row's padding when that is taller or
-  /// the Tree is compact.
+  /// The one height every row is laid out, hit-tested and reported at, as `Tree.getItemHeight`
+  /// answers it: the one its SWT.MeasureItem listeners asked for, else the theme's row, or the
+  /// font's line and the row's padding when that is taller or the Tree is compact.
   double _rowHeight(BuildContext context, TreeThemeExtension theme, bool hasMultiColumn) {
+    final measured = state.ownerDrawItemHeight;
+    if (measured != null && measured > 0) return measured.toDouble();
     final double themeRow =
         hasMultiColumn ? theme.itemHeightWithCols : theme.itemHeight + theme.itemPadding.vertical;
     final style = getTextStyle(

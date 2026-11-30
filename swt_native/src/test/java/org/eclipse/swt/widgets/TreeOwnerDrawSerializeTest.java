@@ -49,6 +49,8 @@ class TreeOwnerDrawSerializeTest extends SerializeTestBase {
         when(treeImpl.hooks(SWT.PaintItem)).thenReturn(true);
         when(treeImpl.hooks(SWT.EraseItem)).thenReturn(true);
         when(treeImpl.getItemHeight()).thenReturn(20);
+        // The theme's row is read through the Tree's Display.
+        when(treeImpl.getApi()).thenReturn(tree);
         doAnswer(invocation -> null).when(treeImpl).sendEvent(eq(SWT.EraseItem), any(Event.class));
         return treeImpl;
     }
@@ -274,6 +276,97 @@ class TreeOwnerDrawSerializeTest extends SerializeTestBase {
         serialize(item);
         assertThat(treeImpl.ownerDrawItemHeight).isEqualTo(58);
         assertThat(value.changedKeys()).as("an unchanged height is not sent again").doesNotContain(VTree.OWNER_DRAW_ITEM_HEIGHT);
+    }
+
+    /**
+     * A listener that asks SWT.MeasureItem for less than the theme's row draws from the row's top,
+     * for a row about as tall as its drawing: a 16px icon and one line of text. The row takes that
+     * height, never less than its text line. Left at the theme's, far taller, the drawing sits at
+     * the top of the row while the cells the row draws itself are centred in it.
+     */
+    @Test
+    void measureItem_height_belowTheThemeRow_shortensTheRow() {
+        Tree tree = tree();
+        DartTree treeImpl = ownerDrawnTree(tree, 2);
+        VTree value = new VTree(treeImpl);
+        when(treeImpl.getValue()).thenReturn(value);
+        when(treeImpl.hooks(SWT.MeasureItem)).thenReturn(true);
+        when(treeImpl.getItemHeight()).thenReturn(40);
+        // Only the owner-drawn column measures; the other is drawn from the item's text.
+        doAnswer(invocation -> {
+            Event event = invocation.getArgument(1);
+            if (event.index == 0) event.height = 16;
+            return null;
+        }).when(treeImpl).sendEvent(eq(SWT.MeasureItem), any(Event.class));
+        doAnswer(invocation -> null).when(treeImpl).sendEvent(eq(SWT.PaintItem), any(Event.class));
+
+        TreeItem item = new TreeItem(tree, SWT.NONE);
+        item.setText(1, "6.1.0");
+
+        serialize(item);
+
+        assertThat(treeImpl.ownerDrawItemHeight).isBetween(16, 39);
+        assertThat(TreeHelper.getItemHeight(treeImpl)).isEqualTo(treeImpl.ownerDrawItemHeight);
+        assertThat(value.changedKeys()).as("the height is sent to the client").contains(VTree.OWNER_DRAW_ITEM_HEIGHT);
+    }
+
+    /**
+     * A listener that adds to the height it is handed is always handed the theme's row, so it asks
+     * for the same row on every capture. Handed the row it had already raised, it would raise it again
+     * each time the item is sent.
+     */
+    @Test
+    void measureItem_height_addedToTheOneHanded_isTheSameOnEveryCapture() {
+        Tree tree = tree();
+        DartTree treeImpl = ownerDrawnTree(tree, 2);
+        VTree value = new VTree(treeImpl);
+        when(treeImpl.getValue()).thenReturn(value);
+        when(treeImpl.hooks(SWT.MeasureItem)).thenReturn(true);
+        // What the generated Tree.getItemHeight() answers: the measured row once there is one.
+        when(treeImpl.getItemHeight()).thenAnswer(invocation -> TreeHelper.getItemHeight(treeImpl));
+        doAnswer(invocation -> {
+            Event event = invocation.getArgument(1);
+            event.height += 6;
+            return null;
+        }).when(treeImpl).sendEvent(eq(SWT.MeasureItem), any(Event.class));
+        doAnswer(invocation -> null).when(treeImpl).sendEvent(eq(SWT.PaintItem), any(Event.class));
+
+        TreeItem item = new TreeItem(tree, SWT.NONE);
+        item.setText(1, "6.1.0");
+
+        serialize(item);
+        int first = treeImpl.ownerDrawItemHeight;
+        value.clearDirty();
+        serialize(item);
+
+        assertThat(first).isEqualTo(dev.equo.swt.size.TreeSizes.getItemHeight(treeImpl) + 6);
+        assertThat(treeImpl.ownerDrawItemHeight).isEqualTo(first);
+        assertThat(value.changedKeys()).doesNotContain(VTree.OWNER_DRAW_ITEM_HEIGHT);
+    }
+
+    /** A listener that leaves the height it is handed asks for none, and the row stays the theme's. */
+    @Test
+    void measureItem_height_leftAsHanded_keepsTheThemeRow() {
+        Tree tree = tree();
+        DartTree treeImpl = ownerDrawnTree(tree, 2);
+        VTree value = new VTree(treeImpl);
+        when(treeImpl.getValue()).thenReturn(value);
+        when(treeImpl.hooks(SWT.MeasureItem)).thenReturn(true);
+        when(treeImpl.getItemHeight()).thenReturn(40);
+        doAnswer(invocation -> {
+            Event event = invocation.getArgument(1);
+            event.width = 120;
+            return null;
+        }).when(treeImpl).sendEvent(eq(SWT.MeasureItem), any(Event.class));
+        doAnswer(invocation -> null).when(treeImpl).sendEvent(eq(SWT.PaintItem), any(Event.class));
+
+        TreeItem item = new TreeItem(tree, SWT.NONE);
+        item.setText(1, "6.1.0");
+
+        serialize(item);
+
+        assertThat(treeImpl.ownerDrawItemHeight).isZero();
+        assertThat(value.changedKeys()).doesNotContain(VTree.OWNER_DRAW_ITEM_HEIGHT);
     }
 
     private Image solidImage(int width, int height) {

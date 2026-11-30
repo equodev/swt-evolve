@@ -3,12 +3,18 @@ package org.eclipse.swt.widgets;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.DartGC;
 import org.eclipse.swt.graphics.DartImage;
+import org.eclipse.swt.graphics.Font;
 import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.GraphicsUtils;
 import org.eclipse.swt.graphics.Image;
 
+import dev.equo.swt.Config;
 import dev.equo.swt.FlutterBridge;
+import dev.equo.swt.FontMetricsUtil;
 import dev.equo.swt.Serializer;
+import dev.equo.swt.size.TextStyle;
+import dev.equo.swt.size.TreeItemTheme;
+import dev.equo.swt.size.TreeSizes;
 
 public class TreeHelper {
 
@@ -1106,15 +1112,20 @@ public class TreeHelper {
         DartTree tree = (DartTree) item.parent.getImpl();
         int itemHeight = tree.getItemHeight();
         try {
-            int measured = measureCells(item, parent, count, gc, itemHeight);
-            // An owner-drawing Tree shares one row height: the tallest any cell asks for in
-            // SWT.MeasureItem above the font line. It only ever grows — SWT fixes a Tree's row
-            // height at the tallest it has measured — so raise and re-send it only when it actually
-            // rises; the client keeps the last value across pushes that omit this dirty-gated
-            // property, so a plain re-send on every capture would be churn with no effect.
-            if (measured > itemHeight && measured > tree.ownerDrawItemHeight) {
-                tree.ownerDrawItemHeight = measured;
-                tree.getValue().markDirty(VTree.OWNER_DRAW_ITEM_HEIGHT);
+            // Seeded with the theme's row, not the measured one: a listener that adds to the height
+            // it is handed then asks for the same row every time.
+            int measured = measureCells(item, parent, count, gc, TreeSizes.getItemHeight(tree));
+            if (measured > 0) {
+                // The first height the listeners ask for replaces the theme's row, never below one
+                // text line: they place what they paint from the row's top for a row that tall.
+                // After that it only grows, as SWT keeps a Tree's row at the tallest it measured.
+                int height = Math.max(measured, lineHeight(tree));
+                boolean changes = tree.ownerDrawItemHeight == 0 ? height != itemHeight : height > tree.ownerDrawItemHeight;
+                if (changes) {
+                    tree.ownerDrawItemHeight = height;
+                    tree.getValue().markDirty(VTree.OWNER_DRAW_ITEM_HEIGHT);
+                    itemHeight = height;
+                }
             }
             suppressed = suppressedForegrounds(item, parent, count, gc);
             for (int i = 0; i < count; i++) {
@@ -1157,27 +1168,44 @@ public class TreeHelper {
      * compute its cell layout in {@code measure()} and read it back in {@code paint()}. A capture
      * that only paints leaves that layout uninitialised and the app's own paint code fails on it.
      *
-     * <p>Returns the tallest height any cell asked for — an owner-drawing app raises it to fit a
-     * multi-line row (the same shape CDT's project-template chooser draws in a Table). A Dart row is
-     * otherwise one font line tall, so this travels as {@code VTree.ownerDrawItemHeight} or the
-     * drawing overruns the next row. Returns 0 when no listener runs.
+     * <p>Returns the tallest height a listener set for a cell: an owner-drawing app raises it to fit
+     * a multi-line row (the same shape CDT's project-template chooser draws in a Table), or lowers it
+     * to the height of what it draws. A cell whose listener leaves the height it was handed asks for
+     * none. Returns 0 when no listener sets one.
      */
-    private static int measureCells(DartTreeItem item, DartWidget parent, int count, GC gc, int itemHeight) {
+    private static int measureCells(DartTreeItem item, DartWidget parent, int count, GC gc, int themeHeight) {
         if (!parent.hooks(SWT.MeasureItem)) {
             return 0;
         }
-        int measured = itemHeight;
+        int measured = 0;
         for (int i = 0; i < count; i++) {
             if (OwnerDrawOverlay.isHiddenColumn(item.parent, i)) continue;
             Event event = new Event();
             event.item = item.getApi();
             event.index = i;
             event.gc = gc;
-            event.height = itemHeight;
+            event.height = themeHeight;
             parent.sendEvent(SWT.MeasureItem, event);
-            measured = Math.max(measured, event.height);
+            if (event.height != themeHeight) measured = Math.max(measured, event.height);
         }
         return measured;
+    }
+
+    /**
+     * The height of {@code tree}'s rows: the theme's, or the one its SWT.MeasureItem listeners asked
+     * for ({@code ownerDrawItemHeight}), sent to the client as {@code VTree.ownerDrawItemHeight}.
+     */
+    public static int getItemHeight(DartTree tree) {
+        return tree.ownerDrawItemHeight > 0 ? tree.ownerDrawItemHeight : TreeSizes.getItemHeight(tree);
+    }
+
+    /** One line of {@code tree}'s text and the row's padding: the shortest a row is. */
+    private static int lineHeight(DartTree tree) {
+        Font font = tree.getFont();
+        TextStyle style = Config.getConfigFlags().use_swt_fonts && tree.getExplicitFont() != null
+                ? TextStyle.from(font)
+                : TreeItemTheme.get().textStyle().withStyleFrom(font);
+        return (int) Math.ceil(FontMetricsUtil.getFontSize("Ag", style).y() + TreeSizes.ROW_PADDING_VERTICAL);
     }
 
     /**

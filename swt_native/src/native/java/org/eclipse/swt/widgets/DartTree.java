@@ -1125,7 +1125,7 @@ public class DartTree extends DartComposite implements ITree {
      */
     public int getItemHeight() {
         checkWidget();
-        return TreeSizes.getItemHeight(this);
+        return TreeHelper.getItemHeight(this);
     }
 
     /**
