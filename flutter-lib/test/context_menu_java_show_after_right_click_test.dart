@@ -56,7 +56,7 @@ VComposite _host() => VComposite()
       ..id = 4002
       ..style = SWT.NONE
       ..enabled = true
-      ..bounds = _rect(300, 300),
+      ..bounds = _rect(100, 100),
   ];
 
 /// [shownByJava] adds the copy the Display mounts for every popup in its shown list.
@@ -105,6 +105,24 @@ void main() {
     await ackMenuShown(tester, _menuId);
     expect(find.text('Properties...'), findsOneWidget);
 
+    _javaSetsVisible(true);
+    await tester.pumpWidget(_wrap(shownByJava: true));
+    await tester.pump();
+    await ackMenuShown(tester, _menuId);
+
+    expect(find.text('Properties...'), findsOneWidget);
+  });
+
+  testWidgets('a menu Java shows for a right-click on a child control opens as one panel',
+      (tester) async {
+    await tester.pumpWidget(_wrap(shownByJava: false));
+    await tester.pump();
+    await tester.tapAt(const Offset(50, 50), buttons: kSecondaryButton);
+    await tester.pump();
+    await ackMenuShown(tester, _menuId);
+    expect(find.text('Properties...'), findsNothing);
+
+    // The child's MenuDetect listener shows its parent's menu, as a text editor's ruler does.
     _javaSetsVisible(true);
     await tester.pumpWidget(_wrap(shownByJava: true));
     await tester.pump();

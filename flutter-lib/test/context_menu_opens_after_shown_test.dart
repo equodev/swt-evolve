@@ -53,7 +53,7 @@ VComposite _host() => VComposite()
       ..id = 4002
       ..style = SWT.NONE
       ..enabled = true
-      ..bounds = _rect(300, 300),
+      ..bounds = _rect(100, 100),
   ];
 
 Widget _wrap() => EvolveApp(

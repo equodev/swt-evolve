@@ -105,9 +105,10 @@ Widget wrapCompositeInteractionChrome(CompositeImpl impl, Widget content) {
         if (forwardsPointer && impl.forwardsWheelFromWrap) impl.reportWheel(e, e.localPosition);
       },
       onPointerDown: (e) {
-        // Taken first: a child that takes no pointer (a disabled one) leaves the press with this
-        // composite, not with an ancestor further up.
-        if (ControlImpl.pointerTakenBelow(e) || hitsChild(e.localPosition)) return;
+        // Taken first: a press no control below took stays with this composite, not with an
+        // ancestor further up. Over an enabled child it is still not the composite's own.
+        final onChild = hitsChild(e.localPosition);
+        if (impl.pressTakenBelow(e, onChild: onChild) || onChild) return;
         // Not captured either, so its release is not reported.
         if (!impl.forwardsMouseDownOf(e) || OpenMenus.closesOnPress(e)) return;
         final pos = e.localPosition;

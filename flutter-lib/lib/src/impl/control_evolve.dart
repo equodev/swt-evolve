@@ -71,9 +71,6 @@ abstract class ControlImpl<T extends ControlSwt, V extends VControl>
   int? _dragDetectPointer;
   Offset? _dragDetectOrigin;
   bool _dragDetectSent = false;
-  // Shared by every ControlImpl: the pointer whose MenuDetect walk up the parent chain has
-  // already been stopped by a control owning a menu (see [handleMenuDetect]).
-  static int? _menuDetectHandledPointer;
   /// The shortest time between two moves sent to Java: just under the display's frame interval, so
   /// a display drawing more often than 60 Hz draws Java's answer to a move in every frame, and no
   /// more than 15 ms, nor less than 4.
@@ -556,13 +553,8 @@ abstract class ControlImpl<T extends ControlSwt, V extends VControl>
   /// editor paints its whole scene into a single Canvas and only populates its menu once
   /// MenuDetect has run, so a Canvas that never sends it has a dead right-click.
   ///
-  /// A control that owns a menu ends the walk up the parent chain, because natively the
-  /// parent is only reached when nothing below handled the request. Flutter delivers a
-  /// pointer to every control under it, innermost first, so the walk itself comes for free
-  /// and this only has to stop it.
+  /// Only the control that took the press reaches this: its parents hear nothing of the request.
   void handleMenuDetect(PointerDownEvent press) {
-    if (_menuDetectHandledPointer == press.pointer) return;
-    if (state.menu != null) _menuDetectHandledPointer = press.pointer;
     // The press a control's own parts report (a Table's cells and header, which carry the
     // coordinates of the part that was hit) gets its MenuDetect from them too.
     if (!forwardsMouseDownOf(press)) return;
@@ -937,6 +929,15 @@ abstract class ControlImpl<T extends ControlSwt, V extends VControl>
     return false;
   }
 
+  /// Whether a control below the pointer already took [press]; when none has, this one takes it,
+  /// as [pointerTakenBelow] does, and remembers it as its own: the only press its Menu opens for.
+  /// [onChild] is true when the press lies over an enabled child, so it is not this control's own.
+  bool pressTakenBelow(PointerDownEvent press, {bool onChild = false}) {
+    if (pointerTakenBelow(press)) return true;
+    if (!onChild) _ownPress = press.original ?? press;
+    return false;
+  }
+
   /// The wheel travel this control has not reported yet.
   final WheelGesture wheelGesture = WheelGesture();
 
@@ -1265,7 +1266,7 @@ abstract class ControlImpl<T extends ControlSwt, V extends VControl>
       },
       onPointerDown: (e) {
         if (OpenMenus.closesOnPress(e)) unreportedPointers.add(e.pointer);
-        if (pointerTakenBelow(e) || unreportedPointers.contains(e.pointer)) return;
+        if (pressTakenBelow(e) || unreportedPointers.contains(e.pointer)) return;
         registerPointerDown(e);
         if (forwardsMouseDownOf(e)) {
           final event = VEvent()
@@ -1478,6 +1479,8 @@ abstract class ControlImpl<T extends ControlSwt, V extends VControl>
     }
 
     void openMenuAt(Offset localPosition) {
+      // macOS is left as it was: there a parent's Menu still opens over a child that has none.
+      if (defaultTargetPlatform != TargetPlatform.macOS && !identical(_ownPress, _menuPress)) return;
       final menuState = _menuKey.currentState;
       if (menuState != null && menuState is MenuImpl) {
         menuState.openContextMenuAt(context, localPosition);
@@ -1510,6 +1513,7 @@ abstract class ControlImpl<T extends ControlSwt, V extends VControl>
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: (e) {
+        _menuPress = e.original ?? e;
         _menuPressUnderOpenMenu = e.buttons == kSecondaryButton && OpenMenus.takesPressGestures()
             ? (pointer: e.pointer, at: e.position)
             : null;
@@ -1527,6 +1531,15 @@ abstract class ControlImpl<T extends ControlSwt, V extends VControl>
       child: detector,
     );
   }
+
+  /// The last press this control took as the one under the pointer, by its untransformed original.
+  /// A context-menu request belongs to the control under the pointer alone: the platform never
+  /// offers it to the parent, whose Menu stays closed even when the nested control has none.
+  PointerEvent? _ownPress;
+
+  /// The last press over the area this control's Menu covers, its children included, by its
+  /// untransformed original.
+  PointerEvent? _menuPress;
 
   /// Reuses the widget for the same menu: rebuilding the anchor re-lays out its overlay.
   Widget _contextMenuFor(VMenu menu) {
