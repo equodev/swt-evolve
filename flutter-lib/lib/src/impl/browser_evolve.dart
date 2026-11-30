@@ -219,7 +219,8 @@ class BrowserImpl<T extends BrowserSwt, V extends VBrowser>
       if (seq <= _lastNavSeq) return;
       _lastNavSeq = seq;
       _opNavigated = true;
-      final url = m["url"] as String?;
+      final given = m["url"] as String?;
+      final url = given == null || given.isEmpty ? given : againstAppBase(given, browserAppBaseUrl());
       final text = m["text"] as String?;
       final localFilePath = m["localFilePath"] as String?;
       if (url != null && url.isNotEmpty) {
@@ -809,7 +810,8 @@ class BrowserImpl<T extends BrowserSwt, V extends VBrowser>
     // op-driven (see _onOp("navigate")) and incidental state pushes (bounds,
     // etc.) must not reload the page.
     if (_opNavigated) return;
-    final url = state.url;
+    final given = state.url;
+    final url = given == null || given.isEmpty ? given : againstAppBase(given, browserAppBaseUrl());
     // A freshly-created Browser has no URL yet (the SWT/VBrowser default is an
     // empty string, not null); Uri.parse('') yields a scheme-less uri that
     // loadRequest rejects, so only load once we have a real, absolute URL.

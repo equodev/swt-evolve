@@ -161,7 +161,7 @@ public class BinaryCommService extends AbstractBinaryCommService {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         } catch (Exception e) {
-            System.err.println(logTag() + " Stop failed: " + e.getMessage());
+            dev.equo.swt.spi.FlutterBridgeSpi.reportFailure(logTag() + " stopping the comm server", e);
         }
     }
 

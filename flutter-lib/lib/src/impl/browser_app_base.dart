@@ -34,3 +34,15 @@ String prefixLocalFilePaths(String html, String basePath) {
   if (basePath == '/') return html;
   return html.replaceAll('/local-file/', '${basePath}local-file/');
 }
+
+/// [url] as the Browser loads it. A URL with no scheme names a resource of the application's own
+/// server, which a page resolves against its address: here that is [appBaseUrl], the shell's
+/// server root with its prefix. An absolute URL, and any URL where the shell has no server
+/// ([appBaseUrl] empty), is returned as it is.
+String againstAppBase(String url, String appBaseUrl) {
+  if (appBaseUrl.isEmpty) return url;
+  final uri = Uri.tryParse(url);
+  final base = Uri.tryParse(appBaseUrl);
+  if (uri == null || base == null || uri.hasScheme) return url;
+  return base.resolveUri(uri).toString();
+}

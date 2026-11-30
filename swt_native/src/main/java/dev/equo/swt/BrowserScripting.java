@@ -153,8 +153,9 @@ public final class BrowserScripting {
             Object[] args = (argsObj instanceof Object[]) ? (Object[]) argsObj : new Object[0];
             try {
                 BrowserFunctionRegistry.invoke(id, (String) nameObj, args);
-            } catch (RuntimeException ignored) {
+            } catch (RuntimeException e) {
                 // No synchronous caller here to surface this to (unlike the web/evaluate path).
+                dev.equo.swt.spi.FlutterBridgeSpi.reportFailure("BrowserFunction " + nameObj, e);
             }
         });
     }

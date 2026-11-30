@@ -43,4 +43,29 @@ void main() {
       );
     });
   });
+
+  group('againstAppBase', () {
+    test('a URL with no scheme is a resource of the application\'s server, below its prefix', () {
+      expect(againstAppBase('resources/menu/index.html', 'http://host/s/abc123/'),
+          'http://host/s/abc123/resources/menu/index.html');
+      expect(againstAppBase('resources/menu.html?item=2#top', 'http://host:8080/'),
+          'http://host:8080/resources/menu.html?item=2#top');
+      expect(againstAppBase('./menu.html', 'https://host/app/'), 'https://host/app/menu.html');
+    });
+
+    test('a root-relative URL starts at the server\'s root, as a page resolves it', () {
+      expect(againstAppBase('/shared/menu.html', 'http://host/s/abc123/'), 'http://host/shared/menu.html');
+    });
+
+    test('an absolute URL is left as it is', () {
+      for (final url in ['http://other/menu.html', 'https://other/', 'file:///tmp/menu.html', 'about:blank',
+          'data:text/html,<p>menu</p>']) {
+        expect(againstAppBase(url, 'http://host/s/abc123/'), url);
+      }
+    });
+
+    test('with no application server there is nothing to resolve against', () {
+      expect(againstAppBase('resources/menu.html', ''), 'resources/menu.html');
+    });
+  });
 }

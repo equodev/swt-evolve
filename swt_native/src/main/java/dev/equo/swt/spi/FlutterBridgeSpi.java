@@ -1,5 +1,6 @@
 package dev.equo.swt.spi;
 
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -25,6 +26,7 @@ public final class FlutterBridgeSpi {
     private static volatile Function<Object, String> webServerUrlLookup = d -> null;
     private static volatile ToIntFunction<Object> commPortLookup = d -> -1;
     private static volatile Predicate<String> pageOpener = url -> false;
+    private static volatile BiConsumer<String, Throwable> failureListener = (where, failure) -> {};
 
     public static void registerDisplayCreatedListener(Consumer<Object> listener) {
         if (listener != null) displayCreatedListener = listener;
@@ -62,5 +64,26 @@ public final class FlutterBridgeSpi {
 
     public static boolean openPage(String url) {
         return pageOpener.test(url);
+    }
+
+    /** A host that keeps its own record of the failures {@link #reportFailure} is given. */
+    public static void registerFailureListener(BiConsumer<String, Throwable> listener) {
+        if (listener != null) failureListener = listener;
+    }
+
+    /**
+     * Reports a failure its catcher does not rethrow, so it is never lost: the stack goes to
+     * {@code System.err} and to the host's listener.
+     *
+     * @param where what was being done, for the reader of the log
+     */
+    public static void reportFailure(String where, Throwable failure) {
+        System.err.println("[swt-evolve] " + where + " failed:");
+        failure.printStackTrace();
+        try {
+            failureListener.accept(where, failure);
+        } catch (RuntimeException | LinkageError e) {
+            e.printStackTrace();
+        }
     }
 }

@@ -252,7 +252,7 @@ public abstract class FlutterBridge {
         try {
             serializeAndSend(comm, WireTable.CHANNEL_SWT_EVOLVE_TIMING_BARE, Java8.map("seq", seq));
         } catch (IOException e) {
-            // Diagnostic only.
+            FlutterBridgeSpi.reportFailure("answering a timing probe", e);
         }
         Display display = Display.getCurrent() != null ? Display.getCurrent() : Display.getDefault();
         if (display == null || display.isDisposed()) return;
@@ -264,7 +264,7 @@ public abstract class FlutterBridge {
                         "t0", sentAt,
                         "javaMs", (System.nanoTime() - recvNs) / 1_000_000.0));
             } catch (IOException e) {
-                // Diagnostic only.
+                FlutterBridgeSpi.reportFailure("answering a timing probe", e);
             }
         });
     }
@@ -905,13 +905,13 @@ public abstract class FlutterBridge {
                             Serializer.leaveTarget(outer);
                         }
                     } catch (Exception e) {
-                        e.printStackTrace();
+                        FlutterBridgeSpi.reportFailure("sending a widget", e);
                     }
                 } else {
                     setNotNew(widget);
                 }
             } catch (RuntimeException e) {
-                e.printStackTrace();
+                FlutterBridgeSpi.reportFailure("sending a widget", e);
             }
     }
 
@@ -1644,7 +1644,7 @@ public abstract class FlutterBridge {
                 try {
                     serializeAndSend(comm, typeOf(resource), id(resource), channel, args);
                 } catch (IOException e) {
-                    e.printStackTrace();
+                    FlutterBridgeSpi.reportFailure("sending a deferred message", e);
                 }
             });
             trackDeferredSend(deferred);
@@ -1652,7 +1652,7 @@ public abstract class FlutterBridge {
             try {
                 serializeAndSend(comm, typeOf(resource), id(resource), channel, args);
             } catch (IOException e) {
-                e.printStackTrace();
+                FlutterBridgeSpi.reportFailure("sending a message", e);
             }
         }
     }
@@ -1890,7 +1890,7 @@ public abstract class FlutterBridge {
             }
             addOp(paint, batch, channel, args, fullRepaint, damage);
         } catch (RuntimeException e) {
-            e.printStackTrace();
+            FlutterBridgeSpi.reportFailure("recording a paint operation", e);
             return;
         } finally {
             Serializer.takeWrittenResources(paint.written);
@@ -2352,7 +2352,7 @@ public abstract class FlutterBridge {
         try {
             serializeAndSend(commFor(resource), typeOf(resource), id(resource), channel, args);
         } catch (IOException e) {
-            e.printStackTrace();
+            FlutterBridgeSpi.reportFailure("sending a message", e);
         }
     }
 
@@ -2361,7 +2361,7 @@ public abstract class FlutterBridge {
         try {
             serializeAndSend(comm, channel, args);
         } catch (IOException e) {
-            e.printStackTrace();
+            FlutterBridgeSpi.reportFailure("sending a message", e);
         }
     }
 
@@ -2400,14 +2400,14 @@ public abstract class FlutterBridge {
                 try {
                     serializeAndSend(comm, type, id, channel, args);
                 } catch (IOException e) {
-                    e.printStackTrace();
+                    FlutterBridgeSpi.reportFailure("sending a deferred message", e);
                 }
             });
         } else {
             try {
                 serializeAndSend(comm, type, id, channel, args);
             } catch (IOException e) {
-                e.printStackTrace();
+                FlutterBridgeSpi.reportFailure("sending a message", e);
             }
         }
     }
