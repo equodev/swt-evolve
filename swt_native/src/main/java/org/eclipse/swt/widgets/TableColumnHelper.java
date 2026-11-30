@@ -91,7 +91,7 @@ public final class TableColumnHelper {
             event.index = index;
             event.gc = gc;
             event.width = width;
-            event.height = table.getItemHeight();
+            event.height = TableHelper.measureSeed(table);
             table.sendEvent(SWT.MeasureItem, event);
             width = event.width;
         }

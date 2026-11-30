@@ -267,40 +267,6 @@ class TableOwnerDrawSerializeTest extends SerializeTestBase {
         assertThat(value.changedKeys()).as("the raised height is sent to the client").contains(VTable.OWNER_DRAW_ITEM_HEIGHT);
     }
 
-    /**
-     * SWT fixes a Table's row height at the tallest it has measured; it never shrinks mid-life. A
-     * later capture that measures a shorter row must leave the kept height alone, so the rows do not
-     * snap back and clip a drawing that an earlier, taller row established.
-     */
-    @Test
-    void measureItem_height_onlyGrows_soAShorterLaterMeasureKeepsTheRow() {
-        Table table = table();
-        DartTable tableImpl = ownerDrawnTable(table, 2);
-        VTable value = new VTable(tableImpl);
-        when(tableImpl.getValue()).thenReturn(value);
-        when(tableImpl.hooks(SWT.MeasureItem)).thenReturn(true);
-        int[] asked = { 58 };
-        doAnswer(invocation -> {
-            Event event = invocation.getArgument(1);
-            event.height = asked[0];
-            return null;
-        }).when(tableImpl).sendEvent(eq(SWT.MeasureItem), any(Event.class));
-        doAnswer(invocation -> null).when(tableImpl).sendEvent(eq(SWT.PaintItem), any(Event.class));
-
-        TableItem item = new TableItem(table, SWT.NONE);
-        item.setText(new String[] { "Managed Build Project", "A C/C++ project built with the managed build system" });
-
-        serialize(item);
-        assertThat(tableImpl.ownerDrawItemHeight).isEqualTo(58);
-        value.clearDirty();
-
-        // A later, shorter measure (still taller than the 20px font line) must not lower the row.
-        asked[0] = 30;
-        serialize(item);
-        assertThat(tableImpl.ownerDrawItemHeight).isEqualTo(58);
-        assertThat(value.changedKeys()).as("an unchanged height is not sent again").doesNotContain(VTable.OWNER_DRAW_ITEM_HEIGHT);
-    }
-
     private Image solidImage(int width, int height) {
         return new Image(device(), new ImageData(width, height, 24, new PaletteData(0xFF0000, 0x00FF00, 0x0000FF)));
     }

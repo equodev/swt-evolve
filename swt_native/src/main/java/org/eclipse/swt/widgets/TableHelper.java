@@ -2,6 +2,7 @@ package org.eclipse.swt.widgets;
 
 import dev.equo.swt.Config;
 import dev.equo.swt.Serializer;
+import dev.equo.swt.size.TableSizes;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.DartGC;
 import org.eclipse.swt.graphics.DartImage;
@@ -41,7 +42,7 @@ public class TableHelper {
 
     /** The width the first cell's image and text take in a row. */
     static int contentWidth(TableItem item) {
-        return dev.equo.swt.size.TableSizes.getCellContentWidth(item);
+        return TableSizes.getCellContentWidth(item);
     }
 
     /**
@@ -79,6 +80,29 @@ public class TableHelper {
     public static boolean usesApplicationFont(DartTableItem item) {
         return Config.getConfigFlags().use_swt_fonts
             && (item.getExplicitFont() != null || ((DartTable) item.getParent().getImpl()).getExplicitFont() != null);
+    }
+
+    /**
+     * The height every row is laid out at: the font line, or the tallest row an {@code SWT.MeasureItem}
+     * listener asked for above it, as native SWT reports it.
+     */
+    public static int getItemHeight(DartTable table) {
+        return Math.max(fontLineHeight(table), table.ownerDrawItemHeight);
+    }
+
+    /**
+     * The height {@code SWT.MeasureItem} listeners are handed: the row before any of them raised it,
+     * so one that adds to the height it is given asks for the same row every time.
+     */
+    static int measureSeed(DartTable table) {
+        return table.ownerDrawItemHeight == 0 ? table.getItemHeight() : fontLineHeight(table);
+    }
+
+    private static int fontLineHeight(DartTable table) {
+        TableItem first = table.items == null || table.getItemCount() == 0 ? null : table.items[0];
+        return first == null || first.isDisposed() || DisplayHelper.compactRows(table.getDisplay())
+                ? TableSizes.getItemHeight(table)
+                : Sizes.computeSize((DartTableItem) first.getImpl(), SWT.DEFAULT, SWT.DEFAULT, true).y;
     }
 
     /**
@@ -949,18 +973,19 @@ public class TableHelper {
         // learns it exists, so its dispose must not tell Flutter otherwise.
         dartGc.silentDispose = true;
         DartTable table = (DartTable) item.parent.getImpl();
-        int itemHeight = table.getItemHeight();
+        int fontLine = measureSeed(table);
         try {
-            int measured = measureCells(item, parent, count, gc, itemHeight);
+            int measured = measureCells(item, parent, count, gc, fontLine);
             // An owner-drawing Table shares one row height: the tallest any cell asks for in
             // SWT.MeasureItem above the font line. It only ever grows — SWT fixes a Table's row
             // height at the tallest it has measured — so raise and re-send it only when it actually
             // rises; the client keeps the last value across pushes that omit this dirty-gated
             // property, so a plain re-send on every capture would be churn with no effect.
-            if (measured > itemHeight && measured > table.ownerDrawItemHeight) {
+            if (measured > fontLine && measured > table.ownerDrawItemHeight) {
                 table.ownerDrawItemHeight = measured;
                 table.getValue().markDirty(VTable.OWNER_DRAW_ITEM_HEIGHT);
             }
+            int itemHeight = table.getItemHeight();
             suppressed = suppressedForegrounds(item, parent, count, gc);
             for (int i = 0; i < count; i++) {
                 if (OwnerDrawOverlay.isHiddenColumn(item.parent, i) || (!suppressed[i] && own[i] != null)) {

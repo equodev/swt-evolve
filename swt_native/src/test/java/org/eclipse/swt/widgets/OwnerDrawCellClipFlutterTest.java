@@ -14,7 +14,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -280,6 +284,81 @@ class OwnerDrawCellClipFlutterTest {
             softly.assertThat(e).as("column " + column + " erased").isNotNull();
             if (e != null) softly.assertThat(r[1]).as("column " + column + ": PaintItem's clip vs EraseItem's").isEqualTo(e[1]);
         });
+        softly.assertAll();
+    }
+
+    // Native SWT lays every row out as tall as SWT.MeasureItem asked for, and clips each cell's GC to that row.
+
+    @Test
+    void aTableRowMeasuredTallerThanItsFont_isPaintedAndClippedAtTheMeasuredHeight() {
+        Table table = new Table(new Shell(display), SWT.FULL_SELECTION);
+        table.setBounds(0, 0, 400, 300);
+        new TableItem(table, SWT.NONE);
+        TableItem second = new TableItem(table, SWT.NONE);
+        table.addListener(SWT.MeasureItem, event -> event.height = MEASURED_HEIGHT);
+        List<Integer> paintHeights = new ArrayList<>();
+        table.addListener(SWT.PaintItem, event -> paintHeights.add(event.height));
+        Map<Integer, Rectangle[]> seen = listen(table);
+
+        paint(table, "Table", second);
+
+        assertRowIsAsTallAsMeasured(seen, paintHeights, table.getItemHeight(), table.getHeaderHeight());
+    }
+
+    // A listener that adds to the height it is handed is handed the font line every time, not its own last answer.
+
+    @Test
+    void aTableRowWhoseListenerAddsToTheHeightItIsHanded_keepsItsHeightAcrossPaints() {
+        Table table = new Table(new Shell(display), SWT.FULL_SELECTION);
+        table.setBounds(0, 0, 400, 300);
+        new TableItem(table, SWT.NONE);
+        TableItem second = new TableItem(table, SWT.NONE);
+        int fontLine = table.getItemHeight();
+        table.addListener(SWT.MeasureItem, event -> event.height += 10);
+        listen(table);
+
+        paint(table, "Table", second);
+        paint(table, "Table", second);
+
+        assertThat(table.getItemHeight()).isEqualTo(fontLine + 10);
+    }
+
+    // SWT keeps a Table's rows at the tallest height it has measured.
+
+    @Test
+    void aTableRowMeasuredShorterLater_keepsTheTallestHeightAndSendsItOnce() {
+        Table table = new Table(new Shell(display), SWT.FULL_SELECTION);
+        table.setBounds(0, 0, 400, 300);
+        new TableItem(table, SWT.NONE);
+        TableItem second = new TableItem(table, SWT.NONE);
+        int[] asked = { MEASURED_HEIGHT };
+        table.addListener(SWT.MeasureItem, event -> event.height = asked[0]);
+        listen(table);
+        paint(table, "Table", second);
+        VTable value = ((DartTable) table.getImpl()).getValue();
+        value.clearDirty();
+
+        asked[0] = MEASURED_HEIGHT - 10;
+        paint(table, "Table", second);
+
+        assertThat(table.getItemHeight()).isEqualTo(MEASURED_HEIGHT);
+        assertThat(value.changedKeys()).as("an unchanged height is not sent again").doesNotContain(VTable.OWNER_DRAW_ITEM_HEIGHT);
+    }
+
+    private static final int MEASURED_HEIGHT = 56;
+
+    private static void assertRowIsAsTallAsMeasured(Map<Integer, Rectangle[]> seen, List<Integer> paintHeights, int itemHeight, int headerHeight) {
+        SoftAssertions softly = new SoftAssertions();
+        softly.assertThat(itemHeight).as("getItemHeight()").isEqualTo(MEASURED_HEIGHT);
+        softly.assertThat(paintHeights).as("every PaintItem's event.height").isNotEmpty().containsOnly(MEASURED_HEIGHT);
+        Rectangle[] r = seen.get(0);
+        softly.assertThat(r).as("cell painted").isNotNull();
+        if (r != null) {
+            softly.assertThat(r[0].y).as("the second row starts one measured row down").isEqualTo(headerHeight + MEASURED_HEIGHT);
+            softly.assertThat(r[0].height).as("the cell's height").isEqualTo(MEASURED_HEIGHT);
+            softly.assertThat(r[1].y).as("the clip's top").isEqualTo(r[0].y);
+            softly.assertThat(r[1].height).as("the clip's height").isEqualTo(MEASURED_HEIGHT);
+        }
         softly.assertAll();
     }
 }
