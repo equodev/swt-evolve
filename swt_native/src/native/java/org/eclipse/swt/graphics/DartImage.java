@@ -1401,6 +1401,14 @@ public final class DartImage extends DartResource implements Drawable, IImage {
         return logicalHeight;
     }
 
+    int wireLogicalWidth() {
+        return logicalWidth > 0 && logicalWidth != _wireWidth() ? logicalWidth : 0;
+    }
+
+    int wireLogicalHeight() {
+        return logicalHeight > 0 && logicalHeight != _wireHeight() ? logicalHeight : 0;
+    }
+
     dev.equo.swt.comm.CommService remoteComm;
 
     boolean remotePixelsStale;

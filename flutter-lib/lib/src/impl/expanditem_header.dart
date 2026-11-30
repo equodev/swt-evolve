@@ -58,10 +58,11 @@ class ExpandItemHeader extends StatelessWidget {
   }
 
   Widget? _buildImage() {
-    final imageData = item.image?.imageData;
-    if (imageData == null) return null;
-    final width = imageData.width?.toDouble() ?? theme.iconSize;
-    final height = imageData.height?.toDouble() ?? theme.iconSize;
+    // Pixels Java sent, or a render of a GC's drawing held on this side.
+    if (item.image?.imageData == null && item.image?.remoteRef == null) return null;
+    final size = ImageUtils.logicalSize(item.image);
+    final width = size?.width ?? theme.iconSize;
+    final height = size?.height ?? theme.iconSize;
     final built = ImageUtils.buildVImage(
       item.image,
       width: width,

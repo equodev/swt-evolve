@@ -70,11 +70,23 @@ public class VImage extends VResource {
         ((DartImage) impl).width = value;
     }
 
+    public int getLogicalWidth() {
+        return ((DartImage) impl).wireLogicalWidth();
+    }
+
+    public int getLogicalHeight() {
+        return ((DartImage) impl).wireLogicalHeight();
+    }
+
     public static final int FILENAME = 2752;
 
     public static final int HEIGHT = 2753;
 
     public static final int IMAGE_DATA = 2754;
+
+    public static final int LOGICAL_HEIGHT = 2758;
+
+    public static final int LOGICAL_WIDTH = 2759;
 
     public static final int REMOTE_REF = 2755;
 
@@ -97,6 +109,10 @@ public class VImage extends VResource {
                 return "svgContent";
             case WIDTH:
                 return "width";
+            case LOGICAL_WIDTH:
+                return "logicalWidth";
+            case LOGICAL_HEIGHT:
+                return "logicalHeight";
         }
         return super.wireName(key);
     }
@@ -121,6 +137,12 @@ public class VImage extends VResource {
                 return true;
             case 2757:
                 w.write((int) getWidth());
+                return true;
+            case 2759:
+                w.write((int) getLogicalWidth());
+                return true;
+            case 2758:
+                w.write((int) getLogicalHeight());
                 return true;
         }
         return super.writeWire(w, key);
@@ -188,11 +210,29 @@ public class VImage extends VResource {
                     w.write((int) v_);
                     return dev.equo.swt.WidgetWire.WRITTEN;
                 }
+            case 2759:
+                {
+                    int v_ = getLogicalWidth();
+                    if (v_ == 0)
+                        return dev.equo.swt.WidgetWire.AT_ZERO;
+                    w.key(2759);
+                    w.write((int) v_);
+                    return dev.equo.swt.WidgetWire.WRITTEN;
+                }
+            case 2758:
+                {
+                    int v_ = getLogicalHeight();
+                    if (v_ == 0)
+                        return dev.equo.swt.WidgetWire.AT_ZERO;
+                    w.key(2758);
+                    w.write((int) v_);
+                    return dev.equo.swt.WidgetWire.WRITTEN;
+                }
         }
         return super.writeWireWhole(w, key);
     }
 
-    private static final int[] wireKeys_ = dev.equo.swt.WidgetWire.concat(VResource.allWireKeys_(), new int[] { 2752, 2753, 2754, 2755, 2756, 2757 });
+    private static final int[] wireKeys_ = dev.equo.swt.WidgetWire.concat(VResource.allWireKeys_(), new int[] { 2752, 2753, 2754, 2755, 2756, 2757, 2759, 2758 });
 
     protected static int[] allWireKeys_() {
         return wireKeys_;
@@ -233,5 +273,9 @@ public class VImage extends VResource {
         w.write(getSvgContent());
         w.key(2757);
         w.write((int) getWidth());
+        w.key(2759);
+        w.write((int) getLogicalWidth());
+        w.key(2758);
+        w.write((int) getLogicalHeight());
     }
 }

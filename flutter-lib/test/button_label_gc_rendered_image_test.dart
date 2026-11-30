@@ -120,4 +120,31 @@ void main() {
 
     _expectShows(tester, render);
   });
+
+  // At a UI zoom of 200 the buffer of a 16x16 image holds 32x32 pixels: Java sends those as the
+  // image's width and height, and the size the application made it beside them.
+  VImage zoomed(int ref) => _gcRendered(ref)
+    ..width = 32
+    ..height = 32
+    ..logicalWidth = 16
+    ..logicalHeight = 16;
+  Future<ui.Image> zoomedRender(WidgetTester tester) async =>
+      (await tester.runAsync(() => createTestImage(width: 32, height: 32)))!;
+
+  testWidgets('a push button lays a GC render out at the image\'s size at a zoom of 200',
+      (tester) async {
+    ImageUtils.registerRemoteImage(56, await zoomedRender(tester));
+
+    await _pump(tester, ButtonSwt(value: _button(zoomed(56))));
+
+    expect(tester.getSize(find.byType(RawImage)), const Size(16, 16));
+  });
+
+  testWidgets('a label lays a GC render out at the image\'s size at a zoom of 200', (tester) async {
+    ImageUtils.registerRemoteImage(57, await zoomedRender(tester));
+
+    await _pump(tester, LabelSwt(value: _label(zoomed(57))));
+
+    expect(tester.getSize(find.byType(RawImage)), const Size(16, 16));
+  });
 }

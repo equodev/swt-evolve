@@ -882,13 +882,19 @@ class ImageUtils {
     return null;
   }
 
-  /// The size an image is drawn at: its pixels', else the size Java sends for an image it holds no
-  /// pixels of (one drawn with a GC, whose render stays on this side).
-  static Size? imageSize(VImage? image) {
-    final width = image?.imageData?.width ?? image?.width;
-    final height = image?.imageData?.height ?? image?.height;
-    if (width == null || height == null || width <= 0 || height <= 0) return null;
-    return Size(width.toDouble(), height.toDouble());
+  /// The size [image] is laid out at, in points: the size the application made it when its buffer
+  /// holds more pixels than that (one drawn with a GC at a UI zoom above 100), else its own width
+  /// and height (its pixels' over the zoom they were loaded at), else its pixel data's. Null when
+  /// it carries none.
+  static Size? logicalSize(VImage? image) {
+    int? positive(int? v) => v != null && v > 0 ? v : null;
+    final width = positive(image?.logicalWidth) ??
+        positive(image?.width) ??
+        positive(image?.imageData?.width);
+    final height = positive(image?.logicalHeight) ??
+        positive(image?.height) ??
+        positive(image?.imageData?.height);
+    return width == null || height == null ? null : Size(width.toDouble(), height.toDouble());
   }
 
   /// Returns a stable string key for a VImage suitable for use as a widget key.

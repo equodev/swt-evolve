@@ -335,7 +335,7 @@ class LabelImpl<T extends LabelSwt, V extends VLabel>
     // Handle image
     Widget? imageWidget;
     if (state.image != null) {
-      final imgSize = ImageUtils.imageSize(state.image);
+      final imgSize = ImageUtils.logicalSize(state.image);
       final imgW = imgSize?.width ?? widgetTheme.iconSize;
       final imgH = imgSize?.height ?? widgetTheme.iconSize;
       imageWidget = SizedBox(

@@ -3772,8 +3772,9 @@ class XorShape extends Shape {
 /// Lays a pattern's tile out at the image's size in GC coordinates. The decoded pixels may be denser
 /// than that - an image a GC drew is rendered at the device pixel ratio - and would tile too large.
 Float64List tileMatrix(VImage vImage, ui.Image image) {
-  final sx = (vImage.width ?? image.width) / image.width;
-  final sy = (vImage.height ?? image.height) / image.height;
+  final size = ImageUtils.logicalSize(vImage);
+  final sx = (size?.width ?? image.width) / image.width;
+  final sy = (size?.height ?? image.height) / image.height;
   return Matrix4.diagonal3Values(sx, sy, 1).storage;
 }
 
@@ -6113,15 +6114,6 @@ class ImageShape extends Shape {
     return tone;
   }
 
-  /// The image's bounds in logical px: its own width and height (already divided by the zoom its
-  /// pixels were loaded at), else its pixel data's size; null when it carries neither.
-  static Size? _logicalBounds(VImage vImage) {
-    int? positive(int? v) => v != null && v > 0 ? v : null;
-    final w = positive(vImage.width) ?? positive(vImage.imageData?.width);
-    final h = positive(vImage.height) ?? positive(vImage.imageData?.height);
-    return w == null || h == null ? null : Size(w.toDouble(), h.toDouble());
-  }
-
   static Rect _destOf(VGCDrawImageImageintintintintintintintint opArgs, Size naturalSize) =>
       Rect.fromLTWH(
         (opArgs.destX).toDouble(),
@@ -6180,7 +6172,7 @@ class ImageShape extends Shape {
 
       // An unsized drawImage draws at the image's bounds, so a replacement takes the replaced
       // image's logical size, not its own.
-      final replacedSize = replacement == null ? null : _logicalBounds(vImage);
+      final replacedSize = replacement == null ? null : ImageUtils.logicalSize(vImage);
 
       if (replacement is String) {
         try {

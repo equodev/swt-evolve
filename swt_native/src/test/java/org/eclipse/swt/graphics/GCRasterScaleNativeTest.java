@@ -9,6 +9,7 @@ import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Canvas;
 import org.eclipse.swt.widgets.DartMocks;
 import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -79,6 +80,39 @@ class GCRasterScaleNativeTest {
         assertThat(((DartGC) gc.getImpl()).wireBufferScale()).isEqualTo(2f);
         gc.dispose();
         image.dispose();
+    }
+
+    @Test
+    @DisplayName("a Label's image painted with a GC sends the size the application made it beside its pixel count")
+    void gcPaintedImageSendsItsOwnSize() {
+        Image image = new Image(display, 50, 40);
+        GC gc = new GC(image);
+        gc.fillRectangle(0, 0, 50, 40);
+        gc.dispose();
+        Label label = new Label(canvas.getShell(), SWT.NONE);
+        label.setImage(image);
+
+        VImage sent = ((DartImage) label.getImage().getImpl()).getValue();
+        assertThat(new int[] { sent.getWidth(), sent.getHeight() }).as("the buffer's pixels").containsExactly(100, 80);
+        assertThat(new int[] { sent.getLogicalWidth(), sent.getLogicalHeight() }).as("the image's size").containsExactly(50, 40);
+        image.dispose();
+    }
+
+    @Test
+    @DisplayName("an image whose width and height are already its size sends no other size")
+    void imageAtItsOwnSizeSendsNoLogicalSize() {
+        Image loaded = new Image(display, new ImageData(50, 40, 24, new PaletteData(0xFF0000, 0xFF00, 0xFF)));
+        VImage sent = ((DartImage) loaded.getImpl()).getValue();
+        assertThat(new int[] { sent.getWidth(), sent.getHeight() }).containsExactly(50, 40);
+        assertThat(new int[] { sent.getLogicalWidth(), sent.getLogicalHeight() }).containsExactly(0, 0);
+        loaded.dispose();
+
+        Config.setClientDeviceZoom(100);
+        Image painted = new Image(display, 50, 40);
+        sent = ((DartImage) painted.getImpl()).getValue();
+        assertThat(new int[] { sent.getWidth(), sent.getHeight() }).containsExactly(50, 40);
+        assertThat(new int[] { sent.getLogicalWidth(), sent.getLogicalHeight() }).containsExactly(0, 0);
+        painted.dispose();
     }
 
     @Test

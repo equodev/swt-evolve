@@ -376,7 +376,7 @@ class ButtonImpl<T extends ButtonSwt, V extends VButton>
     Color textColor,
   ) {
     double width = 0;
-    width += ImageUtils.imageSize(state.image)?.width ?? 0;
+    width += ImageUtils.logicalSize(state.image)?.width ?? 0;
     if (text != null && text.isNotEmpty) {
       // The colour does not change the width.
       final key = (text, state.font, baseTextStyle, getConfigFlags(), textMeasureEpoch);
@@ -524,7 +524,7 @@ class ButtonImpl<T extends ButtonSwt, V extends VButton>
       widgetTheme,
       textLineHeight: textStyle.height ?? 14.0,
       hasText: state.text?.isNotEmpty == true,
-      hasImage: ImageUtils.imageSize(state.image) != null,
+      hasImage: ImageUtils.logicalSize(state.image) != null,
     );
 
     // checkboxCheckmarkColor is picked to contrast with the selected fill; on the
@@ -623,7 +623,7 @@ class ButtonImpl<T extends ButtonSwt, V extends VButton>
       widgetTheme,
       textLineHeight: textStyle.height ?? 14.0,
       hasText: state.text?.isNotEmpty == true,
-      hasImage: ImageUtils.imageSize(state.image) != null,
+      hasImage: ImageUtils.logicalSize(state.image) != null,
     );
     final radioButtonInnerSize = widgetTheme.radioButtonInnerSize;
     final radioButtonBorderRadius = widgetTheme.radioButtonBorderRadius;
@@ -771,7 +771,7 @@ class ButtonImpl<T extends ButtonSwt, V extends VButton>
     final swtAlignment = state.alignment ?? SWT.CENTER;
 
     Widget? imageWidget;
-    final imageSize = includeImage ? ImageUtils.imageSize(state.image) : null;
+    final imageSize = includeImage ? ImageUtils.logicalSize(state.image) : null;
     if (imageSize != null) {
       imageWidget = SizedBox.fromSize(
         size: imageSize,

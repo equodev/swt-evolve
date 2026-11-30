@@ -67,6 +67,23 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 
+  // At a UI zoom of 200 the buffer of a 16x16 image holds 32x32 pixels: Java sends those as the
+  // image's width and height, and the size the application made it beside them.
+  testWidgets('lays a GC render out at the image\'s size at a zoom of 200', (tester) async {
+    ImageUtils.registerRemoteImage(
+        45, (await tester.runAsync(() => createTestImage(width: 32, height: 32)))!);
+
+    await _pump(
+        tester,
+        _item(_gcRendered(45)
+          ..width = 32
+          ..height = 32
+          ..logicalWidth = 16
+          ..logicalHeight = 16));
+
+    expect(tester.getSize(find.byType(RawImage)), const Size(16, 16));
+  });
+
   testWidgets('draws the render once it arrives after the item was built', (tester) async {
     await _pump(tester, _item(_gcRendered(42)));
 

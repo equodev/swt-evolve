@@ -47,13 +47,7 @@ class ToolItemImpl<T extends ToolItemSwt, V extends VToolItem>
   }
 
   /// The larger side of [image] as Java sent it: the icon is drawn in that square rather than at the theme's size.
-  double? _imageSize(VImage? image) {
-    int? positive(int? a, int? b) => (a != null && a > 0) ? a : ((b != null && b > 0) ? b : null);
-    final w = positive(image?.width, image?.imageData?.width);
-    final h = positive(image?.height, image?.imageData?.height);
-    if (w == null || h == null) return null;
-    return math.max(w, h).toDouble();
-  }
+  double? _imageSize(VImage? image) => ImageUtils.logicalSize(image)?.longestSide;
 
   /// Hover feedback asked for by applications whose toolbars are dense enough that the background
   /// highlight alone is easy to miss. The item keeps the box `Sizes.computeSize` laid the toolbar

@@ -2872,7 +2872,7 @@ class _RenderPaintedAt extends RenderProxyBox {
 /// Side of the square a tab image is drawn in: the theme's icon size, or the image's own height when
 /// it is taller.
 double ctabIconSize(VImage? image, double iconSize) =>
-    math.max(iconSize, (image?.height ?? 0).toDouble());
+    math.max(iconSize, ImageUtils.logicalSize(image)?.height ?? 0);
 
 class CTabItem {
   final String label;

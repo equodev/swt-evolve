@@ -88,8 +88,21 @@ void main() {
 
   test('a tab image is drawn in a square as tall as the image, never smaller than the icon', () {
     const iconSize = 16.0;
-    expect(ctabIconSize(VImage()..height = _imageHeight, iconSize), _imageHeight);
-    expect(ctabIconSize(VImage()..height = 8, iconSize), iconSize);
+    VImage square(int side) => VImage()
+      ..width = side
+      ..height = side;
+    expect(ctabIconSize(square(_imageHeight), iconSize), _imageHeight);
+    expect(ctabIconSize(square(8), iconSize), iconSize);
     expect(ctabIconSize(null, iconSize), iconSize);
+  });
+
+  test('a tab image rendered at a zoom of 200 is measured at its own size, not its pixels', () {
+    const iconSize = 16.0;
+    final zoomed = VImage()
+      ..width = 2 * _imageHeight
+      ..height = 2 * _imageHeight
+      ..logicalWidth = _imageHeight
+      ..logicalHeight = _imageHeight;
+    expect(ctabIconSize(zoomed, iconSize), _imageHeight);
   });
 }

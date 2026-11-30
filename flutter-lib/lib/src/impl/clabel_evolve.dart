@@ -279,8 +279,9 @@ class CLabelImpl<T extends CLabelSwt, V extends VCLabel>
 
   Widget? _buildImageWidget(VImage? image, bool enabled, {double? size}) {
     if (image == null) return null;
-    final w = size ?? image.imageData?.width?.toDouble();
-    final h = size ?? image.imageData?.height?.toDouble();
+    final own = ImageUtils.logicalSize(image);
+    final w = size ?? own?.width;
+    final h = size ?? own?.height;
     final validW = (w != null && w > 0) ? w : null;
     final validH = (h != null && h > 0) ? h : null;
     final imageKey = ImageUtils.stableImageKey(image);
@@ -295,7 +296,8 @@ class CLabelImpl<T extends CLabelSwt, V extends VCLabel>
           renderAsIcon: true,
         ) ??
         SizedBox(width: validW ?? 0, height: validH ?? 0);
-    return FutureBuilder<Widget?>(
+    // The slot is the image's size, as Java measured it, whatever the builder draws it with.
+    return SizedBox(width: validW, height: validH, child: FutureBuilder<Widget?>(
       key: ValueKey(futureKey),
       future: ImageUtils.buildVImageAsync(
         image,
@@ -311,7 +313,7 @@ class CLabelImpl<T extends CLabelSwt, V extends VCLabel>
         }
         return fallback;
       },
-    );
+    ));
   }
 
   TextAlign _getTextAlignFromAlignment(int? alignment, TextAlign defaultAlign) {

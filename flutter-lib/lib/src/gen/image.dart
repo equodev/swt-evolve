@@ -20,6 +20,9 @@ class VImage implements WireReadable, WireWritable, WireVisitable {
   String? svgContent;
   int? width;
 
+  int? logicalWidth;
+  int? logicalHeight;
+
   @override
   bool readWire(int key, WidgetWireReader r) {
     switch (key) {
@@ -40,6 +43,12 @@ class VImage implements WireReadable, WireWritable, WireVisitable {
         return true;
       case 2757: // width
         width = r.int32();
+        return true;
+      case 2759: // logicalWidth
+        logicalWidth = r.int32();
+        return true;
+      case 2758: // logicalHeight
+        logicalHeight = r.int32();
         return true;
       default:
         return false;
@@ -88,6 +97,18 @@ class VImage implements WireReadable, WireWritable, WireVisitable {
         w.keyInt32(2757, v_);
       }
     }
+    {
+      final v_ = logicalWidth;
+      if (v_ != null) {
+        w.keyInt32(2759, v_);
+      }
+    }
+    {
+      final v_ = logicalHeight;
+      if (v_ != null) {
+        w.keyInt32(2758, v_);
+      }
+    }
   }
 
   @override
@@ -98,6 +119,8 @@ class VImage implements WireReadable, WireWritable, WireVisitable {
     visit(2755, remoteRef);
     visit(2756, svgContent);
     visit(2757, width);
+    visit(2759, logicalWidth);
+    visit(2758, logicalHeight);
   }
 }
 

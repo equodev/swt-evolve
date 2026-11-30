@@ -10,7 +10,7 @@ public final class WireTable {
     }
 
     /** The table's fingerprint, which the client compares with its own when it connects. */
-    public static final int FINGERPRINT = 1978052693;
+    public static final int FINGERPRINT = -985568949;
 
     /** Channel names by number: a global name, or what follows a widget's type and id. */
     public static final String[] CHANNELS = {
@@ -921,6 +921,8 @@ public final class WireTable {
             "pageSteps",
             "pageStrip",
             "pageTitle",
+            "logicalHeight",
+            "logicalWidth",
     };
 
     /** Properties as `Class.name`, by number; null where no property has the number. */
@@ -1284,6 +1286,8 @@ public final class WireTable {
         property(2755, "Image.remoteRef", "long?");
         property(2756, "Image.svgContent", "string");
         property(2757, "Image.width", "int");
+        property(2758, "Image.logicalHeight", "int");
+        property(2759, "Image.logicalWidth", "int");
         property(2816, "ImageData.data", "byte[]");
         property(2817, "ImageData.depth", "int");
         property(2818, "ImageData.height", "int");
