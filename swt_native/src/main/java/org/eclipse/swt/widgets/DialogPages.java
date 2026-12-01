@@ -151,7 +151,6 @@ public final class DialogPages {
      */
     private static void restoreMaximized(Composite composite, Control except) {
         for (Control child : composite.getChildren()) {
-            if (child instanceof Shell) continue;
             if (child != except) {
                 // The tag sits on the part's stack, above the control that carries the part.
                 for (Object model = child.getData("modelElement"); model != null; model = parentOf(model)) {
@@ -173,10 +172,8 @@ public final class DialogPages {
 
     @SuppressWarnings("unchecked")
     private static java.util.List<String> tagsOf(Object modelElement) {
-        if (modelElement == null) return null;
         try {
-            Object tags = modelElement.getClass().getMethod("getTags").invoke(modelElement);
-            return tags instanceof java.util.List ? (java.util.List<String>) tags : null;
+            return (java.util.List<String>) modelElement.getClass().getMethod("getTags").invoke(modelElement);
         } catch (ReflectiveOperationException | RuntimeException e) {
             return null;
         }
