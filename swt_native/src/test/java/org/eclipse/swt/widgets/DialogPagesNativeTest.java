@@ -80,6 +80,24 @@ class DialogPagesNativeTest {
         }
     }
 
+    /** A part the perspective does not place, in a stack of its own: the workbench's Welcome page. */
+    public static final class StickyPart {
+        final Stack stack = new Stack();
+
+        public Object getParent() {
+            return stack;
+        }
+    }
+
+    /** The stack a part sits in: e4 maximizes the part through the stack's tags. */
+    public static final class Stack {
+        final java.util.List<String> tags = new java.util.ArrayList<>();
+
+        public java.util.List<String> getTags() {
+            return tags;
+        }
+    }
+
     private EditorArea model;
     private RecordingBridge bridge;
 
@@ -243,6 +261,34 @@ class DialogPagesNativeTest {
         assertThat(model.placeholder.tags).containsExactly(DialogPages.MAXIMIZED);
         page.dispose();
         assertThat(model.placeholder.tags).isEmpty();
+    }
+
+    @Test
+    @DisplayName("a page under a part another stack maximized (the Welcome page) restores that stack, so the area maximized for it is seen")
+    void restoresTheStackMaximizedOverTheArea() {
+        editorArea.setData("modelElement", null);
+        Shell limbo = new Shell(display, SWT.NONE);
+        limbo.setVisible(false);
+        Composite area = new Composite(limbo, SWT.NONE);
+        area.setBounds(0, 0, 1500, 900);
+        area.setData("modelElement", model);
+        model.placeholder.tags.add(DialogPages.MINIMIZED_BY_ZOOM);
+        Composite welcome = new Composite(main, SWT.NONE);
+        welcome.setBounds(300, 40, 1500, 900);
+        StickyPart part = new StickyPart();
+        part.stack.tags.add(DialogPages.MAXIMIZED);
+        welcome.setData("modelElement", part);
+        Composite unnamed = new Composite(main, SWT.NONE);
+        unnamed.setData("modelElement", new Unnamed());
+        when(display.getShells()).thenReturn(new Shell[] { main, limbo });
+        Shell page = pageNeeding(300);
+        page.open();
+        assertThat(DialogPresentation.pageHost(page)).isNotNull();
+        assertThat(part.stack.tags).as("the Welcome's stack is no longer maximized").isEmpty();
+        assertThat(model.placeholder.tags).containsExactly(DialogPages.MAXIMIZED);
+        page.dispose();
+        assertThat(model.placeholder.tags).isEmpty();
+        assertThat(part.stack.tags).isEmpty();
     }
 
     @Test
