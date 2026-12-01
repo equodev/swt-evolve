@@ -57,10 +57,7 @@ public final class DialogPages {
         Control shown = editorArea(window);
         // Hidden while another stack is maximized: the page still goes there, over the area maximized.
         boolean hidden = shown == null;
-        Control found = hidden ? hiddenEditorArea(window) : shown;
-        // An area hidden under a part the perspective does not place (the workbench's Welcome page)
-        // has no tags to maximize it by; a page put there is never seen, so it is a sheet instead.
-        Control host = hidden && found != null && areaTags(found) == null ? null : found;
+        Control host = hidden ? hiddenEditorArea(window) : shown;
         if (host == null) {
             Rectangle client = window.getClientArea();
             page.setSize(client.width * LARGE_SHEET_PERCENT / 100, client.height * LARGE_SHEET_PERCENT / 100);
