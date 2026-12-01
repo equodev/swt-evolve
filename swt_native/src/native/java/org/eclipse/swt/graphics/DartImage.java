@@ -663,6 +663,7 @@ public final class DartImage extends DartResource implements Drawable, IImage {
         if (imageDataProvider == null)
             SWT.error(SWT.ERROR_NULL_ARGUMENT);
         this.filename = GraphicsUtils.getFilename(imageDataProvider);
+        pixelCreators = GraphicsUtils.providerSources(imageDataProvider);
         try {
             initUsingImageDataProvider(imageDataProvider);
             init();

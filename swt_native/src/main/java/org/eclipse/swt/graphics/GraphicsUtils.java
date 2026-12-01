@@ -259,6 +259,9 @@ public class GraphicsUtils {
         } else if (image.getImpl() instanceof DartImage) { DartImage di = (DartImage) image.getImpl();
             if (di.filename == null && di.pixelCreators != null) {
                 di.filename = cachedResourceName(image, di.pixelCreators);
+                if (di.filename == null) {
+                    di.filename = BundledImageNames.nameOf(di.imageData, di.pixelCreators);
+                }
             }
             if (!Config.getConfigFlags().image_disable_icons_replacement && di.filename != null) {
                 if (tryApplyReplacement(di.filename, di)) {
@@ -655,6 +658,34 @@ public class GraphicsUtils {
             }
         }
         return null;
+    }
+
+    /**
+     * The classes whose bundles may hold the file a provider reads its pixels from: the provider's
+     * and those of the objects it holds. An application's own descriptor that does not adapt to a
+     * URL still lives in the bundle that holds its icons. Null when icon replacement is off.
+     */
+    static Class<?>[] providerSources(Object provider) {
+        if (provider == null || Config.getConfigFlags().image_disable_icons_replacement) {
+            return null;
+        }
+        java.util.List<Class<?>> sources = new java.util.ArrayList<>();
+        sources.add(provider.getClass());
+        for (java.lang.reflect.Field f : provider.getClass().getDeclaredFields()) {
+            if (java.lang.reflect.Modifier.isStatic(f.getModifiers()) || f.getType().isPrimitive()) {
+                continue;
+            }
+            try {
+                f.setAccessible(true);
+                Object value = f.get(provider);
+                if (value != null && !sources.contains(value.getClass())) {
+                    sources.add(value.getClass());
+                }
+            } catch (RuntimeException | IllegalAccessException e) {
+                // A field we may not read adds no source.
+            }
+        }
+        return sources.toArray(new Class<?>[0]);
     }
 
     /**
