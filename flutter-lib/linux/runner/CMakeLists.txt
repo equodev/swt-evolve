@@ -19,8 +19,11 @@ add_library(${FLUTTER_LIBRARY_NAME} SHARED
   "opaque_present.cc"
   "system_cursor.cc"
   "gl_present_hook.cc"
+  "glx_visual.cc"
+  "egl_device.cc"
 )
-# gl_context.cc and gl_present_hook.cc dlopen libGL and libX11, so the bridge loads where they are missing.
+# gl_context.cc, gl_present_hook.cc and glx_visual.cc dlopen libGL and libX11, so the bridge loads where they are missing.
+# egl_device.cc's libepoxy symbols resolve through GTK on purpose: no new NEEDED entry.
 target_link_libraries(${FLUTTER_LIBRARY_NAME} PRIVATE ${CMAKE_DL_LIBS})
 
 # Add JNI include directories

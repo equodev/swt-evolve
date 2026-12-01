@@ -1,6 +1,8 @@
 #include "flutter_bridge.h"
 #include "draw_on_arrival.h"
+#include "egl_device.h"
 #include "engine_vsync.h"
+#include "glx_visual.h"
 #include "motion_on_arrival.h"
 #include "opaque_present.h"
 #include "system_cursor.h"
@@ -275,8 +277,10 @@ uintptr_t InitializeFlutterWindow(jint port, void *parentWnd, jlong widget_id,
 
     GtkWidget *window = gtk_window_new(GTK_WINDOW_TOPLEVEL);
     gtk_window_set_default_size(GTK_WINDOW(window), 1280, 720);
+    GlxVisualSelect(window);
     gtk_widget_realize(window);
 
+    EglDeviceInstall();
     FlView *view = fl_view_new(project);
     GtkWidget *view_widget = GTK_WIDGET(view);
 
@@ -305,6 +309,7 @@ uintptr_t InitializeFlutterWindow(jint port, void *parentWnd, jlong widget_id,
   // Embedded mode: use provided parent
   GtkWidget *parent_widget = GTK_WIDGET(parentWnd);
 
+  EglDeviceInstall();
   FlView *view = fl_view_new(project);
   GtkWidget *view_widget = GTK_WIDGET(view);
   GtkWidget *parent_top = gtk_widget_get_toplevel(parent_widget);
@@ -641,6 +646,7 @@ FlutterWindow *createDisplayWindow(int port, int64_t displayId, const char *widg
   ctx->a11y_channel = nullptr;
 
   GtkWidget *window = boot_step("gtk_window_new", [] { return gtk_window_new(GTK_WINDOW_TOPLEVEL); });
+  GlxVisualSelect(window);
   gtk_window_set_title(GTK_WINDOW(window), widget_name);
   gtk_window_set_default_size(GTK_WINDOW(window), width, height);
   // Client-Side Decorations: when Flutter draws this window's title bar (csd_scaffold.dart) the
@@ -660,6 +666,7 @@ FlutterWindow *createDisplayWindow(int port, int64_t displayId, const char *widg
   // engine, and fl_engine_new on its own leaves the renderer with no GL context, so the first frame
   // fails GDK_IS_GL_CONTEXT and the process segfaults at startup. Tried; not possible with the
   // public API as it stands.
+  boot_step("EglDeviceInstall", [] { return EglDeviceInstall(); });
   FlView *view = boot_step("fl_view_new", [&] { return fl_view_new(project); });
   GtkWidget *view_widget = GTK_WIDGET(view);
   boot_step("EngineVsyncInstall", [&] { return EngineVsyncInstall(fl_view_get_engine(view), window); });
