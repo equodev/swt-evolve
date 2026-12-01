@@ -395,6 +395,7 @@ class CompositeImpl<T extends CompositeSwt, V extends VComposite>
       isEnabled: enabled,
       parentBackground:
           ParentBackgroundScope.backgroundOf(context) ?? ToolbarAreaMarker.backgroundOf(context),
+      showsParentGround: ToolbarAreaMarker.showsBarGround(context, state.background),
     );
     final decorationImage = ImageUtils.buildTiledBackgroundImage(state.backgroundImage);
     // Inherited backgroundImage is already painted once by the ancestor that owns it

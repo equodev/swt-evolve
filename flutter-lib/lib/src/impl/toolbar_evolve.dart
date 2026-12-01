@@ -211,7 +211,7 @@ class ToolBarImpl<T extends ToolBarSwt, V extends VToolBar>
     // as one surface. Falling back to the marker's color instead of the theme default keeps this
     // bar on that same surface rather than painting a mismatched slab over it.
     final Color? backgroundColor = getBackgroundColor(
-      background: state.background,
+      background: ToolbarAreaMarker.controlBackground(context, state.background),
       defaultColor: isInToolbarArea
           ? (ToolbarAreaMarker.backgroundOf(context) ?? widgetTheme.toolbarBackgroundColor)
           : Theme.of(context).colorScheme.surface,

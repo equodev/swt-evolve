@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:swtflutter/src/gen/canvas.dart';
 
 import '../gen/clabel.dart';
+import '../gen/color.dart';
 import '../gen/composite.dart';
 import '../gen/control.dart';
 import '../gen/image.dart';
@@ -298,6 +299,7 @@ class MainToolbarCompositeImpl extends CompositeImpl<ToolbarComposite, VComposit
         child: ToolbarAreaMarker(
           active: true,
           background: backgroundColor,
+          appBackground: state.background,
           child: _withCsdMove(
             csdInToolbar,
             hasHorizontalMenu
@@ -342,6 +344,7 @@ class MainToolbarCompositeImpl extends CompositeImpl<ToolbarComposite, VComposit
       child: ToolbarAreaMarker(
         active: true,
         background: backgroundColor,
+        appBackground: state.background,
         child: _withCsdMove(
           csdInToolbar,
           hasHorizontalMenu
@@ -767,12 +770,31 @@ class ToolbarAreaMarker extends InheritedWidget {
   final bool active;
   final Color? background;
 
+  /// The background the application gave the bar itself, which [background] does not paint: an e4
+  /// CSS trim bar gives the bar and every control in it the same colour.
+  final VColor? appBackground;
+
   const ToolbarAreaMarker({
     super.key,
     required this.active,
     this.background,
+    this.appBackground,
     required super.child,
   });
+
+  /// Whether a control in the bar whose background is [background] shows the bar's ground: its
+  /// background is the bar's own, which painted as a block of that colour would stand out on the bar.
+  static bool showsBarGround(BuildContext context, VColor? background) => _sameColor(
+      background, context.dependOnInheritedWidgetOfExactType<ToolbarAreaMarker>()?.appBackground);
+
+  /// [background] as a control in the bar paints it: none when it [showsBarGround].
+  static VColor? controlBackground(BuildContext context, VColor? background) =>
+      showsBarGround(context, background) ? null : background;
+
+  // VColor has no ==.
+  static bool _sameColor(VColor? a, VColor? b) =>
+      a != null && b != null &&
+      a.red == b.red && a.green == b.green && a.blue == b.blue && a.alpha == b.alpha;
 
   static bool of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ToolbarAreaMarker>()?.active ??
@@ -783,5 +805,6 @@ class ToolbarAreaMarker extends InheritedWidget {
 
   @override
   bool updateShouldNotify(ToolbarAreaMarker oldWidget) =>
-      active != oldWidget.active || background != oldWidget.background;
+      active != oldWidget.active || background != oldWidget.background ||
+      (appBackground != oldWidget.appBackground && !_sameColor(appBackground, oldWidget.appBackground));
 }

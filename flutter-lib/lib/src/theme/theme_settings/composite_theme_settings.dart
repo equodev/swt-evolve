@@ -74,6 +74,8 @@ Color getCompositeBackgroundColor(
   required bool isEnabled,
   bool isMain = false,
   Color? parentBackground,
+  // True when state.background is the ground the composite sits on, which it then does not paint.
+  bool showsParentGround = false,
 }) {
   if (!isEnabled) {
     return widgetTheme.disabledBackgroundColor;
@@ -83,7 +85,7 @@ Color getCompositeBackgroundColor(
       (isMain ? widgetTheme.workbenchAreaGapColor : widgetTheme.backgroundColor);
 
   return getBackgroundColor(
-    background: state.background,
+    background: showsParentGround ? null : state.background,
     defaultColor: defaultColor,
     context: context,
   ) ?? defaultColor;

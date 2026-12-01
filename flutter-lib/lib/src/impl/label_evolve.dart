@@ -16,6 +16,7 @@ import './utils/mnemonic_text.dart';
 import './utils/text_utils.dart';
 import './utils/widget_utils.dart';
 import '../theme/theme_extensions/label_theme_extension.dart';
+import '../custom/toolbar_composite.dart';
 
 class LabelImpl<T extends LabelSwt, V extends VLabel>
     extends ControlImpl<T, V> {
@@ -141,7 +142,9 @@ class LabelImpl<T extends LabelSwt, V extends VLabel>
     final backgroundColor = stayTransparentForImage
         ? null
         : getBackgroundColor(
-            background: state.background, defaultColor: null, context: context);
+            background: ToolbarAreaMarker.controlBackground(context, state.background),
+            defaultColor: null,
+            context: context);
     final hasValidBounds = hasBounds(state.bounds);
     final constraints = getConstraintsFromBounds(state.bounds);
 

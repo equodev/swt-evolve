@@ -88,6 +88,10 @@ class CanvasImpl<T extends CanvasSwt, V extends VCanvas>
   /// one: it is the surface a drawing is drawn *on*, not what the surrounding Composite paints, so
   /// behind a Canvas the size of its own label it reads as a block hugging the text.
   Color? get ownGround {
+    // Coloured like the trim bar it is in: the bar's ground, which its children then inherit.
+    if (ToolbarAreaMarker.showsBarGround(context, state.background)) {
+      return ToolbarAreaMarker.backgroundOf(context);
+    }
     final resolved = getBackgroundColor(background: state.background, defaultColor: null);
     if (resolved != null) return resolved;
     // A control clipped to a region takes a different colour from the theme, not a different rule:
