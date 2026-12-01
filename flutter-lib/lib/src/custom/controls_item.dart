@@ -5,6 +5,7 @@ import '../impl/config_flags.dart';
 import '../impl/widget_config.dart';
 import '../theme/theme_extensions/scaling_scale_theme_extension.dart';
 import 'scaling_control.dart';
+import 'toolbar_icon_button.dart';
 
 /// A control an app built on this one adds to the main toolbar's optional controls row.
 class ToolbarControl {
@@ -87,7 +88,7 @@ class _ToolbarOptionalControlsRowState extends State<ToolbarOptionalControlsRow>
     final chevronPadding = chevronTheme?.chevronPadding ?? const EdgeInsets.all(4);
     final chevronIconSize = chevronTheme?.chevronIconSize ?? 16.0;
     final chevronIconColor = chevronTheme?.chevronIconColor ?? Theme.of(context).iconTheme.color;
-    const chevronRadius = 4.0;
+    final chevronRadius = chevronTheme?.buttonRadius ?? 4.0;
 
     return Material(
       type: MaterialType.transparency,
@@ -99,20 +100,14 @@ class _ToolbarOptionalControlsRowState extends State<ToolbarOptionalControlsRow>
             for (final control in added) control.builder(context),
             if (showScalingControl) const ScalingScaleControl(),
           ],
-          Tooltip(
-            message: _expanded ? 'Collapse controls' : 'Expand controls',
-            child: InkWell(
-              onTap: () => setState(() => _expanded = !_expanded),
-              borderRadius: BorderRadius.circular(chevronRadius),
-              child: Padding(
-                padding: chevronPadding,
-                child: Icon(
-                  _expanded ? Icons.chevron_right : Icons.chevron_left,
-                  size: chevronIconSize,
-                  color: chevronIconColor,
-                ),
-              ),
-            ),
+          ToolbarIconButton(
+            icon: _expanded ? Icons.chevron_right : Icons.chevron_left,
+            tooltip: _expanded ? 'Collapse controls' : 'Expand controls',
+            onTap: () => setState(() => _expanded = !_expanded),
+            iconSize: chevronIconSize,
+            padding: chevronPadding,
+            color: chevronIconColor,
+            radius: chevronRadius,
           ),
         ],
       ),

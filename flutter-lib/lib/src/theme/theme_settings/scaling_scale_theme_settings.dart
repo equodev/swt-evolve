@@ -14,22 +14,34 @@ ScalingScaleThemeExtension getScalingScaleDarkTheme({
   return _build(colorScheme: colorScheme);
 }
 
+// The step buttons share the toolbar chevron's size so the row reads as one strip.
+const double _toolbarIconSize = 18.0;
+const EdgeInsets _toolbarButtonPadding = EdgeInsets.symmetric(horizontal: 4, vertical: 2);
+
 ScalingScaleThemeExtension _build({required ColorScheme colorScheme}) {
   return ScalingScaleThemeExtension(
-    sliderWidth: 110.0,
-    sliderTrackHeight: 2.0,
-    thumbRadius: 5.0,
-    overlayRadius: 10.0,
-    chevronIconSize: 18.0,
-    chevronPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+    chevronIconSize: _toolbarIconSize,
+    chevronPadding: _toolbarButtonPadding,
     chevronIconColor: colorScheme.onSurfaceVariant,
-    labelTextSize: 10.0,
+    stepIconSize: _toolbarIconSize,
+    stepButtonPadding: _toolbarButtonPadding,
+    stepIconColor: colorScheme.onSurfaceVariant,
+    stepIconDisabledColor: colorScheme.onSurfaceVariant.withValues(alpha: 0.38),
+    buttonRadius: 4.0,
+    fieldWidth: 44.0,
+    fieldPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
+    fieldRestBorderColor: Colors.transparent,
+    fieldHoverBorderColor: colorScheme.outlineVariant,
+    fieldFocusedBorderColor: colorScheme.primary,
+    fieldBorderWidth: 1.0,
+    fieldBorderRadius: 4.0,
+    labelTextSize: 11.0,
     labelTextColor: colorScheme.onSurfaceVariant,
     trailingGap: 4.0,
-    sliderMin: 0.5,
-    sliderMax: 2.0,
-    expandTooltip: 'App scale',
-    collapseTooltip: 'Collapse scale',
-    resetTooltip: 'Double-tap to reset to 100%',
+    scaleMin: 0.5,
+    scaleMax: 2.0,
+    scaleStep: 0.05,
+    decreaseTooltip: 'Decrease scale',
+    increaseTooltip: 'Increase scale',
   );
 }
