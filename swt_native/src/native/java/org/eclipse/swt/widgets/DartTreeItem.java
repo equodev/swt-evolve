@@ -503,7 +503,7 @@ public class DartTreeItem extends DartItem implements ITreeItem {
         checkWidget();
         if (!((DartTree) parent.getImpl()).checkData(this.getApi()))
             error(SWT.ERROR_WIDGET_DISPOSED);
-        return font != null ? font : parent.getFont();
+        return font != null ? ControlHelper.font((DartTree) parent.getImpl(), font) : parent.getFont();
     }
 
     /**
@@ -529,7 +529,7 @@ public class DartTreeItem extends DartItem implements ITreeItem {
             return getFont();
         if (cellFont == null || cellFont[index] == null)
             return getFont();
-        return cellFont[index];
+        return ControlHelper.font((DartTree) parent.getImpl(), cellFont[index]);
     }
 
     /**

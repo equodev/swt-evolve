@@ -233,6 +233,7 @@ class ToolItemImpl<T extends ToolItemSwt, V extends VToolItem>
     required ToolItemThemeExtension widgetTheme,
     required Widget child,
     required Color hoverBackgroundColor,
+    bool hovered = false,
     BoxBorder? border,
     bool useMouseRegion = true,
   }) {
@@ -251,7 +252,8 @@ class ToolItemImpl<T extends ToolItemSwt, V extends VToolItem>
         child: Container(
           padding: widgetTheme.buttonPadding,
           decoration: BoxDecoration(
-            color: hoverBackgroundColor,
+            color: hovered ? null : hoverBackgroundColor,
+            gradient: hovered ? hoverGradient(widgetTheme.hoverColor) : null,
             border: border,
             borderRadius: BorderRadius.circular(widgetTheme.borderRadius),
           ),
@@ -429,9 +431,7 @@ class ToolItemImpl<T extends ToolItemSwt, V extends VToolItem>
         child: Container(
           padding: widgetTheme.buttonPadding,
           decoration: BoxDecoration(
-            color: enabled && _isHovered
-                ? widgetTheme.hoverColor
-                : Colors.transparent,
+            gradient: enabled && _isHovered ? hoverGradient(widgetTheme.hoverColor) : null,
             borderRadius: BorderRadius.circular(widgetTheme.borderRadius),
           ),
           // The separator has no height of its own: sized to the item's content, not to whatever
@@ -471,6 +471,7 @@ class ToolItemImpl<T extends ToolItemSwt, V extends VToolItem>
         enabled: enabled,
         widgetTheme: widgetTheme,
         hoverBackgroundColor: effectiveBackgroundColor,
+        hovered: isHovered,
         border: selectedBorder,
         child: adaptChild(child),
       );
@@ -797,6 +798,31 @@ class ToolItemImpl<T extends ToolItemSwt, V extends VToolItem>
 /// control up to the Shell is clipped to its own bounds, as in SWT, so for as long as it is grown it
 /// is drawn in the [Overlay] instead, over the spot it occupies at rest, clipped only to the scroll
 /// viewports around it. That spot keeps the rest size meanwhile.
+/// A hovered item's highlight: the theme's hover colour, solid at its centre, fading out completely by
+/// its edges into whatever background the toolbar shows behind it, so the item draws no outline.
+Gradient hoverGradient(Color hover) => RadialGradient(
+      radius: 0.5,
+      colors: [hover, hover, hover.withValues(alpha: hover.a * 0.5), hover.withValues(alpha: 0)],
+      stops: const [0.0, 0.2, 0.6, 1.0],
+      transform: const _StretchToBounds(),
+    );
+
+/// Stretches a radial gradient from a circle into the ellipse of its bounds, so a wide item fades
+/// out at its sides as a square one does.
+class _StretchToBounds extends GradientTransform {
+  const _StretchToBounds();
+
+  @override
+  Matrix4 transform(Rect bounds, {TextDirection? textDirection}) {
+    final c = bounds.center;
+    final side = bounds.shortestSide;
+    if (side <= 0) return Matrix4.identity();
+    return Matrix4.translationValues(c.dx, c.dy, 0)
+        .multiplied(Matrix4.diagonal3Values(bounds.width / side, bounds.height / side, 1))
+        .multiplied(Matrix4.translationValues(-c.dx, -c.dy, 0));
+  }
+}
+
 class _HoverZoom extends StatefulWidget {
   const _HoverZoom({
     required this.zoomed,

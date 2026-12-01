@@ -123,9 +123,9 @@ class ViewRailsFlagNativeTest {
     }
 
     @Test
-    void the_rails_start_medium_unless_a_size_is_set() {
+    void the_rails_start_small_unless_a_size_is_set() {
         System.clearProperty(SIZE_PROPERTY);
-        assertThat(Config.getConfigFlags().view_rails_size).isEqualTo("medium");
+        assertThat(Config.getConfigFlags().view_rails_size).isEqualTo("small");
 
         System.setProperty(SIZE_PROPERTY, "large");
         Config.setConfigFlags(null);

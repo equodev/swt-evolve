@@ -137,6 +137,37 @@ public class GCHelper {
         return (Font[]) fonts;
     }
 
+    /** Display data key of the fonts {@link #themeFont} has built, by face and height. */
+    private static final String THEME_FONTS = "dev.equo.swt.themeFonts";
+
+    /**
+     * The SWT font that draws as {@code style} does on the client: its face and size, in points at
+     * the host's point scale. Weight and slant are left to the font an application sets on top.
+     */
+    public static Font themeFont(Display display, dev.equo.swt.size.TextStyle style) {
+        return themeFont(display, style, SWT.NORMAL);
+    }
+
+    /** {@link #themeFont(Display, dev.equo.swt.size.TextStyle)} in {@code swtStyle} (SWT.BOLD, SWT.ITALIC). */
+    public static Font themeFont(Display display, dev.equo.swt.size.TextStyle style, int swtStyle) {
+        float height = (float) (style.size() / FontMetricsUtil.rawDpiScale());
+        String key = style.name() + "/" + height + "/" + swtStyle;
+        @SuppressWarnings("unchecked")
+        java.util.Map<String, Font> fonts = (java.util.Map<String, Font>) display.getData(THEME_FONTS);
+        if (fonts == null) {
+            java.util.Map<String, Font> created = new java.util.HashMap<>();
+            display.setData(THEME_FONTS, created);
+            display.disposeExec(() -> created.values().forEach(Font::dispose));
+            fonts = created;
+        }
+        Font font = fonts.get(key);
+        if (font == null || font.isDisposed()) {
+            font = new Font(display, new FontData(style.name(), height, swtStyle));
+            fonts.put(key, font);
+        }
+        return font;
+    }
+
     /** Whether {@code gc} draws in native's system font line box: a compact row's system font. */
     public static boolean drawsNativeLineBox(DartGC gc) {
         if (!gc.compactRow) return false;

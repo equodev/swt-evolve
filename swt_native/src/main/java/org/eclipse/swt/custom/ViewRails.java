@@ -254,9 +254,9 @@ public final class ViewRails implements FlutterBridge.DirtyState {
 
     private static int initialSize() {
         String size = Config.getConfigFlags().view_rails_size;
-        if ("small".equalsIgnoreCase(size)) return SMALL;
+        if ("medium".equalsIgnoreCase(size)) return MEDIUM;
         if ("large".equalsIgnoreCase(size)) return LARGE;
-        return MEDIUM;
+        return SMALL;
     }
 
     int size() {

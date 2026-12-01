@@ -23,6 +23,7 @@ import 'csd/window_controls.dart';
 import 'main_toolbar_scope.dart';
 import 'toast.dart';
 import '../nolayout.dart';
+import '../theme/theme_extensions/composite_theme_extension.dart';
 import '../theme/theme_extensions/toolbar_theme_extension.dart';
 import '../theme/theme_extensions/toolitem_theme_extension.dart';
 import 'controls_item.dart';
@@ -216,6 +217,9 @@ class MainToolbarCompositeImpl extends CompositeImpl<ToolbarComposite, VComposit
         }
       }
 
+      // A wrapped bar fills its height with rows: there is no slack to centre them in.
+      final singleRow = rows.length <= 1;
+
       final builtChildren = [
         for (final child in nonSepChildren)
           (child: child, widget: buildMapWidgetFromValue(child)),
@@ -306,10 +310,12 @@ class MainToolbarCompositeImpl extends CompositeImpl<ToolbarComposite, VComposit
                 ? Column(
                     children: [
                       const HorizontalMenuBar(),
-                      Expanded(child: toolbarRow),
+                      Expanded(child: singleRow ? centredOverPanelGap(context, toolbarRow, below: true) : toolbarRow),
                     ],
                   )
-                : toolbarRow,
+                : isRootToolbar && singleRow
+                    ? centredOverPanelGap(context, toolbarRow, below: true)
+                    : toolbarRow,
           ),
         ),
       ));
@@ -530,6 +536,18 @@ class SideBarComposite extends CompositeSwt<VComposite> {
   State<StatefulWidget> createState() => SideBarCompositeImpl();
 }
 
+/// [child], a trim bar's content, moved half the main composite's panel gap toward the panels
+/// ([below] the bar, or above it). The gap borders the bar in its own colour, so the eye reads bar
+/// and gap as one band; centred on the bar alone, the content sits off that band's centre.
+/// Never by more than [slack], the room the content leaves on that side of the bar.
+Widget centredOverPanelGap(BuildContext context, Widget child,
+    {required bool below, double slack = double.infinity}) {
+  final gap = Theme.of(context).extension<CompositeThemeExtension>()?.panelChildGap ?? 0.0;
+  final shift = math.min(gap / 2, slack);
+  if (shift <= 0) return child;
+  return Transform.translate(offset: Offset(0, below ? shift : -shift), child: child);
+}
+
 class StatusBarComposite extends CompositeSwt<VComposite> {
   const StatusBarComposite({super.key, required super.value});
 
@@ -567,7 +585,10 @@ class StatusBarCompositeImpl extends CompositeImpl<StatusBarComposite, VComposit
     }).toList();
 
     double contentHeight = 0;
+    double contentTop = double.infinity;
     for (final child in visibleChildren) {
+      final top = (child.bounds?.y ?? 0).toDouble();
+      if (top < contentTop) contentTop = top;
       final bottom = (child.bounds?.y ?? 0) + (child.bounds?.height ?? 0);
       if (bottom > contentHeight) contentHeight = bottom.toDouble();
     }
@@ -595,7 +616,12 @@ class StatusBarCompositeImpl extends CompositeImpl<StatusBarComposite, VComposit
         background: backgroundColor,
         child: ParentBackgroundScope(
           background: backgroundColor,
-          child: Stack(clipBehavior: Clip.none, children: positionedItems),
+          child: centredOverPanelGap(
+            context,
+            Stack(clipBehavior: Clip.none, children: positionedItems),
+            below: false,
+            slack: contentTop,
+          ),
         ),
       ),
     );

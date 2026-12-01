@@ -8,6 +8,7 @@ import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.widgets.DartMocks;
 import org.eclipse.swt.widgets.DartTable;
+import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.ScrollBar;
 import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.TableColumn;
@@ -27,7 +28,9 @@ class TableComputeSizeTest {
         DartTable table = mock(DartTable.class);
         when(table.getStyle()).thenReturn(style);
         Table api = mock(Table.class);
-        when(api.getDisplay()).thenReturn(DartMocks.dartDisplay());
+        // Built before the stubbing below: dartDisplay() stubs mocks of its own.
+        Display display = DartMocks.dartDisplay();
+        when(api.getDisplay()).thenReturn(display);
         when(table.getApi()).thenReturn(api);
         return table;
     }

@@ -49,7 +49,7 @@ ToolItemThemeExtension _getToolItemTheme({
     selectedBorderColor: colorScheme.outline,
     separatorColor: colorScheme.outline,
     dropdownIconColor: colorScheme.onSurfaceVariant,
-    borderRadius: 0.0,
+    borderRadius: 6.0,
     separatorWidth: 20.0,
     separatorThickness: 1.0,
     separatorIndent: 8.0,

@@ -66,7 +66,7 @@ public class ConfigFlags implements WireObject {
      *  part stack keeps its tab strip. */
     public boolean view_rails;
 
-    /** The view rails' size to start a session with: {@code small}, {@code medium} (the default) or
+    /** The view rails' size to start a session with: {@code small} (the default), {@code medium} or
      *  {@code large}, set with {@code -Dswt.evolve.view_rails_size}. The rail menu changes it for the
      *  session. */
     public String view_rails_size;

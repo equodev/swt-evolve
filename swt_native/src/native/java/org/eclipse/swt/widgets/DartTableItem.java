@@ -348,7 +348,7 @@ public class DartTableItem extends DartItem implements ITableItem {
         checkWidget();
         if (!((DartTable) parent.getImpl()).checkData(this.getApi()))
             error(SWT.ERROR_WIDGET_DISPOSED);
-        return font != null ? font : parent.getFont();
+        return font != null ? ControlHelper.font((DartTable) parent.getImpl(), font) : parent.getFont();
     }
 
     /**
@@ -374,7 +374,7 @@ public class DartTableItem extends DartItem implements ITableItem {
             return getFont();
         if (cellFont == null || cellFont[index] == null)
             return getFont();
-        return cellFont[index];
+        return ControlHelper.font((DartTable) parent.getImpl(), cellFont[index]);
     }
 
     /**

@@ -20,9 +20,9 @@ ViewRailsThemeExtension getViewRailsDarkTheme({
 
 ViewRailsThemeExtension _getViewRailsTheme({required ColorScheme colorScheme, required TextTheme textTheme}) {
   return ViewRailsThemeExtension(
-    buttonSizes: const [28, 34, 42],
-    outerPaddings: const [4, 5, 5],
-    innerPaddings: const [1, 1, 1],
+    buttonSizes: const [24, 34, 42],
+    outerPaddings: const [2, 5, 5],
+    innerPaddings: const [2, 1, 1],
     iconSizes: const [16, 20, 24],
     minHeight: 20,
     endPadding: 6,
@@ -42,7 +42,7 @@ ViewRailsThemeExtension _getViewRailsTheme({required ColorScheme colorScheme, re
     indicatorColor: colorScheme.primary,
     indicatorWidth: 3,
     indicatorRadius: 2,
-    indicatorOffset: 5,
+    indicatorOffset: 3,
     indicatorInset: 7,
     separatorColor: colorScheme.outlineVariant,
     separatorWidth: 22,

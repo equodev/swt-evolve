@@ -22,6 +22,33 @@ public class DartStatusBar extends DartComposite {
         return side == SWT.LEFT || side == SWT.RIGHT;
     }
 
+    /**
+     * Centres each contribution on the bar's height when they all sit on one line: the trim layout
+     * puts them at its own top margin, which leaves the slack all below them.
+     */
+    @Override
+    public void updateLayout(boolean all) {
+        super.updateLayout(all);
+        if (isSideRail()) return;
+        int height = getClientArea().height;
+        java.util.List<Control> laid = new java.util.ArrayList<>();
+        for (Control child : _getChildren()) {
+            if (child == null) continue;
+            org.eclipse.swt.graphics.Rectangle cb = child.getBounds();
+            if (cb.height <= 0) continue;
+            for (Control other : laid) {
+                org.eclipse.swt.graphics.Rectangle ob = other.getBounds();
+                if (cb.y >= ob.y + ob.height || ob.y >= cb.y + cb.height) return;
+            }
+            laid.add(child);
+        }
+        for (Control child : laid) {
+            org.eclipse.swt.graphics.Rectangle cb = child.getBounds();
+            int y = Math.max(0, (height - cb.height) / 2);
+            if (cb.y != y) child.setBounds(cb.x, y, cb.width, cb.height);
+        }
+    }
+
     @Override
     public Point computeSize(int wHint, int hHint, boolean changed) {
         // A bar's width reported from a side slot is taken off the client area once per rail, which
@@ -31,16 +58,24 @@ public class DartStatusBar extends DartComposite {
     }
 
     /**
-     * Size of a bottom trim bar. Evolve renders it at a fixed height, but its layout is still asked:
-     * e4's TrimBarLayout caches the lines it wraps the bar into and rebuilds them only when
-     * computeSize flushes, so skipping the call keeps the lines of the first, wider pass and lays
-     * every contribution past the current width out of sight. Without a width hint there is
-     * nothing to wrap against: the layout would put each contribution on a line of its own.
-     * Shared with {@link DartMainToolbar}, which can land on the bottom trim.
+     * Size of a bottom trim bar: as tall as its layout needs for the contributions on it, as a
+     * native status line is. The layout is asked even when its answer is not used: e4's
+     * TrimBarLayout caches the lines it wraps the bar into and rebuilds them only when computeSize
+     * flushes, so skipping the call keeps the lines of the first, wider pass and lays every
+     * contribution past the current width out of sight. Without a width hint there is nothing to
+     * wrap against: the layout would put each contribution on a line of its own, so it is asked
+     * for one line. Shared with {@link DartMainToolbar}, which can land on the bottom trim.
      */
     static Point statusSize(DartComposite bar, int wHint, int hHint, boolean changed) {
-        if (bar.layout != null && wHint != SWT.DEFAULT)
-            bar.layout.computeSize(bar.getApi(), wHint, hHint, changed);
-        return new Point(1650, 36);
+        if (bar.layout == null) return new Point(1650, FALLBACK_HEIGHT);
+        int width = wHint != SWT.DEFAULT ? wHint : UNCONSTRAINED_WIDTH;
+        int height = bar.layout.computeSize(bar.getApi(), width, hHint, changed).y;
+        return new Point(1650, height > 0 ? height : FALLBACK_HEIGHT);
     }
+
+    /** A width no trim bar can exceed: asks the layout for a single line. */
+    private static final int UNCONSTRAINED_WIDTH = 1 << 14;
+
+    /** The height of a bar with no layout to ask, or one that reports no height. */
+    private static final int FALLBACK_HEIGHT = 36;
 }

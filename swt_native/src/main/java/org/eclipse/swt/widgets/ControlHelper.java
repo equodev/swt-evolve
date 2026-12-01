@@ -863,6 +863,48 @@ public class ControlHelper {
         return ancestor != null ? ancestor.toDisplay(rx, ry) : new Point(rx, ry);
     }
 
+    /**
+     * The font a control draws in when the application set none. A Tree's or Table's rows are drawn
+     * in the theme's item font, so that is the font their owner-draw listeners and label providers
+     * are handed too, or an owner-drawn row's text draws smaller than the rows around it. Not when
+     * the application's fonts are honoured (use_swt_fonts), nor in compact rows, which are laid out
+     * for the system font.
+     */
+    static org.eclipse.swt.graphics.Font defaultFont(DartControl control) {
+        dev.equo.swt.size.TextStyle rows = themeRowStyle(control);
+        return rows != null
+                ? org.eclipse.swt.graphics.GCHelper.themeFont(control.display, rows)
+                : control.display.getSystemFont();
+    }
+
+    /**
+     * The font {@code control} answers with {@code font} set on it. A Tree or Table set to the system
+     * font, as views commonly hand a control their parent's, draws in the theme's item font as with
+     * none set (see {@link #defaultFont}), but in that font's style.
+     */
+    static org.eclipse.swt.graphics.Font font(DartControl control, org.eclipse.swt.graphics.Font font) {
+        if (font == null) return defaultFont(control);
+        dev.equo.swt.size.TextStyle rows = themeRowStyle(control);
+        if (rows == null || !isSystemFace(control.display, font)) return font;
+        int style = font.getFontData()[0].getStyle() & (SWT.BOLD | SWT.ITALIC);
+        return org.eclipse.swt.graphics.GCHelper.themeFont(control.display, rows, style);
+    }
+
+    /** The theme style {@code control}'s rows draw in, or null when its rows draw in its own font. */
+    private static dev.equo.swt.size.TextStyle themeRowStyle(DartControl control) {
+        if (dev.equo.swt.Config.getConfigFlags().use_swt_fonts || DisplayHelper.compactRows(control.display)) return null;
+        if (control instanceof DartTree) return dev.equo.swt.size.TreeItemTheme.get().textStyle();
+        if (control instanceof DartTable) return dev.equo.swt.size.TableItemTheme.get().textStyle();
+        return null;
+    }
+
+    private static boolean isSystemFace(Display display, org.eclipse.swt.graphics.Font font) {
+        if (font.isDisposed()) return false;
+        org.eclipse.swt.graphics.FontData a = font.getFontData()[0];
+        org.eclipse.swt.graphics.FontData b = display.getSystemFont().getFontData()[0];
+        return a.getName().equalsIgnoreCase(b.getName()) && a.getHeight() == b.getHeight();
+    }
+
     static Point toControl(DartControl dartControl, int x, int y) {
         List<Step> steps = new ArrayList<>();
         Control ancestor = walkToSwtAncestor(dartControl.getApi(), steps);

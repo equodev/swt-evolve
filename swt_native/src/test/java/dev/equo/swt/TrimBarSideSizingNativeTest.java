@@ -98,7 +98,7 @@ class TrimBarSideSizingNativeTest {
 
         assertThat(layout.lastWHint).isEqualTo(1400);
         assertThat(layout.lastFlush).isTrue();
-        assertThat(size.y).isEqualTo(36);
+        assertThat(size.y).as("as tall as its layout asks").isEqualTo(30);
     }
 
     /**
@@ -119,7 +119,7 @@ class TrimBarSideSizingNativeTest {
 
         assertThat(layout.lastWHint).isEqualTo(1400);
         assertThat(layout.lastFlush).isTrue();
-        assertThat(size.y).isEqualTo(36);
+        assertThat(size.y).as("as tall as its layout asks").isEqualTo(30);
     }
 
     private static final class RecordingLayout extends Layout {

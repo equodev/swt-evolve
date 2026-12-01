@@ -68,8 +68,13 @@ class VerticalMenuIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The main toolbar's row is as tall as this button (MenuSizes.HEIGHT_VERTICAL_MENU), so it is
+    // sized like the toolbar's own items rather than as a default Material IconButton.
     return IconButton(
       tooltip: 'Menu',
+      iconSize: 20,
+      padding: const EdgeInsets.all(4),
+      constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
       icon: const Icon(Icons.menu),
       onPressed: onPressed,
     );

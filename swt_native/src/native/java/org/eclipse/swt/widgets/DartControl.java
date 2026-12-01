@@ -666,7 +666,7 @@ public abstract class DartControl extends DartWidget implements Drawable, IContr
     }
 
     Font defaultFont() {
-        return display.getSystemFont();
+        return ControlHelper.defaultFont(this);
     }
 
     Color defaultForeground() {
@@ -1102,7 +1102,7 @@ public abstract class DartControl extends DartWidget implements Drawable, IContr
      */
     public Font getFont() {
         checkWidget();
-        return font != null ? font : defaultFont();
+        return ControlHelper.font(this, font);
     }
 
     /**

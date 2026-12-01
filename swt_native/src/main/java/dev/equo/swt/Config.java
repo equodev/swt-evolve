@@ -999,13 +999,16 @@ public class Config {
             // Client-Side Decorations: a single property selects placement and on/off
             //   -Ddev.equo.swt.csd=toolbar|overlay|floating  or =false to disable.
             // Defaults on for the two modes that own a frameless top-level window: "toolbar"
-            // under the Chromium standalone, and "overlay" under the desktop-native window --
-            // which has no MainToolbar to host the controls, so it needs its own title strip.
-            // Off everywhere else (embedded views, plain browser). Drives both the frameless
-            // native window (launcher / native runner) and the Flutter controls.
+            // under the Chromium standalone, and under the desktop-native window of the Eclipse
+            // IDE, whose MainToolbar hosts the controls in the title bar's row. Any other
+            // desktop-native app gets "overlay", its own title strip, as it may have no
+            // MainToolbar. Off everywhere else (embedded views, plain browser). Drives both the
+            // frameless native window (launcher / native runner) and the Flutter controls.
             boolean chromiumMode = ConfigFlags.isChromiumMode();
             boolean desktopMode = ConfigFlags.isDesktopMode();
-            String csdDefault = chromiumMode ? "toolbar" : desktopMode ? "overlay" : "false";
+            String csdDefault = chromiumMode ? "toolbar"
+                    : desktopMode ? (isEclipseIde(System.getProperty("eclipse.product")) ? "toolbar" : "overlay")
+                    : "false";
             configFlags.csd_placement = System.getProperty(
                     "dev.equo.swt.csd", csdDefault).toLowerCase(java.util.Locale.ROOT);
             // OS picks the native control styling; override to test other platforms:
@@ -1019,7 +1022,7 @@ public class Config {
             configFlags.ctabfolder_chevron_after_tabs = Boolean.getBoolean("swt.evolve.ctabfolder_chevron_after_tabs");
             configFlags.view_rails = Boolean.parseBoolean(System.getProperty("swt.evolve.view_rails",
                     String.valueOf(isEclipseIde(System.getProperty("eclipse.product")))));
-            configFlags.view_rails_size = System.getProperty("swt.evolve.view_rails_size", "medium");
+            configFlags.view_rails_size = System.getProperty("swt.evolve.view_rails_size", "small");
             configFlags.gc_approximate_batching = !"false".equals(System.getProperty("swt.evolve.gc_approximate_batching"));
             configFlags.trim_drag_handles = Boolean.getBoolean("swt.evolve.trim_drag_handles");
             // Maximize behavior. "direct" (default) calls window.equo.maximize() from Dart —

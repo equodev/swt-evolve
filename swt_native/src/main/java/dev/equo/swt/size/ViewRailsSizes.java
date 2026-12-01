@@ -7,7 +7,7 @@ package dev.equo.swt.size;
  */
 public final class ViewRailsSizes {
 
-    private static final int[] WIDTHS = {33, 40, 48};
+    private static final int[] WIDTHS = {28, 40, 48};
 
     /** The height a rail asks for when it holds a view. */
     public static final int MIN_HEIGHT = 20;
