@@ -29,6 +29,8 @@ class EquoCommService {
   static void sendFrame(Uint8List frame) => throw UnsupportedError("EquoComm.sendFrame");
   static Future<void> get firstOpen => throw UnsupportedError("EquoComm.firstOpen");
   static void sendWritten(WidgetWireWriter w) => throw UnsupportedError("EquoComm.sendWritten");
+  static void sendAsOne(void Function() sends) => throw UnsupportedError("EquoComm.sendAsOne");
+  static void holdThisTurn() => throw UnsupportedError("EquoComm.holdThisTurn");
   static void onBytesAt(int channel, BytesAtHandler handler) =>
       throw UnsupportedError("EquoComm.onBytesAt");
   static void onBytes(int type, int id, int channel, FutureOr<void> Function(Uint8List) callback) =>

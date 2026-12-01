@@ -141,7 +141,20 @@ const double kMinBoundaryContrast = 3.0;
 /// With [chosenOn], the ground the application picked [color] for, [color] is only made as legible
 /// on [ground] as it is on that one, and is not mirrored for it: a pale colour the application drew
 /// on white stays pale.
+///
+/// Remembered: an owner-drawn row asks it about every string it draws, with the same few colours
+/// on every paint, and each answer takes several luminances.
 Color legibleOn(Color color, Color ground, {required double minRatio, Color? chosenOn}) {
+  final key = (color, ground, minRatio, chosenOn);
+  final known = _legible[key];
+  if (known != null) return known;
+  if (_legible.length >= 512) _legible.clear();
+  return _legible[key] = _legibleOn(color, ground, minRatio: minRatio, chosenOn: chosenOn);
+}
+
+final Map<(Color, Color, double, Color?), Color> _legible = {};
+
+Color _legibleOn(Color color, Color ground, {required double minRatio, Color? chosenOn}) {
   final pickedPale = chosenOn != null && contrastRatio(color, chosenOn) < minRatio;
   if (pickedPale) minRatio = contrastRatio(color, chosenOn);
   if (contrastRatio(color, ground) >= minRatio) return color;

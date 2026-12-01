@@ -848,6 +848,34 @@ public class TreeHelper {
         }
     }
 
+    /**
+     * What the owner-draw events of {@code tree}'s rows are made from besides the rows themselves
+     * ({@link OwnerDrawOverlay#paint}): where the cells start (the edge gap rounded up), the row
+     * height, the rows a repaint names, the sideways scroll, the columns' widths and order, and the
+     * header's height. Its width is not among them: a tree with no columns is painted with no right
+     * edge, so a resize that changes none of these leaves every row's painting as it is (see
+     * {@link ControlHelper#markResized}).
+     */
+    static long[] ownerDrawInputs(DartTree tree) {
+        Tree api = tree.getApi();
+        int columns = api.getColumnCount();
+        int[] band = shownBand(tree);
+        long[] inputs = new long[7 + 2 * columns];
+        inputs[0] = (long) Math.ceil(dev.equo.swt.size.TreeSizes.getRowLeft(tree));
+        inputs[1] = tree.getItemHeight();
+        inputs[2] = band[0];
+        inputs[3] = band[1];
+        inputs[4] = scrollOffsetX(tree);
+        inputs[5] = columns;
+        inputs[6] = tree.getHeaderHeight();
+        int[] order = columns == 0 ? new int[0] : api.getColumnOrder();
+        for (int i = 0; i < columns; i++) {
+            inputs[7 + 2 * i] = api.getColumn(i).getWidth();
+            inputs[8 + 2 * i] = order[i];
+        }
+        return inputs;
+    }
+
     private static boolean namesRowsScrolledIn(DartTree tree) {
         return tree.ownerDrawRowsLeft != null && tree.items != null && tree.hooks(SWT.PaintItem);
     }

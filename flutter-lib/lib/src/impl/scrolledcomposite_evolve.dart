@@ -12,7 +12,8 @@ import '../theme/theme_extensions/scrolledcomposite_theme_extension.dart';
 import '../theme/theme_settings/scrolledcomposite_theme_settings.dart';
 import 'scrollbar_evolve.dart' show sendScrollBarSelectionEvent;
 import 'utils/widget_utils.dart';
-import 'utils/layered_layout_builder.dart';
+import 'utils/timed_layout_builder.dart';
+import 'utils/at_least.dart';
 import 'utils/quiet_animations.dart';
 import 'utils/steady_scrollbar.dart';
 
@@ -378,7 +379,13 @@ class _ThemedScrolledComposite extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayeredLayoutBuilder(
+    // What a new viewport size changes is only how big the filled axes are at least, which their
+    // box reads when laid out: the scroll views and scrollbars built for this build are kept across
+    // the layouts of a resize, and built again only when an axis starts or stops filling.
+    final atLeast = ValueNotifier<Size>(Size.zero);
+    (bool, bool)? builtFor;
+    Widget? built;
+    return TimedLayoutBuilder(
       builder: (context, constraints) {
         final vpW = constraints.maxWidth;
         final vpH = constraints.maxHeight;
@@ -403,17 +410,16 @@ class _ThemedScrolledComposite extends StatelessWidget {
         final bool doVScroll = hasVScroll;
         final bool doHScroll = hasHScroll;
 
+        atLeast.value = Size(hFill ? vpW : 0, vFill ? vpH : 0);
+        final shape = (vFill, hFill);
+        if (built != null && shape == builtFor) return built!;
+        builtFor = shape;
+
         Widget result = child;
 
         // Stretch the filled axis to the viewport so content fills it.
         if (vFill || hFill) {
-          result = ConstrainedBox(
-            constraints: BoxConstraints(
-              minWidth: hFill ? vpW : 0,
-              minHeight: vFill ? vpH : 0,
-            ),
-            child: result,
-          );
+          result = AtLeast(size: atLeast, child: result);
         }
 
         if (doVScroll && doHScroll) {
@@ -424,7 +430,7 @@ class _ThemedScrolledComposite extends StatelessWidget {
           result = _buildHorizontalScrollbar(context, result);
         }
 
-        return QuietAnimatedContainer(
+        return built = QuietAnimatedContainer(
           duration: widgetTheme.animationDuration,
           decoration: BoxDecoration(
             color: backgroundColor,
@@ -453,8 +459,7 @@ class _ThemedScrolledComposite extends StatelessWidget {
         controller: horizontalController,
         thumbVisibility: alwaysShowScrollBars,
         notificationPredicate: (notification) => notification.depth == 1,
-        child: ScrollConfiguration(
-          behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+        child: _WithoutOwnScrollbars(
           child: SingleChildScrollView(
             controller: verticalController,
             scrollDirection: Axis.vertical,
@@ -474,8 +479,7 @@ class _ThemedScrolledComposite extends StatelessWidget {
     return SteadyScrollbar(
       controller: verticalController,
       thumbVisibility: alwaysShowScrollBars,
-      child: ScrollConfiguration(
-        behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+      child: _WithoutOwnScrollbars(
         child: SingleChildScrollView(
           controller: verticalController,
           scrollDirection: Axis.vertical,
@@ -489,8 +493,7 @@ class _ThemedScrolledComposite extends StatelessWidget {
     return SteadyScrollbar(
       controller: horizontalController,
       thumbVisibility: alwaysShowScrollBars,
-      child: ScrollConfiguration(
-        behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+      child: _WithoutOwnScrollbars(
         child: SingleChildScrollView(
           controller: horizontalController,
           scrollDirection: Axis.horizontal,
@@ -500,5 +503,20 @@ class _ThemedScrolledComposite extends StatelessWidget {
       ),
     );
   }
+}
+
+/// [child] under the enclosing scroll behavior with its own scrollbars off, the [SteadyScrollbar]s
+/// above drawing them instead. Read in a context of its own, so a change to that behavior rebuilds
+/// it even when the layout builder above returns what it built before.
+class _WithoutOwnScrollbars extends StatelessWidget {
+  const _WithoutOwnScrollbars({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ScrollConfiguration(
+        behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+        child: child,
+      );
 }
 

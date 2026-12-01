@@ -25,6 +25,16 @@ public class DisplayHelper {
     }
 
     /**
+     * Whether this thread's Display has layouts deferred to its next turn ({@code layout(..., SWT.DEFER)},
+     * as a sash dragged lays its parts out): what they change has yet to be sent.
+     */
+    public static boolean layoutsDeferred() {
+        Display display = Display.getCurrent();
+        return display != null && display.getImpl() instanceof DartDisplay
+                && ((DartDisplay) display.getImpl()).layoutDeferredCount != 0;
+    }
+
+    /**
      * What a new Display reads for {@link #compactRows}. Its own field, as Cocoa's useNativeItemHeight is missing
      * from older SWT versions.
      */

@@ -35,7 +35,7 @@ import 'widget_config.dart';
 import '../comm/v_registry.dart';
 import '../comm/widget_key.dart';
 import '../comm/widget_wire.dart' show WidgetWireWriter;
-import 'utils/layered_layout_builder.dart';
+import 'utils/timed_layout_builder.dart';
 import '../testing/boot_trace.dart';
 
 class DisplaySwt extends StatefulWidget {
@@ -527,7 +527,7 @@ class _DisplaySwtState extends State<DisplaySwt> {
 
     return TraversalVetoScope(
         gate: _traverseGate,
-        child: LayeredLayoutBuilder(builder: (context, constraints) {
+        child: TimedLayoutBuilder(builder: (context, constraints) {
       final mainShells = <VShell>[];
       final dialogShells = <VShell>[];
       final named = _namedMainShell(shells);

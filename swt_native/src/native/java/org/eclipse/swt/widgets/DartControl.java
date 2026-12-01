@@ -1516,15 +1516,6 @@ public abstract class DartControl extends DartWidget implements Drawable, IContr
     }
 
     void invalidateVisibleRegion() {
-        int index = 0;
-        Control[] siblings = parent.getImpl()._getChildren();
-        while (index < siblings.length && siblings[index] != this.getApi()) index++;
-        for (int i = index; i < siblings.length; i++) {
-            Control sibling = siblings[i];
-            sibling.getImpl().resetVisibleRegion();
-            sibling.getImpl().invalidateChildrenVisibleRegion();
-        }
-        parent.getImpl().resetVisibleRegion();
     }
 
     @Override
@@ -2652,7 +2643,7 @@ public abstract class DartControl extends DartWidget implements Drawable, IContr
             moved();
         if (sizeChanged && !isDisposed()) {
             resized();
-            ControlHelper.markDamaged(this);
+            ControlHelper.markResized(this);
         }
         ((DartDisplay) display.getImpl()).ignoreFocusControl = oldIgnoreFocusControl;
         ;

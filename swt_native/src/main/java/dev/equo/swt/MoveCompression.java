@@ -128,6 +128,12 @@ public final class MoveCompression {
         }
     }
 
+    /**
+     * Display data key, set while a turn after the deferred layouts is queued to answer the moves
+     * waiting for them. Kept on the Display, so each session (one Display each) has its own.
+     */
+    private static final String WAKE_SCHEDULED = "dev.equo.swt.MoveCompression.wakeScheduled";
+
     /** The client on {@code comm} asked to be told when its moves are handled. */
     public static void asked(CommService comm) {
         MoveCompression moves = of(comm);
@@ -142,6 +148,17 @@ public final class MoveCompression {
      * handled on this thread since its last answer that the updates of its moves are on their way.
      */
     static void answer() {
+        // A move that deferred a layout (a sash dragged lays its parts out on the next turn) has not
+        // sent what it changed yet: the flush after that layout answers it. The turn that runs the
+        // layout is woken for it, so a layout that changes nothing still gets its move answered then.
+        if (org.eclipse.swt.widgets.DisplayHelper.layoutsDeferred()) {
+            org.eclipse.swt.widgets.Display display = org.eclipse.swt.widgets.Display.getCurrent();
+            if (display.getData(WAKE_SCHEDULED) == null) {
+                display.setData(WAKE_SCHEDULED, Boolean.TRUE);
+                display.asyncExec(() -> display.setData(WAKE_SCHEDULED, null));
+            }
+            return;
+        }
         CommService[] owed = FlutterBridge.takeMoveAnswers();
         if (owed == null) return;
         if (Trace.on()) Trace.mark("Java.moveAnswer");

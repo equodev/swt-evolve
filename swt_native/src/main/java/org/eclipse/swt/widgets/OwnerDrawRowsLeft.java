@@ -44,8 +44,13 @@ final class OwnerDrawRowsLeft implements Runnable {
     void arm() {
         left = null;
         next = 0;
+        display.timerExec(settleMs(display), this);
+    }
+
+    /** {@link #SETTLE_MS}, or what {@code display}'s {@link #SETTLE_KEY} data sets instead. */
+    static int settleMs(Display display) {
         Object settle = display.getData(SETTLE_KEY);
-        display.timerExec(settle instanceof Integer ? (Integer) settle : SETTLE_MS, this);
+        return settle instanceof Integer ? (Integer) settle : SETTLE_MS;
     }
 
     /** Display data overriding {@link #SETTLE_MS}: a test that asserts on the rows still left holds them. */

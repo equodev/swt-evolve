@@ -35,7 +35,7 @@ import '../gen/widgets.dart';
 import '../gen/rectangle.dart';
 import 'utils/double_tap_detector.dart';
 import 'owner_draw_overlay.dart';
-import 'utils/layered_layout_builder.dart';
+import 'utils/timed_layout_builder.dart';
 import 'utils/cached_text.dart';
 import 'utils/text_utils.dart';
 import 'utils/size_probe.dart';
@@ -329,7 +329,7 @@ class TableImpl<T extends TableSwt, V extends VTable>
         children: [
           Container(
             decoration: buildBorder(widgetTheme),
-            child: LayeredLayoutBuilder(
+            child: TimedLayoutBuilder(
               builder: (context, constraints) {
                 final bounded = constraints.maxHeight.isFinite;
                 final across = horizontalExtent(columns, columnWidths, constraints.maxWidth);
@@ -742,7 +742,7 @@ class TableImpl<T extends TableSwt, V extends VTable>
       height: height,
       child: totalRows == 0
           ? Container()
-          : LayeredLayoutBuilder(
+          : TimedLayoutBuilder(
               builder: (context, constraints) {
                 final window = _rowWindow(constraints, rowHeight, totalRows);
                 _requestRows(window.end);

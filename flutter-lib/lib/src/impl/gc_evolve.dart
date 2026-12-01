@@ -255,16 +255,14 @@ class GCImpl<T extends GCSwt, V extends VGC> extends GCState<T, V> {
         : List.unmodifiable(_snapshot);
     // No shapes to paint over: skip the backdrop, it was redundantly occluding the
     // Control/Canvas's own background (including any inherited backgroundImage).
-    // Its own layer: what Java paints into a control changes on Java's schedule, not its
-    // neighbours'.
-    final Widget painted = RepaintBoundary(
-      child: CustomPaint(
-        size: bounds,
-        painter: ScenePainter(shapes.isEmpty ? Colors.transparent : canvasBg, shapes,
-            devicePixelRatio: View.of(context).devicePixelRatio),
-      ),
+    // No layer of its own: a paint from Java repaints the control's layer, and a control Java
+    // paints frame after frame is given one by its LiveLayer. On the web the engine walks every
+    // layer of the scene at each frame, and a page of owner-drawn rows held one per row.
+    return CustomPaint(
+      size: bounds,
+      painter: ScenePainter(shapes.isEmpty ? Colors.transparent : canvasBg, shapes,
+          devicePixelRatio: View.of(context).devicePixelRatio),
     );
-    return painted;
   }
 
 }

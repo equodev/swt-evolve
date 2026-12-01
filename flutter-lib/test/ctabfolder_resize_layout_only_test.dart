@@ -109,6 +109,25 @@ void main() {
     expect(resized, _geometry(tester), reason: 'where a folder mounted at those bounds lays it all out');
   });
 
+  // The strip's scroll view only learns the folder's width to be at least that wide: building it
+  // again, with its scrollbar and listeners, at every step of a sash drag cost more than laying it out.
+  testWidgets('a resized folder lays its strip out again without building its scroll view again',
+      (tester) async {
+    await _mount(tester, _folder(_rect(0, 0, 400, 200)));
+    final strip = find.descendant(
+        of: find.byWidgetPredicate((w) => w is CTabFolderSwt), matching: find.byType(SingleChildScrollView));
+    final built = tester.widget<SingleChildScrollView>(strip);
+
+    await deliverChange(_folder(_rect(0, 0, 520, 230), seq: 11, layoutSeq: 8),
+        keys: [WireKey.k_Control_bounds, WireKey.k_CTabFolder_stripLayoutSeq], base: 10);
+    await tester.pumpAndSettle();
+
+    expect(identical(tester.widget<SingleChildScrollView>(strip), built), isTrue);
+    final resized = _geometry(tester);
+    await _mount(tester, _folder(_rect(0, 0, 520, 230), layoutSeq: 8));
+    expect(resized, _geometry(tester), reason: 'where a folder mounted at those bounds lays it all out');
+  });
+
   testWidgets('a new layout at the same size is reported, without a rebuild', (tester) async {
     await _mount(tester, _folder(_rect(0, 0, 400, 200)));
     var folderBuilds = 0;

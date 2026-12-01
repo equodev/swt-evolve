@@ -24,6 +24,18 @@ class _Batching extends EquoCommBase {
   void rawSend(Uint8List frame) => sent.add(frame);
 }
 
+/// A browser's transport: each frame leaves on its own unless it is sent as one with others.
+class _Direct extends EquoCommBase {
+  _Direct() {
+    markOpen();
+  }
+
+  final List<Uint8List> sent = [];
+
+  @override
+  void rawSend(Uint8List frame) => sent.add(frame);
+}
+
 Uint8List _bytes(String s) => Uint8List.fromList(s.codeUnits);
 
 /// The entries of a batch, each as its channel and its payload as text.
@@ -85,5 +97,84 @@ void main() {
 
     expect(comm.sent, hasLength(2));
     expect(_entries(comm.sent[1]), ['Button/1/Selection/Selection ${'x' * 5000}', 'Button/2/Selection/Selection y']);
+  });
+
+  group('on a transport that sends each frame on its own', () {
+    Uint8List f(String name, String text) => channels.frame(name, _bytes(text));
+
+    test('a frame leaves as soon as it is sent', () {
+      final comm = _Direct();
+      final frame = f('Button/1/Selection/Selection', 'a');
+      comm.sendFrame(frame);
+      expect(comm.sent.single, frame);
+    });
+
+    // A frame's reports that it began, one per control repainted, leave when they did, together.
+    test('what is sent as one leaves as one batch when it returns, in order', () {
+      final comm = _Direct();
+      comm.sendAsOne(() {
+        comm.sendFrame(f('Button/1/Selection/Selection', 'a'));
+        comm.sendFrame(f('Button/2/Selection/Selection', 'b'));
+        expect(comm.sent, isEmpty, reason: 'nothing leaves before it returns');
+      });
+      expect(comm.sent, hasLength(1), reason: 'it leaves without waiting for the turn to end');
+      expect(_entries(comm.sent.single), ['Button/1/Selection/Selection a', 'Button/2/Selection/Selection b']);
+
+      final after = f('Button/3/Selection/Selection', 'c');
+      comm.sendFrame(after);
+      expect(comm.sent.last, after, reason: 'sends after it leave on their own again');
+    });
+
+    test('one frame sent as one leaves as it is', () {
+      final comm = _Direct();
+      final frame = f('Button/1/Selection/Selection', 'only');
+      comm.sendAsOne(() => comm.sendFrame(frame));
+      expect(comm.sent.single, frame);
+    });
+
+    test('a held turn sends the rest of its frames as one batch once it ends', () async {
+      final comm = _Direct();
+      final before = f('Button/1/Selection/Selection', 'before');
+      comm.sendFrame(before);
+      comm.holdThisTurn();
+      comm.sendFrame(f('Button/4/Selection/Selection', 'x'));
+      comm.sendAsOne(() => comm.sendFrame(f('Button/9/Selection/Selection', 'y')));
+      comm.sendFrame(f('Button/5/Selection/Selection', 'z'));
+      expect(comm.sent, [before], reason: 'what was sent before the hold has left');
+
+      await Future<void>.microtask(() {});
+
+      expect(comm.sent, hasLength(2));
+      expect(_entries(comm.sent[1]), [
+        'Button/4/Selection/Selection x',
+        'Button/9/Selection/Selection y',
+        'Button/5/Selection/Selection z',
+      ]);
+      final next = f('Button/1/Selection/Selection', 'next');
+      comm.sendFrame(next);
+      expect(comm.sent.last, next, reason: 'the next turn is not held');
+    });
+
+    test('a held turn that sends nothing sends nothing', () async {
+      final comm = _Direct();
+      comm.holdThisTurn();
+      await Future<void>.microtask(() {});
+      expect(comm.sent, isEmpty);
+    });
+  });
+
+  test('on a batching transport, what is sent as one leaves with the rest of its turn', () async {
+    final comm = _Batching();
+    comm.sendFrame(channels.frame('Button/1/Selection/Selection', _bytes('a')));
+    comm.sendAsOne(() => comm.sendFrame(channels.frame('Button/2/Selection/Selection', _bytes('b'))));
+    comm.holdThisTurn();
+    comm.sendFrame(channels.frame('Button/3/Selection/Selection', _bytes('c')));
+    expect(comm.sent, isEmpty);
+
+    await Future<void>.microtask(() {});
+
+    expect(comm.sent, hasLength(1));
+    expect(_entries(comm.sent.single),
+        ['Button/1/Selection/Selection a', 'Button/2/Selection/Selection b', 'Button/3/Selection/Selection c']);
   });
 }

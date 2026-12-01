@@ -23,8 +23,8 @@ import 'browser_frame_params_stub.dart'
     if (dart.library.js_interop) 'browser_frame_params_web.dart';
 import 'key_mapping.dart';
 import 'utils/held_size.dart';
-import 'utils/layered_layout_builder.dart';
 import 'utils/non_empty_size.dart';
+import 'utils/timed_layout_builder.dart';
 import 'utils/test_anchors.dart';
 
 /// Browser implementation backed by the `webview_all` plugin (the federated
@@ -943,7 +943,7 @@ class BrowserImpl<T extends BrowserSwt, V extends VBrowser>
     if (kIsWeb) return HeldSize(child: webview);
     webview = NonEmptySize(child: webview);
     if (zoom <= 0 || zoom == 1.0) return webview;
-    return LayeredLayoutBuilder(builder: (context, constraints) {
+    return TimedLayoutBuilder(builder: (context, constraints) {
       if (!constraints.hasBoundedWidth || !constraints.hasBoundedHeight) return webview;
       // OverflowBox, not a plain SizedBox: a Transform does not change layout, so a child sized
       // past its parent's constraints would simply be clamped back to them and then scaled down --

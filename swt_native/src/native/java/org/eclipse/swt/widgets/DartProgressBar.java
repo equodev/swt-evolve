@@ -266,11 +266,6 @@ public class DartProgressBar extends DartControl implements IProgressBar {
         super.releaseWidget();
     }
 
-    @Override
-    public void resetVisibleRegion() {
-        super.resetVisibleRegion();
-    }
-
     int maximum = 100;
 
     int minimum;

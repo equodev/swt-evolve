@@ -30,7 +30,7 @@ import 'widget_config.dart';
 import 'utils/wheel_input.dart';
 import '../theme/theme_extensions/canvas_theme_extension.dart';
 import '../theme/theme_extensions/scrolledcomposite_theme_extension.dart';
-import 'utils/layered_layout_builder.dart';
+import 'utils/timed_layout_builder.dart';
 
 const double _kBarSize = 17.0;
 
@@ -771,7 +771,7 @@ class _CanvasScrollBarState extends State<_CanvasScrollBar> {
     final thickness = scrollTheme.scrollbarThickness;
     final radius = scrollTheme.scrollbarRadius;
 
-    return LayeredLayoutBuilder(
+    return TimedLayoutBuilder(
       builder: (context, constraints) {
         final trackSize =
             widget.vertical ? constraints.maxHeight : constraints.maxWidth;

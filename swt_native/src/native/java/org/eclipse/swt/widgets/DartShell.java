@@ -866,10 +866,6 @@ public class DartShell extends DartDecorations implements IShell {
 
     @Override
     void invalidateVisibleRegion() {
-        resetVisibleRegion();
-        if (toolBar != null)
-            toolBar.getImpl().resetVisibleRegion();
-        invalidateChildrenVisibleRegion();
     }
 
     @Override

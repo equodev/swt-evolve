@@ -22,12 +22,20 @@ import '../theme/theme_extensions/toolitem_theme_extension.dart';
 import '../theme/theme_extensions/toolbar_theme_extension.dart';
 import 'toolbar_evolve.dart';
 import 'utils/enter_to_the_shell.dart';
-import 'utils/layered_layout_builder.dart';
+import 'utils/timed_layout_builder.dart';
 import 'dart:ui';
 
 class ToolItemImpl<T extends ToolItemSwt, V extends VToolItem>
     extends ItemImpl<T, V> {
   bool _isHovered = false;
+
+  /// Counts the toolbar buttons this item built, and which one [_hoverable] was made for, at which
+  /// shape of the width ([_buildToolbarButton]).
+  int _builds = 0;
+  int _hoverableBuild = -1;
+  (bool, double)? _hoverableShape;
+  Widget? _hoverable;
+
   final _buttonFocus = ToolItemFocusNode(debugLabel: 'ToolItem');
   final _arrowFocus = ToolItemFocusNode(debugLabel: 'ToolItem arrow', arrow: true);
 
@@ -326,24 +334,27 @@ class ToolItemImpl<T extends ToolItemSwt, V extends VToolItem>
       context: context,
     );
 
-    Widget buildHoverable(double availableWidth) {
+    // What the item builds depends on the width it is offered only through these two: the width
+    // itself caps the item through the constraints it arrives in (and its padding caps the content
+    // inside it), so a toolbar laid out at a new width lays its items out again without building them.
+    (bool, double) widthShape(double availableWidth) {
       final hasFiniteW = availableWidth.isFinite && availableWidth > 0;
-      final horizontalPadding =
-          widgetTheme.buttonPadding.resolve(Directionality.of(context)).horizontal;
-      final minArrow = 10.0;
-      final arrowSize = hasFiniteW
+      const minArrow = 10.0;
+      final arrowSize = isDropdown && hasFiniteW
           ? math.max(minArrow, math.min(widgetTheme.dropdownArrowSize, availableWidth * 0.28))
           : widgetTheme.dropdownArrowSize;
+      return (hasFiniteW, arrowSize);
+    }
+
+    Widget buildHoverable((bool, double) shape) {
+      final (hasFiniteW, arrowSize) = shape;
 
       Widget adaptChild(Widget baseChild) {
         if (!hasFiniteW) return baseChild;
-        return ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: math.max(0.0, availableWidth - horizontalPadding)),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: baseChild,
-          ),
+        return FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: baseChild,
         );
       }
 
@@ -416,7 +427,6 @@ class ToolItemImpl<T extends ToolItemSwt, V extends VToolItem>
         onEnter: enabled ? (_) => setState(() => _isHovered = true) : null,
         onExit: enabled ? (_) => setState(() => _isHovered = false) : null,
         child: Container(
-          constraints: hasFiniteW ? BoxConstraints(maxWidth: availableWidth) : null,
           padding: widgetTheme.buttonPadding,
           decoration: BoxDecoration(
             color: enabled && _isHovered
@@ -447,31 +457,36 @@ class ToolItemImpl<T extends ToolItemSwt, V extends VToolItem>
           ? Border.all(color: widgetTheme.selectedBorderColor, width: 1.0)
           : null;
 
-      return ConstrainedBox(
-        constraints: hasFiniteW ? BoxConstraints(maxWidth: availableWidth) : const BoxConstraints(),
-        child: _buildClickableButton(
-            onTap: enabled
-                ? () {
-                    setState(() => _isHovered = false);
-                    if (onTap != null) {
-                      onTap();
-                    } else {
-                      onPressed();
-                    }
-                  }
-                : null,
-            enabled: enabled,
-            widgetTheme: widgetTheme,
-            hoverBackgroundColor: effectiveBackgroundColor,
-            border: selectedBorder,
-            child: adaptChild(child),
-          ),
+      return _buildClickableButton(
+        onTap: enabled
+            ? () {
+                setState(() => _isHovered = false);
+                if (onTap != null) {
+                  onTap();
+                } else {
+                  onPressed();
+                }
+              }
+            : null,
+        enabled: enabled,
+        widgetTheme: widgetTheme,
+        hoverBackgroundColor: effectiveBackgroundColor,
+        border: selectedBorder,
+        child: adaptChild(child),
       );
     }
     }
 
-    Widget hoverableContent = LayeredLayoutBuilder(
-      builder: (_, incoming) => buildHoverable(incoming.maxWidth),
+    final generation = ++_builds;
+    Widget hoverableContent = TimedLayoutBuilder(
+      builder: (_, incoming) {
+        final shape = widthShape(incoming.maxWidth);
+        // The same widget as the last layout of this build is not built again.
+        if (generation == _hoverableBuild && shape == _hoverableShape) return _hoverable!;
+        _hoverableBuild = generation;
+        _hoverableShape = shape;
+        return _hoverable = buildHoverable(shape);
+      },
     );
 
     hoverableContent = _withTooltip(

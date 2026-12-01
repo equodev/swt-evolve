@@ -15,7 +15,7 @@ import 'key_forwarding.dart';
 import 'utils/client_locale.dart';
 import 'utils/drop_down_layout.dart';
 import 'utils/widget_utils.dart';
-import 'utils/layered_layout_builder.dart';
+import 'utils/timed_layout_builder.dart';
 
 const _kDtButtonWidth = 9.0;
 const _kDtIconSize = 9.0;
@@ -532,7 +532,7 @@ class DateTimeImpl<T extends DateTimeSwt, V extends VDateTime>
         },
         child: Align(
           alignment: AlignmentDirectional.topStart,
-          child: LayeredLayoutBuilder(
+          child: TimedLayoutBuilder(
             builder: (ctx, constraints) {
               final isBounded = constraints.hasBoundedWidth;
               // The field is drawn over the whole height Java gave it, as Win32 draws its picker, so

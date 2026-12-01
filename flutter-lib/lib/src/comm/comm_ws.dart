@@ -107,6 +107,12 @@ class EquoCommService {
   /// See [EquoCommBase.sendWritten].
   static void sendWritten(WidgetWireWriter w) => _comm.sendWritten(w);
 
+  /// See [EquoCommBase.sendAsOne].
+  static void sendAsOne(void Function() sends) => _comm.sendAsOne(sends);
+
+  /// See [EquoCommBase.holdThisTurn].
+  static void holdThisTurn() => _comm.holdThisTurn();
+
   /// See [EquoCommBase.sendOn].
   static void sendOn(int channel, [Object? payload]) => _comm.sendOn(channel, payload);
 

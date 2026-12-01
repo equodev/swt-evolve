@@ -8930,6 +8930,11 @@ public class DartStyledText extends DartCanvas implements IStyledText {
         checkWidget();
         Color wasMarginColor = getValue().getMarginColor();
         Color wasBackground = getValue().getBackground();
+        if (StyledTextHelper.keepsBackground(color, background, enabled, customBackground, insideSetEnableCall)) {
+            dev.equo.swt.ChangeMarks.ifChanged(this, VStyledText.BACKGROUND, wasBackground, self -> self.getValue().getBackground());
+            dev.equo.swt.ChangeMarks.ifChanged(this, VStyledText.MARGIN_COLOR, wasMarginColor, self -> self.getValue().getMarginColor());
+            return;
+        }
         boolean backgroundDisabled = false;
         if (!this.enabled && color == null) {
             if (background != null) {

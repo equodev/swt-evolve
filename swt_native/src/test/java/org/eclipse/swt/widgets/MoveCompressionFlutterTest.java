@@ -182,6 +182,43 @@ class MoveCompressionFlutterTest {
                 .isLessThan(channels.indexOf(dev.equo.swt.WidgetWire.CHANNEL));
     }
 
+    // A sash dragged lays its parts out on the next turn: the answer waits for what that layout changes,
+    // or the client sends its next move before the updates of this one have left.
+    @Test
+    void aMoveThatDefersALayoutIsAnsweredAfterWhatTheLayoutChanged() {
+        Canvas c = opened();
+        int[] width = { 200 };
+        shell.setLayout(new Layout() {
+            @Override
+            protected org.eclipse.swt.graphics.Point computeSize(Composite composite, int wHint, int hHint, boolean flushCache) {
+                return new org.eclipse.swt.graphics.Point(300, 300);
+            }
+
+            @Override
+            protected void layout(Composite composite, boolean flushCache) {
+                c.setBounds(0, 0, width[0], 100);
+            }
+        });
+        c.addListener(SWT.MouseMove, e -> {
+            width[0] = 200 + e.y;
+            shell.layout(new Control[] { c }, SWT.DEFER);
+        });
+        dev.equo.swt.MoveCompression.asked(bridge.comm);
+        drain();
+        bridge.comm.sent.clear();
+
+        move(c, 5);
+        drain();
+
+        assertThat(c.getSize().x).as("the deferred layout ran").isEqualTo(205);
+        List<String> channels = dev.equo.swt.harness.GcFrames.channels(bridge.comm.sent);
+        int answer = channels.indexOf(channels.stream().filter(ch -> ch.contains("swt.evolve.move.handled")).findFirst().orElseThrow());
+        assertThat(channels.subList(0, answer)).as("the layout's records, then the answer: " + channels)
+                .contains(dev.equo.swt.WidgetWire.CHANNEL);
+        assertThat(channels.stream().filter(ch -> ch.contains("swt.evolve.move.handled")).count())
+                .as("answered once, in the message with the layout's records").isEqualTo(1);
+    }
+
     @Test
     void aClientThatDidNotAskHearsNothing() {
         Canvas c = opened();

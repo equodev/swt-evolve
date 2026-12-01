@@ -192,17 +192,52 @@ abstract class EquoCommBase {
 
   late final void Function() _sendTurn = _sendTurnNow;
 
+  /// Inside a [sendAsOne]: how many are open.
+  int _asOne = 0;
+
+  /// Whether the rest of this turn's sends wait to leave together at its end ([holdThisTurn]).
+  bool _heldTurn = false;
+
+  /// Sends what [sends] sends as one message once it returns, on a transport that does not
+  /// [batchesSends] too: a burst made at one moment (each control's report that a frame began)
+  /// costs one socket write instead of one each, and leaves when it would have.
+  void sendAsOne(void Function() sends) {
+    _asOne++;
+    try {
+      sends();
+    } finally {
+      // A held turn or a batching transport sends the frames with the rest of the turn's, in order.
+      if (--_asOne == 0 && !_heldTurn && !batchesSends) _sendTurnNow();
+    }
+  }
+
+  /// Makes the rest of this turn's sends leave as one message once the turn ends, as a batching
+  /// transport sends every turn's. For sends that can wait for the turn to finish: a turn that
+  /// draws a frame ends after the frame is rendered, so this is not for what Java waits on to
+  /// pace the next one.
+  void holdThisTurn() {
+    if (_heldTurn || batchesSends) return;
+    _heldTurn = true;
+    scheduleMicrotask(_endHeldTurn);
+  }
+
+  void _endHeldTurn() {
+    _heldTurn = false;
+    _sendTurnNow();
+  }
+
   /// Puts the first [length] bytes of [frame] on the wire, with the rest of this turn's when the
-  /// transport [batchesSends].
+  /// transport [batchesSends] or the turn is held, or with the rest of a [sendAsOne]'s.
   void _send(Uint8List frame, int length) {
-    if (!batchesSends) {
+    if (!batchesSends && !_heldTurn && _asOne == 0) {
       rawSendRange(frame, length);
       return;
     }
     final headerEnd = ChannelHeader.skip(frame, 0);
     final payload = length - headerEnd;
     _reserve(headerEnd + 5 + payload);
-    if (_turnFrames++ == 0) scheduleMicrotask(_sendTurn);
+    // Otherwise a held turn has its own end scheduled, and a sendAsOne sends when it returns.
+    if (_turnFrames++ == 0 && batchesSends) scheduleMicrotask(_sendTurn);
     final at = _turnSize;
     _turn.setRange(at, at + headerEnd, frame);
     var size = at + headerEnd;

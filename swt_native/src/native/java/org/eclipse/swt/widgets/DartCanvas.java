@@ -193,11 +193,6 @@ public class DartCanvas extends DartComposite implements ICanvas {
         super.releaseWidget();
     }
 
-    @Override
-    public void resetVisibleRegion() {
-        super.resetVisibleRegion();
-    }
-
     /**
      * Scrolls a rectangular area of the receiver by first copying
      * the source area to the destination and then causing the area

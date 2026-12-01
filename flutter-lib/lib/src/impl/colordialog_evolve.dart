@@ -7,7 +7,7 @@ import '../gen/rgb.dart';
 import '../theme/theme_extensions/colordialog_theme_extension.dart';
 import 'utils/dialog_button.dart';
 import 'utils/pointer.dart';
-import 'utils/layered_layout_builder.dart';
+import 'utils/timed_layout_builder.dart';
 import '../gen/widgets.dart' show WireChannel, WireType;
 
 /// Sentinel the Java side (`DartColorDialog.open`) reads as "the user cancelled".
@@ -290,7 +290,7 @@ class _SaturationValueArea extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayeredLayoutBuilder(
+    return TimedLayoutBuilder(
       builder: (context, constraints) {
         void handle(Offset local) {
           final s = (local.dx / constraints.maxWidth).clamp(0.0, 1.0);
@@ -372,7 +372,7 @@ class _HueSlider extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       height: theme.hueSliderHeight,
-      child: LayeredLayoutBuilder(
+      child: TimedLayoutBuilder(
         builder: (context, constraints) {
           void handle(Offset local) {
             final hue = (local.dx / constraints.maxWidth).clamp(0.0, 1.0) * 360.0;

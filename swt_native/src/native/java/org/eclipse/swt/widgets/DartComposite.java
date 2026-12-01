@@ -405,16 +405,6 @@ public class DartComposite extends DartScrollable implements IComposite {
         return hooks(SWT.KeyDown) || hooks(SWT.KeyUp);
     }
 
-    @Override
-    public void invalidateChildrenVisibleRegion() {
-        Control[] children = _getChildren();
-        for (int i = 0; i < children.length; i++) {
-            Control child = children[i];
-            child.getImpl().resetVisibleRegion();
-            child.getImpl().invalidateChildrenVisibleRegion();
-        }
-    }
-
     /**
      * Returns <code>true</code> if the receiver or any ancestor
      * up to and including the receiver's nearest ancestor shell

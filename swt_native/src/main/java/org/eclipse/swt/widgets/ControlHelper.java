@@ -947,7 +947,21 @@ public class ControlHelper {
         if (paints(c)) {
             paint(c);
         }
-        markOwnerDrawnCellsDamaged(c);
+        markOwnerDrawnCellsDamaged(c, false);
+    }
+
+    /**
+     * As {@link #markDamaged(DartControl)}, for a control whose size changed. A StyledText's
+     * listener-provided styles are named again only when the lines they are asked for may be other
+     * lines: a LineGetStyle or LineGetBackground listener answers for a line's offset and text, which
+     * a resize changes only through the lines shown ({@link #stylesBand}). The Console resized at
+     * every step of a sash drag otherwise ran its listener for every line it shows, to send nothing.
+     */
+    public static void markResized(DartControl c) {
+        if (paints(c)) {
+            paint(c);
+        }
+        markOwnerDrawnCellsDamaged(c, true);
     }
 
     /** As {@link #markDamaged(DartControl)}, for an invalidation that named the area it dirtied. */
@@ -958,7 +972,7 @@ public class ControlHelper {
             // Only a full-area cycle drops every layer the listener left.
             paint(c);
         }
-        markOwnerDrawnCellsDamaged(c);
+        markOwnerDrawnCellsDamaged(c, false);
     }
 
     /**
@@ -969,20 +983,62 @@ public class ControlHelper {
      * <p>Area-scoped invalidations name their rows too: the cost is one dirty flag per existing row,
      * and narrowing it to the rows the rectangle covers would mean mapping pixels back to rows here.
      */
-    private static void markOwnerDrawnCellsDamaged(DartControl c) {
-        markListenerProvidedStyles(c);
-        if (!c.hooks(SWT.PaintItem)) {
+    private static void markOwnerDrawnCellsDamaged(DartControl c, boolean resized) {
+        markListenerProvidedStyles(c, resized);
+        if (!c.hooks(SWT.PaintItem) || !(c instanceof DartTable || c instanceof DartTree)) {
             return;
         }
+        long[] inputs = ownerDrawInputs(c);
+        PaintState state = paintState(c);
+        // A resize repaints what it exposes, as native SWT does on Windows: rows painted from the same
+        // inputs paint the same, and running the application's listeners again for each of them would
+        // only find that out.
+        if (resized && java.util.Arrays.equals(inputs, state.ownerDrawInputs))
+            return;
+        if (resized && c instanceof DartTree && onlyCellsStartMoved(inputs, state.ownerDrawInputs)) {
+            // The tree's edge gap, a fraction of its width, moved its cells by a unit: what the rows
+            // draw at their cells moves with them, so the painting stays right, and the rows are named
+            // once the resizing stops rather than at every step of a sash drag that crosses a unit.
+            state.ownerDrawInputs = inputs;
+            nameOwnerDrawnCellsOnceSettled(c, state);
+            return;
+        }
+        state.ownerDrawInputs = inputs;
+        if (state.cellsSettle != null) c.display.timerExec(-1, state.cellsSettle);
         if (c instanceof DartTable) {
             TableHelper.nameOwnerDrawnCells((DartTable) c);
-        } else if (c instanceof DartTree) {
+        } else {
             TreeHelper.nameOwnerDrawnCells((DartTree) c);
         }
     }
 
-    /** Listener-provided StyledText styles are derived while painting, so only a repaint announces them. */
-    private static void markListenerProvidedStyles(DartControl c) {
+    /** Whether {@code now} and {@code before}, a tree's {@link TreeHelper#ownerDrawInputs}, differ only in where its cells start. */
+    private static boolean onlyCellsStartMoved(long[] now, long[] before) {
+        return before != null && now[0] != before[0] && java.util.Arrays.equals(
+                java.util.Arrays.copyOfRange(now, 1, now.length), java.util.Arrays.copyOfRange(before, 1, before.length));
+    }
+
+    /** Names {@code c}'s owner-drawn rows once it has not been resized for {@link OwnerDrawRowsLeft#SETTLE_MS}. */
+    private static void nameOwnerDrawnCellsOnceSettled(DartControl c, PaintState state) {
+        if (state.cellsSettle == null) {
+            state.cellsSettle = () -> {
+                if (!c.getApi().isDisposed()) markOwnerDrawnCellsDamaged(c, false);
+            };
+        }
+        c.display.timerExec(OwnerDrawRowsLeft.settleMs(c.display), state.cellsSettle);
+    }
+
+    /** {@link TableHelper#ownerDrawInputs} of a table, {@link TreeHelper#ownerDrawInputs} of a tree. */
+    private static long[] ownerDrawInputs(DartControl c) {
+        if (c instanceof DartTable) return TableHelper.ownerDrawInputs((DartTable) c);
+        return TreeHelper.ownerDrawInputs((DartTree) c);
+    }
+
+    /**
+     * Listener-provided StyledText styles are derived while painting, so only a repaint announces them;
+     * after a resize, only one that shows other lines ({@link #markResized}).
+     */
+    private static void markListenerProvidedStyles(DartControl c, boolean resized) {
         if (!(c.getApi() instanceof org.eclipse.swt.custom.StyledText))
             return;
         if (!c.hooks(org.eclipse.swt.custom.ST.LineGetStyle)
@@ -990,10 +1046,24 @@ public class ControlHelper {
                 // A band of styles around the viewport changes on scroll even when the styles do not.
                 && !stylesAreBanded(c))
             return;
+        long[] band = stylesBand((org.eclipse.swt.custom.StyledText) c.getApi());
+        PaintState state = paintState(c);
+        if (resized && java.util.Arrays.equals(band, state.stylesBand))
+            return;
+        state.stylesBand = band;
         c.getValue().markDirty(org.eclipse.swt.custom.VStyledText.RENDERER);
         c.getValue().markDirty(org.eclipse.swt.custom.VStyledText.STYLES);
         // The names are names in that palette, so they are never left behind by it.
         c.getValue().markDirty(org.eclipse.swt.custom.VStyledText.STYLE_INDEX);
+    }
+
+    /**
+     * What decides the lines a StyledText's styles are asked for: how tall its client area is, where
+     * it is scrolled to, and, when it wraps, how wide it is, which decides where its lines break.
+     */
+    static long[] stylesBand(org.eclipse.swt.custom.StyledText text) {
+        Rectangle area = text.getClientArea();
+        return new long[] { area.height, text.getWordWrap() ? area.width : -1, text.getTopPixel() };
     }
 
     private static boolean stylesAreBanded(DartControl c) {

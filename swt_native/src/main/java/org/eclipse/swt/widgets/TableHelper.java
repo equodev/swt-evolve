@@ -878,6 +878,31 @@ public class TableHelper {
         }
     }
 
+    /**
+     * What the owner-draw events of {@code table}'s rows are made from besides the rows themselves
+     * ({@link OwnerDrawOverlay#paint}): the row height, the rows a repaint names, the sideways scroll,
+     * the checkbox inset, and the columns' widths and order. A resize that changes none of these
+     * leaves every row's painting as it is (see {@link ControlHelper#markResized}).
+     */
+    static long[] ownerDrawInputs(DartTable table) {
+        Table api = table.getApi();
+        int columns = api.getColumnCount();
+        int[] band = shownBand(table);
+        long[] inputs = new long[6 + 2 * columns];
+        inputs[0] = table.getItemHeight();
+        inputs[1] = band[0];
+        inputs[2] = band[1];
+        inputs[3] = scrollOffsetX(table);
+        inputs[4] = dev.equo.swt.size.TableSizes.getLeadingInset(table);
+        inputs[5] = columns;
+        int[] order = columns == 0 ? new int[0] : api.getColumnOrder();
+        for (int i = 0; i < columns; i++) {
+            inputs[6 + 2 * i] = api.getColumn(i).getWidth();
+            inputs[7 + 2 * i] = order[i];
+        }
+        return inputs;
+    }
+
     private static boolean namesRowsScrolledIn(DartTable table) {
         return table.ownerDrawRowsLeft != null && table.items != null && table.hooks(SWT.PaintItem);
     }

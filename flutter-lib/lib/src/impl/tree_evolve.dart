@@ -34,7 +34,7 @@ import 'utils/widget_utils.dart';
 import '../gen/rectangle.dart';
 import '../gen/widgets.dart' show WireKey, WireChannel;
 import '../testing/tree_test_registry.dart';
-import 'utils/layered_layout_builder.dart';
+import 'utils/timed_layout_builder.dart';
 import 'utils/text_utils.dart';
 import 'utils/steady_scrollbar.dart';
 import 'utils/size_probe.dart';
@@ -356,7 +356,7 @@ class TreeImpl<T extends TreeSwt, V extends VTree> extends CompositeImpl<T, V> {
   }
 
   Widget createTreeView() {
-    return LayeredLayoutBuilder(
+    return TimedLayoutBuilder(
       builder: (context, constraints) {
         final widgetTheme = Theme.of(context).extension<TreeThemeExtension>();
         _cachedWidgetTheme = widgetTheme;

@@ -1,3 +1,4 @@
+import 'utils/at_least.dart';
 import 'utils/test_anchors.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -40,7 +41,7 @@ import '../theme/theme_settings/ctabfolder_theme_settings.dart';
 import 'utils/dnd_session.dart' show ActiveDragTracker;
 import 'utils/dnd_utils.dart';
 import 'utils/strip_scroll.dart';
-import 'utils/layered_layout_builder.dart';
+import 'utils/timed_layout_builder.dart';
 import 'utils/tracker_session.dart';
 import 'utils/image_utils.dart';
 import 'utils/out_of_sight.dart';
@@ -742,6 +743,9 @@ class CTabFolderImpl<T extends CTabFolderSwt, V extends VCTabFolder>
     if (report == null) return false;
     if (report == _reportedStrip) return true;
     _reportedStrip = report;
+    // Read after a frame, which a resize lays every folder out in: their reports leave together
+    // once the frame's turn ends. Java reads them only to place a later press, which comes after.
+    EquoCommService.holdThisTurn();
     widget.sendCTabFolderstripLaidOut(state, VEvent()..text = report);
     return true;
   }
@@ -894,6 +898,14 @@ class _CTabBarState extends State<_CTabBar> {
   bool _hasOverflow = false;
   Timer? _scrollbarHideTimer;
   late final ScrollController _horizontalScrollController;
+
+  /// How wide the scrolled strip is at least: its viewport's width, as its layout builder last saw it.
+  final ValueNotifier<Size> _stripMinWidth = ValueNotifier(Size.zero);
+
+  /// The strips this row built ([_buildHorizontalScrollableTabs]), and which one [_strip] was made for.
+  int _stripBuilds = 0;
+  int _stripBuilt = -1;
+  Widget? _strip;
   /// A native CTabFolder keeps the selected tab in view (`showItem`): where upstream picks which
   /// tabs to show and parks the rest behind the chevron, this strip scrolls to it instead.
   late final StripReveal _reveal;
@@ -1092,6 +1104,7 @@ class _CTabBarState extends State<_CTabBar> {
     _closeHovered.dispose();
     _trailingGap.dispose();
     _horizontalScrollController.dispose();
+    _stripMinWidth.dispose();
     super.dispose();
   }
 
@@ -1834,11 +1847,18 @@ class _CTabBarState extends State<_CTabBar> {
     required CTabFolderThemeExtension widgetTheme,
     required Widget child,
   }) {
-    return LayeredLayoutBuilder(
+    final generation = ++_stripBuilds;
+    return TimedLayoutBuilder(
       builder: (context, constraints) {
         // Re-measure overflow after each frame (a toggled _hasOverflow rebuilds this subtree).
         WidgetsBinding.instance.addPostFrameCallback((_) => _checkOverflow());
-        return NotificationListener<SizeChangedLayoutNotification>(
+        // The width only sets how wide the strip is at least, which its box reads when laid out: a
+        // folder resized at every step of a sash drag lays the strip out again without building
+        // its scroll view, scrollbar and listeners again.
+        _stripMinWidth.value = Size(constraints.maxWidth, 0);
+        if (generation == _stripBuilt) return _strip!;
+        _stripBuilt = generation;
+        return _strip = NotificationListener<SizeChangedLayoutNotification>(
           // The row widens as tab icons load async without rebuilding this ancestor, so
           // re-measure on each size change instead of relying on a one-shot check.
           onNotification: (notification) {
@@ -1883,8 +1903,8 @@ class _CTabBarState extends State<_CTabBar> {
                   child: SingleChildScrollView(
                     controller: _horizontalScrollController,
                     scrollDirection: Axis.horizontal,
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(minWidth: constraints.maxWidth),
+                    child: AtLeast(
+                      size: _stripMinWidth,
                       child: SizeChangedLayoutNotifier(child: child),
                     ),
                   ),

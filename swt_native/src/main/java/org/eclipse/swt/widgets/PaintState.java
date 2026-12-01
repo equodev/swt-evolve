@@ -28,6 +28,21 @@ final class PaintState {
     /** The pacing of this control's Display, once it has painted for a connected client. */
     PaintPacing.Pacer pacer;
 
+    /**
+     * The lines a StyledText's listener-provided styles were last named for, as
+     * {@link ControlHelper#stylesBand}; null before they ever were.
+     */
+    long[] stylesBand;
+
+    /**
+     * What a Table's or Tree's owner-drawn rows were last named for, as
+     * {@code TreeHelper.ownerDrawInputs}/{@code TableHelper.ownerDrawInputs}; null before they ever were.
+     */
+    long[] ownerDrawInputs;
+
+    /** Names a Tree's owner-drawn rows once its resizing stops; made the first time it is needed. */
+    Runnable cellsSettle;
+
     private boolean damaged;
     /** The area owed while {@link #damaged}; null is the whole client area. */
     private Rectangle damage;

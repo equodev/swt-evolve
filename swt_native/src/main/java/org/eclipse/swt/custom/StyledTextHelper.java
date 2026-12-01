@@ -2353,4 +2353,20 @@ public class StyledTextHelper {
         int index = Arrays.binarySearch(linesIndices, 0, count, lineIndex);
         return index < 0 ? -1 : index;
     }
+
+    /**
+     * Whether {@code setBackground(color)} leaves {@code text} as it is: the colour it already has,
+     * set by the application as before, outside setEnabled. Upstream would end in the same state.
+     * Takes StyledText's fields rather than the widget: {@code customBackground} and
+     * {@code insideSetEnableCall} only exist since SWT 3.112, and this file compiles for every version.
+     */
+    public static boolean keepsBackground(Color color, Color background, boolean enabled, boolean customBackground,
+            boolean insideSetEnableCall) {
+        if (insideSetEnableCall) return false;
+        // No colour on an enabled text without one of its own: what a form heading sets at every
+        // resize, as it draws its gradient behind the title instead. Upstream shows the default colour
+        // either way; a disabled text is left to upstream, which keeps its disabled colour.
+        if (color == null) return enabled && !customBackground;
+        return customBackground && color.equals(background);
+    }
 }

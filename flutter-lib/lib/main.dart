@@ -38,6 +38,8 @@ import 'widgetSize.dart' as widget_size;
 import 'test_harness.dart' as test_harness;
 import 'semantics_ghost_guard_stub.dart'
     if (dart.library.js_interop) 'semantics_ghost_guard_web.dart';
+import 'pointer_capture_stub.dart'
+    if (dart.library.js_interop) 'pointer_capture_web.dart';
 import 'src/gen/gc.dart';
 import 'src/gen/image.dart' show forgetImage;
 import 'src/impl/gcdrawer_evolve.dart';
@@ -143,6 +145,7 @@ void main(List<String> args) async {
     TestAnchors.enabled = true;
   }
   startSemanticsGhostNodeGuard();
+  startViewPointerCapture();
   if (getTraceMenuKeys(args)) MenuKeyTrace.enable();
 
   if (widgetName == "FontMeasureBridge") {

@@ -433,22 +433,34 @@ class GCDrawer extends GCDrawerBase {
   void _reportInFrame() {
     // Java counts the reports, one per paint it sent: paints committed before the frame begins each
     // get theirs, from one callback.
-    if (_inFrameDue++ == 0) WidgetsBinding.instance.scheduleFrameCallback(_inFrame);
+    _inFrameDue.add(state.id);
+    if (!_inFrameScheduled) {
+      _inFrameScheduled = true;
+      WidgetsBinding.instance.scheduleFrameCallback(_inFrame);
+    }
     WidgetsBinding.instance.scheduleFrame();
   }
 
-  /// The reports the next frame owes Java.
-  int _inFrameDue = 0;
+  /// The controls the next frame owes Java a report for, one entry per paint. Shared: a resize
+  /// repaints a dozen controls at once, and the first of their callbacks sends every report, as one
+  /// message; the others find none left.
+  static final List<int> _inFrameDue = [];
+
+  bool _inFrameScheduled = false;
 
   /// [_sendInFrame], torn off once: scheduling it allocates nothing.
   late final void Function(Duration) _inFrame = _sendInFrame;
 
   void _sendInFrame(Duration _) {
-    final due = _inFrameDue;
-    _inFrameDue = 0;
-    for (var k = 0; k < due; k++) {
-      EquoCommService.sendWritten(WidgetWireWriter.startOn(WireChannel.gcInFrame)..int64(state.id));
+    _inFrameScheduled = false;
+    if (_inFrameDue.isNotEmpty) EquoCommService.sendAsOne(_sendDueInFrame);
+  }
+
+  static void _sendDueInFrame() {
+    for (var k = 0; k < _inFrameDue.length; k++) {
+      EquoCommService.sendWritten(WidgetWireWriter.startOn(WireChannel.gcInFrame)..int64(_inFrameDue[k]));
     }
+    _inFrameDue.clear();
   }
 
   /// Drops what [cycle] paints over, so a control redrawn outside a Paint does not retain every
@@ -1519,21 +1531,33 @@ class GCDrawer extends GCDrawerBase {
     _styledContext = _context;
     _styledColor = argb;
     // Text that switches font or colour from one string to the next, as highlighting does, finds the
-    // style of each switch built once per cycle. The font is decoded afresh with every change, so it
-    // is told by its data; a style takes only the first.
+    // style of each switch built before. The font is decoded afresh with every change, so it is told
+    // by its data; a style takes only the first.
     final data = font?.fontData;
     final first = data == null || data.isEmpty ? null : data.first;
-    final key = (first?.name, first?.height, first?.style, argb, _context);
-    final built = _cycleStyles[key];
+    if (first != null) {
+      // A font's style is made of its data, the colour and the zoom alone, so every GC drawing it
+      // finds the one built first, in every cycle after.
+      final key = (first.name, first.height, first.style, argb, FontUtils.pointScale);
+      final built = _fontStyles[key];
+      if (built != null) return _style = built;
+      if (_fontStyles.length >= 256) _fontStyles.clear();
+      return _style = _fontStyles[key] =
+          _sameStyle(FontUtils.textStyleFromVFont(font, _context, color: color, applyDpiScaling: true));
+    }
+    final built = _cycleStyles[(argb, _context)];
     if (built != null) return _style = built;
     if (_cycleStyles.length >= 64) _cycleStyles.clear();
-    return _style = _cycleStyles[key] =
+    return _style = _cycleStyles[(argb, _context)] =
         _sameStyle(FontUtils.textStyleFromVFont(font, _context, color: color, applyDpiScaling: true));
   }
 
-  /// The styles built this cycle; cleared when it is committed, so a change of theme or zoom between
-  /// cycles is built anew.
-  final Map<(String?, int?, int?, int, BuildContext?), TextStyle> _cycleStyles = {};
+  /// The styles of fonts by their data, colour and zoom: see [_textStyle].
+  static final Map<(String, int, int, int, double), TextStyle> _fontStyles = {};
+
+  /// The styles built this cycle for text without a font, which takes the context's default style;
+  /// cleared when the cycle is committed, so a change of theme between cycles is built anew.
+  final Map<(int, BuildContext?), TextStyle> _cycleStyles = {};
 
   /// Equal styles as one object. Every cycle decodes the GC's font afresh, so the style built from it
   /// is new each cycle; the one kept from an earlier cycle is returned instead.
