@@ -201,12 +201,13 @@ void NotePaintContext() {
   g_paint_glx = g_paint_context != nullptr && g_glx_get_current_context != nullptr ? g_glx_get_current_context() : nullptr;
 }
 
-// The engine makes its render context current around each draw of a frame and clears it after
-// (fl_view_renderer_draw), and gdk_cairo_draw_from_gl makes the window's paint context current in
-// between: three context switches a frame, each a round trip to the X server with GLX, ~1.6 ms of the
-// GTK thread a frame waiting on a busy server. The render context shares its objects with the paint
-// context, so the engine's draw works in either: while the paint context is still current (and
-// bound: nothing switched GLX behind GDK's back), it is kept, and the clear is dropped.
+// The engine makes its render context current before each draw of a frame in fl_view_renderer_draw
+// (engines before Flutter 3.50 also clear it after), and gdk_cairo_draw_from_gl makes the window's
+// paint context current in between: up to three context switches a frame, each a round trip to the
+// X server with GLX, ~1.6 ms of the GTK thread a frame waiting on a busy server. The render context
+// shares its objects with the paint context, so the engine's draw works in either: while the paint
+// context is still current (and bound: nothing switched GLX behind GDK's back), it is kept, and the
+// clear is dropped.
 void EngineMakeCurrent(GdkGLContext *context) {
   GdkGLContext *current = gdk_gl_context_get_current();
   if (current != nullptr && current == g_paint_context && current != context &&
@@ -274,10 +275,13 @@ bool OpaquePresentInstall() {
   void *libgl = dlopen("libGL.so.1", RTLD_NOW | RTLD_LOCAL);
   g_glx_get_current_context =
       libgl != nullptr ? reinterpret_cast<void *(*)()>(dlsym(libgl, "glXGetCurrentContext")) : nullptr;
+  // Engines from Flutter 3.50 leave their context current after drawing and import no
+  // gdk_gl_context_clear_current: only older ones need the clear patched.
   if (g_glx_get_current_context != nullptr) {
-    if (EngineGotPatch("gdk_gl_context_make_current", reinterpret_cast<void *>(&EngineMakeCurrent)) == 0 ||
-        EngineGotPatch("gdk_gl_context_clear_current", reinterpret_cast<void *>(&EngineClearCurrent)) == 0) {
-      g_warning("the engine's GL context switches not found in its relocations; frames switch as before");
+    if (EngineGotPatch("gdk_gl_context_make_current", reinterpret_cast<void *>(&EngineMakeCurrent)) == 0) {
+      g_warning("gdk_gl_context_make_current not found in the engine's relocations; frames switch as before");
+    } else {
+      EngineGotPatch("gdk_gl_context_clear_current", reinterpret_cast<void *>(&EngineClearCurrent));
     }
   }
   // Frames uploaded straight into the RGB texture; without this each is copied there on the GPU.

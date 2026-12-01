@@ -102,11 +102,11 @@ Size? getViewportSize() {
 /// We listen on [PlatformDispatcher.onMetricsChanged], which fires when the native
 /// window delivers new view metrics (initial size and every resize) — on the
 /// platform thread, BEFORE/independent of any frame being rasterized. That matters
-/// under Flutter 3.35's merged platform/UI thread, where a post-frame callback
+/// under Flutter's merged platform/UI thread, where a post-frame callback
 /// only runs once a frame is actually presented (which an SWT-driven pump may
 /// never get to), so a postFrameCallback-based trigger would stall. The metrics
-/// callback has no such dependency, so the Display reaches ClientReady on both
-/// 3.32 and 3.35.
+/// callback has no such dependency, so the Display reaches ClientReady whether or
+/// not a frame is ever presented.
 void observeViewportChanges(void Function() onChange) {
   final binding = WidgetsBinding.instance;
   final dispatcher = binding.platformDispatcher;

@@ -57,6 +57,12 @@ target_include_directories(${FLUTTER_LIBRARY_NAME} PUBLIC
 # Add dependencies
 add_dependencies(${FLUTTER_LIBRARY_NAME} flutter_assemble)
 
+# The engine must still import every symbol the bridge patches in its GOT (check_engine_got.cmake).
+add_custom_command(TARGET ${FLUTTER_LIBRARY_NAME} POST_BUILD
+  COMMAND ${CMAKE_COMMAND} "-DOBJDUMP=${CMAKE_OBJDUMP}" "-DENGINE=${FLUTTER_LIBRARY}"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/check_engine_got.cmake"
+  VERBATIM)
+
 # Define the application target. To change its name, change BINARY_NAME in the
 # top-level CMakeLists.txt, not the value here, or `flutter run` will no longer
 # work.

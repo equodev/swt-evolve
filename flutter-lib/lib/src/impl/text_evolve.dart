@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
+import 'dart:ui' show BoxWidthStyle;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show PipelineOwner;
@@ -908,6 +909,9 @@ class TextImpl<T extends TextSwt, V extends VText>
       // The focus a field at rest hands over keeps the selection it hands over with, as a native
       // single-line Text keeps its selection when it takes focus.
       selectAllOnFocus: handingOver || _focusLentToMenu ? false : null,
+      // A row the selection runs past is highlighted to the widest row, as the native controls and
+      // LineEditor draw it; Flutter's default is tight boxes.
+      selectionWidthStyle: BoxWidthStyle.max,
       enabled: enabled,
       obscureText: isObscured,
       obscuringCharacter: echoChar ?? _defaultObscuringCharacter,

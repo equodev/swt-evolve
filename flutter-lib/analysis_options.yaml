@@ -47,6 +47,8 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+    # A package of its own, analysed when it is built.
+    - tool/skwasm_readback/**
 
 linter:
   # The lint rules applied to this project can be customized in the

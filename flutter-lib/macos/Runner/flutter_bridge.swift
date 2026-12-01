@@ -451,7 +451,7 @@ class FlutterDisplayWindowController: FlutterSurface, NSWindowDelegate {
             if isWakeEvent(event) { continue }
             NSApp.sendEvent(event)
         }
-        // Under Flutter 3.35's merged platform/UI thread the engine's UI work (frame scheduling,
+        // Under Flutter's merged platform/UI thread the engine's UI work (frame scheduling,
         // post-frame callbacks — including the one that sends ClientReady) runs on this main run
         // loop. The non-blocking nextEvent drain above doesn't give it time, so a busy SWT
         // readAndDispatch loop would never let a frame render. One pass over the run loop runs
@@ -934,7 +934,7 @@ public func FlutterNative_setBundleDir(env: UnsafeMutablePointer<JNIEnv?>, cls: 
 }
 
 // Spin the main run loop briefly so the Flutter engine can make progress while a caller busy-waits
-// for a response (e.g. the size-test harness). Under Flutter 3.35's merged platform/UI thread the
+// for a response (e.g. the size-test harness). Under Flutter's merged platform/UI thread the
 // engine's UI work runs on the platform (main) run loop, so a thread that blocks without servicing
 // that run loop never lets a frame render. In the real product the SWT event loop already drives the
 // run loop; this matters only for callers that block the main thread themselves.

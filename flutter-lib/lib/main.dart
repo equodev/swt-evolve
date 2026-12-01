@@ -43,7 +43,6 @@ import 'src/gen/image.dart' show forgetImage;
 import 'src/impl/gcdrawer_evolve.dart';
 import 'src/impl/utils/deferred_fonts.dart';
 import 'src/impl/utils/test_anchors.dart';
-import 'src/impl/utils/frame_presentation.dart';
 import 'src/impl/utils/bundled_assets.dart';
 import 'src/impl/utils/image_utils.dart';
 import 'src/impl/control_evolve.dart' show ControlImpl;
@@ -101,7 +100,6 @@ void main(List<String> args) async {
   EvolveWidgetsBinding.ensureInitialized(followPlatformSemantics: getFollowPlatformSemantics(args));
   BootTrace.step('binding.ensureInitialized', bindingStart);
   unawaited(KeyDeliveryOrder.install(uiThreadOwn: getUiThreadOwn(args)));
-  FramePresentation.ensureTracking();
   listenRawPointerMoves(ControlImpl.rawMove);
   PressReplay.ensureInstalled();
   BootTrace.recordFirstFrames(4);

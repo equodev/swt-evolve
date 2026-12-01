@@ -53,6 +53,8 @@ Widget _host(_Pair pair) => MaterialApp(
                   controller: pair.field,
                   focusNode: pair.fieldFocus,
                   scrollController: pair.fieldScroll,
+                  // What Text's TextField asks for.
+                  selectionWidthStyle: ui.BoxWidthStyle.max,
                   maxLines: null,
                   expands: true,
                   style: _style,

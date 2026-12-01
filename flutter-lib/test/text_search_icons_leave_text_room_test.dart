@@ -43,10 +43,14 @@ RenderEditable _findEditable(WidgetTester tester) {
   return re!;
 }
 
+/// The theme's font, so the text is as wide as in the app rather than in the test font.
+Future<void> _loadInter() =>
+    (FontLoader('Inter')..addFont(rootBundle.load('assets/fonts/Inter_18pt-Medium.ttf'))).load();
+
 void main() {
+  setUpAll(_loadInter);
+
   testWidgets('a search Text with both icons leaves its text the room native leaves', (tester) async {
-    // The theme's font, so the text is as wide as in the app rather than in the test font.
-    await (FontLoader('Inter')..addFont(rootBundle.load('assets/fonts/Inter_18pt-Medium.ttf'))).load();
     await tester.pumpWidget(_wrap(_text('Content Types')));
     await tester.pumpAndSettle();
 

@@ -4,13 +4,13 @@ import 'dart:js_interop';
 import 'package:flutter/semantics.dart';
 import 'package:web/web.dart' as web;
 
-/// Neutralizes a Flutter Web engine defect (observed on stable 3.44.4 through 3.47.1, reproduced
-/// in a standalone app with none of this repo's code): once the semantics tree is
-/// built, the engine sometimes leaves an empty `<flt-semantics>` element sized to the whole
-/// viewport with `pointer-events: auto`. A `Slider`/`Scale`'s drag surface is the case seen so
-/// far -- the element is `aria-owns`ed by the control's real node, but sized to the page instead
-/// of the control. Sitting last in DOM order, it paints over everything else and swallows every
-/// click on the page, real or driven by a test tool -- not only on its own widget.
+/// Neutralizes a Flutter Web engine defect (reproduced in a standalone app with none of this repo's
+/// code): once the semantics tree is built, the engine sometimes leaves an empty `<flt-semantics>`
+/// element sized to the whole viewport with `pointer-events: auto`. A `Slider`/`Scale`'s drag
+/// surface is the case seen so far -- the element is `aria-owns`ed by the control's real node, but
+/// sized to the page instead of the control. Sitting last in DOM order, it paints over everything
+/// else and swallows every click on the page, real or driven by a test tool -- not only on its own
+/// widget.
 ///
 /// This only ever touches an element that is simultaneously full-viewport-sized, empty of both
 /// text and child elements, and pointer-permeable -- no legitimate control (interactive or not)
