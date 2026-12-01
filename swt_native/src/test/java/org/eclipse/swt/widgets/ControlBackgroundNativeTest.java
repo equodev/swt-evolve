@@ -11,8 +11,9 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * {@link Control#getBackground()} answers with the color the control is drawn in, including an
- * inherited ancestor's, since callers fill off-screen buffers with it.
+ * {@link Control#getBackground()} answers with the color the control is drawn in, including the
+ * color of an ancestor whose background mode reaches it, since callers fill off-screen buffers
+ * with it.
  */
 @Tag("native-unit")
 class ControlBackgroundNativeTest {
@@ -26,10 +27,23 @@ class ControlBackgroundNativeTest {
     }
 
     @Test
-    void a_control_with_none_of_its_own_reports_the_ancestor_color_it_is_drawn_in() {
+    void a_control_with_none_of_its_own_under_no_inheriting_ancestor_reports_its_own_default() {
+        Composite editor = new Composite(shell, SWT.NONE);
+        editor.setBackground(new Color(shell.getDisplay(), 30, 31, 34));
+        Composite ruler = new Composite(editor, SWT.NONE);
+        Canvas column = new Canvas(ruler, SWT.NONE);
+
+        assertThat(column.getBackground())
+                .as("INHERIT_NONE everywhere: native reports the column's own default (Cocoa: 255,255,255)")
+                .isEqualTo(((DartCanvas) column.getImpl()).defaultBackground());
+    }
+
+    @Test
+    void a_control_with_none_of_its_own_reports_the_color_of_an_ancestor_that_forces_it() {
         Composite editor = new Composite(shell, SWT.NONE);
         Color dark = new Color(shell.getDisplay(), 30, 31, 34);
         editor.setBackground(dark);
+        editor.setBackgroundMode(SWT.INHERIT_FORCE);
         Composite ruler = new Composite(editor, SWT.NONE);
         Canvas column = new Canvas(ruler, SWT.NONE);
 

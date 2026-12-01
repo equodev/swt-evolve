@@ -518,31 +518,13 @@ public abstract class DartControl extends DartWidget implements Drawable, IContr
     }
 
     void checkBackground() {
-        Shell shell = getShell();
-        if (this.getApi() == shell)
-            return;
-        getApi().state &= ~PARENT_BACKGROUND;
-        // Null-safe where upstream walks unconditionally: a Dart-backed control nested in
-        // an SWT parent has no parent on this side, so the chain can end at any level.
-        Composite composite = parent;
-        while (composite != null) {
-            int mode = composite.getImpl()._backgroundMode();
-            if (mode != 0) {
-                if (mode == SWT.INHERIT_DEFAULT) {
-                    Control control = this.getApi();
-                    while (control != null && control != composite) {
-                        if ((control.state & THEME_BACKGROUND) == 0) {
-                            return;
-                        }
-                        control = control.getImpl()._parent();
-                    }
-                }
-                getApi().state |= PARENT_BACKGROUND;
-                return;
+        Color shownBefore = getExplicitBackground();
+        if (ControlHelper.checkBackground(this)) {
+            getValue().markDirty(VControl.INHERITS_BACKGROUND);
+            if (!java.util.Objects.equals(shownBefore, getExplicitBackground())) {
+                getValue().markDirty(VControl.BACKGROUND);
+                markBackgroundInheritors();
             }
-            if (composite == shell)
-                break;
-            composite = composite.getImpl()._parent();
         }
     }
 
@@ -984,8 +966,7 @@ public abstract class DartControl extends DartWidget implements Drawable, IContr
      */
     public Color getBackground() {
         checkWidget();
-        Color explicit = getExplicitBackground();
-        return ControlHelper.background(this, explicit != null ? explicit : defaultBackground());
+        return ControlHelper.background(this, ControlHelper.inheritedBackground(this));
     }
 
     public Color getBackgroundColor() {
@@ -2527,9 +2508,13 @@ public abstract class DartControl extends DartWidget implements Drawable, IContr
         boolean wasHasOwnBackground = getValue().getHasOwnBackground();
         Image wasBackgroundImage = getValue().getBackgroundImage();
         Color wasBackground = getValue().getBackground();
+        Color shownBefore = getExplicitBackground();
         _setBackground(color);
         if (color != null) {
             this.updateBackgroundMode();
+        }
+        if (!java.util.Objects.equals(shownBefore, getExplicitBackground())) {
+            markBackgroundInheritors();
         }
         dev.equo.swt.ChangeMarks.ifChanged(this, VControl.BACKGROUND, wasBackground, self -> self.getValue().getBackground());
         dev.equo.swt.ChangeMarks.ifChanged(this, VControl.BACKGROUND_IMAGE, wasBackgroundImage, self -> self.getValue().getBackgroundImage());
@@ -2585,7 +2570,9 @@ public abstract class DartControl extends DartWidget implements Drawable, IContr
      */
     public void setBackgroundImage(Image image) {
         checkWidget();
+        Color wasBackground = getValue().getBackground();
         Image wasBackgroundImage = getValue().getBackgroundImage();
+        Color shownBefore = getExplicitBackground();
         image = GraphicsUtils.copyImage(getDisplay(), image);
         if (image != null && image.isDisposed())
             error(SWT.ERROR_INVALID_ARGUMENT);
@@ -2594,7 +2581,11 @@ public abstract class DartControl extends DartWidget implements Drawable, IContr
         }
         backgroundImage = image;
         updateBackgroundImage();
+        if (!java.util.Objects.equals(shownBefore, getExplicitBackground())) {
+            markBackgroundInheritors();
+        }
         dev.equo.swt.ChangeMarks.ifChanged(this, VControl.BACKGROUND_IMAGE, wasBackgroundImage, self -> self.getValue().getBackgroundImage());
+        dev.equo.swt.ChangeMarks.ifChanged(this, VControl.BACKGROUND, wasBackground, self -> self.getValue().getBackground());
     }
 
     /**
@@ -4172,12 +4163,12 @@ public abstract class DartControl extends DartWidget implements Drawable, IContr
     }
 
     public Color getExplicitBackground() {
-        if (_background != null)
-            return _background;
-        if (parent != null && parent.getImpl() instanceof DartControl) {
-            return ((DartControl) parent.getImpl()).getExplicitBackground();
-        }
-        return null;
+        Control control = findBackgroundControl();
+        return control == null ? null : ((DartControl) control.getImpl())._background;
+    }
+
+    void markBackgroundInheritors() {
+        for (DartControl inheritor : ControlHelper.backgroundInheritors(this)) inheritor.getValue().markDirty(VControl.BACKGROUND);
     }
 
     public boolean getHasOwnBackground() {

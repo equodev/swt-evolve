@@ -2,6 +2,7 @@ package org.eclipse.swt.widgets;
 
 import dev.equo.swt.FlutterBridge;
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.graphics.Rectangle;
@@ -1509,6 +1510,98 @@ public class ControlHelper {
             if (c == candidate)
                 return true;
         return false;
+    }
+
+    /**
+     * Upstream's checkBackground: the first ancestor whose background mode is not INHERIT_NONE decides
+     * whether {@code c} shows its parent's background (PARENT_BACKGROUND). Under INHERIT_DEFAULT every
+     * control up to that ancestor must {@linkplain #takesThemeBackground take a themed background}.
+     *
+     * @return whether the bit changed: the background on the wire follows it
+     */
+    static boolean checkBackground(DartControl c) {
+        Control self = c.getApi();
+        Shell shell = c.getShell();
+        if (self == shell)
+            return false;
+        int was = self.state & DartWidget.PARENT_BACKGROUND;
+        self.state &= ~DartWidget.PARENT_BACKGROUND;
+        if (inheritsParentBackground(self, c.parent, shell))
+            self.state |= DartWidget.PARENT_BACKGROUND;
+        return was != (self.state & DartWidget.PARENT_BACKGROUND);
+    }
+
+    /** Upstream's getBackground: the colour of findBackgroundControl(), else {@code c}'s own default. */
+    static Color inheritedBackground(DartControl c) {
+        Control control = c.findBackgroundControl();
+        if (control == null)
+            control = c.getApi();
+        return ((DartControl) control.getImpl()).getBackgroundColor();
+    }
+
+    // The walk ends at the shell: getShell() is the first Shell up this same parent chain.
+    private static boolean inheritsParentBackground(Control self, Composite composite, Shell shell) {
+        while (true) {
+            int mode = composite.getImpl()._backgroundMode();
+            if (mode != SWT.INHERIT_NONE) {
+                if (mode == SWT.INHERIT_DEFAULT) {
+                    for (Control control = self; control != composite; control = control.getImpl()._parent()) {
+                        if (!takesThemeBackground(control))
+                            return false;
+                    }
+                }
+                return true;
+            }
+            if (composite == shell)
+                return false;
+            composite = composite.getImpl()._parent();
+        }
+    }
+
+    /**
+     * Whether {@code control} shows an INHERIT_DEFAULT ancestor's background: Cocoa's THEME_BACKGROUND
+     * set. Controls that draw a ground of their own (a push button, an editable or bordered text, a
+     * table, a scrolled composite) keep it.
+     */
+    static boolean takesThemeBackground(Control control) {
+        int style = control.style;
+        if (control instanceof Button)
+            return (style & SWT.PUSH) == 0;
+        if (control instanceof Text)
+            return (style & SWT.READ_ONLY) != 0 && (style & (SWT.BORDER | SWT.H_SCROLL | SWT.V_SCROLL)) == 0;
+        if (control instanceof Label || control instanceof Link || control instanceof Scale || control instanceof Sash
+                || control instanceof Group || control instanceof ToolBar)
+            return true;
+        if (control instanceof Combo || control instanceof DateTime || control instanceof Spinner
+                || control instanceof TabFolder || control instanceof Table || control instanceof Tree)
+            return false;
+        if (control instanceof Composite)
+            return (style & (SWT.H_SCROLL | SWT.V_SCROLL)) == 0;
+        return false;
+    }
+
+    /**
+     * The descendants that show {@code c}'s background. A descendant with a background or image of its
+     * own, or that does not inherit, ends the walk down its branch: nothing under it shows {@code c}'s.
+     */
+    public static java.util.List<DartControl> backgroundInheritors(DartControl c) {
+        java.util.List<DartControl> inheritors = new java.util.ArrayList<>();
+        addBackgroundInheritors(c, inheritors);
+        return inheritors;
+    }
+
+    private static void addBackgroundInheritors(DartControl c, java.util.List<DartControl> inheritors) {
+        if (!(c instanceof DartComposite))
+            return;
+        for (Control child : ((DartComposite) c)._getChildren()) {
+            if ((child.state & DartWidget.PARENT_BACKGROUND) == 0)
+                continue;
+            DartControl d = (DartControl) child.getImpl();
+            if (d._background != null || d.backgroundImage != null)
+                continue;
+            inheritors.add(d);
+            addBackgroundInheritors(d, inheritors);
+        }
     }
 
     /**
