@@ -1,3 +1,8 @@
+// Loads the real Inter faces, which stay registered for the rest of the isolate and would change
+// what later files measure: the annotation keeps it out of the test bundles (tool/test_bundles.dart).
+@TestOn('vm')
+library;
+
 // The active tab's emphasis is the cue for which stack keyboard input will reach, so with several
 // folders open only the active one marks its selected tab. Every folder here has highlightEnabled, and
 // upstream's shouldHighlight also requires the folder to be the active one.

@@ -694,9 +694,14 @@ class CTabFolderImpl<T extends CTabFolderSwt, V extends VCTabFolder>
     });
   }
 
-  void _handleTabClose(int index) {
+  /// Names the pressed tab by its id: a strip index is not Java's once Java closes the tab (a
+  /// repeated press), in a single-tab folder, or while a drag reorder awaits Java.
+  void _handleTabClose(VCTabItem item) {
     if (state.enabled != true) return;
-    var e = VEvent()..index = index;
+    final items = state.items?.whereType<VCTabItem>().toList() ?? const <VCTabItem>[];
+    final e = VEvent()
+      ..index = items.indexWhere((i) => i.id == item.id)
+      ..itemId = item.id;
     widget.sendCTabFolder2close(state, e);
     widget.sendCTabFolderitemClosed(state, e);
   }
@@ -827,7 +832,7 @@ class _CTabBar extends StatefulWidget {
   /// Whether the pointer is on the folder this bar heads, and the folder shows its controls then.
   final ValueNotifier<bool>? viewHovered;
   final ValueChanged<int> onTabSelected;
-  final ValueChanged<int> onTabClose;
+  final ValueChanged<VCTabItem> onTabClose;
   final VoidCallback onMinimize;
   final VoidCallback onMaximize;
   final void Function(int fromIndex, int toIndex)? onTabReorder;
@@ -1179,7 +1184,7 @@ class _CTabBarState extends State<_CTabBar> {
         tab: tab,
         onTap: () => widget.onTabSelected(index),
         // A view header closes from its controls, beside minimize and maximize.
-        onClose: tab.showCloseButton && !widget.viewHeader ? () => widget.onTabClose(index) : null,
+        onClose: tab.showCloseButton && !widget.viewHeader ? () => widget.onTabClose(tab.vItem) : null,
         isTabBottom: isTabBottom,
         onHoverEnter: () => _hoverTab(index),
         onHoverExit: () => _unhoverTab(index),
@@ -2071,6 +2076,7 @@ class _CTabBarState extends State<_CTabBar> {
   }) {
     final showChevron = _showsChevron && !ctabChevronAfterTabs();
     final closeIndex = _headerCloseIndex();
+    final closeItem = closeIndex == null ? null : widget.tabItems[closeIndex].vItem;
     final hasControls =
         topRightComposite != null || showMinimizeButton || showMaximizeButton ||
         showChevron || closeIndex != null;
@@ -2146,7 +2152,7 @@ class _CTabBarState extends State<_CTabBar> {
                       );
                     },
                   ),
-                if (closeIndex != null)
+                if (closeItem != null)
                   Builder(
                     builder: (context) {
                       final isVisible = _controlsShown;
@@ -2155,7 +2161,7 @@ class _CTabBarState extends State<_CTabBar> {
                         widgetTheme: widgetTheme,
                         semanticsId: 'close:${widget.state.swt}/${widget.state.id}',
                         icon: Icons.close,
-                        onTap: isVisible ? () => _afterControl(() => widget.onTabClose(closeIndex)) : () {},
+                        onTap: isVisible ? () => _afterControl(() => widget.onTabClose(closeItem)) : () {},
                         isHovered: _closeHovered.value,
                         onHoverChanged: (hovered) {
                           _closeHovered.value = hovered;

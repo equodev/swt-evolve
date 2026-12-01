@@ -539,8 +539,8 @@ public class CTabFolderHelper {
 
     public static void handleClose(DartCTabFolder obj, Event e) {
         if (obj.isDisposed()) return;
-        if (e.index >= 0 && e.index < obj.items.length) {
-            CTabItem item = obj.items[e.index];
+        CTabItem item = closeTarget(obj, e);
+        if (item != null) {
             CTabFolderEvent closeEvent = folderEvent(obj);
             closeEvent.item = item;
             closeEvent.doit = true;
@@ -563,6 +563,21 @@ public class CTabFolderHelper {
     /** The folder was marked for the next flush: a change of a view stack can change the view rails. */
     public static void dirtied(DartCTabFolder folder) {
         ViewRails.touched(folder);
+    }
+
+    /**
+     * The tab a close names. The client sends the tab's id with its index: both presses of a
+     * double-click on the close button go out before the first close runs, so by the second one
+     * the index holds the next tab. An id that matches no tab names a closed one.
+     */
+    private static CTabItem closeTarget(DartCTabFolder obj, Event e) {
+        if (e.itemId == 0) {
+            return e.index >= 0 && e.index < obj.items.length ? obj.items[e.index] : null;
+        }
+        for (CTabItem item : obj.items) {
+            if (FlutterBridge.id(item) == e.itemId) return item;
+        }
+        return null;
     }
 
     // The min/max flags belong to the listener, as in upstream onSelection: e4 marks a minimized

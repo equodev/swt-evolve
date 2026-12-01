@@ -476,23 +476,33 @@ public class GallerySnippet {
         ctabData.heightHint = 100;
         ctabGroup.setLayoutData(ctabData);
         CTabFolder ctab = new CTabFolder(ctabGroup, SWT.BORDER);
-        for (int i = 0; i < 3; i++) {
-            CTabItem item = new CTabItem(ctab, SWT.NONE);
-            item.setText("CTab " + i);
-            Text body = new Text(ctab, SWT.MULTI);
-            body.setText("Content for CTab " + i);
-            item.setControl(body);
-        }
-        // Closable tab (SWT.CLOSE) — the only tab in the gallery carrying it, so it's the only
-        // way to exercise CTabFolder2Listener.close()/itemClosed. Held in a 1-element
-        // array so the "Reset Gallery" listener below can recreate it after a scenario disposes
-        // it (its close icon only renders while selected — SashForm/CoolBar-style single-use).
-        CTabItem[] closableTab = {new CTabItem(ctab, SWT.CLOSE)};
-        closableTab[0].setText("Closable");
+        // "Closable" is the gallery's only SWT.CLOSE tab; "CTab 2" after it is the neighbour a wrong
+        // close would hit. "Reset Gallery" recreates any tab a scenario closed.
+        CTabItem[] ctabItems = new CTabItem[4];
+        Text[] ctabBodies = new Text[ctabItems.length];
+        Runnable restoreCTabs = () -> {
+            for (int i = 0; i < ctabItems.length; i++) {
+                if (ctabItems[i] != null && !ctabItems[i].isDisposed()) continue;
+                if (i == CLOSABLE_TAB_INDEX) {
+                    ctabItems[i] = new CTabItem(ctab, SWT.CLOSE, i);
+                    ctabItems[i].setText("Closable");
+                    continue;
+                }
+                String ctabLabel = "CTab " + (i < CLOSABLE_TAB_INDEX ? i : i - 1);
+                ctabItems[i] = new CTabItem(ctab, SWT.NONE, i);
+                ctabItems[i].setText(ctabLabel);
+                if (ctabBodies[i] == null) {
+                    ctabBodies[i] = new Text(ctab, SWT.MULTI);
+                    ctabBodies[i].setText("Content for " + ctabLabel);
+                }
+                ctabItems[i].setControl(ctabBodies[i]);
+            }
+        };
+        restoreCTabs.run();
         ctab.addCTabFolder2Listener(new org.eclipse.swt.custom.CTabFolder2Adapter() {
             @Override
             public void close(org.eclipse.swt.custom.CTabFolderEvent event) {
-                status.setText("CTab closed");
+                status.setText("CTab closed: " + ((CTabItem) event.item).getText());
             }
         });
         ctab.setSelection(0);
@@ -1001,10 +1011,7 @@ public class GallerySnippet {
                 branch.setExpanded(false);
             }
             tree.getItem(0).setExpanded(true);
-            if (closableTab[0].isDisposed()) { // a closing_a_closable_tab run disposed it
-                closableTab[0] = new CTabItem(ctab, SWT.CLOSE);
-                closableTab[0].setText("Closable");
-            }
+            restoreCTabs.run();
             ctab.setSelection(0);
             tabFolder.setSelection(0);
             ExpandItem[] barItems = expandBar.getItems();
@@ -1047,6 +1054,7 @@ public class GallerySnippet {
     // browser window. Capping every section to the same width keeps the whole gallery inside
     // ~1000px regardless of how wide any one widget's content wants to be.
     private static final int SECTION_WIDTH = 460;
+    private static final int CLOSABLE_TAB_INDEX = 2;
 
     /** The line breaks of {@code text} in order, each spelled as its escape ({@code \r}, {@code \n}). */
     private static String lineBreaksOf(String text) {
