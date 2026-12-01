@@ -57,7 +57,10 @@ public final class DialogPages {
         Control shown = editorArea(window);
         // Hidden while another stack is maximized: the page still goes there, over the area maximized.
         boolean hidden = shown == null;
-        Control host = hidden ? hiddenEditorArea(window) : shown;
+        Control found = hidden ? hiddenEditorArea(window) : shown;
+        // An area hidden under a part the perspective does not place (the workbench's Welcome page)
+        // has no tags to maximize it by; a page put there is never seen, so it is a sheet instead.
+        Control host = hidden && found != null && areaTags(found) == null ? null : found;
         if (host == null) {
             Rectangle client = window.getClientArea();
             page.setSize(client.width * LARGE_SHEET_PERCENT / 100, client.height * LARGE_SHEET_PERCENT / 100);
@@ -80,7 +83,7 @@ public final class DialogPages {
         });
         if (hidden || !fits(page, host)) {
             needingRoom(host).add(page);
-            setMaximized(host, true);
+            setMaximized(host, true, window);
         }
         if (page.getImpl() instanceof DartShell) {
             dev.equo.swt.FlutterBridge.on((DartShell) page.getImpl(), dev.equo.swt.WireTable.CHANNEL_DIALOG_FRAME_MAXIMIZE,
@@ -104,7 +107,7 @@ public final class DialogPages {
         if (!isHosted(page)) return;
         Control host = (Control) page.getData(HOST_KEY);
         needingRoom(host).clear();
-        setMaximized(host, !isAreaMaximized(page));
+        setMaximized(host, !isAreaMaximized(page), window(page));
     }
 
     /** Whether {@code page}'s content fits the editor area at the size it would be placed at. */
@@ -118,7 +121,7 @@ public final class DialogPages {
 
     private static void released(Control host, Shell page) {
         java.util.Set<Shell> needing = needingRoom(host);
-        if (needing.remove(page) && needing.isEmpty()) setMaximized(host, false);
+        if (needing.remove(page) && needing.isEmpty()) setMaximized(host, false, window(page));
     }
 
     @SuppressWarnings("unchecked")
@@ -131,12 +134,55 @@ public final class DialogPages {
         return (java.util.Set<Shell>) set;
     }
 
-    private static void setMaximized(Control host, boolean on) {
+    /** {@code window} is the page's window: a hidden area lives in a shell of its own, away from the parts maximized over it. */
+    private static void setMaximized(Control host, boolean on, Shell window) {
         java.util.List<String> tags = areaTags(host);
         if (tags == null || tags.contains(MAXIMIZED) == on) return;
-        if (on) tags.removeAll(java.util.Arrays.asList(MINIMIZED, MINIMIZED_BY_ZOOM));
-        if (on) tags.add(MAXIMIZED);
-        else tags.remove(MAXIMIZED);
+        if (on) {
+            tags.removeAll(java.util.Arrays.asList(MINIMIZED, MINIMIZED_BY_ZOOM));
+            restoreMaximized(window, host);
+            tags.add(MAXIMIZED);
+        } else {
+            tags.remove(MAXIMIZED);
+        }
+    }
+
+    /**
+     * Restores what another part of the window maximized (the workbench's Welcome page, say): e4
+     * keeps the first maximized element when a second one asks, and a page over an area maximized
+     * under it is never seen.
+     */
+    private static void restoreMaximized(Composite composite, Control except) {
+        for (Control child : composite.getChildren()) {
+            if (child instanceof Shell) continue;
+            if (child != except) {
+                // The tag sits on the part's stack, above the control that carries the part.
+                for (Object model = child.getData("modelElement"); model != null; model = parentOf(model)) {
+                    java.util.List<String> tags = tagsOf(model);
+                    if (tags != null) tags.remove(MAXIMIZED);
+                }
+            }
+            if (child instanceof Composite) restoreMaximized((Composite) child, except);
+        }
+    }
+
+    private static Object parentOf(Object modelElement) {
+        try {
+            return modelElement.getClass().getMethod("getParent").invoke(modelElement);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static java.util.List<String> tagsOf(Object modelElement) {
+        if (modelElement == null) return null;
+        try {
+            Object tags = modelElement.getClass().getMethod("getTags").invoke(modelElement);
+            return tags instanceof java.util.List ? (java.util.List<String>) tags : null;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return null;
+        }
     }
 
     /**

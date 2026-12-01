@@ -364,11 +364,12 @@ class BrowserImpl<T extends BrowserSwt, V extends VBrowser>
   /// single-digit milliseconds, so 300ms is generous headroom for real UI-thread queueing while
   /// bounding the worst case: a Browser can issue several navigations back-to-back for one logical
   /// "open", each paying this wait.
-  Future<bool> _locationChanging(String url) {
+  Future<bool> _locationChanging(String url,
+      {Duration timeout = const Duration(milliseconds: 300)}) {
     _locationChangingCompleter = Completer<bool>();
     widget.sendLocationchanging(state, VEvent()..text = _unproxyUrl(url));
     return _locationChangingCompleter!.future.timeout(
-      const Duration(milliseconds: 300),
+      timeout,
       onTimeout: () {
         _locationChangingCompleter = null;
         return true;
@@ -499,7 +500,11 @@ class BrowserImpl<T extends BrowserSwt, V extends VBrowser>
   /// it or another navigation started while Java was being asked.
   Future<void> _followFrameLink(String url, void Function() proceed) async {
     final navigation = ++_navigations;
-    if (!await _locationChanging(url)) return;
+    // A link the user clicked waits for Java's answer as long as it takes: a LocationListener
+    // that vetoes the link and opens a modal dialog inside `changing` (the workbench's Welcome
+    // page does) answers only when that dialog closes, and following the link meanwhile
+    // replaces the page with its pseudo URL.
+    if (!await _locationChanging(url, timeout: const Duration(minutes: 10))) return;
     if (!mounted || navigation != _navigations) return;
     _followedLinkUrl = url;
     proceed();
