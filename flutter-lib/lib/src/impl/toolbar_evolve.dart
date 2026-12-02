@@ -210,12 +210,24 @@ class ToolBarImpl<T extends ToolBarSwt, V extends VToolBar>
     // the tab bar's accent color, so the composite and its own controls (minimize/maximize) read
     // as one surface. Falling back to the marker's color instead of the theme default keeps this
     // bar on that same surface rather than painting a mismatched slab over it.
-    final Color? backgroundColor = getBackgroundColor(
-      background: ToolbarAreaMarker.controlBackground(context, state.background),
-      defaultColor: isInToolbarArea
-          ? (ToolbarAreaMarker.backgroundOf(context) ?? widgetTheme.toolbarBackgroundColor)
-          : Theme.of(context).colorScheme.surface,
-    );
+    // Anywhere else the bar inherits as any control does: an ancestor's background image (an
+    // Eclipse Forms heading paints its ground that way) is already painted behind it, and an
+    // inherited colour would cover it, so only a colour the bar set itself is painted over it.
+    final inheritedImage = ParentBackgroundScope.backgroundImageOf(context);
+    final showsInheritedImage = !isInToolbarArea &&
+        state.backgroundImage == null &&
+        !(state.hasOwnBackground ?? false) &&
+        inheritedImage != null;
+    final Color? backgroundColor = showsInheritedImage
+        ? Colors.transparent
+        : getBackgroundColor(
+            context: context,
+            background: ToolbarAreaMarker.controlBackground(context, state.background),
+            defaultColor: isInToolbarArea
+                ? (ToolbarAreaMarker.backgroundOf(context) ?? widgetTheme.toolbarBackgroundColor)
+                : (ParentBackgroundScope.backgroundOf(context) ??
+                    Theme.of(context).colorScheme.surface),
+          );
 
     return Builder(
       builder: (context) {
@@ -368,6 +380,7 @@ class ToolBarImpl<T extends ToolBarSwt, V extends VToolBar>
                 // themselves on the default surface, a white slab on top of the toolbar band.
                 child: ParentBackgroundScope(
                   background: backgroundColor,
+                  backgroundImage: showsInheritedImage ? inheritedImage : null,
                   // The items letter and colour in the ToolBar's own font/foreground: VToolItem
                   // carries no font of its own, and an item without a colour takes the bar's.
                   child: ParentForegroundScope(
