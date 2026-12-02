@@ -1498,7 +1498,7 @@ class _CTabBarState extends State<_CTabBar> {
     final backgroundColor = isSelected
         ? themeBackground
         : (getBackgroundColor(
-              background: widget.state.background,
+              background: _rowBackground,
               defaultColor: themeBackground,
               context: context,
             ) ??
@@ -1976,7 +1976,7 @@ class _CTabBarState extends State<_CTabBar> {
       // The band the tabs sit on is the folder's own ground: an application that coloured the
       // CTabFolder expects it here, not just behind the selected tab.
       color: getBackgroundColor(
-            background: widget.state.background,
+            background: _rowBackground,
             defaultColor: widgetTheme.tabBarBackgroundColor,
             context: context,
           ) ??
@@ -2020,6 +2020,14 @@ class _CTabBarState extends State<_CTabBar> {
       child: Container(decoration: decoration, child: child),
     );
   }
+
+  /// The application's background for the tab row, or null for the theme's. A folder showing its own
+  /// minimize or maximize control is a workbench stack: its row takes the theme's colour, as those
+  /// controls do, and not the one the workbench's styling gives every stack.
+  VColor? get _rowBackground =>
+      (widget.state.minimizeVisible ?? false) || (widget.state.maximizeVisible ?? false)
+          ? null
+          : widget.state.background;
 
   /// [child] free to shrink below its natural width when the strip compresses its tabs.
   static Widget _shrinkable(int? compressTo, Widget child) =>
