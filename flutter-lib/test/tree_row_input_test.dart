@@ -18,6 +18,7 @@ import 'package:swtflutter/src/gen/tree.dart';
 import 'package:swtflutter/src/gen/treecolumn.dart';
 import 'package:swtflutter/src/gen/treeitem.dart';
 import 'package:swtflutter/src/impl/utils/double_tap_detector.dart';
+import 'support/batched_click.dart';
 
 VTreeItem _item(int id, String text, [List<VTreeItem>? children]) => VTreeItem()
   ..id = id
@@ -98,6 +99,15 @@ void main() {
     expect(selection.stateMask, SWT.BUTTON1);
     expect(selection.button ?? 0, 0);
     expect(selection.count ?? 0, 0);
+  });
+
+  testWidgets('a press released in the same batch still selects its row before the MouseUp', (tester) async {
+    final sent = await _pumpTree(tester);
+    clickInOneBatch(tester, tester.getCenter(find.text('charlie')));
+    await tester.pump(Duration.zero);
+
+    final kinds = sent.map((s) => s.kind).where((k) => ['MouseDown', 'Selection', 'MouseUp'].contains(k)).toList();
+    expect(kinds, ['MouseDown', 'Selection', 'MouseUp']);
   });
 
   testWidgets('the pointer over a row reports no MouseEnter of its own', (tester) async {

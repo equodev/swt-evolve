@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:math' show max, min;
 
 import 'package:flutter/foundation.dart' show listEquals;
@@ -160,6 +159,7 @@ class ListImpl<T extends ListSwt, V extends VList>
         widget.sendSelectionSelection(state, e);
       },
       pressIsDoubleClick: () => swtClickCount == 2,
+      answerPress: answerPress,
       onItemDoubleClick: (buttonHeld) {
         // Sent on the second press, which still holds its button, as Win32 and GTK report it.
         var e = VEvent()
@@ -197,6 +197,8 @@ class _StyledList extends StatefulWidget {
   final Function(List<int>) onSelectionChanged;
   /// Whether the press in flight is the second of a double click.
   final bool Function() pressIsDoubleClick;
+  /// [ControlImpl.answerPress] of the list the items are in.
+  final void Function(VoidCallback answer) answerPress;
   /// A double click on the selected item; [buttonHeld] when it came from a press.
   final void Function(bool buttonHeld) onItemDoubleClick;
   final VoidCallback onFocusIn;
@@ -217,6 +219,7 @@ class _StyledList extends StatefulWidget {
     required this.isMultiSelect,
     required this.onSelectionChanged,
     required this.pressIsDoubleClick,
+    required this.answerPress,
     required this.onItemDoubleClick,
     required this.onFocusIn,
     required this.onFocusOut,
@@ -275,7 +278,7 @@ class _StyledListState extends State<_StyledList> {
           index: index,
           isSelected: widget.selection.contains(index),
           enabled: widget.enabled,
-          onPress: () => _handleItemPress(index),
+          onPress: () => widget.answerPress(() => _handleItemPress(index)),
           onRelease: () => _dragOrigin = null,
           onDragOver: () => _handleDragOver(index),
         );
@@ -459,12 +462,10 @@ class _ListItemState extends State<_ListItem> {
         if ((e.buttons & kPrimaryButton) != 0) widget.onDragOver();
       },
       onExit: (_) => setState(() => _isHovered = false),
-      // Answered on the press, as natively, so the selection is in place for the MouseUp; on a
-      // microtask, as the control's own MouseDown listener runs after this one.
+      // Answered on the press, as natively, so the selection is in place for the MouseUp.
       child: OwnPressListener(
         onPointerDown: (e) {
-          if (e.buttons != kPrimaryButton) return;
-          scheduleMicrotask(widget.onPress);
+          if (e.buttons == kPrimaryButton) widget.onPress();
         },
         onPointerUp: (_) => widget.onRelease(),
         onPointerCancel: (_) => widget.onRelease(),

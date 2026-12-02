@@ -15,6 +15,7 @@ import 'package:swtflutter/src/gen/list.dart';
 import 'package:swtflutter/src/gen/rectangle.dart';
 import 'package:swtflutter/src/gen/swt.dart';
 import 'package:swtflutter/src/impl/utils/double_tap_detector.dart';
+import 'support/batched_click.dart';
 
 /// Records the events the List impl fires on `widget`, so the test can assert both that
 /// MouseUp is emitted and that it comes after the selection is applied.
@@ -62,6 +63,24 @@ VList _list(List<String> items) => VList()
     ..height = 200);
 
 void main() {
+  testWidgets('a press released in the same batch still selects its item before the MouseUp', (tester) async {
+    final calls = <String>[];
+    await tester.pumpWidget(EvolveApp(
+      theme: ThemeMode.light,
+      contentWidget: SizedBox(
+        width: 300,
+        height: 200,
+        child: _RecordingListSwt(value: _list(['Alpha', 'Bravo', 'Charlie']), calls: calls),
+      ),
+    ));
+    await tester.pump();
+
+    clickInOneBatch(tester, tester.getCenter(find.text('Bravo')));
+    await tester.pump(Duration.zero);
+
+    expect(calls, ['MouseDown', 'Selection:[1]', 'MouseUp']);
+  });
+
   testWidgets(
     'clicking a List item emits MouseDown, then Selection, then MouseUp',
     (tester) async {

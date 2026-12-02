@@ -1,6 +1,7 @@
 import 'utils/test_anchors.dart';
 import 'dart:async' show scheduleMicrotask;
 
+import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -217,6 +218,7 @@ class DateTimeImpl<T extends DateTimeSwt, V extends VDateTime>
         },
         onDayDoubleClicked: () => widget.sendSelectionDefaultSelection(state, null),
         isRepeatPress: () => isRepeatPress,
+        answerPress: answerPress,
         onMonthChanged: (y, m) {
           setState(() {
             state.year = y;
@@ -851,6 +853,8 @@ class _CalendarWidget extends StatefulWidget {
   final void Function(int year, int month, int day) onDaySelected;
   final VoidCallback? onDayDoubleClicked;
   final bool Function()? isRepeatPress;
+  /// [ControlImpl.answerPress] of the DateTime the calendar is part of; a drop-down's calendar has none.
+  final void Function(VoidCallback answer)? answerPress;
   final void Function(int year, int month) onMonthChanged;
 
   const _CalendarWidget({
@@ -863,6 +867,7 @@ class _CalendarWidget extends StatefulWidget {
     required this.onDaySelected,
     this.onDayDoubleClicked,
     this.isRepeatPress,
+    this.answerPress,
     required this.onMonthChanged,
   });
 
@@ -920,10 +925,19 @@ class _CalendarWidgetState extends State<_CalendarWidget> {
   // As on Win32 and GTK, a calendar selects the day on the press. On a CALENDAR a second press on that
   // day within the double-click time selects nothing new, and its release is the DefaultSelection.
   void _pressDay(int day) {
-    // The control counts the clicks of its own pointer, so its double click is the native one.
-    _secondPress = widget.onDayDoubleClicked != null && (widget.isRepeatPress?.call() ?? false);
-    // After the press has reached the control, whose MouseDown comes first.
-    if (!_secondPress) scheduleMicrotask(() => widget.onDaySelected(_displayYear, _displayMonth, day));
+    // After the press has reached the control, whose MouseDown comes first and counts its clicks.
+    void answer() {
+      // The control counts the clicks of its own pointer, so its double click is the native one.
+      _secondPress = widget.onDayDoubleClicked != null && (widget.isRepeatPress?.call() ?? false);
+      if (!_secondPress) widget.onDaySelected(_displayYear, _displayMonth, day);
+    }
+
+    final answerPress = widget.answerPress;
+    if (answerPress != null) {
+      answerPress(answer);
+    } else {
+      scheduleMicrotask(answer);
+    }
   }
 
   void _releaseDay() {
@@ -1141,26 +1155,34 @@ class _DayCellState extends State<_DayCell> {
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
-      child: GestureDetector(
-        onTapDown: widget.onPress == null ? null : (_) => widget.onPress!(),
-        onTapUp: widget.onRelease == null ? null : (_) => widget.onRelease!(),
-        child: Container(
-          width: widget.cellSize,
-          height: widget.cellSize,
-          decoration: BoxDecoration(
-            color: bgColor,
-            shape: BoxShape.circle,
-            border: widget.isToday && !widget.isSelected
-                ? Border.all(color: cs.primary, width: 1)
-                : null,
-          ),
-          child: Center(
-            child: Text(
-              '${widget.day}',
-              style: TextStyle(
-                fontSize: 12,
-                color: textColor,
-                fontWeight: widget.isToday ? FontWeight.bold : FontWeight.normal,
+      // The press itself, not a tap down: a tap is only decided on the release when the press and the
+      // release arrive together, after the control has sent its MouseUp.
+      child: Listener(
+        onPointerDown: widget.onPress == null
+            ? null
+            : (e) {
+                if (e.buttons == kPrimaryButton) widget.onPress!();
+              },
+        child: GestureDetector(
+          onTapUp: widget.onRelease == null ? null : (_) => widget.onRelease!(),
+          child: Container(
+            width: widget.cellSize,
+            height: widget.cellSize,
+            decoration: BoxDecoration(
+              color: bgColor,
+              shape: BoxShape.circle,
+              border: widget.isToday && !widget.isSelected
+                  ? Border.all(color: cs.primary, width: 1)
+                  : null,
+            ),
+            child: Center(
+              child: Text(
+                '${widget.day}',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: textColor,
+                  fontWeight: widget.isToday ? FontWeight.bold : FontWeight.normal,
+                ),
               ),
             ),
           ),

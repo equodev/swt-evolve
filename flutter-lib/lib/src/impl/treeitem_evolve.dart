@@ -1,7 +1,7 @@
+import 'dart:async' show scheduleMicrotask;
 import 'utils/test_anchors.dart';
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, TargetPlatform;
-import 'dart:async';
 
 import 'package:flutter/gestures.dart' show kPrimaryButton, kTouchSlop;
 import 'package:flutter/material.dart';
@@ -1164,17 +1164,21 @@ class TreeItemImpl<T extends TreeItemSwt, V extends VTreeItem>
           setState(() => _isHovered = false);
         },
         child: _notingContextMenuPress(OwnPressListener(
-          // The tree sends its MouseDown from the same press after this listener, so the row's
-          // events go out once that press has been handled.
           onPointerDown: (PointerDownEvent e) {
             final onCheckbox = _pressOnCheckbox;
             _pressOnCheckbox = false;
             if (e.buttons != kPrimaryButton || onCheckbox) return;
             final at = e.localPosition;
             final stamp = e.timeStamp;
-            scheduleMicrotask(() {
+            void press() {
               if (mounted) primaryPress(at, stamp);
-            });
+            }
+            final treeImpl = _context?.treeImpl;
+            if (treeImpl != null) {
+              treeImpl.answerPress(press);
+            } else {
+              scheduleMicrotask(press);
+            }
           },
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,

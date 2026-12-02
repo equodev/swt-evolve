@@ -463,8 +463,7 @@ public class GallerySnippet {
             }
         }
         tree.getItem(0).setExpanded(true);
-        tree.addSelectionListener(widgetSelectedAdapter(e ->
-                status.setText("Tree item selected: " + tree.getSelection()[0].getText())));
+        reportTreeSelection(tree, status);
         tree.addSelectionListener(widgetDefaultSelectedAdapter(e ->
                 status.setText("Tree item default-selected: " + ((TreeItem) e.item).getText())));
 
@@ -1059,6 +1058,27 @@ public class GallerySnippet {
     /** The line breaks of {@code text} in order, each spelled as its escape ({@code \r}, {@code \n}). */
     private static String lineBreaksOf(String text) {
         return text.replaceAll("[^\r\n]", "").replace("\r", "\\r").replace("\n", "\\n");
+    }
+
+    /**
+     * Names the tree's selection in {@code status}; one a click delivers after its release, too late for an
+     * application that reads the selection on MouseUp, says so.
+     */
+    private static void reportTreeSelection(Tree tree, Label status) {
+        boolean[] selectedThisPress = {false};
+        boolean[] releasedUnselected = {false};
+        tree.addListener(SWT.MouseDown, e -> {
+            selectedThisPress[0] = false;
+            releasedUnselected[0] = false;
+        });
+        tree.addListener(SWT.MouseUp, e -> releasedUnselected[0] = !selectedThisPress[0]);
+        tree.addListener(SWT.KeyDown, e -> releasedUnselected[0] = false);
+        tree.addSelectionListener(widgetSelectedAdapter(e -> {
+            String prefix = releasedUnselected[0] ? "Tree item selected after its release: " : "Tree item selected: ";
+            selectedThisPress[0] = true;
+            releasedUnselected[0] = false;
+            status.setText(prefix + tree.getSelection()[0].getText());
+        }));
     }
 
     private static Group section(Composite parent, String title) {

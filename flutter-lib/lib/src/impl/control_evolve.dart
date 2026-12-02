@@ -883,6 +883,23 @@ abstract class ControlImpl<T extends ControlSwt, V extends VControl>
   /// control tells its own parts' presses apart from the rest of its area.
   bool forwardsMouseDownOf(PointerDownEvent event) => forwardsControlMouseDown;
 
+  VoidCallback? _pressAnswer;
+
+  /// Runs [answer], a part's reply to a primary press (a row selecting itself), after [wrap]'s
+  /// MouseDown and at the latest before this control's MouseUp. One press at a time: a new answer
+  /// replaces one still waiting.
+  void answerPress(VoidCallback answer) {
+    _pressAnswer = answer;
+    scheduleMicrotask(runPressAnswer);
+  }
+
+  /// Runs the [answerPress] still waiting, if any: a release calls it before its MouseUp.
+  void runPressAnswer() {
+    final answer = _pressAnswer;
+    _pressAnswer = null;
+    if (answer != null && mounted) answer();
+  }
+
   /// Whether [wrap] forwards KeyDown and KeyUp events to Java. Widgets that run their own keyboard
   /// pipeline and send Key events themselves (e.g. StyledText) override this to false —
   /// otherwise every keystroke reaches SWT KeyDown listeners twice.
@@ -1293,6 +1310,7 @@ abstract class ControlImpl<T extends ControlSwt, V extends VControl>
         }
       },
       onPointerUp: (e) {
+        runPressAnswer();
         if (pointerTakenBelow(e)) return;
         forgetDragDetect(e.pointer);
         final pos = heldLocal(e);

@@ -13,6 +13,8 @@ import 'package:swtflutter/src/gen/rectangle.dart';
 import 'package:swtflutter/src/gen/swt.dart';
 import 'package:swtflutter/src/gen/widgets.dart' show wireChannelNames;
 
+import 'support/batched_click.dart';
+
 class _CapturingDateTimeSwt extends DateTimeSwt<VDateTime> {
   const _CapturingDateTimeSwt({required super.value, required this.onEvent});
 
@@ -117,6 +119,14 @@ void main() {
     await gesture.up();
     await tester.pumpAndSettle();
     expect(selections(), ['Selection/Selection']);
+  });
+
+  testWidgets('a click released in the same batch selects its day before the MouseUp', (tester) async {
+    await pump(tester, SWT.CALENDAR, width: 260, height: 260);
+    clickInOneBatch(tester, tester.getCenter(find.text('8')));
+    await tester.pump(Duration.zero);
+    expect(events.where((e) => const {'Mouse/MouseDown', 'Selection/Selection', 'Mouse/MouseUp'}.contains(e)),
+        ['Mouse/MouseDown', 'Selection/Selection', 'Mouse/MouseUp']);
   });
 
   testWidgets('a double click reports its DefaultSelection on the second release', (tester) async {

@@ -135,6 +135,7 @@ Widget wrapCompositeInteractionChrome(CompositeImpl impl, Widget content) {
         }
       },
       onPointerUp: (e) {
+        impl.runPressAnswer();
         if (!forwardsPointer) return;
         impl.forgetDragDetect(e.pointer);
         // Re-testing hitsAnyChild here would drop the MouseUp once a drag moves onto a sibling's rect.
