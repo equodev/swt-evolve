@@ -20,7 +20,8 @@ import org.eclipse.swt.widgets.ToolItem;
 
 /**
  * A Label, a read-only Combo and a {@code FLAT | WRAP | RIGHT} ToolBar with a text-only item and two
- * image + text items, in one row: every text should draw at the same size.
+ * image + text items, in one row, to compare their text side by side: on Evolve the items' text draws
+ * at the theme's small body size, smaller than the Labels' text.
  *
  * <p>Arguments: {@code native} runs it on native SWT ({@code equo} on Evolve); a second argument, a
  * PNG path, prints each widget's font and bounds, saves the shell's pixels there and exits.

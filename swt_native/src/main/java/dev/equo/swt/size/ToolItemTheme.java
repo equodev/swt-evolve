@@ -14,7 +14,7 @@ public final class ToolItemTheme {
     }
 
     public static ToolItemTheme getNonDefaultTheme() {
-        return new ToolItemTheme(new TextStyle("Inter", 14, false, 500, 1.1428571428571428));
+        return new ToolItemTheme(new TextStyle("Inter", 12, false, 400, 1.3333333333333333));
     }
 
 }

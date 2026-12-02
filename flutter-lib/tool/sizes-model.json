@@ -936,37 +936,37 @@
       "ToolItem:CHECK": {
         "fontFamily": "Inter",
         "fontItalic": false,
-        "fontSize": 14,
-        "fontWeight": 500,
-        "height": 1.1428571428571428
+        "fontSize": 12,
+        "fontWeight": 400,
+        "height": 1.3333333333333333
       },
       "ToolItem:DROP_DOWN": {
         "fontFamily": "Inter",
         "fontItalic": false,
-        "fontSize": 14,
-        "fontWeight": 500,
-        "height": 1.1428571428571428
+        "fontSize": 12,
+        "fontWeight": 400,
+        "height": 1.3333333333333333
       },
       "ToolItem:PUSH": {
         "fontFamily": "Inter",
         "fontItalic": false,
-        "fontSize": 14,
-        "fontWeight": 500,
-        "height": 1.1428571428571428
+        "fontSize": 12,
+        "fontWeight": 400,
+        "height": 1.3333333333333333
       },
       "ToolItem:RADIO": {
         "fontFamily": "Inter",
         "fontItalic": false,
-        "fontSize": 14,
-        "fontWeight": 500,
-        "height": 1.1428571428571428
+        "fontSize": 12,
+        "fontWeight": 400,
+        "height": 1.3333333333333333
       },
       "ToolItem:SEPARATOR": {
         "fontFamily": "Inter",
         "fontItalic": false,
-        "fontSize": 14,
-        "fontWeight": 500,
-        "height": 1.1428571428571428
+        "fontSize": 12,
+        "fontWeight": 400,
+        "height": 1.3333333333333333
       },
       "TreeItem:NONE": {
         "fontFamily": "Inter",

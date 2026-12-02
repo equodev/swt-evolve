@@ -100,7 +100,9 @@ ToolItemThemeExtension _getToolItemTheme({
       vertical: 1.0,
     ),
     specialDropdownItemSpacing: 2.0,
-    fontStyle: textTheme.bodyMedium,
+    // Smaller than body text, so an item's text doesn't outweigh its 16 px image. No letter
+    // spacing: the Java size mirror (ToolItemTheme) measures text without it.
+    fontStyle: textTheme.bodySmall?.copyWith(letterSpacing: 0),
     minTextContrast: kMinTextContrast,
   );
 }

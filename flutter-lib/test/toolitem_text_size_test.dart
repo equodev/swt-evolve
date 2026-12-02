@@ -1,5 +1,6 @@
-// A ToolItem's text, with or without an image, draws at the same size as a Label's text in the same
-// parent when the app set no font: the bar is part of the same UI and uses the same text size.
+// A ToolItem's text, with or without an image, draws at the theme's small body size with no letter
+// spacing when the app set no font, so it never outweighs the item's 16 px image and Java measures
+// it at the width Flutter draws it.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -80,22 +81,24 @@ VComposite _parent() => VComposite()
       ],
   ];
 
-/// The size [text] reaches the screen at: its style's size times any scale above it.
-double _drawnFontSize(WidgetTester tester, String text) {
+/// The style [text] is drawn with, and the size it reaches the screen at: its style's size times
+/// any scale above it.
+(TextStyle, double) _drawn(WidgetTester tester, String text) {
   final finder = find.text(text);
   final box = tester.renderObject<RenderBox>(finder);
-  final fontSize = switch (box) {
-    RenderCachedText() => box.style.fontSize!,
-    RenderParagraph() => box.text.style!.fontSize!,
+  final style = switch (box) {
+    RenderCachedText() => box.style,
+    RenderParagraph() => box.text.style!,
     _ => throw StateError('$text is drawn by ${box.runtimeType}'),
   };
-  return fontSize * tester.getRect(finder).height / box.size.height;
+  return (style, style.fontSize! * tester.getRect(finder).height / box.size.height);
 }
 
 void main() {
   tearDown(resetConfigFlags);
 
-  testWidgets('ToolItem text draws at the size of a Label in the same parent', (tester) async {
+  testWidgets('ToolItem text draws at the small body size, below a Label in the same parent',
+      (tester) async {
     setConfigFlags(ConfigFlags()..use_swt_fonts = false);
     await tester.pumpWidget(EvolveApp(
       theme: ThemeMode.light,
@@ -109,14 +112,16 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
     }
 
-    final label = _drawnFontSize(tester, _labelText);
+    final (_, label) = _drawn(tester, _labelText);
     expect(label, closeTo(14.0, 0.1), reason: 'the Label\'s text in the standard type scale');
+    final (textOnlyStyle, textOnly) = _drawn(tester, _textOnly);
+    final (withImageStyle, withImage) = _drawn(tester, _withImage);
     expect({
-      'text only': _drawnFontSize(tester, _textOnly),
-      'image + text': _drawnFontSize(tester, _withImage),
+      'text only': {'size': textOnly, 'weight': textOnlyStyle.fontWeight, 'letterSpacing': textOnlyStyle.letterSpacing ?? 0},
+      'image + text': {'size': withImage, 'weight': withImageStyle.fontWeight, 'letterSpacing': withImageStyle.letterSpacing ?? 0},
     }, {
-      'text only': closeTo(label, 0.1),
-      'image + text': closeTo(label, 0.1),
-    }, reason: 'ToolItem text against the Label\'s $label');
+      'text only': {'size': closeTo(12.0, 0.1), 'weight': FontWeight.w400, 'letterSpacing': 0},
+      'image + text': {'size': closeTo(12.0, 0.1), 'weight': FontWeight.w400, 'letterSpacing': 0},
+    }, reason: 'ToolItem text size, weight and letter spacing');
   });
 }
