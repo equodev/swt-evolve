@@ -35,6 +35,7 @@ class VDecorations extends VCanvas {
 
   int? menuStripHeight;
   bool? ownMenuStrip;
+  bool? menuInStatusBar;
 
   @override
   void copyFrom(VWidget other) {
@@ -44,6 +45,7 @@ class VDecorations extends VCanvas {
       text = other.text;
       menuStripHeight = other.menuStripHeight;
       ownMenuStrip = other.ownMenuStrip;
+      menuInStatusBar = other.menuInStatusBar;
     }
   }
 
@@ -61,6 +63,9 @@ class VDecorations extends VCanvas {
         return true;
       case 1538: // ownMenuStrip
         ownMenuStrip = r.boolean();
+        return true;
+      case 1540: // menuInStatusBar
+        menuInStatusBar = r.boolean();
         return true;
       default:
         return super.readWire(key, r);
@@ -95,6 +100,12 @@ class VDecorations extends VCanvas {
         w.keyBoolean(1538, v_);
       }
     }
+    {
+      final v_ = menuInStatusBar;
+      if (v_ != null) {
+        w.keyBoolean(1540, v_);
+      }
+    }
   }
 
   @override
@@ -104,6 +115,7 @@ class VDecorations extends VCanvas {
     visit(1539, text);
     visit(1537, menuStripHeight);
     visit(1538, ownMenuStrip);
+    visit(1540, menuInStatusBar);
   }
 
   @override

@@ -322,7 +322,7 @@ public class DartMenu extends DartWidget implements IMenu {
     }
 
     void createItem(MenuItem item, int index) {
-        int menuStripBefore = menuBarStripHeight();
+        int menuPlaceBefore = menuBarPlace();
         if (!(0 <= index && index <= itemCount))
             error(SWT.ERROR_INVALID_RANGE);
         ;
@@ -337,7 +337,7 @@ public class DartMenu extends DartWidget implements IMenu {
         System.arraycopy(items, index, items, index + 1, itemCount++ - index);
         items[index] = item;
         ;
-        menuBarItemsChanged(menuStripBefore);
+        menuBarItemsChanged(menuPlaceBefore);
         getValue().markDirty(VMenu.ITEMS);
     }
 
@@ -356,7 +356,7 @@ public class DartMenu extends DartWidget implements IMenu {
     }
 
     void destroyItem(MenuItem item) {
-        int menuStripBefore = menuBarStripHeight();
+        int menuPlaceBefore = menuBarPlace();
         int index = 0;
         while (index < itemCount) {
             if (items[index] == item)
@@ -371,7 +371,7 @@ public class DartMenu extends DartWidget implements IMenu {
             items = new MenuItem[4];
         if (((DartDisplay) display.getImpl()).menuBar == this.getApi()) {
         }
-        menuBarItemsChanged(menuStripBefore);
+        menuBarItemsChanged(menuPlaceBefore);
         getValue().markDirty(VMenu.ITEMS);
     }
 
@@ -1071,15 +1071,15 @@ public class DartMenu extends DartWidget implements IMenu {
     Control ownerControl;
 
     /**
-     * The menu strip of the Decorations this menu is the bar of; 0 when it is no bar.
+     * Where the Decorations this menu is the bar of draws it (Sizes.menuPlace); 0 when it is no bar.
      */
-    int menuBarStripHeight() {
-        return isParentMenuBar() ? Sizes.ownMenuStripHeight(parent) : 0;
+    int menuBarPlace() {
+        return isParentMenuBar() ? Sizes.menuPlace(parent) : 0;
     }
 
-    void menuBarItemsChanged(int menuStripBefore) {
+    void menuBarItemsChanged(int menuPlaceBefore) {
         if (isParentMenuBar())
-            Sizes.menuStripChanged(parent, menuStripBefore);
+            Sizes.menuStripChanged(parent, menuPlaceBefore);
     }
 
     private boolean isParentMenuBar() {

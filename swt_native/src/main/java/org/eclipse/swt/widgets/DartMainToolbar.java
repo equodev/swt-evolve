@@ -99,7 +99,7 @@ public class DartMainToolbar extends DartComposite {
      * the bar on the Flutter side only. Without a reserve the trim hands that strip to a contribution
      * and both draw there.
      */
-    private static int optionalControlsWidth() {
+    static int optionalControlsWidth() {
         ConfigFlags flags = Config.getConfigFlags();
         if (flags == null) return 0;
         return flags.show_scaling_control || MainToolbarControl.anyShown(flags)
@@ -267,9 +267,9 @@ public class DartMainToolbar extends DartComposite {
         return parent instanceof Decorations ? (Decorations) parent : null;
     }
 
-    private int hostMenuStripHeight() {
+    private int hostMenuPlace() {
         Decorations host = menuHost();
-        return host != null ? Sizes.ownMenuStripHeight(host) : 0;
+        return host != null ? Sizes.menuPlace(host) : 0;
     }
 
     @Override
@@ -286,8 +286,8 @@ public class DartMainToolbar extends DartComposite {
     public boolean setParent(Composite parent) {
         Decorations oldHost = menuHost();
         Decorations newHost = parent instanceof Decorations ? (Decorations) parent : null;
-        int oldBefore = oldHost != null ? Sizes.ownMenuStripHeight(oldHost) : 0;
-        int newBefore = newHost != null && newHost != oldHost ? Sizes.ownMenuStripHeight(newHost) : 0;
+        int oldBefore = oldHost != null ? Sizes.menuPlace(oldHost) : 0;
+        int newBefore = newHost != null && newHost != oldHost ? Sizes.menuPlace(newHost) : 0;
         boolean moved = super.setParent(parent);
         Sizes.menuStripChanged(oldHost, oldBefore);
         if (newHost != oldHost) Sizes.menuStripChanged(newHost, newBefore);
@@ -296,7 +296,7 @@ public class DartMainToolbar extends DartComposite {
 
     @Override
     public void setVisible(boolean visible) {
-        int before = hostMenuStripHeight();
+        int before = hostMenuPlace();
         super.setVisible(visible);
         Sizes.menuStripChanged(menuHost(), before);
     }

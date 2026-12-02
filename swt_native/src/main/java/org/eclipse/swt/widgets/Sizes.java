@@ -1,6 +1,7 @@
 package org.eclipse.swt.widgets;
 
 import dev.equo.swt.Config;
+import dev.equo.swt.ConfigFlags;
 import dev.equo.swt.FontMetricsUtil;
 import dev.equo.swt.size.*;
 import org.eclipse.swt.SWT;
@@ -619,23 +620,43 @@ public class Sizes {
     /**
      * Height of the strip a Decorations draws above its client area, as a native menu bar is drawn:
      * only when no visible main toolbar hosts what it would hold, its menu bar with something in it
-     * or, on the window's main shell, the window controls of the {@code toolbar} CSD placement. The
-     * client draws the strip on this answer, which it receives as {@code ownMenuStrip}.
+     * that its status bar does not take ({@link #menuInStatusBar}) or, on the window's main shell,
+     * the window controls of the {@code toolbar} CSD placement. The client draws the strip on this
+     * answer, which it receives as {@code ownMenuStrip}.
      */
     public static int ownMenuStripHeight(Decorations decorations) {
         return ownMenuStripHeight(decorations, isFullScreen(decorations));
     }
 
     private static int ownMenuStripHeight(Decorations decorations, boolean fullScreen) {
-        if (!hostsWindowControls(decorations, fullScreen)) {
-            if (!DartMainToolbar.hasMenuBarItems(decorations)) return 0;
-            Menu bar = decorations.getMenuBar();
-            if (bar == null || bar.isDisposed()) return 0;
-        }
-        for (Control child : decorations.getChildren()) {
-            if (child.getImpl() instanceof DartMainToolbar && child.getVisible()) return 0;
-        }
+        if (!hostsWindowControls(decorations, fullScreen)
+                && (!hasMenuBarItems(decorations) || statusBarTakingMenu(decorations) != null)) return 0;
+        if (showsMainToolbar(decorations)) return 0;
         return menuStripHeight();
+    }
+
+    /**
+     * Whether a web Decorations opens its menus from a button at the left end of its status bar
+     * instead of drawing them in a strip: its menu bar has items, no visible main toolbar hosts them
+     * and it has a visible status bar with something on it. Off with
+     * {@code -Dswt.evolve.menu_in_status_bar=false}. The client receives it as {@code menuInStatusBar}.
+     */
+    public static boolean menuInStatusBar(Decorations decorations) {
+        return hasMenuBarItems(decorations) && !showsMainToolbar(decorations)
+                && statusBarTakingMenu(decorations) != null;
+    }
+
+    private static boolean hasMenuBarItems(Decorations decorations) {
+        if (!DartMainToolbar.hasMenuBarItems(decorations)) return false;
+        Menu bar = decorations.getMenuBar();
+        return bar != null && !bar.isDisposed();
+    }
+
+    private static boolean showsMainToolbar(Decorations decorations) {
+        for (Control child : decorations.getChildren()) {
+            if (child.getImpl() instanceof DartMainToolbar && child.getVisible()) return true;
+        }
+        return false;
     }
 
     /**
@@ -678,6 +699,25 @@ public class Sizes {
         return true;
     }
 
+    /** The visible, non-empty status bar of a web Decorations that may take its menus, or null. */
+    static Composite statusBarTakingMenu(Decorations decorations) {
+        if (ConfigFlags.isDesktopMode() || ConfigFlags.isChromiumMode()) return null;
+        ConfigFlags flags = Config.getConfigFlags();
+        if (flags == null || !flags.menu_in_status_bar) return null;
+        for (Control child : decorations.getChildren()) {
+            if (child.getImpl() instanceof DartStatusBar && child.getVisible()
+                    && hasVisibleChild((Composite) child)) return (Composite) child;
+        }
+        return null;
+    }
+
+    private static boolean hasVisibleChild(Composite composite) {
+        for (Control child : composite.getChildren()) {
+            if (child.getVisible()) return true;
+        }
+        return false;
+    }
+
     private static dev.equo.swt.WindowBridge windowBridge(Decorations decorations) {
         if (!(decorations.getImpl() instanceof DartControl)) return null;
         dev.equo.swt.FlutterBridge bridge = ((DartControl) decorations.getImpl()).getBridge();
@@ -694,7 +734,7 @@ public class Sizes {
      */
     static void fullScreenChanged(Shell shell) {
         if (shell == null || shell.isDisposed()) return;
-        menuStripChanged(shell, ownMenuStripHeight(shell, !shell.getFullScreen()));
+        menuStripChanged(shell, menuPlace(menuInStatusBar(shell), ownMenuStripHeight(shell, !shell.getFullScreen())));
     }
 
     /**
@@ -707,17 +747,41 @@ public class Sizes {
     }
 
     /**
+     * Where a Decorations draws its menu, for {@link #menuStripChanged} to tell what a change moved:
+     * see {@link #menuPlace(boolean, int)}.
+     */
+    public static int menuPlace(Decorations decorations) {
+        return menuPlace(menuInStatusBar(decorations), ownMenuStripHeight(decorations));
+    }
+
+    /**
+     * Encodes whether the status bar takes the menu and the own strip's height in one value: the
+     * height, or {@code -1 - height} when the status bar takes the menu (a strip can still hold the
+     * window controls then).
+     */
+    static int menuPlace(boolean inStatusBar, int strip) {
+        return inStatusBar ? -1 - strip : strip;
+    }
+
+    /**
      * Follows a change that may have given a Dart-backed Decorations its own menu strip or taken it
-     * away, given its {@link #ownMenuStripHeight} from before the change. The strip is re-sent, and
-     * the client area it comes out of is resized and laid out again, as a native menu bar's
-     * appearing does.
+     * away, given its {@link #menuPlace} from before the change. A status bar the menu moved onto or
+     * off is laid out again and {@code menuInStatusBar} re-sent; a changed strip is re-sent, and the
+     * client area it comes out of is resized and laid out again, as a native menu bar's appearing does.
      */
     static void menuStripChanged(Decorations decorations, int before) {
         if (decorations == null || decorations.isDisposed()) return;
         if (!(decorations.getImpl() instanceof DartComposite)) return;
-        if (ownMenuStripHeight(decorations) == before) return;
         DartComposite impl = (DartComposite) decorations.getImpl();
-        markOwnMenuStrip(impl.getValue());
+        // The button can move between the main toolbar and the status bar with no strip changing.
+        boolean wasInStatusBar = before < 0;
+        if (menuInStatusBar(decorations) != wasInStatusBar)
+            markMenuKey(impl.getValue(), MENU_IN_STATUS_BAR);
+        for (Control child : decorations.getChildren()) {
+            if (child.getImpl() instanceof DartStatusBar) ((DartStatusBar) child.getImpl()).followMenu();
+        }
+        if (ownMenuStripHeight(decorations) == (wasInStatusBar ? -1 - before : before)) return;
+        markMenuKey(impl.getValue(), OWN_MENU_STRIP);
         impl.sendEvent(SWT.Resize);
         if (decorations.isDisposed()) return;
         if (impl.layout != null) {
@@ -741,11 +805,21 @@ public class Sizes {
     private static final int OWN_MENU_STRIP =
             java.util.Arrays.asList(dev.equo.swt.WireTable.PROPERTIES).indexOf("Decorations.ownMenuStrip");
 
-    /** Marks {@code ownMenuStrip} changed on a value that has it: only the desktop and web Decorations draw their own strip. */
+    /** {@code menuInStatusBar}'s number, looked up like {@link #OWN_MENU_STRIP}. */
+    private static final int MENU_IN_STATUS_BAR =
+            java.util.Arrays.asList(dev.equo.swt.WireTable.PROPERTIES).indexOf("Decorations.menuInStatusBar");
+
+    /** Marks where the menu is drawn changed: {@code ownMenuStrip} and {@code menuInStatusBar}. */
     private static void markOwnMenuStrip(VWidget value) {
-        for (int key : value.wireKeys()) {
-            if (key == OWN_MENU_STRIP) {
-                value.markDirty(key);
+        markMenuKey(value, OWN_MENU_STRIP);
+        markMenuKey(value, MENU_IN_STATUS_BAR);
+    }
+
+    /** Marks {@code key} changed on a value that has it: only the desktop and web Decorations draw their own menu. */
+    private static void markMenuKey(VWidget value, int key) {
+        for (int k : value.wireKeys()) {
+            if (k == key) {
+                value.markDirty(k);
                 return;
             }
         }

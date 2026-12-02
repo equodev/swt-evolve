@@ -632,7 +632,7 @@ public class DartDecorations extends DartCanvas implements IDecorations {
     public void setMenuBar(Menu menu) {
         checkWidget();
         Menu wasMenuBar = getValue().getMenuBar();
-        int menuStripBefore = Sizes.ownMenuStripHeight(getApi());
+        int menuPlaceBefore = Sizes.menuPlace(getApi());
         if (menuBar == menu) {
             dev.equo.swt.ChangeMarks.ifChanged(this, VDecorations.MENU_BAR, wasMenuBar, self -> self.getValue().getMenuBar());
             return;
@@ -646,7 +646,7 @@ public class DartDecorations extends DartCanvas implements IDecorations {
                 error(SWT.ERROR_INVALID_PARENT);
         }
         menuBar = menu;
-        Sizes.menuStripChanged(getApi(), menuStripBefore);
+        Sizes.menuStripChanged(getApi(), menuPlaceBefore);
         dev.equo.swt.ChangeMarks.ifChanged(this, VDecorations.MENU_BAR, wasMenuBar, self -> self.getValue().getMenuBar());
     }
 
@@ -795,6 +795,10 @@ public class DartDecorations extends DartCanvas implements IDecorations {
 
     boolean wireOwnMenuStrip() {
         return Sizes.ownMenuStripHeight(getApi()) > 0;
+    }
+
+    boolean wireMenuInStatusBar() {
+        return Sizes.menuInStatusBar(getApi());
     }
 
     private static void markPrimaryChanged(Button button) {

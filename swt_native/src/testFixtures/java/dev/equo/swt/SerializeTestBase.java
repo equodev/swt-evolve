@@ -265,6 +265,8 @@ public class SerializeTestBase {
             "Shell.pageStep", "follows the current page of a wizard (DialogPageParts)",
             "Shell.ownMenuStrip", "follows the items of the shell's menu bar, which their creation changes "
                     + "(Sizes.menuStripChanged)",
+            "Shell.menuInStatusBar", "follows the shell's menu bar items, main toolbar and status bar, which "
+                    + "their creation and visibility change (Sizes.menuStripChanged, ShellMenuInStatusBarNativeTest)",
             "CTabFolder.chevronVisible", "only the package-private setChevronVisible changes it, which nothing calls",
             "CTabFolder.showChevron", "follows the layout of the tabs, which marks it when it flips (layoutItems)",
             "CTabFolder.highlight", "activation sends it on a channel of its own (CTabFolderHelper.redrawActivation)",

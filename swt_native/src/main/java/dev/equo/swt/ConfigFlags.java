@@ -110,6 +110,13 @@ public class ConfigFlags implements WireObject {
     public Map<String, Boolean> canvas_keep_data_colors_by_class;
 
     /**
+     * On the web, a Shell with no visible main toolbar opens its menus from a button on its status
+     * bar instead of drawing a strip above its client area ({@code -Dswt.evolve.menu_in_status_bar=false}
+     * keeps the strip). Java-only: the client receives the answer as {@code Decorations.menuInStatusBar}.
+     */
+    public boolean menu_in_status_bar = true;
+
+    /**
      * The fill colors a control class paints a hover with
      * ({@code -Dswt.evolve.canvas_hover_fills_<fully.qualified.Class>=RRGGBB,...}), keyed by the
      * class name as written; resolved like {@link #disable_swt_canvas_colors_by_class}. Java-only:
@@ -440,6 +447,7 @@ public class ConfigFlags implements WireObject {
         c.disable_swt_canvas_colors_by_class = disable_swt_canvas_colors_by_class;
         c.canvas_keep_data_colors = canvas_keep_data_colors;
         c.canvas_keep_data_colors_by_class = canvas_keep_data_colors_by_class;
+        c.menu_in_status_bar = menu_in_status_bar;
         c.canvas_hover_fills_by_class = canvas_hover_fills_by_class;
         c.canvas_selection_fills_by_class = canvas_selection_fills_by_class;
         c.disable_control_gc_overlay = disable_control_gc_overlay;
@@ -507,6 +515,7 @@ public class ConfigFlags implements WireObject {
                 ", disable_swt_canvas_colors_by_class=" + disable_swt_canvas_colors_by_class +
                 ", canvas_keep_data_colors=" + canvas_keep_data_colors +
                 ", canvas_keep_data_colors_by_class=" + canvas_keep_data_colors_by_class +
+                ", menu_in_status_bar=" + menu_in_status_bar +
                 ", canvas_hover_fills_by_class=" + fills(canvas_hover_fills_by_class) +
                 ", canvas_selection_fills_by_class=" + fills(canvas_selection_fills_by_class) +
                 ", disable_control_gc_overlay=" + disable_control_gc_overlay +

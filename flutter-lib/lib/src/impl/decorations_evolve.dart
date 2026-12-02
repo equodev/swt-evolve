@@ -30,6 +30,10 @@ class DecorationsMenuData extends InheritedWidget {
   /// Drawn by the menu bar at its trailing end, on the bar's own background and border.
   final Widget? trailing;
 
+  /// The menus open from a button at the left end of the Shell's status bar, as Java decides
+  /// (`Sizes.menuInStatusBar`); the status bar also holds the optional controls then.
+  final bool inStatusBar;
+
   const DecorationsMenuData({
     super.key,
     required this.menuBar,
@@ -37,6 +41,7 @@ class DecorationsMenuData extends InheritedWidget {
     required this.isHorizontal,
     this.stripHeight,
     this.trailing,
+    this.inStatusBar = false,
     required super.child,
   });
 
@@ -62,13 +67,17 @@ class DecorationsMenuData extends InheritedWidget {
       isAtStart != old.isAtStart ||
       isHorizontal != old.isHorizontal ||
       stripHeight != old.stripHeight ||
-      trailing != old.trailing;
+      trailing != old.trailing ||
+      inStatusBar != old.inStatusBar;
 }
 
 class VerticalMenuIcon extends StatelessWidget {
   const VerticalMenuIcon({super.key, this.onPressed});
 
   final VoidCallback? onPressed;
+
+  /// The button's side; Java's `MenuSizes.VERTICAL_MENU_BUTTON_WIDTH` is the same value.
+  static const double size = 28;
 
   @override
   Widget build(BuildContext context) {
@@ -78,7 +87,7 @@ class VerticalMenuIcon extends StatelessWidget {
       tooltip: 'Menu',
       iconSize: 20,
       padding: const EdgeInsets.all(4),
-      constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+      constraints: const BoxConstraints(minWidth: size, minHeight: size),
       icon: const Icon(Icons.menu),
       onPressed: onPressed,
     );
@@ -88,11 +97,21 @@ class VerticalMenuIcon extends StatelessWidget {
 class VerticalMenuButton extends StatefulWidget {
   final bool atStart;
 
-  const VerticalMenuButton({super.key, required this.atStart});
+  /// The button the status bar draws when the menus open from it ([DecorationsMenuData.inStatusBar]),
+  /// whatever the decorations alignment.
+  final bool inStatusBar;
+
+  const VerticalMenuButton({super.key, this.atStart = true, this.inStatusBar = false});
 
   @override
   State<VerticalMenuButton> createState() => _VerticalMenuButtonState();
 }
+
+// An anchor point no window reaches: MenuAnchor moves a menu that would end below the window to
+// above its button, so the status bar's menu always opens upwards, its bottom at the button's top.
+// That relies on MenuAnchor's fit logic: 'the menu opens upwards from the button' in
+// menu_in_status_bar_test.dart guards it.
+const _farBelowButton = AlignmentDirectional(-1, 1e6);
 
 class _VerticalMenuButtonState extends State<VerticalMenuButton> {
   final MenuController _controller = MenuController();
@@ -189,9 +208,10 @@ class _VerticalMenuButtonState extends State<VerticalMenuButton> {
   Widget build(BuildContext context) {
     final data = DecorationsMenuData.of(context);
     if (data == null ||
-        data.isHorizontal ||
-        data.isAtStart != widget.atStart ||
-        !data.hasItems) {
+        !data.hasItems ||
+        !(widget.inStatusBar
+            ? data.inStatusBar
+            : !data.inStatusBar && !data.isHorizontal && data.isAtStart == widget.atStart)) {
       _syncOpeners(const []);
       _syncActivator(null);
       return const SizedBox.shrink();
@@ -211,6 +231,7 @@ class _VerticalMenuButtonState extends State<VerticalMenuButton> {
             borderRadius: BorderRadius.circular(menuTheme.borderRadius),
           ),
         ),
+        alignment: widget.inStatusBar ? _farBelowButton : null,
       ),
       alignmentOffset: Offset.zero,
       anchorTapClosesMenu: false,
@@ -282,6 +303,7 @@ class DecorationsImpl<T extends DecorationsSwt, V extends VDecorations>
       isAtStart: align.isAtStart,
       isHorizontal: !align.isVertical,
       stripHeight: state.menuStripHeight,
+      inStatusBar: state.menuInStatusBar == true,
       // Without a main toolbar the Shell's own strip also holds the optional controls, unless the
       // CSD title strip is there to hold them.
       trailing: ownStrip && getConfigFlags().csd_placement != 'overlay'
@@ -312,7 +334,8 @@ class DecorationsImpl<T extends DecorationsSwt, V extends VDecorations>
     final menu = state.menuBar != null ? mapWidgetFromValue(state.menuBar!) : null;
     final flags = getConfigFlags();
     if (!hostsWindowControls || (flags.csd_placement ?? 'toolbar') != 'toolbar') return menu;
-    final hasMenu = DecorationsMenuData.of(context)?.hasItems == true && menu != null;
+    final data = DecorationsMenuData.of(context);
+    final hasMenu = data?.hasItems == true && data?.inStatusBar != true && menu != null;
     final leading = (flags.csd_os ?? 'linux') == 'mac';
     final middle = <Widget>[
       if (hasMenu) Expanded(child: menu) else const Expanded(child: CsdDragView()),

@@ -966,6 +966,7 @@ public class Config {
             // A themed canvas keeps the hue of the application's saturated fills unless turned off.
             configFlags.canvas_keep_data_colors = Boolean.parseBoolean(System.getProperty("swt.evolve.canvas_keep_data_colors", "true"));
             configFlags.canvas_keep_data_colors_by_class = booleansByClassFromProperties(CANVAS_KEEP_DATA_COLORS_BY_CLASS);
+            configFlags.menu_in_status_bar = Boolean.parseBoolean(System.getProperty("swt.evolve.menu_in_status_bar", "true"));
             configFlags.canvas_hover_fills_by_class = fillsByClassFromProperties(CANVAS_HOVER_FILLS_BY_CLASS);
             configFlags.canvas_selection_fills_by_class = fillsByClassFromProperties(CANVAS_SELECTION_FILLS_BY_CLASS);
             // Drops what an application paints over a control through its GC, keeping only what the

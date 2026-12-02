@@ -621,6 +621,29 @@ class StatusBarCompositeImpl extends CompositeImpl<StatusBarComposite, VComposit
     if (contentHeight <= 0) contentHeight = barHeight;
     final effectiveHeight = contentHeight > barHeight ? contentHeight : barHeight;
 
+    // Java keeps the room for these free of contributions (DartStatusBar.MENU_BUTTON_ROOM, and the
+    // optional controls' width at the right end).
+    if (DecorationsMenuData.of(context)?.inStatusBar == true) {
+      positionedItems.add(const Positioned(
+        left: 0,
+        top: 0,
+        bottom: 0,
+        // Bounded so a padded tap target cannot spill past the room Java keeps for it.
+        child: Center(
+          child: SizedBox.square(
+              dimension: VerticalMenuIcon.size, child: VerticalMenuButton(inStatusBar: true)),
+        ),
+      ));
+      if (getConfigFlags().csd_placement != 'overlay') {
+        positionedItems.add(const Positioned(
+          right: 0,
+          top: 0,
+          bottom: 0,
+          child: Center(child: StandaloneToolbarControls()),
+        ));
+      }
+    }
+
     return Container(
       width: double.infinity,
       height: effectiveHeight,

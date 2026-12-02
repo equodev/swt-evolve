@@ -97,7 +97,13 @@ public class VDecorations extends VCanvas {
         return ((DartDecorations) impl).wireOwnMenuStrip();
     }
 
+    public boolean getMenuInStatusBar() {
+        return ((DartDecorations) impl).wireMenuInStatusBar();
+    }
+
     public static final int MENU_BAR = 1536;
+
+    public static final int MENU_IN_STATUS_BAR = 1540;
 
     public static final int MENU_STRIP_HEIGHT = 1537;
 
@@ -116,6 +122,8 @@ public class VDecorations extends VCanvas {
                 return "menuStripHeight";
             case OWN_MENU_STRIP:
                 return "ownMenuStrip";
+            case MENU_IN_STATUS_BAR:
+                return "menuInStatusBar";
         }
         return super.wireName(key);
     }
@@ -136,6 +144,9 @@ public class VDecorations extends VCanvas {
                 return true;
             case 1538:
                 w.write(getOwnMenuStrip());
+                return true;
+            case 1540:
+                w.write(getMenuInStatusBar());
                 return true;
         }
         return super.writeWire(w, key);
@@ -184,11 +195,20 @@ public class VDecorations extends VCanvas {
                     w.write(v_);
                     return dev.equo.swt.WidgetWire.WRITTEN;
                 }
+            case 1540:
+                {
+                    boolean v_ = getMenuInStatusBar();
+                    if (!v_)
+                        return dev.equo.swt.WidgetWire.AT_ZERO;
+                    w.key(1540);
+                    w.write(v_);
+                    return dev.equo.swt.WidgetWire.WRITTEN;
+                }
         }
         return super.writeWireWhole(w, key);
     }
 
-    private static final int[] wireKeys_ = dev.equo.swt.WidgetWire.concat(VCanvas.allWireKeys_(), new int[] { 1536, 1539, 1537, 1538 });
+    private static final int[] wireKeys_ = dev.equo.swt.WidgetWire.concat(VCanvas.allWireKeys_(), new int[] { 1536, 1539, 1537, 1538, 1540 });
 
     protected static int[] allWireKeys_() {
         return wireKeys_;

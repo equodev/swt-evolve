@@ -10,7 +10,7 @@ public final class WireTable {
     }
 
     /** The table's fingerprint, which the client compares with its own when it connects. */
-    public static final int FINGERPRINT = 1039895245;
+    public static final int FINGERPRINT = 1122181707;
 
     /** Channel names by number: a global name, or what follows a widget's type and id. */
     public static final String[] CHANNELS = {
@@ -925,6 +925,7 @@ public final class WireTable {
             "logicalWidth",
             "canvas_keep_data_colors",
             "keepDataColors",
+            "menuInStatusBar",
     };
 
     /** Properties as `Class.name`, by number; null where no property has the number. */
@@ -1115,6 +1116,7 @@ public final class WireTable {
         property(1537, "Decorations.menuStripHeight", "int");
         property(1538, "Decorations.ownMenuStrip", "bool");
         property(1539, "Decorations.text", "string");
+        property(1540, "Decorations.menuInStatusBar", "bool");
         property(1600, "Device.fontList", "object:VFontData[]");
         property(1601, "Device.tracking", "bool");
         property(1602, "Device.warnings", "bool");
