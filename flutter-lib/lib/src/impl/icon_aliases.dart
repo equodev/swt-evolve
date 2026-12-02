@@ -961,4 +961,23 @@ const iconAliases = {
   'mark_as_passed': 'passed_sts',
   'coverage_item_obj': 'bullet_grey',
   'pre_waiver': 'waive',
+
+  // Wizard images of the Eclipse SDK and PDE whose meaning a pack icon already draws.
+  'cleanmanifest_wiz': 'cleanmanifest',
+  'debug_wiz': 'debug_exc',
+  'exportrunnablejar_wiz': 'export_runnable_jar_wiz',
+  'extractsupertype_wiz': 'extract_superclass',
+  'jar_pack_wiz': 'exportjar_wiz',
+  'java_workingset_wiz': 'newjworkingSet_wiz',
+  'new_target_wiz': 'target_add',
+  'newstream_wiz': 'branch_create',
+  'profile_wiz': 'profile_exc',
+  'pullup_wiz': 'pull_up',
+  'refactor_wiz': 'refactoring_obj',
+  'run_wiz': 'run_exc',
+  'saveas_wiz': 'saveas_edit',
+  'schema_wiz': 'schema_obj',
+  'share_wizban': 'share_project',
+  'target_wiz': 'target',
+  'workset_wiz': 'workingsets',
 };

@@ -95,6 +95,36 @@ class FlutterLibraryLoaderTest {
     }
 
     @Test
+    void bundledDirectory_fileTheChangedJarNoLongerHasIsRemoved() throws IOException {
+        File base = tmp.resolve("lib").toFile();
+        File jar = jar("app", Map.of("web/icons/kept.svg", "kept-v1", "web/icons/dropped.svg", "dropped"));
+        FlutterLibraryLoader.bundledDirectory(jar, "web", base);
+        long built = jar.lastModified();
+
+        jar("app", Map.of("web/icons/kept.svg", "kept-v2"));
+        jar.setLastModified(built + 60_000);
+        FlutterLibraryLoader.bundledDirectory(jar, "web", base);
+
+        assertThat(read(base, "web/icons/kept.svg")).isEqualTo("kept-v2");
+        assertThat(new File(base, "web/icons/dropped.svg")).doesNotExist();
+    }
+
+    @Test
+    void bundledDirectory_reExtractionLeavesTheOtherDirectoriesAlone() throws IOException {
+        File base = tmp.resolve("lib").toFile();
+        File jar = jar("app", Map.of("runner/engine.so", "engine-v1", "bundle/data/asset.svg", "asset"));
+        FlutterLibraryLoader.bundledDirectory(jar, "runner", base);
+        FlutterLibraryLoader.bundledDirectory(jar, "bundle", base);
+        long built = jar.lastModified();
+
+        jar("app", Map.of("runner/engine.so", "engine-v2", "bundle/data/asset.svg", "asset"));
+        jar.setLastModified(built + 60_000);
+        FlutterLibraryLoader.bundledDirectory(jar, "runner", base);
+
+        assertThat(read(base, "bundle/data/asset.svg")).isEqualTo("asset");
+    }
+
+    @Test
     void bundledDirectory_fileKeptBecauseInUseIsReplacedOnTheNextLaunch() throws IOException {
         File base = tmp.resolve("lib").toFile();
         File jar = jar("app", Map.of("runner/bridge.dll", "bridge-v1", "runner/engine.dll", "engine-v1"));
@@ -196,6 +226,24 @@ class FlutterLibraryLoaderTest {
 
         FlutterLibraryLoader.bundledDirectory(jar, "swtflutter.app", base);
 
+        assertThat(read(base, FRAMEWORK + "Resources/Info.plist")).isEqualTo("plist");
+    }
+
+    @Test
+    void bundledDirectory_changedJarKeepsTheListedLinks() throws IOException {
+        File jar = jar("mac", frameworkJar());
+        File base = tmp.resolve("lib").toFile();
+        FlutterLibraryLoader.bundledDirectory(jar, "swtflutter.app", base);
+        long built = jar.lastModified();
+
+        Map<String, String> changed = frameworkJar();
+        changed.put(FRAMEWORK + "Versions/A/App", "app-binary-v2");
+        jar("mac", changed);
+        jar.setLastModified(built + 60_000);
+        FlutterLibraryLoader.bundledDirectory(jar, "swtflutter.app", base);
+
+        assertThat(Files.readSymbolicLink(base.toPath().resolve(FRAMEWORK + "Versions/Current"))).isEqualTo(Paths.get("A"));
+        assertThat(read(base, FRAMEWORK + "App")).isEqualTo("app-binary-v2");
         assertThat(read(base, FRAMEWORK + "Resources/Info.plist")).isEqualTo("plist");
     }
 

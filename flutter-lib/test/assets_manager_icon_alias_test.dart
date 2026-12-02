@@ -866,6 +866,24 @@ const _hdlIdeIconFiles = [
   'waivers_wizard',
 ];
 
+/// Wizard images of the Eclipse SDK and PDE (page banners and wizard icons), loaded by path. Each
+/// shows a pack icon.
+const _eclipseWizardImages = [
+  'cleanmanifest_wiz', 'cleanup_wiz', 'coderefact_wiz', 'compunitrefact_wiz', 'convjpprj_wiz',
+  'debug_wiz', 'defcon_wiz', 'edtsrclkup_wiz', 'exp_deployfeat_wiz', 'exp_deployplug_wiz',
+  'exportapp_wiz', 'export_brkpts_wizban', 'export_config_wizban', 'exportjar_wiz',
+  'export_javadoc_wiz', 'exportpref_wiz', 'export_projectset_wizban', 'export_runnable_jar_wiz',
+  'exportrunnablejar_wiz', 'extractsupertype_wiz', 'extstr_wiz', 'fieldrefact_wiz', 'fixdepr_wiz',
+  'imp_extfeat_wiz', 'imp_extplug_wiz', 'import_brkpts_wizban', 'import_config_wizban',
+  'importjar_wiz', 'importpref_wiz', 'import_projectset_wizban', 'importproj_wiz', 'jar_pack_wiz',
+  'jarToPlugin_wiz', 'java_app_wiz', 'java_attach_wiz', 'java_workingset_wiz', 'methrefact_wiz',
+  'migrate_30_wiz', 'newcatdef_wiz', 'newefix_wiz', 'newexpfile_wiz', 'newexprj_wiz', 'newexp_wiz',
+  'newstream_wiz', 'new_target_wiz', 'packrefact_wiz', 'prd_config_wiz', 'product_wiz',
+  'profile_wiz', 'pullup_wiz', 'refactor_wiz', 'replacejar_wiz', 'run_wiz', 'saveas_wiz',
+  'schema_wiz', 'script_wiz', 'share_wizban', 'target_wiz', 'typerefact_wiz', 'workset_wiz',
+  'xhtml_wiz',
+];
+
 /// Read from the asset manifest: a case-insensitive file system would also find `moveToLowerList`
 /// under `movetolowerlist.svg`.
 Future<bool> _inPack(String name) async {
@@ -969,6 +987,13 @@ void main() {
   for (final file in _hdlIdeIconFiles) {
     test('a hardware design IDE image named $file shows a pack icon in the set\'s style', () async {
       await _expectPackStyle(await AssetsManager.loadReplacement('icons/obj16/$file.png'), file);
+    });
+  }
+
+  for (final name in _eclipseWizardImages) {
+    test('a wizard image named $name shows a pack icon in the set\'s style', () async {
+      final replacement = await AssetsManager.loadReplacement('icons/full/wizban/$name.png');
+      await _expectPackStyle(replacement, name);
     });
   }
 

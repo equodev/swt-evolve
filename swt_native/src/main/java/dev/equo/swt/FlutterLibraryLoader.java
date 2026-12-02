@@ -3,6 +3,7 @@ package dev.equo.swt;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -11,14 +12,19 @@ import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Enumeration;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.ServiceLoader;
+import java.util.Set;
 import java.util.UUID;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -281,6 +287,7 @@ public class FlutterLibraryLoader {
             ensureDirectoryExists(targetBaseDir);
             Files.deleteIfExists(stampFile.toPath());
             boolean allReplaced = true;
+            Set<String> extracted = new HashSet<>();
             try (JarFile jarFile = new JarFile(jarFileSource)) {
                 String normalizedPath = directoryPathInJar.endsWith("/") ? directoryPathInJar : directoryPathInJar + "/";
                 Enumeration<JarEntry> entries = jarFile.entries();
@@ -290,6 +297,7 @@ public class FlutterLibraryLoader {
                         File targetFile = new File(targetBaseDir, entry.getName());
                         ensureDirectoryExists(targetFile.getParentFile());
                         allReplaced &= extractAtomically(jarFile, entry, targetFile, mover);
+                        extracted.add(entry.getName());
                     }
                 }
                 JarEntry links = jarFile.getJarEntry(directoryPathInJar + LINKS_SUFFIX);
@@ -297,11 +305,49 @@ public class FlutterLibraryLoader {
                     allReplaced &= extractAtomically(jarFile, links, new File(targetBaseDir, links.getName()), mover);
                 }
             }
+            allReplaced &= removeDropped(targetBaseDir, directoryPathInJar, extracted);
             createLinks(targetBaseDir, directoryPathInJar);
             if (allReplaced) {
                 writeAtomically(stampFile, stamp);
             }
         }
+    }
+
+    /**
+     * Deletes the files under {@code directoryPath} that this jar does not have, left by an extraction
+     * from another jar: anything in the directory is found and served, so it holds only what this jar
+     * ships. The links {@link #createLinks} owns, and what lies under them, are kept. Returns false when a
+     * file could not be deleted, as one another process holds on Windows, so the next launch retries.
+     */
+    private static boolean removeDropped(File base, String directoryPath, Set<String> extracted) throws IOException {
+        Path root = base.toPath().resolve(directoryPath);
+        if (!Files.isDirectory(root, LinkOption.NOFOLLOW_LINKS)) {
+            return true;
+        }
+        List<Path> links = new ArrayList<>();
+        for (String link : readLinks(base, directoryPath).keySet()) {
+            links.add(base.toPath().resolve(link));
+        }
+        List<Path> files;
+        try (Stream<Path> paths = Files.walk(root)) {
+            files = paths.filter(path -> !Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS)).collect(Collectors.toList());
+        } catch (UncheckedIOException e) {
+            // A process extracting at the same time renamed a file during the walk.
+            return false;
+        }
+        boolean removed = true;
+        for (Path file : files) {
+            String entry = base.toPath().relativize(file).toString().replace(File.separatorChar, '/');
+            if (extracted.contains(entry) || links.stream().anyMatch(file::startsWith)) {
+                continue;
+            }
+            try {
+                Files.deleteIfExists(file);
+            } catch (IOException e) {
+                removed = false;
+            }
+        }
+        return removed;
     }
 
     private static boolean isExtracted(File stampFile, String stamp, File targetBaseDir, String directoryPath,

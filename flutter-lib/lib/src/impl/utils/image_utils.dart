@@ -800,7 +800,10 @@ class ImageUtils {
       }
 
       final fallback = syncFallback ?? const SizedBox.shrink();
+      // Keyed by file: a FutureBuilder keeps the previous future's data while a new one resolves,
+      // and that drawing, built under this file's name, would be cached as this file's.
       return FutureBuilder<Object?>(
+        key: ValueKey(filename),
         future: AssetsManager.loadReplacement(filename),
         builder: (context, snapshot) {
           final data = snapshot.data;
