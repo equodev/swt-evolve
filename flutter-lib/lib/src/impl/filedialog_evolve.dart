@@ -73,6 +73,21 @@ ChooserMode fileDialogMode(int style) => (style & SWT.SAVE) != 0
         ? ChooserMode.multi
         : ChooserMode.open;
 
+/// The name a SAVE chooser proposes: a name without an extension gets the one of the selected
+/// filter's first pattern, unless that pattern's extension is a glob. The GTK chooser presets it the
+/// same way, so the file the app writes carries the extension its filter asked for.
+String saveNameWithExtension(String name, List<String> filterExtensions, int filterIndex) {
+  if (name.isEmpty || name.contains('.') || filterExtensions.isEmpty) return name;
+  final pattern = filterExtensions[filterIndex.clamp(0, filterExtensions.length - 1)].split(';').first.trim();
+  final dot = pattern.lastIndexOf('.');
+  if (dot == -1) return name;
+  final extension = pattern.substring(dot);
+  final isGlob = extension.contains('*') ||
+      extension.contains('?') ||
+      (extension.contains('[') && extension.contains(']'));
+  return isGlob ? name : '$name$extension';
+}
+
 List<String> _present(List<String?>? values) => values?.whereType<String>().toList() ?? const [];
 
 void showFileDialog(BuildContext context, VFileDialog value, int dialogId) {
@@ -211,7 +226,10 @@ class FileDialogContentState extends State<FileDialogContent> {
     _filterIndex = widget.filterExtensions.isEmpty
         ? 0
         : widget.filterIndex.clamp(0, widget.filterExtensions.length - 1);
-    _name = TextEditingController(text: widget.fileName);
+    _name = TextEditingController(
+        text: widget.mode == ChooserMode.save
+            ? saveNameWithExtension(widget.fileName, widget.filterExtensions, _filterIndex)
+            : widget.fileName);
     _go(widget.startPath);
   }
 

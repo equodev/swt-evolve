@@ -7,7 +7,7 @@ import 'package:swtflutter/src/theme/theme.dart';
 const _sep = choiceSeparator;
 
 /// A server file system of two directories: /home with a subdirectory and three files, and
-/// /home/docs with one file. The filter index picks `*.txt` (0) or everything (1).
+/// /home/docs with one file. The filter index picks `*.txt` (0) or everything (1, `*.*`).
 Future<ServerListing> _fs(String path, int filterIndex) async {
   if (path == '/home/docs') {
     return const ServerListing(path: '/home/docs', parent: '/home', roots: ['/'], files: ['c.txt']);
@@ -23,6 +23,7 @@ Future<ServerListing> _fs(String path, int filterIndex) async {
 
 Future<List<String?>> _pump(WidgetTester tester, ChooserMode mode,
     {String fileName = '',
+    int filterIndex = 0,
     bool overwrite = false,
     Future<ServerListing> Function(String path, String name, int filterIndex)? createFolder}) async {
   final results = <String?>[];
@@ -37,7 +38,8 @@ Future<List<String?>> _pump(WidgetTester tester, ChooserMode mode,
         startPath: '/home',
         fileName: fileName,
         filterNames: const ['Text', 'All'],
-        filterExtensions: const ['*.txt', '*'],
+        filterExtensions: const ['*.txt', '*.*'],
+        filterIndex: filterIndex,
         list: _fs,
         createFolder: createFolder,
         onResult: results.add,
@@ -76,6 +78,35 @@ void main() {
     await tester.tap(find.text('b.txt'));
     await tester.pump();
     expect(find.widgetWithText(TextField, 'b.txt'), findsOneWidget);
+  });
+
+  testWidgets('a SAVE chooser proposes the name with the selected filter\'s extension, as GTK does',
+      (tester) async {
+    final results = await _pump(tester, ChooserMode.save, fileName: 'report');
+    expect(find.widgetWithText(TextField, 'report.txt'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('fileDialog.ok')));
+    await tester.pumpAndSettle();
+    expect(results, ['0${_sep}/home${_sep}report.txt$_sep']);
+
+    await _pump(tester, ChooserMode.save, fileName: 'report', filterIndex: 1);
+    expect(find.widgetWithText(TextField, 'report'), findsOneWidget, reason: 'a glob filter adds nothing');
+
+    await _pump(tester, ChooserMode.save, fileName: 'report.csv');
+    expect(find.widgetWithText(TextField, 'report.csv'), findsOneWidget, reason: 'a name with an extension stays');
+  });
+
+  test('the proposed SAVE name takes the last extension of the first pattern, and none from a glob', () {
+    expect(saveNameWithExtension('r', ['*.tar.gz'], 0), 'r.gz');
+    expect(saveNameWithExtension('r', [' *.csv ; *.txt'], 0), 'r.csv');
+    expect(saveNameWithExtension('r', ['*.txt', '*.csv'], 1), 'r.csv');
+    expect(saveNameWithExtension('r', ['*.txt'], -1), 'r.txt', reason: 'no selection means the first filter');
+    expect(saveNameWithExtension('r', ['*.txt'], 5), 'r.txt');
+    for (final glob in ['*.*', '*.jp?', '*.[pq]ng']) {
+      expect(saveNameWithExtension('r', [glob], 0), 'r', reason: glob);
+    }
+    expect(saveNameWithExtension('r', ['*'], 0), 'r', reason: 'a pattern with no extension');
+    expect(saveNameWithExtension('', ['*.txt'], 0), '');
+    expect(saveNameWithExtension('r', [], 0), 'r');
   });
 
   testWidgets('New Folder makes the folder named in the current directory and shows it', (tester) async {
