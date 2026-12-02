@@ -44,6 +44,8 @@ class GCImpl<T extends GCSwt, V extends VGC> extends GCState<T, V> {
     super.initState();
     final id = state.id;
     final held = GCDrawerBase.live[id]?.state ?? _statesLeft.remove(id);
+    // Taken before the drawer applies what is held for it.
+    final painting = _inOwnerDrawnRow ? OwnerDrawnRowOverlay.takePainting(id) : null;
     _drawer = GCDrawer.embedded(
       held ?? state,
       onShapesUpdated: _onShapesUpdated,
@@ -55,6 +57,7 @@ class GCImpl<T extends GCSwt, V extends VGC> extends GCState<T, V> {
       ..rowFill = (() => mounted && _inOwnerDrawnRow ? _ownerDrawnRow()?.rowFill : null)
       ..rowBackground = (() => mounted && _inOwnerDrawnRow ? _ownerDrawnRow()?.background : null)
       ..rowSelected = () => mounted && _inOwnerDrawnRow && (_ownerDrawnRow()?.widget.selected ?? false);
+    if (painting != null) _drawer.shapes.addAll(painting);
     // The op channels are registered now; tell the owner it may ask Java to paint.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _notifyParentGCSubscribed();
@@ -128,6 +131,9 @@ class GCImpl<T extends GCSwt, V extends VGC> extends GCState<T, V> {
       _statesLeft.remove(id);
       if (_statesLeft.length >= _maxStatesLeft) _statesLeft.remove(_statesLeft.keys.first);
       _statesLeft[id] = _drawer.state;
+      if (_inOwnerDrawnRow && _drawer.shapes.isNotEmpty && OwnerDrawnRowOverlay.isLiveRow(id)) {
+        OwnerDrawnRowOverlay.keepPainting(id, _drawer.releaseShapes());
+      }
     }
     _drawer.dispose();
     super.dispose();

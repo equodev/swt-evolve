@@ -3,10 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../comm/comm.dart';
+import '../comm/v_registry.dart';
+import '../comm/widget_key.dart';
 import '../gen/event.dart';
 import '../gen/gc.dart';
 import '../gen/widget.dart';
 import 'control_evolve.dart';
+import 'gcdrawer_evolve.dart' show Shape, disposeShapeImages;
 import 'utils/widget_utils.dart' show appPaintsColors;
 import '../gen/widgets.dart' show WireChannel, WireType;
 
@@ -18,7 +21,8 @@ import '../gen/widgets.dart' show WireChannel, WireType;
 /// it leaves the cells its `paintedTexts` and `paintedImages` name to the overlay ([isShown]). A row
 /// whose painting arrived before it mounted leaves them from its first frame: its own text sits in
 /// the theme font where Java's does not, so drawing it for the frame before the painting is applied
-/// makes the row's content jump.
+/// makes the row's content jump. So does a row mounted again (expanded, scrolled back): it shows the
+/// painting it last showed until Java paints it anew.
 class OwnerDrawnRowOverlay extends StatefulWidget {
   final int itemId;
 
@@ -69,15 +73,58 @@ class OwnerDrawnRowOverlay extends StatefulWidget {
   /// before the one it replaces is gone.
   static final Map<int, int> _shown = {};
 
-  /// Whether row [itemId]'s overlay shows its painting, or is about to show one already received,
-  /// so the row leaves those cells to it.
-  static bool isShown(int itemId) => _shown.containsKey(itemId) || _paintHeld(itemId);
+  /// Whether row [itemId]'s overlay shows its painting, or is about to show one already received or
+  /// kept from its last mount, so the row leaves those cells to it.
+  static bool isShown(int itemId) =>
+      _shown.containsKey(itemId) || _paintHeld(itemId) || _paintingsLeft.containsKey(itemId);
 
   /// Whether Java's painting of row [itemId] arrived before the row's GC could take it: the GC
   /// applies it once mounted, after the frame that mounts it. Only a painting counts: a GC's other
   /// frames held alone (a dispose, an image) give its overlay nothing to show.
   static bool _paintHeld(int itemId) =>
       EquoCommService.holdsWidgetOps(itemId, WireType.gc, WireChannel.b);
+
+  /// What each row's overlay showed when it was let go of, by item id, for the row to show again
+  /// when it mounts before Java paints it anew, as a live row shows its painting on a new ground
+  /// until Java repaints it. A row Java disposes is forgotten.
+  static final Map<int, List<Shape>> _paintingsLeft = {};
+  static const int _maxPaintingsLeft = 1024;
+  static bool _forgetsGoneRows = false;
+
+  /// Whether row [itemId] is an item the client still holds. A row Java disposes while it is shown
+  /// is forgotten before its overlay is let go of, and nothing would forget its painting after.
+  static bool isLiveRow(int itemId) =>
+      VRegistry.instance.valueAt(WidgetKey.of(WireType.treeItem, itemId)) != null ||
+      VRegistry.instance.valueAt(WidgetKey.of(WireType.tableItem, itemId)) != null;
+
+  /// Keeps [shapes], which the GC of row [itemId]'s overlay showed when it was let go of; they are
+  /// this cache's to dispose from now on.
+  static void keepPainting(int itemId, List<Shape> shapes) {
+    if (!_forgetsGoneRows) {
+      _forgetsGoneRows = true;
+      VRegistry.instance.addGoneListener(_forgetPainting);
+    }
+    _forgetPainting(itemId);
+    if (_paintingsLeft.length >= _maxPaintingsLeft) _forgetPainting(_paintingsLeft.keys.first);
+    _paintingsLeft[itemId] = shapes;
+  }
+
+  /// The painting row [itemId]'s overlay last showed, handed to the GC that shows it now; null
+  /// when none was kept, or when a newer one from Java is waiting for that GC.
+  static List<Shape>? takePainting(int itemId) {
+    if (_paintHeld(itemId)) {
+      _forgetPainting(itemId);
+      return null;
+    }
+    return _paintingsLeft.remove(itemId);
+  }
+
+  static void _forgetPainting(int itemId) {
+    final shapes = _paintingsLeft.remove(itemId);
+    if (shapes == null) return;
+    disposeShapeImages(shapes);
+    if (!_shown.containsKey(itemId) && !_paintHeld(itemId)) _shownChanged(itemId);
+  }
 
   static final Set<void Function(int itemId)> _shownListeners = {};
 
@@ -117,7 +164,13 @@ class OwnerDrawnRowOverlayState extends State<OwnerDrawnRowOverlay> {
     super.initState();
     // Counted before its GC mounts and takes the held painting, so the row keeps leaving its cells
     // in any rebuild until the painting shows.
-    if (OwnerDrawnRowOverlay._paintHeld(widget.itemId)) _count();
+    if (OwnerDrawnRowOverlay._paintHeld(widget.itemId)) {
+      _count();
+    } else if (OwnerDrawnRowOverlay._paintingsLeft.containsKey(widget.itemId)) {
+      // Its GC mounts showing it, in this frame.
+      _ready = true;
+      _count();
+    }
     widget.rowFill?.addListener(_onRowFillChosen);
   }
 

@@ -176,6 +176,14 @@ class VRegistry {
 
   final _NodeMap _nodes = _NodeMap();
 
+  final Set<void Function(int id)> _goneListeners = {};
+
+  /// Calls [listener] with the id of each widget [evictAt] forgets, for what the client keeps of a
+  /// widget between its renders.
+  void addGoneListener(void Function(int id) listener) => _goneListeners.add(listener);
+
+  void removeGoneListener(void Function(int id) listener) => _goneListeners.remove(listener);
+
   /// The widgets being walked right now, so a reference leading back to something already on the
   /// path stops there instead of going round forever.
   final Set<int> _adopting = {};
@@ -786,7 +794,14 @@ class VRegistry {
     _boundsTicks.remove(key)?.dispose();
     deliveryGate.forgetAt(key);
     // Frames held for the widget until it could answer: it never will now.
-    if (node.value.id case final int id) EquoCommService.forgetWidgetOps(id);
+    if (node.value.id case final int id) {
+      EquoCommService.forgetWidgetOps(id);
+      if (_goneListeners.isNotEmpty) {
+        for (final listener in [..._goneListeners]) {
+          listener(id);
+        }
+      }
+    }
   }
 
   /// [evictAt], by channel name: for tests.

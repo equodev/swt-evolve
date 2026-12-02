@@ -2345,6 +2345,18 @@ class GCDrawer extends GCDrawerBase {
     captured?.image.dispose();
   }
 
+  /// The images of shapes handed over by [releaseShapes], which [dispose] leaves alone.
+  Set<ui.Image>? _released;
+
+  /// Hands over what this drawer shows, with the images its shapes draw: they are no longer this
+  /// drawer's to dispose.
+  List<Shape> releaseShapes() {
+    final released = List.of(shapes);
+    shapes.clear();
+    collectShapeImages(released, _released ??= <ui.Image>{});
+    return released;
+  }
+
   @override
   void dispose() {
     super.dispose();
@@ -2352,9 +2364,9 @@ class GCDrawer extends GCDrawerBase {
     _baseImage = null;
 
     final seen = <ui.Image>{};
-    disposeShapeImages(shapes, seen: seen);
-    disposeShapeImages(_staging, seen: seen);
-    disposeShapeImages(_lateLoadedImages, seen: seen);
+    disposeShapeImages(shapes, seen: seen, keep: _released);
+    disposeShapeImages(_staging, seen: seen, keep: _released);
+    disposeShapeImages(_lateLoadedImages, seen: seen, keep: _released);
   }
 }
 
