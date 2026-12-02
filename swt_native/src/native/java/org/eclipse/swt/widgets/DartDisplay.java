@@ -4191,6 +4191,8 @@ public class DartDisplay extends DartDevice implements Executor, IDisplay {
 
     ThemedSystemColors themedSystemColors;
 
+    Control paintingControl;
+
     dev.equo.swt.SystemAppearance systemAppearance;
 
     public boolean darkTheme() {

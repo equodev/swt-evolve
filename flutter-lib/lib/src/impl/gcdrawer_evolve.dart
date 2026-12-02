@@ -804,13 +804,30 @@ class GCDrawer extends GCDrawerBase {
   }
 
   Color get strokeColor =>
-      _themed(state.foreground, _canvasTheme?.strokeColor, _swtForeground);
+      _keepingHue(_themed(state.foreground, _canvasTheme?.strokeColor, _swtForeground));
   Color get lineColor =>
-      _themed(state.foreground, _canvasTheme?.lineColor, _swtForeground);
+      _keepingHue(_themed(state.foreground, _canvasTheme?.lineColor, _swtForeground));
   Color get pointColor =>
-      _themed(state.foreground, _canvasTheme?.pointColor, _swtForeground);
+      _keepingHue(_themed(state.foreground, _canvasTheme?.pointColor, _swtForeground));
   Color get textColor =>
-      _themed(state.foreground, _canvasTheme?.textColor, _swtForeground);
+      _keepingHue(_themed(state.foreground, _canvasTheme?.textColor, _swtForeground));
+
+  // A saturated foreground of the application's (a link, a status) keeps its hue on a themed canvas,
+  // at a lightness readable on the theme's ground, as saturated fills do.
+  Color _keepingHue(Color themed) {
+    final swtColor = state.foreground;
+    if (!_useThemeColors || swtColor == null || !gcKeepsDataColors(state.keepDataColors)) return themed;
+    final app = colorFromVColor(swtColor);
+    if (chroma(app) < _minSaturatedChroma) return themed;
+    final ground = bg;
+    if (_readable.length >= _maxTrackedFills) _readable.clear();
+    return _readable.putIfAbsent((app.toARGB32(), ground.toARGB32()), () {
+      if (contrastRatio(app, ground) >= kMinTextContrast) return app;
+      return withLstar(app, lstarAtContrast(ground, kMinTextContrast, darker: lstar(ground) >= _midLstar));
+    });
+  }
+
+  final Map<(int, int), Color> _readable = {};
   Color get focusColor =>
       _themed(state.foreground, _canvasTheme?.focusColor, _swtForeground);
   // fillGradientRectangle ramps foreground -> background.

@@ -44,6 +44,26 @@ public class GCHelper {
         return gc == null ? null : gc.drawable;
     }
 
+    /** Records on a new GC the Paint it is opened in, if any. */
+    public static void initPaintContext(DartGC gc, Drawable drawable) {
+        gc.fullRepaint = org.eclipse.swt.widgets.ControlHelper.inPaintDepth > 0;
+        gc.paintDamage = org.eclipse.swt.widgets.ControlHelper.currentPaintDamage();
+        gc.themeSource = themeSource(drawable);
+    }
+
+    /**
+     * What a GC on {@code drawable} reads the per-class canvas colour settings from: the drawable,
+     * or for an Image the control whose Paint the GC is opened in. A control that paints through an
+     * off-screen Image (FormText, double-buffered canvases) draws its own content on it.
+     */
+    private static Drawable themeSource(Drawable drawable) {
+        // A disposed Image is left to the GC's own check, which reports it.
+        if (!(drawable instanceof Image) || ((Image) drawable).isDisposed()) return drawable;
+        org.eclipse.swt.widgets.Control painting =
+                org.eclipse.swt.widgets.ControlHelper.paintingControl(((Image) drawable).getDevice());
+        return painting != null ? painting : drawable;
+    }
+
     /**
      * What a GC's channel belongs to, and so what its described state is recorded against: the
      * owner-drawn item it paints when it has one, else its drawable.

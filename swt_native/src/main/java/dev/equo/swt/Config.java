@@ -1242,7 +1242,8 @@ public class Config {
      * {@code disable_swt_canvas_colors} for what a GC draws on: as set for the control's class or a
      * superclass of it or, failing that, for the nearest control containing it that is listed; null
      * when none is, which leaves the global flag to decide. Containers are matched so that a bare
-     * Composite inside a listed control follows it. A GC on an Image has no control and gets null.
+     * Composite inside a listed control follows it. An Image gets null; a GC on one opened in a
+     * Paint asks for the painting control instead ({@code GCHelper.initPaintContext}).
      */
     public static Boolean canvasColorsOverride(Drawable drawable) {
         return nearestListed(getConfigFlags().disable_swt_canvas_colors_by_class, drawable);

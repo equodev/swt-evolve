@@ -1230,6 +1230,9 @@ public class ControlHelper {
         event.height = damage.height;
         Rectangle outer = paintDamage;
         paintDamage = scoped ? damage : null;
+        DartDisplay display = c.display != null ? (DartDisplay) c.display.getImpl() : null;
+        Control outerPaintingControl = display != null ? display.paintingControl : null;
+        if (display != null) display.paintingControl = c.getApi();
         try {
             event.gc = new GC(c.getApi());
             // SWT confines a paint handler to the damaged area by clipping the GC, and compositions
@@ -1244,7 +1247,13 @@ public class ControlHelper {
             }
         } finally {
             paintDamage = outer;
+            if (display != null) display.paintingControl = outerPaintingControl;
         }
+    }
+
+    /** The control whose Paint {@code device} is dispatching, or null outside one. */
+    public static Control paintingControl(org.eclipse.swt.graphics.Device device) {
+        return device instanceof Display ? ((DartDisplay) ((Display) device).getImpl()).paintingControl : null;
     }
 
     public static void setEnabled(DartControl c, boolean enabled) {

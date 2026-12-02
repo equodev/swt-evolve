@@ -251,8 +251,7 @@ public final class DartGC extends DartResource implements IGC {
         super(api);
         if (drawable == null)
             SWT.error(SWT.ERROR_NULL_ARGUMENT);
-        fullRepaint = org.eclipse.swt.widgets.ControlHelper.inPaintDepth > 0;
-        paintDamage = org.eclipse.swt.widgets.ControlHelper.currentPaintDamage();
+        GCHelper.initPaintContext(this, drawable);
         try {
             GCData data = new GCData();
             data.style = checkStyle(style);
@@ -434,6 +433,7 @@ public final class DartGC extends DartResource implements IGC {
             FlutterBridge.endPaint(this, fullRepaint, paintDamage);
         }
         drawable = null;
+        themeSource = null;
         data.image = null;
         data = null;
         if (ownedTransform != null) {
@@ -3544,20 +3544,22 @@ public final class DartGC extends DartResource implements IGC {
         return bufferScaleY;
     }
 
+    Drawable themeSource;
+
     Boolean wireThemedCanvas() {
-        return dev.equo.swt.Config.canvasColorsOverride(drawable);
+        return dev.equo.swt.Config.canvasColorsOverride(themeSource);
     }
 
     Boolean wireKeepDataColors() {
-        return dev.equo.swt.Config.keepDataColorsOverride(drawable);
+        return dev.equo.swt.Config.keepDataColorsOverride(themeSource);
     }
 
     RGB[] wireHoverFills() {
-        return dev.equo.swt.Config.canvasHoverFills(drawable);
+        return dev.equo.swt.Config.canvasHoverFills(themeSource);
     }
 
     RGB[] wireSelectionFills() {
-        return dev.equo.swt.Config.canvasSelectionFills(drawable);
+        return dev.equo.swt.Config.canvasSelectionFills(themeSource);
     }
 
     /**
