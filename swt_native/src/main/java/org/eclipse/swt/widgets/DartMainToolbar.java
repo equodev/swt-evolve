@@ -86,7 +86,7 @@ public class DartMainToolbar extends DartComposite {
 
     /** Width the bar keeps for itself, so the trim layout never lays out under the menu/CSD controls. */
     private int widthReserve() {
-        return menuButtonWidth() + csdToolbarWidth() + optionalControlsWidth();
+        return menuButtonWidth() + csdToolbarWidth(menuHost()) + optionalControlsWidth();
     }
 
     private int menuButtonWidth() {
@@ -204,9 +204,11 @@ public class DartMainToolbar extends DartComposite {
         return flags != null && flags.decorations_align != null ? flags.decorations_align : DecorationsAlign.HLEFT;
     }
 
-    private static int csdToolbarWidth() {
+    /** The window controls' width, none while the window is in full screen, which shows no controls. */
+    private static int csdToolbarWidth(Decorations host) {
         ConfigFlags flags = Config.getConfigFlags();
         if (flags == null) return 0;
+        if (host instanceof Shell && !host.isDisposed() && ((Shell) host).getFullScreen()) return 0;
         String placement = flags.csd_placement;
         if (placement != null && !"toolbar".equals(placement.trim().toLowerCase(java.util.Locale.ROOT))) return 0;
         String os = flags.csd_os != null ? flags.csd_os.trim().toLowerCase(java.util.Locale.ROOT) : "linux";
@@ -270,6 +272,22 @@ public class DartMainToolbar extends DartComposite {
     void releaseParent() {
         super.releaseParent();
         Sizes.resendMenuStrip(menuHost());
+    }
+
+    /**
+     * The workbench hides its toolbar by moving it to a hidden shell and shows it by moving it back,
+     * so the window it leaves and the one it comes to follow it as they do a shown or hidden bar.
+     */
+    @Override
+    public boolean setParent(Composite parent) {
+        Decorations oldHost = menuHost();
+        Decorations newHost = parent instanceof Decorations ? (Decorations) parent : null;
+        int oldBefore = oldHost != null ? Sizes.ownMenuStripHeight(oldHost) : 0;
+        int newBefore = newHost != null && newHost != oldHost ? Sizes.ownMenuStripHeight(newHost) : 0;
+        boolean moved = super.setParent(parent);
+        Sizes.menuStripChanged(oldHost, oldBefore);
+        if (newHost != oldHost) Sizes.menuStripChanged(newHost, newBefore);
+        return moved;
     }
 
     @Override

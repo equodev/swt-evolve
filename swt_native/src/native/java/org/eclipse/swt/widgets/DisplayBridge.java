@@ -2662,6 +2662,7 @@ public abstract class DisplayBridge extends FlutterBridge implements WindowBridg
     @Override
     public void setWindowFullScreen(DartControl control, boolean fullScreen) {
         if (fullScreen) fillMonitorIfUnsized(control);
+        if (control instanceof DartShell) Sizes.fullScreenChanged((Shell) ((DartShell) control).getApi());
         setShellWindowState(control, fullScreen, ShellWindow.STATE_FULLSCREEN);
     }
 

@@ -16,7 +16,8 @@ import '../support/channels.dart' as channels;
 /// it does for a native window; only the other platforms' maximize button resizes it to the work
 /// area. Asserted on what reaches the host: the comm frames sent to Java and the calls made on the
 /// native window channel. Full screen the window enters or leaves on its own is reported to Java,
-/// and the state Java answers with is what the controls show.
+/// and the state Java answers with is what the controls follow: in full screen the window draws
+/// none, and the host's own controls take it out again.
 void _deliver(String actionId, Object payload) {
   EquoCommService.commForTesting.receiveBinary(channels.frame(actionId, TaggedValues.encode(payload)));
 }
@@ -62,7 +63,7 @@ void main() {
     ),
   );
 
-  testWidgets('mac green button enters and exits full screen, never zooms', (
+  testWidgets('mac green button enters full screen, never zooms, and the controls leave with it', (
     tester,
   ) async {
     await pump(tester, 'mac');
@@ -73,14 +74,7 @@ void main() {
     expect(sentChannels(), contains('Display/$windowId/WinFullScreen'));
     expect(windowCalls, isNot(contains('maximize')));
     expect(csdMaximized.value, isTrue);
-
-    EquoCommService.commForTesting.clearSentFrames();
-    await tester.tap(find.byKey(const ValueKey('Exit Full Screen')));
-    await tester.pump(const Duration(milliseconds: 1));
-
-    expect(sentChannels(), contains('Display/$windowId/WinExitFullScreen'));
-    expect(windowCalls, isNot(contains('restore')));
-    expect(csdMaximized.value, isFalse);
+    expect(find.byType(MacTrafficLights), findsNothing);
   });
 
   testWidgets('title-bar toggle while in full screen exits full screen', (
@@ -141,7 +135,7 @@ void main() {
     },
   );
 
-  testWidgets('the green button shows the full-screen state Java reports', (
+  testWidgets('the controls follow the full-screen state Java reports', (
     tester,
   ) async {
     csdListenFullScreenState(windowId);
@@ -151,13 +145,7 @@ void main() {
     _deliver('Display/$windowId/WinFullScreenState', {'fullScreen': true});
     await tester.pumpAndSettle();
     expect(csdMaximized.value, isTrue);
-    expect(find.byKey(const ValueKey('Exit Full Screen')), findsOneWidget);
-
-    // Leaving full screen from the green button now asks Java to leave it.
-    EquoCommService.commForTesting.clearSentFrames();
-    await tester.tap(find.byKey(const ValueKey('Exit Full Screen')));
-    await tester.pump(const Duration(milliseconds: 1));
-    expect(sentChannels(), contains('Display/$windowId/WinExitFullScreen'));
+    expect(find.byType(MacTrafficLights), findsNothing);
 
     _deliver('Display/$windowId/WinFullScreenState', {'fullScreen': false});
     await tester.pumpAndSettle();

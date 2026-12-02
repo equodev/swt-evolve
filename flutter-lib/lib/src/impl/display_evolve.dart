@@ -574,6 +574,12 @@ class _DisplaySwtState extends State<DisplaySwt> {
           csdWindowTitle.value = title;
         });
       }
+      final mainShellId = mainShells.isNotEmpty ? mainShells.first.id : null;
+      if (csdMainShellId.value != mainShellId) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          csdMainShellId.value = mainShellId;
+        });
+      }
 
       final modern = modernDialogs;
       _notePages(dialogShells, modern);

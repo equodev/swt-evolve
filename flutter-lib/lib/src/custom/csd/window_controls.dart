@@ -61,6 +61,15 @@ class _WindowControlsState extends State<WindowControls> {
   Widget build(BuildContext context) {
     final os = widget.osOverride ?? getConfigFlags().csd_os ?? 'linux';
     return ValueListenableBuilder<bool>(
+      valueListenable: csdFullScreen,
+      builder: (context, fullScreen, _) => fullScreen
+          ? const SizedBox.shrink()
+          : _controls(os),
+    );
+  }
+
+  Widget _controls(String os) {
+    return ValueListenableBuilder<bool>(
       valueListenable: csdMaximized,
       builder: (context, maximized, _) {
         switch (os) {

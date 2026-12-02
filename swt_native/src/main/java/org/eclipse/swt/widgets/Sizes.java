@@ -617,18 +617,62 @@ public class Sizes {
     }
 
     /**
-     * Height of the menu strip a Decorations draws above its client area, as a native menu bar is
-     * drawn: only when its menu bar has something in it and no visible main toolbar hosts it. The
+     * Height of the strip a Decorations draws above its client area, as a native menu bar is drawn:
+     * only when no visible main toolbar hosts what it would hold, its menu bar with something in it
+     * or, on the window's main shell, the window controls of the {@code toolbar} CSD placement. The
      * client draws the strip on this answer, which it receives as {@code ownMenuStrip}.
      */
     public static int ownMenuStripHeight(Decorations decorations) {
-        if (!DartMainToolbar.hasMenuBarItems(decorations)) return 0;
-        Menu bar = decorations.getMenuBar();
-        if (bar == null || bar.isDisposed()) return 0;
+        return ownMenuStripHeight(decorations, isFullScreen(decorations));
+    }
+
+    private static int ownMenuStripHeight(Decorations decorations, boolean fullScreen) {
+        if (!hostsWindowControls(decorations, fullScreen)) {
+            if (!DartMainToolbar.hasMenuBarItems(decorations)) return 0;
+            Menu bar = decorations.getMenuBar();
+            if (bar == null || bar.isDisposed()) return 0;
+        }
         for (Control child : decorations.getChildren()) {
             if (child.getImpl() instanceof DartMainToolbar && child.getVisible()) return 0;
         }
         return menuStripHeight();
+    }
+
+    /**
+     * Whether {@code decorations} would carry the window controls in its own strip: with the CSD
+     * placement that puts them in the main toolbar, the window's main shell is where they go while it
+     * shows no main toolbar. The e4 workbench window counts from creation, before the client has been
+     * told which shell is the main one, so a toolbar hidden at startup does not lay it out twice. A
+     * window in full screen draws no window controls, as a native one shows none.
+     */
+    static boolean hostsWindowControls(Decorations decorations) {
+        return hostsWindowControls(decorations, isFullScreen(decorations));
+    }
+
+    private static boolean hostsWindowControls(Decorations decorations, boolean fullScreen) {
+        if (fullScreen) return false;
+        dev.equo.swt.ConfigFlags flags = Config.getConfigFlags();
+        if (flags == null || !"toolbar".equals(flags.csd_placement)) return false;
+        if (!(decorations instanceof Shell) || decorations.isDisposed()) return false;
+        if (decorations.getParent() != null) return false;
+        if (Config.isMainShellLayout(decorations.getLayout())) return true;
+        if (!(decorations.getImpl() instanceof DartControl)) return false;
+        dev.equo.swt.FlutterBridge bridge = ((DartControl) decorations.getImpl()).getBridge();
+        return bridge instanceof dev.equo.swt.WindowBridge
+                && ((dev.equo.swt.WindowBridge) bridge).rendersAsMainWindow(decorations);
+    }
+
+    private static boolean isFullScreen(Decorations decorations) {
+        return decorations instanceof Shell && !decorations.isDisposed() && ((Shell) decorations).getFullScreen();
+    }
+
+    /**
+     * Follows {@code shell} entering or leaving full screen, which takes the window controls away
+     * and gives them back: a strip that only held them comes or goes with it.
+     */
+    static void fullScreenChanged(Shell shell) {
+        if (shell == null || shell.isDisposed()) return;
+        menuStripChanged(shell, ownMenuStripHeight(shell, !shell.getFullScreen()));
     }
 
     /**
@@ -662,10 +706,11 @@ public class Sizes {
 
     /**
      * Re-sends whether a Dart-backed Decorations draws its own menu strip; an unchanged answer is not
-     * sent. Without menu items there is no strip for a main toolbar's coming or going to move.
+     * sent. Without menu items or window controls to hold there is no strip for a main toolbar's
+     * coming or going to move.
      */
     static void resendMenuStrip(Decorations decorations) {
-        if (!DartMainToolbar.hasMenuBarItems(decorations)) return;
+        if (!DartMainToolbar.hasMenuBarItems(decorations) && !hostsWindowControls(decorations)) return;
         if (decorations.getImpl() instanceof DartWidget)
             markOwnMenuStrip(((DartWidget) decorations.getImpl()).getValue());
     }

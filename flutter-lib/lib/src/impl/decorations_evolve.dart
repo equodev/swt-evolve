@@ -6,6 +6,9 @@ import '../gen/menuitem.dart';
 import '../gen/widget.dart';
 import '../gen/widgets.dart';
 import '../custom/controls_item.dart';
+import '../custom/csd/csd_drag_view.dart';
+import '../custom/csd/csd_state.dart';
+import '../custom/csd/window_controls.dart';
 import '../impl/canvas_evolve.dart';
 import '../impl/menu_evolve.dart';
 import '../impl/decorations_align.dart';
@@ -14,6 +17,7 @@ import '../impl/utils/pointer.dart';
 import '../impl/widget_config.dart';
 import '../theme/theme_extensions/composite_theme_extension.dart';
 import '../theme/theme_extensions/menu_theme_extension.dart';
+import '../theme/theme_extensions/toolbar_theme_extension.dart';
 
 class DecorationsMenuData extends InheritedWidget {
   final VMenu? menuBar;
@@ -271,6 +275,7 @@ class DecorationsImpl<T extends DecorationsSwt, V extends VDecorations>
   Widget build(BuildContext context) {
     final align = getConfigFlags().decorations_align ?? DecorationsAlign.hleft;
     final content = KeyedSubtree(key: _contentKey, child: super.build(context));
+    final ownStrip = state.ownMenuStrip == true;
 
     return DecorationsMenuData(
       menuBar: state.menuBar,
@@ -279,20 +284,50 @@ class DecorationsImpl<T extends DecorationsSwt, V extends VDecorations>
       stripHeight: state.menuStripHeight,
       // Without a main toolbar the Shell's own strip also holds the optional controls, unless the
       // CSD title strip is there to hold them.
-      trailing: state.ownMenuStrip == true && getConfigFlags().csd_placement != 'overlay'
+      trailing: ownStrip && getConfigFlags().csd_placement != 'overlay'
           ? const StandaloneToolbarControls()
           : null,
       // Java decides when the Shell draws the strip itself (`Sizes.ownMenuStripHeight`): no visible
-      // main toolbar hosts it, so it goes above the client area.
-      child: state.ownMenuStrip == true && state.menuBar != null
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                mapWidgetFromValue(state.menuBar!),
-                Expanded(child: content),
-              ],
-            )
+      // main toolbar hosts its menu or, on the window's main shell, the window controls, so it goes
+      // above the client area.
+      child: ownStrip
+          ? ValueListenableBuilder<int?>(
+              valueListenable: csdMainShellId,
+              builder: (context, mainShellId, _) {
+                final strip = _ownStrip(context, hostsWindowControls: mainShellId == state.id);
+                if (strip == null) return content;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [strip, Expanded(child: content)],
+                );
+              })
           : content,
+    );
+  }
+
+  /// The strip the Shell draws above its client area: its menu bar and, on the window's main shell
+  /// while the CSD controls belong in the main toolbar, the window controls and a drag area, which
+  /// have nowhere else to go while no main toolbar is shown.
+  Widget? _ownStrip(BuildContext context, {required bool hostsWindowControls}) {
+    final menu = state.menuBar != null ? mapWidgetFromValue(state.menuBar!) : null;
+    final flags = getConfigFlags();
+    if (!hostsWindowControls || (flags.csd_placement ?? 'toolbar') != 'toolbar') return menu;
+    final hasMenu = DecorationsMenuData.of(context)?.hasItems == true && menu != null;
+    final leading = (flags.csd_os ?? 'linux') == 'mac';
+    final middle = <Widget>[
+      if (hasMenu) Expanded(child: menu) else const Expanded(child: CsdDragView()),
+      if (!hasMenu) const StandaloneToolbarControls(),
+    ];
+    return SizedBox(
+      height: (state.menuStripHeight ?? 28).toDouble(),
+      child: ColoredBox(
+        color: Theme.of(context).extension<ToolBarThemeExtension>()!.toolbarBackgroundColor,
+        child: Row(children: [
+          if (leading) const WindowControls(),
+          ...middle,
+          if (!leading) const WindowControls(),
+        ]),
+      ),
     );
   }
 }

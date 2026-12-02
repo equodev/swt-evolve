@@ -354,12 +354,12 @@ class FlutterDisplayWindowController: FlutterSurface, NSWindowDelegate {
         // keeps the native resize edges, zoom semantics and window management a .borderless window
         // would lose. .fullSizeContentView lets Flutter paint up to the top edge. With CSD off
         // nothing would draw a replacement, so the system title bar and its buttons stay.
+        drawsOwnControls = csdEnabled
+        applyWindowAppearance(theme: theme, to: win)
         if csdEnabled {
             win.titlebarAppearsTransparent = true
             win.titleVisibility = .hidden
-            win.standardWindowButton(.closeButton)?.isHidden = true
-            win.standardWindowButton(.miniaturizeButton)?.isHidden = true
-            win.standardWindowButton(.zoomButton)?.isHidden = true
+            setStandardButtonsHidden(true, in: win)
         }
         // Match the window chrome to the Flutter background so there is no black flash before the
         // first frame is rendered.
@@ -645,6 +645,10 @@ class FlutterDisplayWindowController: FlutterSurface, NSWindowDelegate {
         windowChannel?.setMethodCallHandler(nil)
         windowChannel = nil
         pendingActive = nil
+        if let observer = appearanceObserver {
+            DistributedNotificationCenter.default().removeObserver(observer)
+            appearanceObserver = nil
+        }
 
         // Take the view out of the window before shutting the engine down, not after. While the
         // Flutter view is still on screen it is still in the responder chain and still driving the
@@ -689,6 +693,57 @@ class FlutterDisplayWindowController: FlutterSurface, NSWindowDelegate {
 
     func windowDidResignKey(_ notification: Notification) {
         notifyActive(false)
+    }
+
+    /// The theme the window was opened in: "dark", "light", or "system".
+    private var windowTheme = "system"
+    private var appearanceObserver: NSObjectProtocol?
+
+    /// The window chrome (the title bar macOS reveals in full screen, the frame) in the theme the
+    /// client paints, whatever the host app asks of NSApp: Eclipse's Info.plist sets
+    /// NSRequiresAquaSystemAppearance, which would keep it light on a dark system.
+    private func applyWindowAppearance(theme: String, to win: NSWindow) {
+        windowTheme = theme
+        win.appearance = NSAppearance(named: Self.isDark(theme) ? .darkAqua : .aqua)
+        guard theme != "dark" && theme != "light", appearanceObserver == nil else { return }
+        appearanceObserver = DistributedNotificationCenter.default().addObserver(
+            forName: Notification.Name("AppleInterfaceThemeChangedNotification"),
+            object: nil, queue: .main
+        ) { [weak self, weak win] _ in
+            guard let self = self, let win = win else { return }
+            win.appearance = NSAppearance(named: Self.isDark(self.windowTheme) ? .darkAqua : .aqua)
+        }
+    }
+
+    /// The system's own setting, read from the defaults: NSApp's appearance stays light under
+    /// NSRequiresAquaSystemAppearance.
+    private static func isDark(_ theme: String) -> Bool {
+        switch theme {
+        case "dark": return true
+        case "light": return false
+        default: return UserDefaults.standard.string(forKey: "AppleInterfaceStyle") == "Dark"
+        }
+    }
+
+    /// Whether Flutter draws the window controls, so the system ones are hidden.
+    private var drawsOwnControls = false
+
+    private func setStandardButtonsHidden(_ hidden: Bool, in win: NSWindow) {
+        win.standardWindowButton(.closeButton)?.isHidden = hidden
+        win.standardWindowButton(.miniaturizeButton)?.isHidden = hidden
+        win.standardWindowButton(.zoomButton)?.isHidden = hidden
+    }
+
+    // In full screen Flutter draws no window controls: the system ones come back, so the title bar
+    // macOS reveals at the top of the screen holds them, as a native window's does.
+    func windowWillEnterFullScreen(_ notification: Notification) {
+        guard drawsOwnControls, let win = notification.object as? NSWindow else { return }
+        setStandardButtonsHidden(false, in: win)
+    }
+
+    func windowWillExitFullScreen(_ notification: Notification) {
+        guard drawsOwnControls, let win = notification.object as? NSWindow else { return }
+        setStandardButtonsHidden(true, in: win)
     }
 
     // Full screen can be entered or left without SWT asking (the OS, accessibility tools), so the

@@ -20,6 +20,10 @@ int? csdMainWindowId;
 /// the overlay title strip.
 final ValueNotifier<String> csdWindowTitle = ValueNotifier<String>('');
 
+/// The id of the Shell drawn as the window's main shell, or null while there is none. Only that
+/// Shell's own strip can stand in for the main toolbar as the home of the window controls.
+final ValueNotifier<int?> csdMainShellId = ValueNotifier<int?>(null);
+
 /// Whether the window is the active/focused window. Driven by JS focus/blur events (see
 /// EquoWindow.installWindowStateListeners). macOS controls grey out when inactive.
 final ValueNotifier<bool> csdWindowActive = ValueNotifier<bool>(true);
@@ -30,16 +34,17 @@ void csdMinimize() => EquoWindow.minimize();
 /// The window's bounds captured just before maximizing, so restore returns there.
 VRectangle? _preMaximizeBounds;
 
-/// Whether [csdMaximized] currently stands for full screen rather than a maximized window, so a
-/// restore from either control leaves the state the window is actually in.
-bool _fullScreen = false;
+/// Whether the window is in full screen, where [csdMaximized] stands for it rather than for a
+/// maximized window, so a restore from either control leaves the state the window is actually in.
+/// A window in full screen shows no window controls, as a native one shows none.
+final ValueNotifier<bool> csdFullScreen = ValueNotifier<bool>(false);
 
 /// Full screen: the window takes a Space of its own and the Dock hides, which is what the macOS
 /// green traffic light does to a native window. Java applies it to the main Shell
 /// (`Shell.setFullScreen`), so SWT's own full-screen state follows the window.
 void csdSetFullScreen(bool fullScreen) {
   csdMaximized.value = fullScreen;
-  _fullScreen = fullScreen;
+  csdFullScreen.value = fullScreen;
   final id = csdMainWindowId;
   if (id == null) return;
   EquoCommService.sendTo(
@@ -64,8 +69,8 @@ void csdReportWindowFullScreen(bool fullScreen) {
 /// The main Shell's full-screen state as Java holds it, whatever changed it, so the controls show
 /// what the window really is.
 void csdApplyFullScreenState(bool fullScreen) {
-  if (fullScreen == _fullScreen && csdMaximized.value == fullScreen) return;
-  _fullScreen = fullScreen;
+  if (fullScreen == csdFullScreen.value && csdMaximized.value == fullScreen) return;
+  csdFullScreen.value = fullScreen;
   csdMaximized.value = fullScreen;
 }
 
@@ -84,7 +89,7 @@ void csdListenFullScreenState(int id) {
 /// monitor is zero-sized) and Java just applies them via setWindowBounds. Falls back to the
 /// direct API when the main window id is unknown.
 void csdSetMaximized(bool maximize) {
-  if (!maximize && _fullScreen) {
+  if (!maximize && csdFullScreen.value) {
     csdSetFullScreen(false);
     return;
   }

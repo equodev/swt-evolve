@@ -1266,6 +1266,7 @@ public class DeskDisplayBridge extends DisplayBridge {
     public void setWindowFullScreen(DartControl control, boolean fullScreen) {
         if (fullScreen) fillMonitorIfUnsized(control);
         if (isMainWindow(control)) {
+            Sizes.fullScreenChanged((Shell) ((DartShell) control).getApi());
             if (applyingClientBounds)
                 return; // the state came from the window, so there is nothing to tell it
             forwardWindowFullScreen(fullScreen);
