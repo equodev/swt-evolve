@@ -43,10 +43,9 @@ public class ConfigFlags implements WireObject {
     public boolean ctabfolder_visible_controls;
 
     /** Whether the CTabFolder topRight/minimize/maximize/chevron block appears only on hover and
-     *  floats on top of the tab row without reserving space. On by default only in the Eclipse IDE
-     *  (as {@link #view_rails}); elsewhere it is always shown and reserves its own width in the tab
-     *  row (a Row sibling), so every tab stays reachable. {@code -Dswt.evolve.ctabfolder_topright_auto_hide}
-     *  overrides it either way. */
+     *  floats on top of the tab row without reserving space. On by default in every application;
+     *  {@code -Dswt.evolve.ctabfolder_topright_auto_hide=false} keeps it always shown, reserving its
+     *  own width in the tab row (a Row sibling) so every tab stays reachable. */
     public boolean ctabfolder_topright_auto_hide;
 
     /** Default true: a CTabFolder whose tabs do not fit scrolls its tab strip. Set to false to lay

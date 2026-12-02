@@ -1021,13 +1021,13 @@ class _CTabBarState extends State<_CTabBar> {
   int? _pendingFrom;
   int? _pendingTo;
 
-  // ctabfolder_topright_auto_hide (Java turns it on in the Eclipse IDE): the
-  // topRight/chevron/minimize/maximize block auto-hides until hovered and floats
-  // on top of the tab row without reserving space. Off, it is always shown and
-  // reserves its own width in the tab row instead -- a client relying on an
-  // always-visible topRight toolbar needs both effects together, so this is one
-  // flag, not two: ctabfolder_visible_controls alone only removes the hover-fade, it
-  // does not reserve space.
+  // ctabfolder_topright_auto_hide (on by default): the topRight/chevron/
+  // minimize/maximize block auto-hides until hovered and floats on top of the
+  // tab row without reserving space. Off, it is always shown and reserves its
+  // own width in the tab row instead -- a client relying on an always-visible
+  // topRight toolbar needs both effects together, so this is one flag, not two:
+  // ctabfolder_visible_controls alone only removes the hover-fade, it does not
+  // reserve space.
   bool get _autoHide => getConfigFlags().ctabfolder_topright_auto_hide != false;
   bool get _reserveTopRightSpace => !_autoHide;
   bool get _controlsAlwaysVisible =>

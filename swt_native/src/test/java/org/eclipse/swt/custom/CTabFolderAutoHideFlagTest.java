@@ -4,11 +4,13 @@ import dev.equo.swt.Config;
 import dev.equo.swt.ConfigFlags;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** A folder's topRight block floats over the tab row, shown on hover, by default only in the Eclipse IDE. */
+/** A folder's topRight block floats over the tab row, shown on hover, by default in every app. */
 class CTabFolderAutoHideFlagTest {
 
     private static final String PROPERTY = "swt.evolve.ctabfolder_topright_auto_hide";
@@ -38,29 +40,22 @@ class CTabFolderAutoHideFlagTest {
         else System.setProperty(key, value);
     }
 
-    @Test
-    void outsideTheEclipseIdeTheBlockIsAlwaysShownInTheTabRow() {
-        System.setProperty(PRODUCT, "org.example.rcp.product");
-
-        assertThat(Config.getConfigFlags().ctabfolder_topright_auto_hide).isFalse();
-    }
-
-    @Test
-    void inTheEclipseIdeItFloatsAndShowsOnHover() {
-        System.setProperty(PRODUCT, "org.eclipse.epp.package.java.product");
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"org.example.rcp.product", "org.eclipse.epp.package.java.product"})
+    void itFloatsAndShowsOnHoverWhateverTheProduct(String product) {
+        restore(PRODUCT, product);
 
         assertThat(Config.getConfigFlags().ctabfolder_topright_auto_hide).isTrue();
     }
 
-    @Test
-    void thePropertyOverridesTheDefaultEitherWay() {
-        System.setProperty(PRODUCT, "org.eclipse.epp.package.java.product");
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"org.example.rcp.product", "org.eclipse.epp.package.java.product"})
+    void anAppKeepsTheBlockAlwaysShownBySettingThePropertyToFalse(String product) {
+        restore(PRODUCT, product);
         System.setProperty(PROPERTY, "false");
-        assertThat(Config.getConfigFlags().ctabfolder_topright_auto_hide).isFalse();
 
-        Config.setConfigFlags(null);
-        System.setProperty(PRODUCT, "org.example.rcp.product");
-        System.setProperty(PROPERTY, "true");
-        assertThat(Config.getConfigFlags().ctabfolder_topright_auto_hide).isTrue();
+        assertThat(Config.getConfigFlags().ctabfolder_topright_auto_hide).isFalse();
     }
 }
