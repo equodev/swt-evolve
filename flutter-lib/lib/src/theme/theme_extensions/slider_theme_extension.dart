@@ -5,26 +5,6 @@ part 'slider_theme_extension.tailor.dart';
 
 @TailorMixin()
 class SliderThemeExtension extends ThemeExtension<SliderThemeExtension> with _$SliderThemeExtensionTailorMixin {
-  // Track colors
-  final Color activeTrackColor;
-  final Color inactiveTrackColor;
-  final Color disabledActiveTrackColor;
-  final Color disabledInactiveTrackColor;
-
-  // Thumb colors
-  final Color thumbColor;
-  final Color disabledThumbColor;
-
-  // Overlay colors
-  final Color overlayColor;
-
-  // Track sizing
-  final double trackHeight;
-  final double trackBorderRadius;
-
-  // Thumb sizing
-  final double thumbRadius;
-
   // Default minimum sizes (used when no bounds provided)
   final double minWidth;
   final double minHeight;
@@ -42,16 +22,6 @@ class SliderThemeExtension extends ThemeExtension<SliderThemeExtension> with _$S
   final double minTextContrast;
 
   const SliderThemeExtension({
-    required this.activeTrackColor,
-    required this.inactiveTrackColor,
-    required this.disabledActiveTrackColor,
-    required this.disabledInactiveTrackColor,
-    required this.thumbColor,
-    required this.disabledThumbColor,
-    required this.overlayColor,
-    required this.trackHeight,
-    required this.trackBorderRadius,
-    required this.thumbRadius,
     required this.minWidth,
     required this.minHeight,
     required this.minVerticalWidth,

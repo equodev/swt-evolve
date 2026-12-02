@@ -10,6 +10,7 @@ import 'package:swtflutter/src/gen/canvas.dart';
 import 'package:swtflutter/src/gen/rectangle.dart';
 import 'package:swtflutter/src/gen/scrollbar.dart';
 import 'package:swtflutter/src/gen/swt.dart';
+import 'package:swtflutter/src/impl/utils/scroll_bar_painter.dart';
 
 VCanvas _canvas() => VCanvas()
   ..swt = 'Canvas'
@@ -34,7 +35,7 @@ VCanvas _canvas() => VCanvas()
     ..selection = 40);
 
 Finder get _bar => find.byWidgetPredicate(
-    (w) => w is CustomPaint && w.painter.runtimeType.toString() == '_ScrollBarPainter');
+    (w) => w is CustomPaint && w.painter is ScrollBarPainter);
 
 Finder get _canvasFinder => find.byType(CanvasSwt<VCanvas>);
 

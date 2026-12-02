@@ -10,6 +10,7 @@ import 'package:swtflutter/src/gen/canvas.dart';
 import 'package:swtflutter/src/gen/rectangle.dart';
 import 'package:swtflutter/src/gen/scrollbar.dart';
 import 'package:swtflutter/src/gen/swt.dart';
+import 'package:swtflutter/src/impl/utils/scroll_bar_painter.dart';
 
 import 'delivery/support/deliver.dart';
 
@@ -52,7 +53,7 @@ Future<void> _pump(WidgetTester tester) => tester.pumpWidget(EvolveApp(
     ));
 
 Finder get _barPaint => find.byWidgetPredicate(
-    (w) => w is CustomPaint && w.painter.runtimeType.toString() == '_ScrollBarPainter');
+    (w) => w is CustomPaint && w.painter is ScrollBarPainter);
 
 /// The opacity the bar is drawn at: its thumb colour's alpha times every opacity above it.
 double _barOpacity(WidgetTester tester) {

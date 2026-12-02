@@ -21,6 +21,7 @@ import 'package:swtflutter/src/gen/rectangle.dart';
 import 'package:swtflutter/src/gen/slider.dart';
 import 'package:swtflutter/src/gen/swt.dart';
 import 'package:swtflutter/src/gen/widgets.dart' show WireKey;
+import 'package:swtflutter/src/impl/slider_evolve.dart';
 
 import 'delivery/support/deliver.dart';
 
@@ -47,7 +48,7 @@ VSlider _scrollbar() => VSlider()
     ..height = _sliderHeight.toInt());
 
 double _rendered(WidgetTester tester) =>
-    tester.widget<Slider>(find.byType(Slider)).value;
+    tester.widget<SliderScrollBar>(find.byType(SliderScrollBar)).value;
 
 // Frames are ordered by sequence, never by the value they carry: Java's replay
 // of a drag can report a lower selection than the frame before it.
@@ -88,7 +89,7 @@ Future<void> _pump(WidgetTester tester) async {
 /// Drags the thumb down the track and returns where it was released.
 Future<double> _dragAndRelease(WidgetTester tester) async {
   final gesture =
-      await tester.startGesture(tester.getCenter(find.byType(Slider)));
+      await tester.startGesture(tester.getCenter(find.byType(SliderScrollBar)));
   await tester.pump();
   for (var i = 0; i < 6; i++) {
     await gesture.moveBy(const Offset(0, 8));
@@ -159,7 +160,7 @@ void main() {
     await _javaReports(tester, 5); // the first drag's replay, still arriving
 
     final gesture =
-        await tester.startGesture(tester.getCenter(find.byType(Slider)));
+        await tester.startGesture(tester.getCenter(find.byType(SliderScrollBar)));
     await tester.pump();
     for (var i = 0; i < 6; i++) {
       await gesture.moveBy(const Offset(0, 8));

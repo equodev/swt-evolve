@@ -4,12 +4,6 @@
 // `gtk_scrollbar` and only sets `gtk_range_set_inverted` for `SWT.RIGHT_TO_LEFT`,
 // Win32 uses a bare `SB_VERT`, and Cocoa maps `selection == minimum` to an
 // `NSScroller` `doubleValue` of 0, which is the knob at the top.
-//
-// `SliderImpl` builds the vertical variant by rotating the horizontal Material
-// `Slider` (minimum at the left), so the rotation direction decides which end
-// of the track lands at the top. `RotatedBox` rotates hit-testing along with the
-// paint, so one wrong turn inverts both the rendering and the drag direction —
-// the two symptoms always travel together.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,6 +13,7 @@ import 'package:swtflutter/src/gen/rectangle.dart';
 import 'package:swtflutter/src/gen/slider.dart';
 import 'package:swtflutter/src/gen/swt.dart';
 import 'package:swtflutter/src/impl/slider_evolve.dart';
+import 'package:swtflutter/src/impl/utils/scroll_bar_painter.dart';
 
 const double _sliderWidth = 24;
 const double _sliderHeight = 200;
@@ -55,16 +50,12 @@ Future<void> _pumpSlider(WidgetTester tester, VSlider value) async {
   await tester.pumpAndSettle();
 }
 
-/// The two ends of the underlying horizontal track, in screen coordinates.
-/// The Material `Slider` keeps its minimum at its local left edge, so these
-/// report where the rotation actually put the minimum and the maximum.
-({Offset minimum, Offset maximum}) _trackEnds(WidgetTester tester) {
-  final box = tester.renderObject<RenderBox>(find.byType(Slider));
-  final midHeight = box.size.height / 2;
-  return (
-    minimum: box.localToGlobal(Offset(0, midHeight)),
-    maximum: box.localToGlobal(Offset(box.size.width, midHeight)),
-  );
+/// Where the thumb is drawn, relative to the bar.
+Rect _thumb(WidgetTester tester) {
+  final paint = tester.widget<CustomPaint>(find.descendant(
+      of: find.byType(SliderScrollBar), matching: find.byType(CustomPaint)));
+  return (paint.painter! as ScrollBarPainter)
+      .thumbRect(tester.getSize(find.byType(SliderScrollBar)));
 }
 
 int _selection(WidgetTester tester) =>
@@ -75,8 +66,7 @@ void main() {
       (WidgetTester tester) async {
     await _pumpSlider(tester, _verticalSlider(selection: 0));
 
-    final ends = _trackEnds(tester);
-    expect(ends.minimum.dy, lessThan(ends.maximum.dy),
+    expect(_thumb(tester).top, 0,
         reason: 'the minimum end of a vertical Slider belongs above the maximum '
             'end; the thumb parks at the top when selection == minimum');
   });
@@ -89,7 +79,7 @@ void main() {
     expect(_selection(tester), 50);
 
     final gesture =
-        await tester.startGesture(tester.getCenter(find.byType(Slider)));
+        await tester.startGesture(tester.getCenter(find.byType(SliderScrollBar)));
     await tester.pump();
     for (var i = 0; i < 8; i++) {
       await gesture.moveBy(const Offset(0, -10));

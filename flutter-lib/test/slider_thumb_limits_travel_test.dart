@@ -18,6 +18,7 @@ import 'package:swtflutter/src/gen/rectangle.dart';
 import 'package:swtflutter/src/gen/slider.dart';
 import 'package:swtflutter/src/gen/swt.dart';
 import 'package:swtflutter/src/impl/slider_evolve.dart';
+import 'package:swtflutter/src/impl/utils/scroll_bar_painter.dart';
 
 const double _sliderWidth = 24;
 const double _sliderHeight = 200;
@@ -58,11 +59,14 @@ Future<void> _pumpSlider(WidgetTester tester, VSlider value) async {
   await tester.pumpAndSettle();
 }
 
-/// How far along its track the Material slider is actually drawn, 0.0 .. 1.0.
-double _trackFraction(WidgetTester tester) {
-  final slider = tester.widget<Slider>(find.byType(Slider));
-  final span = slider.max - slider.min;
-  return span <= 0 ? 1 : (slider.value - slider.min) / span;
+/// How far along its travel the thumb is drawn, 0.0 .. 1.0.
+double _trackFraction(WidgetTester tester, {required bool vertical}) {
+  final paint = tester.widget<CustomPaint>(find.descendant(
+      of: find.byType(SliderScrollBar), matching: find.byType(CustomPaint)));
+  final size = tester.getSize(find.byType(SliderScrollBar));
+  final thumb = (paint.painter! as ScrollBarPainter).thumbRect(size);
+  final travel = vertical ? size.height - thumb.height : size.width - thumb.width;
+  return travel <= 0 ? 1 : (vertical ? thumb.top : thumb.left) / travel;
 }
 
 int _selection(WidgetTester tester) =>
@@ -73,7 +77,7 @@ void main() {
       (WidgetTester tester) async {
     await _pumpSlider(tester, _scrollbar(selection: _maxSelection));
 
-    expect(_trackFraction(tester), closeTo(1.0, 0.001),
+    expect(_trackFraction(tester, vertical: true), closeTo(1.0, 0.001),
         reason: 'selection == maximum - thumb is as far as a Slider can go, so '
             'the thumb belongs at the end of the track');
   });
@@ -84,7 +88,7 @@ void main() {
 
     // Drag well past the end of the track; the reachable range must still cap it.
     final gesture =
-        await tester.startGesture(tester.getCenter(find.byType(Slider)));
+        await tester.startGesture(tester.getCenter(find.byType(SliderScrollBar)));
     await tester.pump();
     for (var i = 0; i < 20; i++) {
       await gesture.moveBy(const Offset(0, 20));
@@ -108,7 +112,7 @@ void main() {
           ..maximum = _thumb
           ..thumb = _thumb);
 
-    final slider = tester.widget<Slider>(find.byType(Slider));
+    final slider = tester.widget<SliderScrollBar>(find.byType(SliderScrollBar));
     expect(slider.min, slider.max,
         reason: 'no reachable range when the page covers the content');
     expect(_selection(tester), 0);
@@ -120,7 +124,7 @@ void main() {
     await _pumpSlider(
         tester, _scrollbar(selection: _maxSelection, style: SWT.HORIZONTAL));
 
-    expect(_trackFraction(tester), closeTo(1.0, 0.001),
+    expect(_trackFraction(tester, vertical: false), closeTo(1.0, 0.001),
         reason: 'the thumb consumes range regardless of orientation');
   });
 }

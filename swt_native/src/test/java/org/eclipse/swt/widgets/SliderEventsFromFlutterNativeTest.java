@@ -13,33 +13,38 @@ import static org.mockito.Mockito.when;
 
 /**
  * What a Selection or DefaultSelection arriving from Flutter does to a Slider. Both hop through {@code asyncExec},
- * so by the time they run the slider may be gone or a modal shell may have opened. A Selection (a drag) moves the
- * thumb, clamped to what the range leaves, and reports SWT.DRAG; a DefaultSelection (the end of a drag) does the
- * same and reports SWT.NONE, to a live slider that nothing blocks.
+ * so by the time they run the slider may be gone or a modal shell may have opened. A Selection (a drag or a page)
+ * moves the thumb, clamped to what the range leaves, and reports the detail Flutter sent (DRAG, PAGE_UP, PAGE_DOWN);
+ * a DefaultSelection (the end of a drag) does the same and reports SWT.NONE, to a live slider that nothing blocks.
  */
 @Tag("native-unit")
 class SliderEventsFromFlutterNativeTest extends EventsFromFlutterNativeTestBase {
 
     private void fromFlutter(Slider slider, String event, int index) {
+        fromFlutter(slider, event, index, SWT.NONE);
+    }
+
+    private void fromFlutter(Slider slider, String event, int index, int detail) {
         Event e = new Event();
         e.index = index;
+        e.detail = detail;
         fromFlutter(slider, "Selection/" + event, e);
     }
 
     @Test
-    @DisplayName("a Selection from Flutter moves the thumb, clamped to what the range leaves, and reports a drag")
+    @DisplayName("a Selection from Flutter moves the thumb, clamped to what the range leaves, and reports what moved it")
     void selectionMovesTheThumb() {
         Slider slider = new Slider(DartMocks.dartShell(display), SWT.NONE);
         List<Event> events = record(slider, SWT.Selection);
 
-        fromFlutter(slider, "Selection", 60);
+        fromFlutter(slider, "Selection", 60, SWT.DRAG);
         runQueued();
         assertThat(slider.getSelection()).isEqualTo(60);
 
-        fromFlutter(slider, "Selection", 500);
+        fromFlutter(slider, "Selection", 500, SWT.PAGE_DOWN);
         runQueued();
         assertThat(slider.getSelection()).isEqualTo(90);
-        assertThat(events).extracting(e -> e.detail).containsExactly(SWT.DRAG, SWT.DRAG);
+        assertThat(events).extracting(e -> e.detail).containsExactly(SWT.DRAG, SWT.PAGE_DOWN);
     }
 
     @Test

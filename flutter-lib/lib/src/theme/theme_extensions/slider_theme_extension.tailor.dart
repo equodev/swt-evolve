@@ -11,16 +11,6 @@ part of 'slider_theme_extension.dart';
 
 mixin _$SliderThemeExtensionTailorMixin
     on ThemeExtension<SliderThemeExtension> {
-  Color get activeTrackColor;
-  Color get inactiveTrackColor;
-  Color get disabledActiveTrackColor;
-  Color get disabledInactiveTrackColor;
-  Color get thumbColor;
-  Color get disabledThumbColor;
-  Color get overlayColor;
-  double get trackHeight;
-  double get trackBorderRadius;
-  double get thumbRadius;
   double get minWidth;
   double get minHeight;
   double get minVerticalWidth;
@@ -35,16 +25,6 @@ mixin _$SliderThemeExtensionTailorMixin
 
   @override
   SliderThemeExtension copyWith({
-    Color? activeTrackColor,
-    Color? inactiveTrackColor,
-    Color? disabledActiveTrackColor,
-    Color? disabledInactiveTrackColor,
-    Color? thumbColor,
-    Color? disabledThumbColor,
-    Color? overlayColor,
-    double? trackHeight,
-    double? trackBorderRadius,
-    double? thumbRadius,
     double? minWidth,
     double? minHeight,
     double? minVerticalWidth,
@@ -58,18 +38,6 @@ mixin _$SliderThemeExtensionTailorMixin
     double? minTextContrast,
   }) {
     return SliderThemeExtension(
-      activeTrackColor: activeTrackColor ?? this.activeTrackColor,
-      inactiveTrackColor: inactiveTrackColor ?? this.inactiveTrackColor,
-      disabledActiveTrackColor:
-          disabledActiveTrackColor ?? this.disabledActiveTrackColor,
-      disabledInactiveTrackColor:
-          disabledInactiveTrackColor ?? this.disabledInactiveTrackColor,
-      thumbColor: thumbColor ?? this.thumbColor,
-      disabledThumbColor: disabledThumbColor ?? this.disabledThumbColor,
-      overlayColor: overlayColor ?? this.overlayColor,
-      trackHeight: trackHeight ?? this.trackHeight,
-      trackBorderRadius: trackBorderRadius ?? this.trackBorderRadius,
-      thumbRadius: thumbRadius ?? this.thumbRadius,
       minWidth: minWidth ?? this.minWidth,
       minHeight: minHeight ?? this.minHeight,
       minVerticalWidth: minVerticalWidth ?? this.minVerticalWidth,
@@ -91,36 +59,6 @@ mixin _$SliderThemeExtensionTailorMixin
   ) {
     if (other is! SliderThemeExtension) return this as SliderThemeExtension;
     return SliderThemeExtension(
-      activeTrackColor: Color.lerp(
-        activeTrackColor,
-        other.activeTrackColor,
-        t,
-      )!,
-      inactiveTrackColor: Color.lerp(
-        inactiveTrackColor,
-        other.inactiveTrackColor,
-        t,
-      )!,
-      disabledActiveTrackColor: Color.lerp(
-        disabledActiveTrackColor,
-        other.disabledActiveTrackColor,
-        t,
-      )!,
-      disabledInactiveTrackColor: Color.lerp(
-        disabledInactiveTrackColor,
-        other.disabledInactiveTrackColor,
-        t,
-      )!,
-      thumbColor: Color.lerp(thumbColor, other.thumbColor, t)!,
-      disabledThumbColor: Color.lerp(
-        disabledThumbColor,
-        other.disabledThumbColor,
-        t,
-      )!,
-      overlayColor: Color.lerp(overlayColor, other.overlayColor, t)!,
-      trackHeight: t < 0.5 ? trackHeight : other.trackHeight,
-      trackBorderRadius: t < 0.5 ? trackBorderRadius : other.trackBorderRadius,
-      thumbRadius: t < 0.5 ? thumbRadius : other.thumbRadius,
       minWidth: t < 0.5 ? minWidth : other.minWidth,
       minHeight: t < 0.5 ? minHeight : other.minHeight,
       minVerticalWidth: t < 0.5 ? minVerticalWidth : other.minVerticalWidth,
@@ -140,46 +78,6 @@ mixin _$SliderThemeExtensionTailorMixin
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is SliderThemeExtension &&
-            const DeepCollectionEquality().equals(
-              activeTrackColor,
-              other.activeTrackColor,
-            ) &&
-            const DeepCollectionEquality().equals(
-              inactiveTrackColor,
-              other.inactiveTrackColor,
-            ) &&
-            const DeepCollectionEquality().equals(
-              disabledActiveTrackColor,
-              other.disabledActiveTrackColor,
-            ) &&
-            const DeepCollectionEquality().equals(
-              disabledInactiveTrackColor,
-              other.disabledInactiveTrackColor,
-            ) &&
-            const DeepCollectionEquality().equals(
-              thumbColor,
-              other.thumbColor,
-            ) &&
-            const DeepCollectionEquality().equals(
-              disabledThumbColor,
-              other.disabledThumbColor,
-            ) &&
-            const DeepCollectionEquality().equals(
-              overlayColor,
-              other.overlayColor,
-            ) &&
-            const DeepCollectionEquality().equals(
-              trackHeight,
-              other.trackHeight,
-            ) &&
-            const DeepCollectionEquality().equals(
-              trackBorderRadius,
-              other.trackBorderRadius,
-            ) &&
-            const DeepCollectionEquality().equals(
-              thumbRadius,
-              other.thumbRadius,
-            ) &&
             const DeepCollectionEquality().equals(minWidth, other.minWidth) &&
             const DeepCollectionEquality().equals(minHeight, other.minHeight) &&
             const DeepCollectionEquality().equals(
@@ -207,18 +105,8 @@ mixin _$SliderThemeExtensionTailorMixin
 
   @override
   int get hashCode {
-    return Object.hashAll([
+    return Object.hash(
       runtimeType.hashCode,
-      const DeepCollectionEquality().hash(activeTrackColor),
-      const DeepCollectionEquality().hash(inactiveTrackColor),
-      const DeepCollectionEquality().hash(disabledActiveTrackColor),
-      const DeepCollectionEquality().hash(disabledInactiveTrackColor),
-      const DeepCollectionEquality().hash(thumbColor),
-      const DeepCollectionEquality().hash(disabledThumbColor),
-      const DeepCollectionEquality().hash(overlayColor),
-      const DeepCollectionEquality().hash(trackHeight),
-      const DeepCollectionEquality().hash(trackBorderRadius),
-      const DeepCollectionEquality().hash(thumbRadius),
       const DeepCollectionEquality().hash(minWidth),
       const DeepCollectionEquality().hash(minHeight),
       const DeepCollectionEquality().hash(minVerticalWidth),
@@ -230,25 +118,13 @@ mixin _$SliderThemeExtensionTailorMixin
       const DeepCollectionEquality().hash(pageIncrement),
       const DeepCollectionEquality().hash(thumb),
       const DeepCollectionEquality().hash(minTextContrast),
-    ]);
+    );
   }
 }
 
 extension SliderThemeExtensionBuildContextProps on BuildContext {
   SliderThemeExtension get sliderThemeExtension =>
       Theme.of(this).extension<SliderThemeExtension>()!;
-  Color get activeTrackColor => sliderThemeExtension.activeTrackColor;
-  Color get inactiveTrackColor => sliderThemeExtension.inactiveTrackColor;
-  Color get disabledActiveTrackColor =>
-      sliderThemeExtension.disabledActiveTrackColor;
-  Color get disabledInactiveTrackColor =>
-      sliderThemeExtension.disabledInactiveTrackColor;
-  Color get thumbColor => sliderThemeExtension.thumbColor;
-  Color get disabledThumbColor => sliderThemeExtension.disabledThumbColor;
-  Color get overlayColor => sliderThemeExtension.overlayColor;
-  double get trackHeight => sliderThemeExtension.trackHeight;
-  double get trackBorderRadius => sliderThemeExtension.trackBorderRadius;
-  double get thumbRadius => sliderThemeExtension.thumbRadius;
   double get minWidth => sliderThemeExtension.minWidth;
   double get minHeight => sliderThemeExtension.minHeight;
   double get minVerticalWidth => sliderThemeExtension.minVerticalWidth;

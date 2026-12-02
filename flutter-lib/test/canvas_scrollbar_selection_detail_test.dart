@@ -15,6 +15,7 @@ import 'package:swtflutter/src/gen/canvas.dart';
 import 'package:swtflutter/src/gen/rectangle.dart';
 import 'package:swtflutter/src/gen/scrollbar.dart';
 import 'package:swtflutter/src/gen/swt.dart';
+import 'package:swtflutter/src/impl/utils/scroll_bar_painter.dart';
 
 const _barId = 11;
 
@@ -50,7 +51,7 @@ List<(int, int)> _selections() => EquoCommService.commForTesting.sentFrames
     .toList();
 
 Finder get _bar => find.byWidgetPredicate(
-    (w) => w is CustomPaint && w.painter.runtimeType.toString() == '_ScrollBarPainter');
+    (w) => w is CustomPaint && w.painter is ScrollBarPainter);
 
 Future<void> _pump(WidgetTester tester) async {
   await tester.pumpWidget(EvolveApp(

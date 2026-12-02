@@ -628,7 +628,7 @@ public class DartSlider extends DartControl implements ISlider {
             if (isDisposed())
                 return;
             Event event = new Event();
-            event.detail = SWT.DRAG;
+            event.detail = e.detail;
             event.widget = getApi();
             setSelection(e.index);
             sendSelectionEvent(SWT.Selection, event, true);

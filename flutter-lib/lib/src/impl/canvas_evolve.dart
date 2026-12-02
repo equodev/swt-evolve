@@ -24,6 +24,7 @@ import '../custom/toolbar_composite.dart';
 import 'color_utils.dart';
 import 'utils/double_tap_detector.dart';
 import 'utils/image_utils.dart';
+import 'utils/scroll_bar_painter.dart';
 import 'utils/widget_utils.dart';
 import '../theme/theme_extensions/display_theme_extension.dart';
 import 'widget_config.dart';
@@ -553,38 +554,6 @@ class CanvasImpl<T extends CanvasSwt, V extends VCanvas>
   );
 }
 
-/// [value] held between [lo] and [hi], tolerating a [hi] below [lo].
-///
-/// Every scrollbar dimension here is an upper bound taken from the live track size, so a Canvas
-/// laid out shorter than a thumb's floor (a collapsed sash pane, a zero-sized first layout pass)
-/// inverts the pair. num.clamp answers that with an ArgumentError, and these calls sit inside
-/// LayoutBuilder's builder and CustomPainter.paint -- the throw escapes into the pipeline and
-/// aborts the frame's whole layout/paint pass, freezing every widget in it, not just this
-/// scrollbar. A track too short for the thumb is not an error; the thumb just fills it.
-double _confine(double value, double lo, double hi) {
-  if (hi <= 0) return 0;
-  if (hi <= lo) return hi;
-  return value.clamp(lo, hi);
-}
-
-/// The selection that puts a scroll bar's thumb centred on [at], a position along its track;
-/// null when the bar has nowhere to go.
-@visibleForTesting
-int? scrollBarSelectionAt(
-  double at, {
-  required double trackSize,
-  required double thumbSize,
-  required int minimum,
-  required int maximum,
-  required int thumb,
-}) {
-  final scrollRange = maximum - minimum - thumb;
-  final travel = trackSize - thumbSize;
-  if (scrollRange <= 0 || travel <= 0) return null;
-  final offset = (at - thumbSize / 2).clamp(0.0, travel);
-  return (minimum + offset / travel * scrollRange).round().clamp(minimum, maximum - thumb);
-}
-
 class _CanvasScrollBar extends StatefulWidget {
   final VScrollBar bar;
   final bool vertical;
@@ -609,6 +578,8 @@ class _CanvasScrollBarState extends State<_CanvasScrollBar> {
   int? _dragStartSelection;
   int? _currentDragSelection;
   bool _hovered = false;
+  /// Hovered or dragged: the thumb takes its hover colour, repainted without a rebuild.
+  final _active = ValueNotifier(false);
   Timer? _dragThrottleTimer;
   // Kept as a value: the registry updates the bar in place, so oldWidget.bar is widget.bar.
   int? _lastSelection;
@@ -636,6 +607,7 @@ class _CanvasScrollBarState extends State<_CanvasScrollBar> {
   @override
   void dispose() {
     _dragThrottleTimer?.cancel();
+    _active.dispose();
     super.dispose();
   }
 
@@ -647,23 +619,18 @@ class _CanvasScrollBarState extends State<_CanvasScrollBar> {
 
   int get _displaySelection => _currentDragSelection ?? _selection;
 
-  /// The 16px floor a thumb is never drawn below, so it stays grabbable. Java repeats this arithmetic in
-  /// ScrollBarHelper (MIN_THUMB) to answer getThumbBounds without a round trip: change both together.
-  static const double _minThumbSize = 16.0;
-
-  double _thumbSize(double trackSize) {
-    final range = (_maximum - _minimum).toDouble();
-    if (range <= 0) return trackSize < 0 ? 0 : trackSize;
-    return _confine(trackSize * (_thumb / range), _minThumbSize, trackSize);
+  ScrollBarGeometry _geometry(double trackSize) {
+    final range = _maximum - _minimum;
+    return ScrollBarGeometry(
+      trackSize: trackSize,
+      visible: range <= 0 ? 1.0 : _thumb / range,
+      min: _minimum.toDouble(),
+      max: (_maximum - _thumb).toDouble(),
+    );
   }
 
-  double _thumbOffset(double trackSize) {
-    final thumbSz = _thumbSize(trackSize);
-    final scrollRange = (_maximum - _minimum - _thumb).toDouble();
-    if (scrollRange <= 0) return 0;
-    return _confine((_displaySelection - _minimum) / scrollRange * (trackSize - thumbSz),
-        0.0, trackSize - thumbSz);
-  }
+  void _updateActive() =>
+      _active.value = _hovered || _dragStartPointerOffset != null;
 
   void _onDragStart(DragStartDetails details) {
     _trackHeld = false;
@@ -672,6 +639,7 @@ class _CanvasScrollBarState extends State<_CanvasScrollBar> {
     // From where the thumb is shown, which a press on the track may already have moved.
     _dragStartSelection = _displaySelection;
     _currentDragSelection = _displaySelection;
+    _updateActive();
     widget.onDragPixelDelta?.call(0.0);
     widget.onDragStateChanged?.call(true);
   }
@@ -681,14 +649,10 @@ class _CanvasScrollBarState extends State<_CanvasScrollBar> {
     final current =
         widget.vertical ? details.localPosition.dy : details.localPosition.dx;
     final delta = current - _dragStartPointerOffset!;
-    final thumbSz = _thumbSize(trackSize);
-    final scrollRange = _maximum - _minimum - _thumb;
-    if (scrollRange <= 0 || trackSize - thumbSz <= 0) return;
-    final selectionDelta =
-        (delta / (trackSize - thumbSz) * scrollRange).round();
-    final newSel =
-        (_dragStartSelection! + selectionDelta).clamp(_minimum, _maximum - _thumb);
-    _currentDragSelection = newSel;
+    final geometry = _geometry(trackSize);
+    if (_maximum - _minimum - _thumb <= 0 || geometry.travel <= 0) return;
+    _currentDragSelection =
+        geometry.dragged(_dragStartSelection!.toDouble(), delta).round();
     setState(() {});
     _dragThrottleTimer ??= Timer(const Duration(milliseconds: 50), () {
       _dragThrottleTimer = null;
@@ -712,33 +676,21 @@ class _CanvasScrollBarState extends State<_CanvasScrollBar> {
   void _onTrackPress(PointerDownEvent event, double trackSize) {
     if (event.buttons != kPrimaryButton) return;
     final at = widget.vertical ? event.localPosition.dy : event.localPosition.dx;
-    final thumbOff = _thumbOffset(trackSize);
-    if (at >= thumbOff && at <= thumbOff + _thumbSize(trackSize)) return;
-    if (HardwareKeyboard.instance.isShiftPressed) {
-      _page(forward: at > thumbOff);
-      return;
-    }
-    final target = scrollBarSelectionAt(
-      at,
-      trackSize: trackSize,
-      thumbSize: _thumbSize(trackSize),
-      minimum: _minimum,
-      maximum: _maximum,
-      thumb: _thumb,
-    );
-    if (target == null || target == _displaySelection) return;
+    final paging = HardwareKeyboard.instance.isShiftPressed;
+    final shown = _displaySelection;
+    final target = _geometry(trackSize)
+        .pressTarget(at, shown.toDouble(),
+            paging: paging, pageIncrement: _pageIncrement.toDouble())
+        ?.round();
+    if (target == null || target == shown) return;
     setState(() => _currentDragSelection = target);
     _trackHeld = true;
-    _send(target, SWT.DRAG);
-  }
-
-  void _page({required bool forward}) {
-    final target = (_displaySelection + (forward ? _pageIncrement : -_pageIncrement))
-        .clamp(_minimum, _maximum - _thumb);
-    if (target == _displaySelection) return;
-    setState(() => _currentDragSelection = target);
-    _trackHeld = true;
-    _send(target, forward ? SWT.PAGE_DOWN : SWT.PAGE_UP);
+    final detail = !paging
+        ? SWT.DRAG
+        : target > shown
+            ? SWT.PAGE_DOWN
+            : SWT.PAGE_UP;
+    _send(target, detail);
   }
 
   /// The button let go of a thumb a track press moved, without dragging it.
@@ -754,6 +706,7 @@ class _CanvasScrollBarState extends State<_CanvasScrollBar> {
     final finalSel = _currentDragSelection ?? _selection;
     _dragStartPointerOffset = null;
     _dragStartSelection = null;
+    _updateActive();
     widget.onDragStateChanged?.call(false);
     _send(finalSel, SWT.NONE);
   }
@@ -764,6 +717,7 @@ class _CanvasScrollBarState extends State<_CanvasScrollBar> {
     _dragStartPointerOffset = null;
     _dragStartSelection = null;
     _currentDragSelection = null;
+    _updateActive();
     widget.onDragStateChanged?.call(false);
     widget.onDragPixelDelta?.call(0.0);
   }
@@ -779,31 +733,33 @@ class _CanvasScrollBarState extends State<_CanvasScrollBar> {
       builder: (context, constraints) {
         final trackSize =
             widget.vertical ? constraints.maxHeight : constraints.maxWidth;
-        final thumbSz = _thumbSize(trackSize);
-        final thumbOff = _thumbOffset(trackSize);
+        final geometry = _geometry(trackSize);
         final enabled = widget.bar.enabled != false;
-        final thumbColor = (_hovered && enabled)
-            ? scrollTheme.scrollbarThumbHoverColor
-            : scrollTheme.scrollbarThumbColor;
-        final trackColor = _hovered
-            ? scrollTheme.scrollbarTrackColor.withOpacity(0.5)
-            : Colors.transparent;
 
-        final painter = _ScrollBarPainter(
+        final painter = ScrollBarPainter(
           vertical: widget.vertical,
-          thumbSize: thumbSz,
-          thumbOffset: thumbOff,
-          trackColor: trackColor,
-          thumbColor: thumbColor,
+          thumbSize: geometry.thumbSize,
+          thumbOffset: geometry.thumbOffset(_displaySelection.toDouble()),
+          trackColor: Colors.transparent,
+          thumbColor: scrollBarThumbColor(scrollTheme, active: false, enabled: enabled),
           thickness: thickness,
           radius: radius,
+          active: _active,
+          activeThumbColor:
+              scrollBarThumbColor(scrollTheme, active: true, enabled: enabled),
         );
 
         return MouseRegion(
           // The platform arrow, whatever cursor the owning control shows.
           cursor: SystemMouseCursors.basic,
-          onEnter: (_) => setState(() => _hovered = true),
-          onExit: (_) => setState(() => _hovered = false),
+          onEnter: (_) {
+            _hovered = true;
+            _updateActive();
+          },
+          onExit: (_) {
+            _hovered = false;
+            _updateActive();
+          },
           child: Listener(
             onPointerDown: enabled ? (e) => _onTrackPress(e, trackSize) : null,
             onPointerUp: _onTrackRelease,
@@ -838,67 +794,4 @@ class _CanvasScrollBarState extends State<_CanvasScrollBar> {
       },
     );
   }
-}
-
-class _ScrollBarPainter extends CustomPainter {
-  final bool vertical;
-  final double thumbSize;
-  final double thumbOffset;
-  final Color trackColor;
-  final Color thumbColor;
-  final double thickness;
-  final double radius;
-
-  const _ScrollBarPainter({
-    required this.vertical,
-    required this.thumbSize,
-    required this.thumbOffset,
-    required this.trackColor,
-    required this.thumbColor,
-    required this.thickness,
-    required this.radius,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (trackColor.alpha > 0) {
-      canvas.drawRect(
-        Rect.fromLTWH(0, 0, size.width, size.height),
-        Paint()..color = trackColor,
-      );
-    }
-
-    final Rect thumbRect;
-    if (vertical) {
-      final x = (size.width - thickness) / 2;
-      thumbRect = Rect.fromLTWH(
-        x,
-        thumbOffset,
-        thickness,
-        _confine(thumbSize, 8.0, size.height),
-      );
-    } else {
-      final y = (size.height - thickness) / 2;
-      thumbRect = Rect.fromLTWH(
-        thumbOffset,
-        y,
-        _confine(thumbSize, 8.0, size.width),
-        thickness,
-      );
-    }
-
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(thumbRect, Radius.circular(radius)),
-      Paint()..color = thumbColor,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_ScrollBarPainter old) =>
-      old.thumbSize != thumbSize ||
-      old.thumbOffset != thumbOffset ||
-      old.thumbColor != thumbColor ||
-      old.trackColor != trackColor ||
-      old.thickness != thickness ||
-      old.radius != radius;
 }

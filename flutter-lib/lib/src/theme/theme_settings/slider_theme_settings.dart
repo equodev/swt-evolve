@@ -36,26 +36,6 @@ SliderThemeExtension _getSliderTheme({
   required ColorSchemeExtension colorSchemeExtension,
 }) {
   return SliderThemeExtension(
-    // Track colors
-    activeTrackColor: colorScheme.primary,
-    inactiveTrackColor: colorScheme.outline,
-    disabledActiveTrackColor: colorSchemeExtension.onSurfaceVariantDisabled,
-    disabledInactiveTrackColor: colorScheme.outlineVariant,
-
-    // Thumb colors
-    thumbColor: colorScheme.primary,
-    disabledThumbColor: colorSchemeExtension.onSurfaceVariantDisabled,
-
-    // Overlay colors
-    overlayColor: colorSchemeExtension.stateDefaultEnabled,
-
-    // Track sizing
-    trackHeight: 4.0,
-    trackBorderRadius: 2.0,
-
-    // Thumb sizing
-    thumbRadius: 10.0,
-
     // Default minimum sizes (used when no bounds provided)
     minWidth: 100.0,
     minHeight: 24.0,

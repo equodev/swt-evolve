@@ -15,6 +15,7 @@ import 'package:swtflutter/src/gen/scrollbar.dart';
 import 'package:swtflutter/src/gen/styledtext.dart';
 import 'package:swtflutter/src/gen/swt.dart';
 import 'package:swtflutter/src/impl/canvas_evolve.dart';
+import 'package:swtflutter/src/impl/utils/scroll_bar_painter.dart';
 
 class _RecordingStyledTextSwt extends StyledTextSwt<VStyledText> {
   const _RecordingStyledTextSwt({required super.value, required this.calls});
@@ -117,8 +118,12 @@ void main() {
   });
 
   group('a press on the track', () {
-    int? at(double y) => scrollBarSelectionAt(y,
-        trackSize: 200, thumbSize: 20, minimum: 0, maximum: 1000, thumb: 100);
+    // A 200 px track showing 100 of 0..1000: a 20 px thumb, selections 0..900.
+    const geometry = ScrollBarGeometry(trackSize: 200, visible: 0.1, min: 0, max: 900);
+    // The thumb rests at the far end from the press, off it.
+    int? at(double y) => geometry
+        .pressTarget(y, y < 100 ? 900 : 0, paging: false, pageIncrement: 100)
+        ?.round();
 
     test('centres the thumb on it', () {
       // Halfway down the track is halfway through the range the thumb can travel.
@@ -131,8 +136,10 @@ void main() {
     });
 
     test('has nothing to do when everything is already shown', () {
-      expect(scrollBarSelectionAt(50,
-          trackSize: 200, thumbSize: 200, minimum: 0, maximum: 100, thumb: 100), isNull);
+      expect(
+          const ScrollBarGeometry(trackSize: 200, visible: 1, min: 0, max: 0)
+              .pressTarget(50, 0, paging: false, pageIncrement: 10),
+          isNull);
     });
   });
 }

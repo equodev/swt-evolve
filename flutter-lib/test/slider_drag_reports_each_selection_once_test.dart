@@ -15,6 +15,7 @@ import 'package:swtflutter/src/gen/rectangle.dart';
 import 'package:swtflutter/src/gen/slider.dart';
 import 'package:swtflutter/src/gen/swt.dart';
 import 'package:swtflutter/src/gen/widgets.dart' show wireChannelNames;
+import 'package:swtflutter/src/impl/slider_evolve.dart';
 
 /// Same as the generated SliderSwt, except sendEvent captures outgoing events
 /// instead of handing them to EquoCommService, which needs a live transport.
@@ -76,7 +77,7 @@ void main() {
     // Many small moves, the way a pointer actually travels: several of them
     // land inside the same selection.
     final gesture =
-        await tester.startGesture(tester.getCenter(find.byType(Slider)));
+        await tester.startGesture(tester.getCenter(find.byType(SliderScrollBar)));
     await tester.pump();
     for (var i = 0; i < 40; i++) {
       await gesture.moveBy(const Offset(0, 2));
