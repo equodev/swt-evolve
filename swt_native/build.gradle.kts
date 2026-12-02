@@ -900,6 +900,8 @@ platforms.forEach { platform ->
         })
         // A plugin bump changes only the lock, and the plugin's native code is compiled into this build.
         inputs.file(flutterApp.resolve("pubspec.lock"))
+        // A plugin vendored in third_party keeps its version when patched, so the lock does not move.
+        inputs.dir("../flutter-lib/third_party")
         outputs.dir(flutterApp.resolve("build/${info.os}"))
         // Toggling -PdartDebug/-PdartProfile must invalidate this task even though its output dir is unchanged
         // (Flutter writes debug/release into sibling subdirs of the same build/<os> tree).

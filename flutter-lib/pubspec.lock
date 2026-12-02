@@ -760,12 +760,11 @@ packages:
     source: hosted
     version: "1.4.4"
   webview_all_wkwebview:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
-      name: webview_all_wkwebview
-      sha256: d49dad09cbfb5786865818b1215d2d7f7b2122e328e40781a92fe78d3aa51e32
-      url: "https://pub.dev"
-    source: hosted
+      path: "third_party/webview_all_wkwebview"
+      relative: true
+    source: path
     version: "1.4.4"
   webview_platform_interface:
     dependency: "direct dev"

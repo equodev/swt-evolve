@@ -49,6 +49,7 @@ analyzer:
     - linux/**
     # A package of its own, analysed when it is built.
     - tool/skwasm_readback/**
+    - third_party/**
 
 linter:
   # The lint rules applied to this project can be customized in the

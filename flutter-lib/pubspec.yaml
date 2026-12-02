@@ -50,6 +50,13 @@ dependencies:
   web: ^1.1.1
   intl: ^0.20.3
 
+dependency_overrides:
+  # webview_all_wkwebview 1.4.4 from pub.dev (github.com/abandoft/webview_all), without its docs and
+  # tests, and with one change in NSObjectProxyAPIDelegate.swift: its key-value observing callback
+  # over-released the observed WKWebView, so the macOS Browser crashed on its next use of it.
+  webview_all_wkwebview:
+    path: third_party/webview_all_wkwebview
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
