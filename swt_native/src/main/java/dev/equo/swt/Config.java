@@ -963,7 +963,10 @@ public class Config {
             // Drops the colors an application paints with in Canvas/GC drawing, so the theme
             // colors it instead. Off by default; use_swt_colors wins over it.
             configFlags.disable_swt_canvas_colors = Boolean.getBoolean("swt.evolve.disable_swt_canvas_colors");
-            configFlags.disable_swt_canvas_colors_by_class = canvasColorsByClassFromProperties();
+            configFlags.disable_swt_canvas_colors_by_class = booleansByClassFromProperties(DISABLE_SWT_CANVAS_COLORS_BY_CLASS);
+            // A themed canvas keeps the hue of the application's saturated fills unless turned off.
+            configFlags.canvas_keep_data_colors = Boolean.parseBoolean(System.getProperty("swt.evolve.canvas_keep_data_colors", "true"));
+            configFlags.canvas_keep_data_colors_by_class = booleansByClassFromProperties(CANVAS_KEEP_DATA_COLORS_BY_CLASS);
             configFlags.canvas_hover_fills_by_class = fillsByClassFromProperties(CANVAS_HOVER_FILLS_BY_CLASS);
             configFlags.canvas_selection_fills_by_class = fillsByClassFromProperties(CANVAS_SELECTION_FILLS_BY_CLASS);
             // Drops what an application paints over a control through its GC, keeping only what the
@@ -1225,13 +1228,14 @@ public class Config {
     static final String USE_SWT_FONT_COLORS_BY_WIDGET = "swt.evolve.use_swt_font_colors_";
 
     static final String DISABLE_SWT_CANVAS_COLORS_BY_CLASS = "swt.evolve.disable_swt_canvas_colors_";
+    static final String CANVAS_KEEP_DATA_COLORS_BY_CLASS = "swt.evolve.canvas_keep_data_colors_";
 
     /**
-     * {@code -Dswt.evolve.disable_swt_canvas_colors_<fully.qualified.Class>=true|false}, keyed by the
-     * class name as written: unlike the per-widget flags, the key is the application's own class.
+     * {@code -D<prefix><fully.qualified.Class>=true|false}, keyed by the class name as written:
+     * unlike the per-widget flags, the key is the application's own class.
      */
-    static Map<String, Boolean> canvasColorsByClassFromProperties() {
-        return byPrefix(DISABLE_SWT_CANVAS_COLORS_BY_CLASS, Function.identity(), Config::optionalBoolean);
+    static Map<String, Boolean> booleansByClassFromProperties(String prefix) {
+        return byPrefix(prefix, Function.identity(), Config::optionalBoolean);
     }
 
     /**
@@ -1242,6 +1246,11 @@ public class Config {
      */
     public static Boolean canvasColorsOverride(Drawable drawable) {
         return nearestListed(getConfigFlags().disable_swt_canvas_colors_by_class, drawable);
+    }
+
+    /** {@code canvas_keep_data_colors} for what a GC draws on, resolved like {@link #canvasColorsOverride}. */
+    public static Boolean keepDataColorsOverride(Drawable drawable) {
+        return nearestListed(getConfigFlags().canvas_keep_data_colors_by_class, drawable);
     }
 
     static final String CANVAS_HOVER_FILLS_BY_CLASS = "swt.evolve.canvas_hover_fills_";

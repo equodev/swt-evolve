@@ -859,6 +859,7 @@ public class SerializeTestBase {
         Class<?> drawable = Canvas.class;
         ConfigFlags flags = new ConfigFlags();
         flags.disable_swt_canvas_colors_by_class = java.util.Map.of(drawable.getName(), true);
+        flags.canvas_keep_data_colors_by_class = java.util.Map.of(drawable.getName(), false);
         flags.canvas_hover_fills_by_class = java.util.Map.of(drawable.getName(), new RGB[] {new RGB(1, 2, 3)});
         flags.canvas_selection_fills_by_class = java.util.Map.of(drawable.getName(), new RGB[] {new RGB(4, 5, 6)});
         // A test can fill several GCs: what is restored is what came before the first.

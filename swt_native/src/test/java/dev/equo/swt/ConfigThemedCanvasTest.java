@@ -33,7 +33,7 @@ class ConfigThemedCanvasTest {
         System.setProperty(RAMP, "false");
         System.setProperty(BLANK, " ");
 
-        assertThat(Config.canvasColorsByClassFromProperties())
+        assertThat(Config.booleansByClassFromProperties(Config.DISABLE_SWT_CANVAS_COLORS_BY_CLASS))
                 .containsExactly(Map.entry("a.Grid", true), Map.entry("b.Ramp$1", false));
     }
 
@@ -41,7 +41,7 @@ class ConfigThemedCanvasTest {
     void theGlobalFlagIsNotAClass() {
         System.setProperty("swt.evolve.disable_swt_canvas_colors", "true");
 
-        assertThat(Config.canvasColorsByClassFromProperties()).isNull();
+        assertThat(Config.booleansByClassFromProperties(Config.DISABLE_SWT_CANVAS_COLORS_BY_CLASS)).isNull();
     }
 
     @Test

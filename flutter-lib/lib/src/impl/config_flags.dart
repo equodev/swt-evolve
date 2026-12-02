@@ -21,6 +21,9 @@ class ConfigFlags implements WireReadable {
   bool? use_swt_colors;
   bool? disable_swt_canvas_colors;
 
+  /// A themed canvas keeps the hue of the application's saturated fills; null is on.
+  bool? canvas_keep_data_colors;
+
   /// Drops what an application paints over a control through its GC, so only what the control draws
   /// for itself shows. Controls whose GC content is the control (Canvas, StyledText) ignore it.
   bool? disable_control_gc_overlay;
@@ -135,6 +138,8 @@ class ConfigFlags implements WireReadable {
         use_swt_colors = r.boolean();
       case WireKey.k_ConfigFlags_disable_swt_canvas_colors:
         disable_swt_canvas_colors = r.boolean();
+      case WireKey.k_ConfigFlags_canvas_keep_data_colors:
+        canvas_keep_data_colors = r.boolean();
       case WireKey.k_ConfigFlags_disable_control_gc_overlay:
         disable_control_gc_overlay = r.boolean();
       case WireKey.k_ConfigFlags_use_swt_fonts:

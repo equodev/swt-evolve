@@ -1158,6 +1158,10 @@ public class VGC extends VResource {
         return ((DartGC) impl).wireThemedCanvas();
     }
 
+    public Boolean getKeepDataColors() {
+        return ((DartGC) impl).wireKeepDataColors();
+    }
+
     public RGB[] getHoverFills() {
         return ((DartGC) impl).wireHoverFills();
     }
@@ -1199,6 +1203,8 @@ public class VGC extends VResource {
     public static final int HOVER_FILLS = 2446;
 
     public static final int INTERPOLATION = 2447;
+
+    public static final int KEEP_DATA_COLORS = 2459;
 
     public static final int LINE_CAP = 2448;
 
@@ -1273,6 +1279,8 @@ public class VGC extends VResource {
                 return "bufferScaleY";
             case THEMED_CANVAS:
                 return "themedCanvas";
+            case KEEP_DATA_COLORS:
+                return "keepDataColors";
             case HOVER_FILLS:
                 return "hoverFills";
             case SELECTION_FILLS:
@@ -1358,6 +1366,9 @@ public class VGC extends VResource {
                 return true;
             case 2456:
                 w.write(getThemedCanvas());
+                return true;
+            case 2459:
+                w.write(getKeepDataColors());
                 return true;
             case 2446:
                 {
@@ -1615,6 +1626,15 @@ public class VGC extends VResource {
                     w.write(v_);
                     return dev.equo.swt.WidgetWire.WRITTEN;
                 }
+            case 2459:
+                {
+                    Boolean v_ = getKeepDataColors();
+                    if (v_ == null)
+                        return dev.equo.swt.WidgetWire.AT_ZERO;
+                    w.key(2459);
+                    w.write(v_);
+                    return dev.equo.swt.WidgetWire.WRITTEN;
+                }
             case 2446:
                 {
                     RGB[] v_ = getHoverFills();
@@ -1657,7 +1677,7 @@ public class VGC extends VResource {
         return super.writeWireWhole(w, key);
     }
 
-    private static final int[] wireKeys_ = dev.equo.swt.WidgetWire.concat(VResource.allWireKeys_(), new int[] { 2432, 2433, 2434, 2435, 2436, 2438, 2439, 2440, 2442, 2443, 2444, 2445, 2447, 2448, 2449, 2451, 2452, 2453, 2455, 2457, 2441, 2450, 2437, 2458, 2456, 2446, 2454 });
+    private static final int[] wireKeys_ = dev.equo.swt.WidgetWire.concat(VResource.allWireKeys_(), new int[] { 2432, 2433, 2434, 2435, 2436, 2438, 2439, 2440, 2442, 2443, 2444, 2445, 2447, 2448, 2449, 2451, 2452, 2453, 2455, 2457, 2441, 2450, 2437, 2458, 2456, 2459, 2446, 2454 });
 
     protected static int[] allWireKeys_() {
         return wireKeys_;

@@ -681,14 +681,55 @@ class GCDrawer extends GCDrawerBase {
     final app = colorFromVColor(swtColor);
     final declared = _declaredRoleFill(app);
     if (declared != null) return declared;
+    // canvas_keep_data_colors off: every fill is moved apart from the normal one, a saturated one tinted to the highlight.
+    final keepsHue = gcKeepsDataColors(state.keepDataColors);
+    final ground = _controlBackground;
+    if (keepsHue && ground != null && _sameRgb(colorFromVColor(ground), app)) return themed;
+    // Every fill counts toward the normal one, a saturated fill included.
     final normal = _normalFill(app);
-    final key = (app.toARGB32(), normal.toARGB32(), themed.toARGB32(), highlight.toARGB32());
+    final saturated = keepsHue && chroma(app) >= _minSaturatedChroma;
+    final reference = saturated ? textColor : normal;
+    final key = (app.toARGB32(), reference.toARGB32(), themed.toARGB32(), highlight.toARGB32(), saturated);
     if (_contrasted.length >= _maxTrackedFills) _contrasted.clear();
-    return _contrasted.putIfAbsent(key, () => _contrastedFill(app, normal, themed, highlight));
+    return _contrasted.putIfAbsent(
+        key,
+        () => saturated
+            ? _saturatedFill(app, themed, reference, highlight)
+            : _contrastedFill(app, reference, themed, highlight));
+  }
+
+  // From this chroma on, a fill is a color of the application's own and stays recognizable.
+  static const double _minSaturatedChroma = 0.26;
+  // L* a saturated fill stays from the theme's fill.
+  static const double _minSaturatedOffset = 20;
+  static const double _minSaturatedTextContrast = 3;
+  // L* range such fills spread over: where the text leaves less room, its contrast gives way, so shades stay apart.
+  static const double _minSaturatedRange = 5;
+  // L* over which a dark theme's range fills up, leaving the light colors close to its readable end.
+  static const double _saturatedScale = 40;
+  // How far a saturated fill goes toward highlightColor, shifting its hue a little.
+  static const double _saturatedBlend = 0.15;
+
+  // Depends on the application's color and the theme alone, so a color matches everywhere it is drawn.
+  static Color _saturatedFill(Color app, Color themed, Color text, Color highlight) {
+    final blended = mixOklab(app, highlight, _saturatedBlend);
+    final fill = lstar(themed);
+    final dark = fill < _midLstar;
+    final readable = lstarAtContrast(text, _minSaturatedTextContrast, darker: dark);
+    final source = lstar(app);
+    if (dark) {
+      final low = fill + _minSaturatedOffset;
+      final high = math.max(readable, low + _minSaturatedRange);
+      final share = (1 - math.exp(-source / _saturatedScale)) / (1 - math.exp(-100 / _saturatedScale));
+      return withLstar(blended, low + (high - low) * share);
+    }
+    final high = fill - _minSaturatedOffset;
+    final low = math.min(readable, high - _minSaturatedRange);
+    return withLstar(blended, low + (high - low) * source / 100);
   }
 
   // Fills already moved apart, keyed by everything the result depends on.
-  final Map<(int, int, int, int), Color> _contrasted = {};
+  final Map<(int, int, int, int, bool), Color> _contrasted = {};
 
   static Color _contrastedFill(Color app, Color normal, Color themed, Color highlight) {
     final difference = (lstar(app) - lstar(normal)).abs();
@@ -707,6 +748,8 @@ class GCDrawer extends GCDrawerBase {
     if (_isAnyOf(state.selectionFills, app)) return _canvasTheme?.selectionFillColor;
     return null;
   }
+
+  static bool _sameRgb(Color a, Color b) => (a.toARGB32() ^ b.toARGB32()) & 0xFFFFFF == 0;
 
   static bool _isAnyOf(List<VRGB?>? fills, Color app) =>
       fills?.any((c) => c != null && (c.red << 16 | c.green << 8 | c.blue) == app.toARGB32() & 0xFFFFFF) ??

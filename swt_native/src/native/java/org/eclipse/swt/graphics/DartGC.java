@@ -3548,6 +3548,10 @@ public final class DartGC extends DartResource implements IGC {
         return dev.equo.swt.Config.canvasColorsOverride(drawable);
     }
 
+    Boolean wireKeepDataColors() {
+        return dev.equo.swt.Config.keepDataColorsOverride(drawable);
+    }
+
     RGB[] wireHoverFills() {
         return dev.equo.swt.Config.canvasHoverFills(drawable);
     }

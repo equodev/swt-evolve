@@ -10,7 +10,7 @@ public final class WireTable {
     }
 
     /** The table's fingerprint, which the client compares with its own when it connects. */
-    public static final int FINGERPRINT = -985568949;
+    public static final int FINGERPRINT = 1039895245;
 
     /** Channel names by number: a global name, or what follows a widget's type and id. */
     public static final String[] CHANNELS = {
@@ -923,6 +923,8 @@ public final class WireTable {
             "pageTitle",
             "logicalHeight",
             "logicalWidth",
+            "canvas_keep_data_colors",
+            "keepDataColors",
     };
 
     /** Properties as `Class.name`, by number; null where no property has the number. */
@@ -1073,6 +1075,7 @@ public final class WireTable {
         property(1133, "ConfigFlags.gc_approximate_batching", "bool");
         property(1134, "ConfigFlags.trim_drag_handles", "bool");
         property(1135, "ConfigFlags.modern_dialogs", "bool");
+        property(1136, "ConfigFlags.canvas_keep_data_colors", "bool");
         property(1152, "Control.background", "color");
         property(1153, "Control.backgroundImage", "image");
         property(1154, "Control.bounds", "rect");
@@ -1238,6 +1241,7 @@ public final class WireTable {
         property(2456, "GC.themedCanvas", "bool?");
         property(2457, "GC.transform", "object:VTransform");
         property(2458, "GC.bufferScaleY", "float");
+        property(2459, "GC.keepDataColors", "bool?");
         property(2496, "GLData.accumAlphaSize", "int");
         property(2497, "GLData.accumBlueSize", "int");
         property(2498, "GLData.accumGreenSize", "int");
@@ -2988,6 +2992,9 @@ public final class WireTable {
 
     /** The flag `modern_dialogs`. */
     public static final int CONFIG_FLAGS_MODERN_DIALOGS = 1135;
+
+    /** The flag `canvas_keep_data_colors`. */
+    public static final int CONFIG_FLAGS_CANVAS_KEEP_DATA_COLORS = 1136;
 
     /** The event's `button`. */
     public static final int EVENT_BUTTON = 1856;

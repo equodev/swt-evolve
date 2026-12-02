@@ -104,6 +104,12 @@ public class ConfigFlags implements WireObject {
      */
     public Map<String, Boolean> disable_swt_canvas_colors_by_class;
 
+    /** A themed canvas keeps the hue of the application's saturated fills ({@code -Dswt.evolve.canvas_keep_data_colors=false} tints them to the theme's highlight). */
+    public boolean canvas_keep_data_colors = true;
+
+    /** {@link #canvas_keep_data_colors} per control class ({@code canvas_keep_data_colors_<Class>}), resolved like {@link #disable_swt_canvas_colors_by_class}; Java-only, sent per GC as {@code VGC.keepDataColors}. */
+    public Map<String, Boolean> canvas_keep_data_colors_by_class;
+
     /**
      * The fill colors a control class paints a hover with
      * ({@code -Dswt.evolve.canvas_hover_fills_<fully.qualified.Class>=RRGGBB,...}), keyed by the
@@ -302,7 +308,7 @@ public class ConfigFlags implements WireObject {
             "decimal_separator", "locale", "transparent_menu_check_box", "use_swt_border",
             "scale_vertical_minimum_at_top", "ctabfolder_chevron_after_tabs",
             "bigger_icon_size", "regional_locale", "gc_approximate_batching", "trim_drag_handles",
-            "modern_dialogs",
+            "modern_dialogs", "canvas_keep_data_colors",
     };
 
     /** The flags the client sets (a theme picked on its side). */
@@ -415,6 +421,8 @@ public class ConfigFlags implements WireObject {
         w.write(trim_drag_handles);
         w.key(WireTable.CONFIG_FLAGS_MODERN_DIALOGS);
         w.write(modern_dialogs);
+        w.key(WireTable.CONFIG_FLAGS_CANVAS_KEEP_DATA_COLORS);
+        w.write(canvas_keep_data_colors);
     }
 
     /** A shallow copy, for sending one session flags that differ from the shared ones. */
@@ -431,6 +439,8 @@ public class ConfigFlags implements WireObject {
         c.use_swt_colors = use_swt_colors;
         c.disable_swt_canvas_colors = disable_swt_canvas_colors;
         c.disable_swt_canvas_colors_by_class = disable_swt_canvas_colors_by_class;
+        c.canvas_keep_data_colors = canvas_keep_data_colors;
+        c.canvas_keep_data_colors_by_class = canvas_keep_data_colors_by_class;
         c.canvas_hover_fills_by_class = canvas_hover_fills_by_class;
         c.canvas_selection_fills_by_class = canvas_selection_fills_by_class;
         c.disable_control_gc_overlay = disable_control_gc_overlay;
@@ -496,6 +506,8 @@ public class ConfigFlags implements WireObject {
                 ", use_swt_colors=" + use_swt_colors +
                 ", disable_swt_canvas_colors=" + disable_swt_canvas_colors +
                 ", disable_swt_canvas_colors_by_class=" + disable_swt_canvas_colors_by_class +
+                ", canvas_keep_data_colors=" + canvas_keep_data_colors +
+                ", canvas_keep_data_colors_by_class=" + canvas_keep_data_colors_by_class +
                 ", canvas_hover_fills_by_class=" + fills(canvas_hover_fills_by_class) +
                 ", canvas_selection_fills_by_class=" + fills(canvas_selection_fills_by_class) +
                 ", disable_control_gc_overlay=" + disable_control_gc_overlay +

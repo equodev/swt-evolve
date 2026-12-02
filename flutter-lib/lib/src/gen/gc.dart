@@ -58,6 +58,7 @@ class VGC extends VWidget {
   double? bufferScale;
   double? bufferScaleY;
   bool? themedCanvas;
+  bool? keepDataColors;
   List<VRGB?>? hoverFills;
   List<VRGB?>? selectionFills;
 
@@ -89,6 +90,7 @@ class VGC extends VWidget {
       bufferScale = other.bufferScale;
       bufferScaleY = other.bufferScaleY;
       themedCanvas = other.themedCanvas;
+      keepDataColors = other.keepDataColors;
       hoverFills = other.hoverFills;
       selectionFills = other.selectionFills;
     }
@@ -168,6 +170,9 @@ class VGC extends VWidget {
         return true;
       case 2456: // themedCanvas
         themedCanvas = r.boolBoxed();
+        return true;
+      case 2459: // keepDataColors
+        keepDataColors = r.boolBoxed();
         return true;
       case 2446: // hoverFills
         hoverFills = r.list((r) => r.rgb());
@@ -351,6 +356,13 @@ class VGC extends VWidget {
       }
     }
     {
+      final v_ = keepDataColors;
+      if (v_ != null) {
+        w.key(2459);
+        w.boolBoxed(v_);
+      }
+    }
+    {
       final v_ = hoverFills;
       if (v_ != null) {
         w.key(2446);
@@ -394,6 +406,7 @@ class VGC extends VWidget {
     visit(2437, bufferScale);
     visit(2458, bufferScaleY);
     visit(2456, themedCanvas);
+    visit(2459, keepDataColors);
     visit(2446, hoverFills);
     visit(2454, selectionFills);
     visit(2455, style);

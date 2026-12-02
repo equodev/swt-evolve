@@ -163,7 +163,7 @@ Widget mapWidget(String swt, int id) {
 }
 
 /// The table's fingerprint, which Java compares with its own when this client connects.
-const int wireFingerprint = -985568949;
+const int wireFingerprint = 1039895245;
 
 /// Property numbers, for code that reads a frame by hand.
 abstract final class WireKey {
@@ -262,6 +262,7 @@ abstract final class WireKey {
   static const int k_Composite_children = 1025;
   static const int k_ConfigFlags_assets_path = 1088;
   static const int k_ConfigFlags_bigger_icon_size = 1129;
+  static const int k_ConfigFlags_canvas_keep_data_colors = 1136;
   static const int k_ConfigFlags_csd_maximize = 1089;
   static const int k_ConfigFlags_csd_os = 1090;
   static const int k_ConfigFlags_csd_placement = 1091;
@@ -463,6 +464,7 @@ abstract final class WireKey {
   static const int k_GC_foregroundPattern = 2445;
   static const int k_GC_hoverFills = 2446;
   static const int k_GC_interpolation = 2447;
+  static const int k_GC_keepDataColors = 2459;
   static const int k_GC_lineCap = 2448;
   static const int k_GC_lineDash = 2449;
   static const int k_GC_lineDashOffset = 2450;
@@ -1788,6 +1790,7 @@ const Map<int, String> wireMapKeyNames = {
   56: 'cacheRight',
   57: 'cacheTop',
   58: 'cacheWidth',
+  505: 'canvas_keep_data_colors',
   59: 'caret',
   60: 'caretOffset',
   61: 'caretOffsets',
@@ -1974,6 +1977,7 @@ const Map<int, String> wireMapKeyNames = {
   237: 'javascriptEnabled',
   238: 'jobName',
   239: 'justify',
+  506: 'keepDataColors',
   240: 'keptText',
   241: 'keyCode',
   242: 'keyLocation',

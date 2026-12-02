@@ -211,6 +211,10 @@ bool gcUsesThemeColors(bool? themedCanvas) {
       !(flags.use_swt_colors ?? false);
 }
 
+/// Whether a themed GC keeps its saturated fills' hue: `VGC.keepDataColors` (a per-class override) or the global flag, on by default.
+bool gcKeepsDataColors(bool? keepDataColors) =>
+    keepDataColors ?? getConfigFlags().canvas_keep_data_colors ?? true;
+
 /// The shared double-click pairing window, used by every `DoubleTapDetector` whose call site does
 /// not pass an explicit one: Java's `Display.getDoubleClickTime()`, sent in the config flags
 /// (`-Dswt.evolve.double_click_timeout_ms=<ms>` overrides it). Before the flags arrive, Flutter's
