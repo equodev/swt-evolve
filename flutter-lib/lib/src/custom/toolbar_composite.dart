@@ -614,6 +614,7 @@ class StatusBarCompositeImpl extends CompositeImpl<StatusBarComposite, VComposit
       child: ToolbarAreaMarker(
         active: true,
         background: backgroundColor,
+        appBackground: state.background,
         child: ParentBackgroundScope(
           background: backgroundColor,
           child: centredOverPanelGap(
@@ -730,6 +731,8 @@ class SideBarCompositeImpl extends CompositeImpl<SideBarComposite, VComposite> {
       foregroundDecoration: isFrame ? BoxDecoration(border: topBorder) : null,
       child: ToolbarAreaMarker(
         active: true,
+        background: backgroundColor,
+        appBackground: state.background,
         child: Stack(
           children: [
             if (isFrame && hasBounds)
@@ -774,7 +777,12 @@ class SideBarCompositeImpl extends CompositeImpl<SideBarComposite, VComposite> {
         color: theme.compositeBackgroundColor,
         border: side == SWT.RIGHT ? Border(left: edge) : Border(right: edge),
       ),
-      child: ToolbarAreaMarker(active: true, child: ViewRail(side: side, rail: state, middle: others)),
+      child: ToolbarAreaMarker(
+        active: true,
+        background: theme.compositeBackgroundColor,
+        appBackground: state.background,
+        child: ViewRail(side: side, rail: state, middle: others),
+      ),
     );
   }
 
