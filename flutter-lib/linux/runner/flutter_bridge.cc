@@ -83,15 +83,10 @@ extern "C" void DummyExportedFunction() {
   // This function exists solely to provide an address within the shared library.
 }
 
-// External app-bundle directory set from Java (dev.equo.ewt.bundleDir). When non-empty it
-// overrides the dladdr "next to myself" lookup so the bridge can boot a bundle it does not
-// sit beside. Empty selects the dladdr lookup.
+// The external bundle (dev.equo.ewt.bundleDir) that supplies libapp.so, the assets and ICU; if empty, the one beside the bridge does.
 static std::string g_bundle_override;
 
-std::string GetSharedLibraryPath() {
-  if (!g_bundle_override.empty()) {
-    return g_bundle_override;
-  }
+static std::string GetOwnLibraryPath() {
   Dl_info dl_info;
   void *address_in_so = reinterpret_cast<void *>(&DummyExportedFunction);
   if (dladdr(address_in_so, &dl_info) != 0) {
@@ -107,6 +102,10 @@ std::string GetSharedLibraryPath() {
   return "";
 }
 
+std::string GetSharedLibraryPath() {
+  return g_bundle_override.empty() ? GetOwnLibraryPath() : g_bundle_override;
+}
+
 // The builds of the webview_all plugin, in order of preference: against the system
 // WebKitGTK 4.1, then 4.0 (the only one some distributions ship, such as RHEL 8). The 4.0 build
 // is absent where the Linux bundle was built without its development files.
@@ -119,7 +118,8 @@ static const char *const kWebviewPlugins[] = {
 // WebKitGTK is required to start: if no build of the plugin loads, the Browser is inactive and
 // the app keeps running.
 static void EquoRegisterPlugins(FlView *view) {
-  std::string lib_dir = GetSharedLibraryPath() + "/bundle/lib/";
+  // Plugins always come from beside the bridge; an external bundle supplies only the app.
+  std::string lib_dir = GetOwnLibraryPath() + "/bundle/lib/";
   void *handle = nullptr;
   std::string errors;
   for (const char *plugin : kWebviewPlugins) {
