@@ -804,7 +804,7 @@ public class FXCanvas extends Canvas {
             int button, boolean primaryDown, boolean middleDown, boolean secondaryDown,
             int x, int y, int xAbs, int yAbs,
             boolean shift, boolean control, boolean alt, boolean meta) {
-        if (!FxDispatch.READY) {
+        if (!FxDispatch.READY || !swtThreadDispatchAllowed(needsMonocle(), monocleAvailable())) {
             return false;
         }
         final Object sceneListener;
@@ -834,6 +834,15 @@ public class FXCanvas extends Canvas {
                 cause.printStackTrace();
             }
         });
+    }
+
+    /**
+     * Whether a press/release may run its JavaFX handlers on the SWT thread. Not where Monocle is
+     * expected but missing: the host's own Glass then runs JavaFX, and Glass Mac aborts the process
+     * when a handler opens a pop-up window (a ComboBox list, a ContextMenu) off the AppKit main thread.
+     */
+    static boolean swtThreadDispatchAllowed(boolean needsMonocle, boolean monocleAvailable) {
+        return !needsMonocle || monocleAvailable;
     }
 
     /**
