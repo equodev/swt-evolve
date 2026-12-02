@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -33,7 +34,9 @@ class ShellMenuInStatusBarNativeTest {
     private static final Rectangle WHOLE = new Rectangle(0, 0, 800, 600);
     private static final int STRIP = MenuSizes.MENU_BAR_HEIGHT;
     private static final int OWN_MENU_STRIP = VDecorations.OWN_MENU_STRIP;
-    private static final int MENU_BUTTON_ON_BAR = VDecorations.MENU_IN_STATUS_BAR;
+    /** Looked up as {@code Sizes} does: the Decorations of older SWT versions have no such property. */
+    private static final int MENU_BUTTON_ON_BAR =
+            java.util.Arrays.asList(dev.equo.swt.WireTable.PROPERTIES).indexOf("Decorations.menuInStatusBar");
     private static final String MENU_IN_STATUS_BAR = "swt.evolve.menu_in_status_bar";
     private static final String SYSTEM_MENU_BAR = "dev.equo.swt.systemMenuBar";
 
@@ -46,6 +49,7 @@ class ShellMenuInStatusBarNativeTest {
 
     @BeforeEach
     void setUp() {
+        assumeTrue(MENU_BUTTON_ON_BAR >= 0, "this SWT version's Decorations has no menuInStatusBar");
         savedFlags = Config.getConfigFlags();
         savedMode = ConfigFlags.mode();
         System.clearProperty(ConfigFlags.MODE_PROPERTY);

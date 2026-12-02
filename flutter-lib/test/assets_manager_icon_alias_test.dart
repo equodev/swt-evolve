@@ -884,6 +884,36 @@ const _eclipseWizardImages = [
   'xhtml_wiz',
 ];
 
+/// The image names of a desktop charting application's views, read live from its toolbars, view tabs
+/// and trees, including the SVG icons it rasterizes itself (named after the bundled file their pixels
+/// come from). Each shows a pack icon in the set's style.
+const _chartAppImages = [
+  'add_att', 'adjustChromatograms', 'alignChromatograms', 'arrowDown', 'arrowLeft', 'arrowRight',
+  'arrowUp', 'backfolding', 'baseline', 'baselineDelete', 'baselineSnip', 'bitmap', 'camera',
+  'caseSensitive', 'chartLegendMarker', 'chartRangeSelector', 'checked', 'chromatogram-msd',
+  'chromatogram-wsd', 'chromatogramFileExplorer', 'chromatogramIntegrator',
+  'chromatogramOverlayDefault', 'chromatogramOverviewDefault', 'chromatogramZeroSet',
+  'classifier', 'coda', 'column', 'combinedIntegrator', 'configure', 'copy-clipboard', 'csv',
+  'delete', 'delete_all', 'delete_all_identifications', 'delete_peaks', 'deletePeakIntegrations',
+  'denoising', 'deselected', 'detectionTypeScanBB', 'drive', 'durbin_watson', 'edit', 'editEntry',
+  'error_log', 'execute', 'execute_add', 'expand_all', 'external_browser', 'file',
+  'folder_opened', 'grid', 'identify_massspectrum', 'import', 'integrationResults',
+  'internalStandardsDefault', 'ion', 'labels', 'mappings', 'massSpectrumLibrary',
+  'measurementResults', 'message_info', 'method', 'methodAdd', 'methodCopy', 'methodDelete',
+  'methodEdit', 'methodRecord', 'new', 'new_persp', 'nist', 'nist_peaks', 'normalizer',
+  'normalizerMean', 'normalizerMedian', 'normalizerUnitSum', 'parrot', 'pdf', 'peakdetector',
+  'peakdetectorDeconvolution', 'peakIntegrator', 'peakIntegratorMax', 'peaks', 'pinTarget',
+  'plugin', 'position', 'preferences', 'print', 'r', 'ratingBad', 'ratingGood', 'redo', 'refresh',
+  'reset', 'reset-selection', 'resetSelected', 'restrict_range', 'retentionIndex',
+  'sample-calibration', 'save_edit', 'saveall_edit', 'saveas_edit', 'savitzkygolay',
+  'scanDensity', 'scanremover', 'search', 'selectedPeaksDefault', 'selectedScansActive',
+  'selectedScansDefault', 'sequenceListDefault', 'seriesMarker', 'set_range',
+  'shrinkChromatograms', 'snipMassSpectrumPeaks', 'stop', 'stretchChromatograms',
+  'subtractScanDefault', 'sumareaIntegrator', 'tag', 'target', 'targets', 'template', 'tex',
+  'transfer', 'types', 'uncheckAll', 'undo', 'unknown', 'vectorDocument', 'view_menu', 'wnc',
+  'xmldoc', 'yellow_arrow_left', 'yellow_arrow_right',
+];
+
 /// Read from the asset manifest: a case-insensitive file system would also find `moveToLowerList`
 /// under `movetolowerlist.svg`.
 Future<bool> _inPack(String name) async {
@@ -994,6 +1024,12 @@ void main() {
     test('a wizard image named $name shows a pack icon in the set\'s style', () async {
       final replacement = await AssetsManager.loadReplacement('icons/full/wizban/$name.png');
       await _expectPackStyle(replacement, name);
+    });
+  }
+
+  for (final name in _chartAppImages) {
+    test('a charting application image named $name shows a pack icon in the set\'s style', () async {
+      await _expectPackStyle(await AssetsManager.loadReplacement(name), name);
     });
   }
 

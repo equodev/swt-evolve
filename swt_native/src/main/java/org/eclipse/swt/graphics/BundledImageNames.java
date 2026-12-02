@@ -2,6 +2,8 @@ package org.eclipse.swt.graphics;
 
 import java.io.File;
 import java.io.InputStream;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.Enumeration;
@@ -10,15 +12,17 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 /**
- * Names an image built from pixel data after the image file it was decoded from, found among the
- * files of the bundle, jar or folder that holds the class that built it. An application that
- * decodes its own icons and keeps the result under a key Evolve cannot read (an instance cache, a
- * descriptor) passes only pixels; matching them against its bundled files recovers the name the
- * icon pack needs.
+ * Names an image built from pixel data after the image file it was decoded from, or the SVG file it
+ * was rasterized from, found among the files of the bundle, jar or folder that holds the class that
+ * built it. An application that decodes or rasterizes its own icons and keeps the result under a key
+ * Evolve cannot read (an instance cache, a descriptor) passes only pixels; matching them against its
+ * bundled files recovers the name the icon pack needs.
  * <p>
  * Each source is decoded once and its index kept for the JVM: it is derived from the bundle's
  * files alone, so every session shares it.
@@ -29,6 +33,13 @@ final class BundledImageNames {
     private static final int MAX_SIDE = 128;
     private static final int MAX_FILE_BYTES = 64 * 1024;
     private static final int MAX_FILES = 10000;
+    /**
+     * SVG files are rasterized for square images up to this side, at most {@link #MAX_SVG_SIZES} sizes
+     * per source: an icon is square and comes in a few sizes. A pass over a bundle of 49 icons takes
+     * about 0.6 s cold and 0.07 s once the rasterizer is warm, on the UI thread, once per JVM.
+     */
+    private static final int MAX_SVG_SIDE = 64;
+    private static final int MAX_SVG_SIZES = 4;
 
     private static final Map<String, Map<Long, String>> INDEXES = new ConcurrentHashMap<>();
 
@@ -36,6 +47,15 @@ final class BundledImageNames {
 
     /** The name of the file among {@code creators}' bundled images whose pixels are {@code data}'s, or null. */
     static String nameOf(ImageData data, Class<?>[] creators) {
+        return nameOf(data, creators, BundledImageNames::swtRasterizer);
+    }
+
+    /**
+     * As {@link #nameOf(ImageData, Class[])}, with the bundled SVG files rasterized at {@code data}'s size
+     * by the rasterizer {@code rasterizer} gives, asked once per size: an application that rasterizes its
+     * own SVG icons passes the pixels the same rasterizer makes of the file at that size.
+     */
+    static String nameOf(ImageData data, Class<?>[] creators, Supplier<SvgRasterizer> rasterizer) {
         if (data == null || data.width > MAX_SIDE || data.height > MAX_SIDE) {
             return null;
         }
@@ -46,11 +66,41 @@ final class BundledImageNames {
                 continue;
             }
             String name = INDEXES.computeIfAbsent(source.id, id -> index(source)).get(key);
+            if (name == null && data.width == data.height && data.width <= MAX_SVG_SIDE) {
+                Map<Long, String> svgs = svgIndex(source, data.width, rasterizer);
+                name = svgs == null ? null : svgs.get(key);
+            }
             if (name != null) {
                 return name;
             }
         }
         return null;
+    }
+
+    /** Rasterizes an SVG file into a {@code width} by {@code height} image. */
+    interface SvgRasterizer {
+        ImageData rasterize(InputStream svg, int width, int height) throws Exception;
+    }
+
+    /**
+     * The rasterizer SWT's own SVG support found (the {@code org.eclipse.swt.svg} fragment's), or null.
+     * Read reflectively: SWT versions before 3.130 have no SVG support.
+     */
+    private static SvgRasterizer swtRasterizer() {
+        try {
+            ClassLoader loader = BundledImageNames.class.getClassLoader();
+            Field field = Class.forName("org.eclipse.swt.internal.image.SVGFileFormat", true, loader).getDeclaredField("RASTERIZER");
+            field.setAccessible(true);
+            Object rasterizer = field.get(null);
+            if (rasterizer == null) {
+                return null;
+            }
+            Method rasterize = Class.forName("org.eclipse.swt.internal.image.SVGRasterizer", false, loader)
+                    .getMethod("rasterizeSVG", InputStream.class, int.class, int.class);
+            return (svg, width, height) -> (ImageData) rasterize.invoke(rasterizer, svg, width, height);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            return null;
+        }
     }
 
     /** Width, height and every pixel's colour and alpha, so the same picture keys the same however it is encoded. */
@@ -75,7 +125,7 @@ final class BundledImageNames {
 
     private static Map<Long, String> index(Source source) {
         Map<Long, String> index = new HashMap<>();
-        for (Entry entry : source.imageFiles()) {
+        for (Entry entry : source.files(BundledImageNames::isImageFile)) {
             try (InputStream in = entry.open()) {
                 ImageData data = new ImageData(in);
                 if (data.width <= MAX_SIDE && data.height <= MAX_SIDE) {
@@ -86,6 +136,48 @@ final class BundledImageNames {
             }
         }
         return index;
+    }
+
+    /**
+     * {@code source}'s SVG files rasterized at {@code side}, by fingerprint: built on the first look-up
+     * at that side, while the source has fewer than {@link #MAX_SVG_SIZES}; null past that.
+     */
+    private static Map<Long, String> svgIndex(Source source, int side, Supplier<SvgRasterizer> rasterizers) {
+        String prefix = source.id + " svg ";
+        String id = prefix + side;
+        Map<Long, String> kept = INDEXES.get(id);
+        if (kept != null) {
+            return kept;
+        }
+        long sizes = INDEXES.keySet().stream().filter(k -> k.startsWith(prefix)).count();
+        if (sizes >= MAX_SVG_SIZES) {
+            return null;
+        }
+        return INDEXES.computeIfAbsent(id, k -> rasterizeAll(source, side, rasterizers));
+    }
+
+    private static Map<Long, String> rasterizeAll(Source source, int side, Supplier<SvgRasterizer> rasterizers) {
+        Map<Long, String> index = new HashMap<>();
+        List<Entry> files = source.files(BundledImageNames::isSvgFile);
+        SvgRasterizer rasterizer = files.isEmpty() ? null : rasterizers.get();
+        if (rasterizer == null) {
+            return index;
+        }
+        for (Entry entry : files) {
+            try (InputStream in = entry.open()) {
+                ImageData data = rasterizer.rasterize(in, side, side);
+                if (data != null) {
+                    index.putIfAbsent(fingerprint(data), entry.name);
+                }
+            } catch (Exception | org.eclipse.swt.SWTError e) {
+                // A file that does not rasterize names nothing.
+            }
+        }
+        return index;
+    }
+
+    private static boolean isSvgFile(String path) {
+        return path.toLowerCase(Locale.ROOT).endsWith(".svg") && path.indexOf('@') < 0;
     }
 
     private static boolean isImageFile(String path) {
@@ -124,7 +216,8 @@ final class BundledImageNames {
             this.id = id;
         }
 
-        abstract List<Entry> imageFiles();
+        /** The files {@code accept} takes by path. */
+        abstract List<Entry> files(Predicate<String> accept);
 
         static Source of(Class<?> creator) {
             Object bundle = bundleOf(creator);
@@ -177,7 +270,7 @@ final class BundledImageNames {
         }
 
         @Override
-        List<Entry> imageFiles() {
+        List<Entry> files(Predicate<String> accept) {
             List<Entry> files = new ArrayList<>();
             try {
                 Enumeration<?> urls = (Enumeration<?>) bundle.getClass()
@@ -186,7 +279,7 @@ final class BundledImageNames {
                 while (urls != null && urls.hasMoreElements() && files.size() < MAX_FILES) {
                     URL url = (URL) urls.nextElement();
                     String path = url.getPath();
-                    if (isImageFile(path)) {
+                    if (accept.test(path)) {
                         files.add(new Entry(nameOfPath(path), url::openStream));
                     }
                 }
@@ -206,13 +299,13 @@ final class BundledImageNames {
         }
 
         @Override
-        List<Entry> imageFiles() {
+        List<Entry> files(Predicate<String> accept) {
             List<Entry> files = new ArrayList<>();
             try (ZipFile zip = new ZipFile(jar)) {
                 Enumeration<? extends ZipEntry> entries = zip.entries();
                 while (entries.hasMoreElements() && files.size() < MAX_FILES) {
                     ZipEntry e = entries.nextElement();
-                    if (!e.isDirectory() && e.getSize() <= MAX_FILE_BYTES && isImageFile(e.getName())) {
+                    if (!e.isDirectory() && e.getSize() <= MAX_FILE_BYTES && accept.test(e.getName())) {
                         byte[] bytes = readAll(zip.getInputStream(e));
                         files.add(new Entry(nameOfPath(e.getName()), () -> new java.io.ByteArrayInputStream(bytes)));
                     }
@@ -233,13 +326,13 @@ final class BundledImageNames {
         }
 
         @Override
-        List<Entry> imageFiles() {
+        List<Entry> files(Predicate<String> accept) {
             List<Entry> files = new ArrayList<>();
-            collect(root, files);
+            collect(root, files, accept);
             return files;
         }
 
-        private static void collect(File dir, List<Entry> files) {
+        private static void collect(File dir, List<Entry> files, Predicate<String> accept) {
             File[] children = dir.listFiles();
             if (children == null) {
                 return;
@@ -249,8 +342,8 @@ final class BundledImageNames {
                     return;
                 }
                 if (f.isDirectory()) {
-                    collect(f, files);
-                } else if (f.length() <= MAX_FILE_BYTES && isImageFile(f.getName())) {
+                    collect(f, files, accept);
+                } else if (f.length() <= MAX_FILE_BYTES && accept.test(f.getName())) {
                     files.add(new Entry(nameOfPath(f.getName()), () -> new java.io.FileInputStream(f)));
                 }
             }
