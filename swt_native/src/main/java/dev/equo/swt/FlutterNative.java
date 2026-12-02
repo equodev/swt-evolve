@@ -51,8 +51,12 @@ public final class FlutterNative {
         // chrome, so the native side must not strip the OS one when CSD is off -- that would
         // leave a window with no title bar, no buttons and nothing to drag.
         boolean csdEnabled = !"false".equals(Config.getConfigFlags().csd_placement);
+        boolean impeller = impellerEnabled();
+        if (LinuxRenderer.enabled(isLinux(), impeller)) {
+            LinuxRenderer.use();
+        }
         return Initialize(port, parent, widgetId, widgetName, theme,
-                backgroundColor, parentBackgroundColor, width, height, csdEnabled, impellerEnabled());
+                backgroundColor, parentBackgroundColor, width, height, csdEnabled, impeller);
     }
 
     /** {@code -Ddev.equo.swt.impeller=true|false} forces the renderer either way (Windows and Linux). */
@@ -63,14 +67,18 @@ public final class FlutterNative {
      * on the UI thread. On Windows: on unless shells can get windows of their own (each starts an
      * engine). On Linux: on where there is a usable GPU, off (Skia) on a software GL stack where
      * Impeller would run its shaders on the CPU and the UI would crawl. The measuring engines follow
-     * the same choice, so text is measured by the renderer that paints it.
+     * the same choice, so text is measured by the renderer that paints it. Forcing the Linux
+     * software renderer ({@link LinuxRenderer#PROPERTY}) turns it off.
      */
     static boolean impellerEnabled() {
-        String forced = System.getProperty(IMPELLER_PROPERTY);
-        if (forced != null && !forced.trim().isEmpty()) {
-            return Boolean.parseBoolean(forced.trim());
-        }
         boolean linux = isLinux();
+        if (Boolean.TRUE.equals(LinuxRenderer.forced(linux))) {
+            return false;
+        }
+        Boolean forced = flag(IMPELLER_PROPERTY);
+        if (forced != null) {
+            return forced;
+        }
         return decideImpeller(linux, linux && SoftwareGl.present(), WindowPolicy.isSingleWindow());
     }
 
@@ -87,7 +95,13 @@ public final class FlutterNative {
         return !softwareGl;
     }
 
-    private static boolean isLinux() {
+    /** A boolean {@code -D} property: its value when set, null when absent or blank. */
+    static Boolean flag(String property) {
+        String value = System.getProperty(property);
+        return value == null || value.trim().isEmpty() ? null : Boolean.valueOf(Boolean.parseBoolean(value.trim()));
+    }
+
+    static boolean isLinux() {
         return System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("linux");
     }
 

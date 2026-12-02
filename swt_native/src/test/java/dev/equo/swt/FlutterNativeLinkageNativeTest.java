@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 
 /**
  * Every native method of {@link FlutterNative} has to resolve in every runner. Nothing checks it at build
@@ -53,6 +54,18 @@ public class FlutterNativeLinkageNativeTest {
                 m.invoke(null, neutralArguments(m));
             } catch (InvocationTargetException e) {
                 if (e.getCause() instanceof UnsatisfiedLinkError) unbound.add(m.getName());
+            }
+        }
+        // Only the Linux runner exports LinuxRenderer's native; a null renderer changes nothing. Checked
+        // here rather than in a test of its own: the loader tries once per JVM, so a second test would
+        // find it "loaded" after a failed attempt.
+        if (OS.LINUX.isCurrentOs()) {
+            Method select = LinuxRenderer.class.getDeclaredMethod("Select", String.class);
+            select.setAccessible(true);
+            try {
+                select.invoke(null, (Object) null);
+            } catch (InvocationTargetException e) {
+                if (e.getCause() instanceof UnsatisfiedLinkError) unbound.add("LinuxRenderer.Select");
             }
         }
         assertThat(unbound).as("native methods the runner does not export under their JNI name").isEmpty();

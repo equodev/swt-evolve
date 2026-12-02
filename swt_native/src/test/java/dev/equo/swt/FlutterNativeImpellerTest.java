@@ -1,28 +1,34 @@
 package dev.equo.swt;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.condition.OS.LINUX;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledOnOs;
+import org.junit.jupiter.api.condition.EnabledOnOs;
 
 /**
  * Impeller stays the renderer unless shells can get windows, and engines, of their own — except on a
  * Linux session whose GL stack is a software rasterizer, where Impeller would shade on the CPU and the
- * UI crawls, so it falls back to Skia. Software GL is detected from the live glxinfo renderer string,
- * not GPU hardware presence.
+ * UI crawls, so it falls back to Skia, drawn by Flutter's software renderer ({@link LinuxRenderer}).
+ * Software GL is detected from the live glxinfo renderer string, not GPU hardware presence.
  */
 class FlutterNativeImpellerTest {
 
     private String savedMode;
     private String savedImpeller;
+    private String savedSoftwareRenderer;
 
     @BeforeEach
     void save() {
         savedMode = System.getProperty(WindowPolicy.MODE_PROPERTY);
         savedImpeller = System.getProperty(FlutterNative.IMPELLER_PROPERTY);
+        savedSoftwareRenderer = System.getProperty(LinuxRenderer.PROPERTY);
         System.clearProperty(WindowPolicy.MODE_PROPERTY);
         System.clearProperty(FlutterNative.IMPELLER_PROPERTY);
+        System.clearProperty(LinuxRenderer.PROPERTY);
     }
 
     @AfterEach
@@ -30,6 +36,7 @@ class FlutterNativeImpellerTest {
         WindowPolicy.setResolver(null);
         restore(WindowPolicy.MODE_PROPERTY, savedMode);
         restore(FlutterNative.IMPELLER_PROPERTY, savedImpeller);
+        restore(LinuxRenderer.PROPERTY, savedSoftwareRenderer);
     }
 
     private static void restore(String key, String value) {
@@ -67,6 +74,46 @@ class FlutterNativeImpellerTest {
 
         System.setProperty(FlutterNative.IMPELLER_PROPERTY, "false");
         assertThat(FlutterNative.impellerEnabled()).isFalse();
+    }
+
+    // --- Flutter's software renderer ---------------------------------------------------------------
+
+    @Test
+    void linuxOnSoftwareGlRendersWithFlutterSoftwareRenderer() {
+        assertThat(LinuxRenderer.decide(true, true, false)).isTrue();
+    }
+
+    @Test
+    void aGpuOrAnotherOsKeepsGl() {
+        assertThat(LinuxRenderer.decide(true, false, false)).isFalse();
+        assertThat(LinuxRenderer.decide(false, true, false)).isFalse();
+    }
+
+    @Test
+    void impellerNeverGetsTheSoftwareRenderer() {
+        assertThat(LinuxRenderer.decide(true, true, true)).isFalse();
+    }
+
+    @Test
+    @EnabledOnOs(LINUX)
+    void forcingTheSoftwareRendererOnLinuxTurnsImpellerOff() {
+        System.setProperty(FlutterNative.IMPELLER_PROPERTY, "true");
+        System.setProperty(LinuxRenderer.PROPERTY, "true");
+        assertThat(FlutterNative.impellerEnabled()).isFalse();
+        assertThat(LinuxRenderer.enabled(true, false)).isTrue();
+
+        System.setProperty(LinuxRenderer.PROPERTY, "false");
+        assertThat(FlutterNative.impellerEnabled()).isTrue();
+        assertThat(LinuxRenderer.enabled(true, false)).isFalse();
+    }
+
+    @Test
+    @DisabledOnOs(LINUX)
+    void theSoftwareRendererPropertyIsIgnoredOffLinux() {
+        System.setProperty(FlutterNative.IMPELLER_PROPERTY, "true");
+        System.setProperty(LinuxRenderer.PROPERTY, "true");
+        assertThat(FlutterNative.impellerEnabled()).isTrue();
+        assertThat(LinuxRenderer.enabled(false, false)).isFalse();
     }
 
     // --- software-GL detection (pure) -------------------------------------------------------------

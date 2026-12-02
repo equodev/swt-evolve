@@ -157,7 +157,8 @@ static void EquoRegisterPlugins(FlView *view) {
 static FlDartProject *NewDartProject(gboolean impeller_enabled) {
   FlDartProject *project = fl_dart_project_new();
   fl_dart_project_set_ui_thread_policy(project, FL_UI_THREAD_POLICY_RUN_ON_SEPARATE_THREAD);
-  // Java picks the renderer (Skia on a software-GL stack, else Impeller); honour its choice here.
+  // Java picks the renderer (on a software-GL stack Skia, through Flutter's software renderer
+  // selected by Java_dev_equo_swt_LinuxRenderer_Select; else Impeller); honour its choice here.
   fl_dart_project_set_enable_impeller(project, impeller_enabled);
   return project;
 }
@@ -714,6 +715,17 @@ FlutterWindow *createDisplayWindow(int port, int64_t displayId, const char *widg
   g_print("FlutterNative.createDisplayWindow port:%d id:%ld name:%s %dx%d\n",
           port, (long)displayId, widget_name, width, height);
   return ctx;
+}
+
+// The engine reads FLUTTER_LINUX_RENDERER when it starts; a value already in the environment wins,
+// so a user's own choice stays.
+extern "C" JNIEXPORT void JNICALL
+Java_dev_equo_swt_LinuxRenderer_Select(JNIEnv *env, jclass cls, jstring renderer) {
+  if (renderer == nullptr) return;
+  const char *value = env->GetStringUTFChars(renderer, nullptr);
+  if (value == nullptr) return;
+  setenv("FLUTTER_LINUX_RENDERER", value, 0);
+  env->ReleaseStringUTFChars(renderer, value);
 }
 
 // =================================================================================================
