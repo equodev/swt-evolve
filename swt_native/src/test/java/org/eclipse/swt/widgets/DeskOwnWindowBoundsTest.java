@@ -91,6 +91,43 @@ class DeskOwnWindowBoundsTest {
     }
 
     @Test
+    void aWindowOfItsOwnTakesItsShellInAndOutOfFullScreenFromItsControls() {
+        Shell other = new Shell(display, SWT.SHELL_TRIM);
+        other.setBounds(100, 100, 1024, 768);
+        other.open();
+        drain();
+        assertThat(bridge.windowedShells()).containsExactly(other);
+        String window = "Display/" + other.hashCode() + "/";
+        bridge.comm.sent.clear();
+
+        bridge.comm.fireContaining(window + "WinFullScreen", "");
+        drain();
+
+        assertThat(other.getFullScreen()).isTrue();
+        assertThat(main.getFullScreen()).as("not the Display's window").isFalse();
+        assertThat(bridge.states).contains(ShellWindow.STATE_FULLSCREEN);
+        assertThat(bridge.comm.sent).extracting(f -> f.event).contains(window + "WinFullScreenState");
+
+        bridge.comm.fireContaining(window + "WinDidExitFullScreen", "");
+        drain();
+
+        assertThat(other.getFullScreen()).as("the window left full screen on its own").isFalse();
+    }
+
+    @Test
+    void aClosedWindowStopsListeningForItsShellsFullScreen() {
+        Shell other = new Shell(display, SWT.SHELL_TRIM);
+        other.open();
+        drain();
+        String window = "Display/" + other.hashCode() + "/";
+
+        other.dispose();
+        drain();
+
+        assertThat(bridge.comm.handlers.keySet()).noneMatch(name -> name.startsWith(window));
+    }
+
+    @Test
     void aShellInAWindowOfItsOwnIsWhereItsBoundsAre() {
         Shell dialog = dialog(main, SWT.DIALOG_TRIM);
         assertThat(bridge.windowedShells()).containsExactly(dialog);
@@ -332,8 +369,11 @@ class DeskOwnWindowBoundsTest {
         protected void setShellWindowBounds(long context, Rectangle bounds) {
         }
 
+        final java.util.List<Integer> states = new java.util.ArrayList<>();
+
         @Override
         protected void setShellWindowState(long context, int state) {
+            states.add(state);
         }
 
         @Override

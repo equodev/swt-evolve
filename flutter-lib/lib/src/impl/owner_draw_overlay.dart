@@ -38,6 +38,10 @@ class OwnerDrawnRowOverlay extends StatefulWidget {
   /// The Table or Tree theme's minimum text contrast.
   final double minContrast;
 
+  /// The background the application set on the row, the item's or else the control's, or null
+  /// when it set none. A fill the row's listeners make in it erases the row to its ground.
+  final Color? background;
+
   /// The colour the row's own fill takes, shared by the rows of one Table; null keeps the fills.
   final OwnerDrawnRowFill? rowFill;
 
@@ -55,6 +59,7 @@ class OwnerDrawnRowOverlay extends StatefulWidget {
       required this.ground,
       this.chosenOn = Colors.white,
       required this.minContrast,
+      this.background,
       this.rowFill,
       this.selected = false,
       this.clipped = false});
@@ -129,6 +134,10 @@ class OwnerDrawnRowOverlayState extends State<OwnerDrawnRowOverlay> {
 
   /// What the row's GC paints its own fill in, or null when it paints the application's fills.
   OwnerDrawnRowFill? get rowFill => appPaintsColors(context) ? null : widget.rowFill;
+
+  /// The background a fill erases the row to, or null when the application's fills are painted as
+  /// given.
+  Color? get background => appPaintsColors(context) ? null : widget.background;
 
   /// Called by the row's GC once its channels are registered.
   void onGCSubscribed() {

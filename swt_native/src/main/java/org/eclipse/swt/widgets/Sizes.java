@@ -640,10 +640,9 @@ public class Sizes {
 
     /**
      * Whether {@code decorations} would carry the window controls in its own strip: with the CSD
-     * placement that puts them in the main toolbar, the window's main shell is where they go while it
-     * shows no main toolbar. The e4 workbench window counts from creation, before the client has been
-     * told which shell is the main one, so a toolbar hidden at startup does not lay it out twice. A
-     * window in full screen draws no window controls, as a native one shows none.
+     * placement that puts them in the main toolbar, the shell that has them ({@link
+     * #drawsWindowControls}) is where they go while it shows no main toolbar. A window in full screen
+     * draws no window controls, as a native one shows none.
      */
     static boolean hostsWindowControls(Decorations decorations) {
         return hostsWindowControls(decorations, isFullScreen(decorations));
@@ -653,13 +652,36 @@ public class Sizes {
         if (fullScreen) return false;
         dev.equo.swt.ConfigFlags flags = Config.getConfigFlags();
         if (flags == null || !"toolbar".equals(flags.csd_placement)) return false;
+        return drawsWindowControls(decorations);
+    }
+
+    /**
+     * Whether {@code decorations} is the shell whose window controls its window shows: the shell a
+     * native window is drawn for, the Display's or one of its own. A workbench window drawn inside
+     * another one's window has none, as their controls would act on that window. The first workbench
+     * window counts from creation, before the client has been told which shell is the main one, so a
+     * toolbar hidden at startup does not lay it out twice.
+     */
+    static boolean drawsWindowControls(Decorations decorations) {
         if (!(decorations instanceof Shell) || decorations.isDisposed()) return false;
         if (decorations.getParent() != null) return false;
-        if (Config.isMainShellLayout(decorations.getLayout())) return true;
-        if (!(decorations.getImpl() instanceof DartControl)) return false;
+        dev.equo.swt.WindowBridge bridge = windowBridge(decorations);
+        if (bridge != null && bridge.rootsAWindow(decorations)) return true;
+        if (!Config.isMainShellLayout(decorations.getLayout())) return false;
+        Display display = decorations.getDisplay();
+        Shell[] shells = display == null ? null : display.getShells();
+        if (bridge != null && shells != null) {
+            for (Shell other : shells) {
+                if (other != decorations && !other.isDisposed() && bridge.rootsAWindow(other)) return false;
+            }
+        }
+        return true;
+    }
+
+    private static dev.equo.swt.WindowBridge windowBridge(Decorations decorations) {
+        if (!(decorations.getImpl() instanceof DartControl)) return null;
         dev.equo.swt.FlutterBridge bridge = ((DartControl) decorations.getImpl()).getBridge();
-        return bridge instanceof dev.equo.swt.WindowBridge
-                && ((dev.equo.swt.WindowBridge) bridge).rendersAsMainWindow(decorations);
+        return bridge instanceof dev.equo.swt.WindowBridge ? (dev.equo.swt.WindowBridge) bridge : null;
     }
 
     private static boolean isFullScreen(Decorations decorations) {

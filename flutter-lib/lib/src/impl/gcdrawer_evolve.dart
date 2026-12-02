@@ -128,13 +128,22 @@ class GCDrawer extends GCDrawerBase {
   /// Whether the owner-drawn row this GC paints is selected.
   bool Function()? rowSelected;
 
+  /// For the GC of an owner-drawn row, the background the application set on it, if it set one.
+  Color? Function()? rowBackground;
+
   // A rectangle filled on an owner-drawn row in the application colour that is the rows' own fill,
   // or their hover fill, takes the theme's colour for it.
+  // Without a theme colour for the row's own fill, a fill in the background the application set on
+  // the row is the row erased to its background: it shows the ground Evolve paints there instead,
+  // or an owner-drawn Tree row shows a box of the application's colour around its icon and text.
   Color _asRowFill(Rect rect, Color color) {
-    final fill = _useThemeColors ? null : rowFill?.call();
-    return fill == null
-        ? color
-        : fill.resolve(state.id, color, _onRow(rect), selected: rowSelected?.call() ?? false);
+    if (_useThemeColors) return color;
+    final fill = rowFill?.call();
+    if (fill == null) {
+      final background = rowBackground?.call();
+      return background != null && _sameRgb(color, background) ? Colors.transparent : color;
+    }
+    return fill.resolve(state.id, color, _onRow(rect), selected: rowSelected?.call() ?? false);
   }
 
   // The opaque fills this paint has laid on an owner-drawn row, in row coordinates, the last on top.

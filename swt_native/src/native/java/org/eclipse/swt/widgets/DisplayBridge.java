@@ -1374,6 +1374,7 @@ public abstract class DisplayBridge extends FlutterBridge implements WindowBridg
             // Before the window opens: its client reports from its own thread as soon as its view has
             // metrics, while the engine is still being created.
             registerShellClientReady(shell);
+            registerShellFullScreen(shell);
             ShellWindow window = null;
             try {
                 window = createShellWindow(shell);
@@ -1679,7 +1680,53 @@ public abstract class DisplayBridge extends FlutterBridge implements WindowBridg
 
     private void closeShellWindow(Shell shell, ShellWindow window) {
         if (!shell.isDisposed()) offChannel(dev.equo.swt.WireTable.TYPE_SHELL, shell.hashCode(), dev.equo.swt.WireTable.CHANNEL_CLIENT_READY);
+        unregisterShellFullScreen(shell);
         window.close();
+    }
+
+    private static final int[] FULL_SCREEN_CHANNELS = {
+            dev.equo.swt.WireTable.CHANNEL_WIN_FULL_SCREEN, dev.equo.swt.WireTable.CHANNEL_WIN_EXIT_FULL_SCREEN,
+            dev.equo.swt.WireTable.CHANNEL_WIN_DID_ENTER_FULL_SCREEN, dev.equo.swt.WireTable.CHANNEL_WIN_DID_EXIT_FULL_SCREEN };
+
+    /**
+     * A window of its own drives its shell's full screen as the Display's window drives the main
+     * shell's (see {@link #registerDisplayFullScreen}): its client addresses the window by the
+     * shell's id, and is told the state the shell ends up in.
+     */
+    private void registerShellFullScreen(Shell shell) {
+        long id = shell.hashCode();
+        for (int channel : FULL_SCREEN_CHANNELS) {
+            boolean fullScreen = channel == dev.equo.swt.WireTable.CHANNEL_WIN_FULL_SCREEN
+                    || channel == dev.equo.swt.WireTable.CHANNEL_WIN_DID_ENTER_FULL_SCREEN;
+            comm().on(dev.equo.swt.WireTable.TYPE_DISPLAY, id, channel, String.class,
+                    s -> onShellFullScreen(shell, fullScreen));
+        }
+    }
+
+    private void unregisterShellFullScreen(Shell shell) {
+        for (int channel : FULL_SCREEN_CHANNELS)
+            offChannel(dev.equo.swt.WireTable.TYPE_DISPLAY, shell.hashCode(), channel);
+    }
+
+    private void onShellFullScreen(Shell shell, boolean fullScreen) {
+        Display api = forDisplay == null ? null : forDisplay.getApi();
+        if (api == null || api.isDisposed()) return;
+        api.asyncExec(() -> {
+            if (shell.isDisposed()) return;
+            shell.setFullScreen(fullScreen);
+            publishShellFullScreen(shell);
+        });
+    }
+
+    /** Tells a shell's own window whether the shell is in full screen, so its controls follow. */
+    private void publishShellFullScreen(Shell shell) {
+        try {
+            serializeAndSend(dev.equo.swt.WireTable.TYPE_DISPLAY, shell.hashCode(),
+                    dev.equo.swt.WireTable.CHANNEL_WIN_FULL_SCREEN_STATE,
+                    dev.equo.swt.Java8.map("fullScreen", shell.getFullScreen()));
+        } catch (java.io.IOException e) {
+            e.printStackTrace();
+        }
     }
 
     /** Takes down the window hosting {@code shell}, if it has one. */
@@ -2664,6 +2711,7 @@ public abstract class DisplayBridge extends FlutterBridge implements WindowBridg
         if (fullScreen) fillMonitorIfUnsized(control);
         if (control instanceof DartShell) Sizes.fullScreenChanged((Shell) ((DartShell) control).getApi());
         setShellWindowState(control, fullScreen, ShellWindow.STATE_FULLSCREEN);
+        if (shellWindowFor(control) != null) publishShellFullScreen((Shell) ((DartShell) control).getApi());
     }
 
     /** A full-screen shell covers the monitor: one nobody sized is not left where it was centered. */

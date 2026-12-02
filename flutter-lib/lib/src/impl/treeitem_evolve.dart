@@ -464,6 +464,8 @@ class TreeItemImpl<T extends TreeItemSwt, V extends VTreeItem>
                         ? OwnerDrawnRowOverlay.listSelectionColor
                         : colorFromVColor(state.background ?? _context?.parentTreeValue.background,
                             defaultColor: Colors.white),
+                    background:
+                        colorOrNull(state.background ?? _context?.parentTreeValue.background),
                     minContrast: minContrast),
               ),
             ),

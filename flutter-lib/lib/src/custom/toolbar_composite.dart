@@ -19,6 +19,7 @@ import '../impl/utils/widget_utils.dart';
 import '../impl/widget_config.dart';
 import '../impl/decorations_evolve.dart';
 import 'csd/csd_drag_view.dart';
+import 'csd/csd_state.dart';
 import 'csd/window_controls.dart';
 import 'main_toolbar_scope.dart';
 import 'toast.dart';
@@ -77,7 +78,27 @@ class MainToolbarCompositeImpl extends CompositeImpl<ToolbarComposite, VComposit
   }
 
   @override
+  void initState() {
+    super.initState();
+    if (_isRootToolbar) csdMainShellId.addListener(_onMainShellChanged);
+  }
+
+  void _onMainShellChanged() {
+    if (mounted) setState(() {});
+  }
+
+  /// Whether this main toolbar's Shell is the one its window shows the controls of: the window's main
+  /// shell, or any while the client has not been told which that is. A workbench window drawn inside
+  /// another one's window has none, as they would act on that window.
+  bool get _inWindowsMainShell {
+    final main = csdMainShellId.value;
+    if (main == null) return true;
+    return context.findAncestorStateOfType<DecorationsImpl>()?.state.id == main;
+  }
+
+  @override
   void dispose() {
+    csdMainShellId.removeListener(_onMainShellChanged);
     if (_tracked) trackMainToolbar(this, mounted: false);
     if (_isRootToolbar) ToastHost.reset();
     super.dispose();
@@ -140,8 +161,9 @@ class MainToolbarCompositeImpl extends CompositeImpl<ToolbarComposite, VComposit
     // Client-Side-Decoration window controls live in the MainToolbar when placement is
     // "toolbar": leading (macOS traffic lights) or trailing (Windows/Linux).
     final csdFlags = getConfigFlags();
-    final csdInToolbar =
-        isRootToolbar && (csdFlags.csd_placement ?? 'toolbar') == 'toolbar';
+    final csdInToolbar = isRootToolbar &&
+        (csdFlags.csd_placement ?? 'toolbar') == 'toolbar' &&
+        _inWindowsMainShell;
     final csdLeading = csdInToolbar && (csdFlags.csd_os ?? 'linux') == 'mac';
     final csdTrailing = csdInToolbar && !csdLeading;
 

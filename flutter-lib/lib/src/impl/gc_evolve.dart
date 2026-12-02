@@ -53,6 +53,7 @@ class GCImpl<T extends GCSwt, V extends VGC> extends GCState<T, V> {
     )
       ..rowGround = (() => mounted && _inOwnerDrawnRow ? _ownerDrawnRow()?.textGround : null)
       ..rowFill = (() => mounted && _inOwnerDrawnRow ? _ownerDrawnRow()?.rowFill : null)
+      ..rowBackground = (() => mounted && _inOwnerDrawnRow ? _ownerDrawnRow()?.background : null)
       ..rowSelected = () => mounted && _inOwnerDrawnRow && (_ownerDrawnRow()?.widget.selected ?? false);
     // The op channels are registered now; tell the owner it may ask Java to paint.
     WidgetsBinding.instance.addPostFrameCallback((_) {

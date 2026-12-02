@@ -7,6 +7,9 @@ Color colorFromVColor(VColor? vColor, {Color? defaultColor}) {
   return Color.fromARGB(vColor.alpha, vColor.red, vColor.green, vColor.blue);
 }
 
+/// [vColor] as a colour, or null when there is none.
+Color? colorOrNull(VColor? vColor) => vColor == null ? null : colorFromVColor(vColor);
+
 Color getBackground() {
   return getCurrentTheme() ? const Color(0xFF1E1E1E) : Colors.white;
 }

@@ -145,6 +145,40 @@ class ShellWindowControlsStripNativeTest {
     }
 
     @Test
+    void a_workbench_window_drawn_inside_another_ones_window_has_no_controls_to_hold() {
+        Shell inner = DartMocks.dartShell(shell.getDisplay());
+        DartShell innerImpl = (DartShell) inner.getImpl();
+        when(innerImpl.getApi()).thenReturn(inner);
+        when(innerImpl.getBounds()).thenReturn(SHELL_BOUNDS);
+        VShell innerValue = mock(VShell.class);
+        when(innerValue.wireKeys()).thenReturn(new int[] { OWN_MENU_STRIP });
+        when(innerImpl.getValue()).thenReturn(innerValue);
+        TrimmedPartLayout trim = new TrimmedPartLayout();
+        when(inner.getLayout()).thenReturn(trim);
+        Composite innerToolbar = trim.getTrimComposite(inner, SWT.TOP);
+        when(inner.getChildren()).thenReturn(new Control[] { innerToolbar });
+        DisplayBridge bridge = mock(DisplayBridge.class);
+        when(bridge.rootsAWindow(shell)).thenReturn(true);
+        when(innerImpl.getBridge()).thenReturn(bridge);
+        when(((DartDisplay) shell.getDisplay().getImpl()).getShells()).thenReturn(new Shell[] { shell, inner });
+
+        innerToolbar.setVisible(false);
+
+        assertThat(Sizes.getClientArea(innerImpl)).isEqualTo(new Rectangle(0, 0, 800, 600));
+        assertThat(Sizes.drawsWindowControls(inner)).isFalse();
+    }
+
+    @Test
+    void a_shell_in_a_window_of_its_own_has_its_controls() {
+        DisplayBridge bridge = mock(DisplayBridge.class);
+        when(bridge.rootsAWindow(shell)).thenReturn(true);
+        when(dartShell.getBridge()).thenReturn(bridge);
+        when(shell.getLayout()).thenReturn(null);
+
+        assertThat(Sizes.drawsWindowControls(shell)).isTrue();
+    }
+
+    @Test
     void the_title_strip_placement_draws_the_controls_itself_so_the_shell_takes_no_strip() {
         Config.getConfigFlags().csd_placement = "overlay";
 

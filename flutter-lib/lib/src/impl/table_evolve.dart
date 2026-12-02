@@ -823,6 +823,7 @@ class TableImpl<T extends TableSwt, V extends VTable>
                     ? OwnerDrawnRowOverlay.listSelectionColor
                     : colorFromVColor(items[i].background ?? state.background,
                         defaultColor: Colors.white),
+                background: colorOrNull(items[i].background ?? state.background),
                 minContrast: theme.minTextContrast,
                 rowFill: rowFill,
                 selected: selected(i),

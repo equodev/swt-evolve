@@ -99,4 +99,19 @@ void main() {
     expect(find.byType(WindowControls), findsOneWidget);
     expect(tester.getSize(find.byType(WindowControls)), Size.zero);
   });
+
+  testWidgets('the window\'s main shell has the controls in its main toolbar', (tester) async {
+    await _pump(tester, decorations(menuBar: fileMenuBar(), children: [mainToolbar(visible: true)]));
+
+    expect(find.byType(WindowControls), findsOneWidget);
+  });
+
+  testWidgets('a workbench window drawn inside another one\'s window has none in its toolbar',
+      (tester) async {
+    csdMainShellId.value = 99;
+    await _pump(tester, decorations(menuBar: fileMenuBar(), children: [mainToolbar(visible: true)]));
+
+    expect(find.byType(WindowControls), findsNothing,
+        reason: 'they would close, minimize and move the window around it');
+  });
 }

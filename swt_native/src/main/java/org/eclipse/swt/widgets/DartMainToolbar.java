@@ -204,10 +204,14 @@ public class DartMainToolbar extends DartComposite {
         return flags != null && flags.decorations_align != null ? flags.decorations_align : DecorationsAlign.HLEFT;
     }
 
-    /** The window controls' width, none while the window is in full screen, which shows no controls. */
+    /**
+     * The window controls' width: none on a shell whose window shows no controls of its own ({@link
+     * Sizes#drawsWindowControls}), nor while the window is in full screen.
+     */
     private static int csdToolbarWidth(Decorations host) {
         ConfigFlags flags = Config.getConfigFlags();
         if (flags == null) return 0;
+        if (host == null || !Sizes.drawsWindowControls(host)) return 0;
         if (host instanceof Shell && !host.isDisposed() && ((Shell) host).getFullScreen()) return 0;
         String placement = flags.csd_placement;
         if (placement != null && !"toolbar".equals(placement.trim().toLowerCase(java.util.Locale.ROOT))) return 0;
