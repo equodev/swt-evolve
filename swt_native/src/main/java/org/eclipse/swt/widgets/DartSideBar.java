@@ -25,14 +25,15 @@ public class DartSideBar extends DartComposite {
     }
 
     /**
-     * A view rail centers what else its trim holds (a minimized stack's trim icons) on the rail's
-     * axis, where its buttons are: the trim layout stretches each control across the bar and its
-     * content sits at the leading edge.
+     * Centers what the bar holds (a minimized stack's trim icons) across the bar, on a view rail's
+     * axis where its buttons are: the trim layout centers each control only within its own line,
+     * which can be narrower than the bar, so its content would sit at the leading edge.
      */
     @Override
     public void updateLayout(boolean all) {
         super.updateLayout(all);
-        if (ViewRails.railWidth(this) <= 0) return;
+        // 0: view rails are on and this bar hosts none, so it lays out nothing.
+        if (ViewRails.railWidth(this) == 0) return;
         int width = getClientArea().width;
         for (Control child : _getChildren()) {
             Rectangle bounds = child.getBounds();
@@ -47,8 +48,12 @@ public class DartSideBar extends DartComposite {
      * bars are not built in the canonical order can land on a side slot.
      */
     static Point railSize(DartComposite rail) {
-        // Empty rail (no minimized views) reserves no space; a fixed 30px left a phantom strip on load.
-        int width = rail._getChildren().length == 0 ? 0 : 30;
+        // As wide as its widest control, as e4's trim layout sizes a native side bar; empty, it
+        // reserves no space (a fixed width left a phantom strip on load).
+        int width = 0;
+        for (Control child : rail._getChildren()) {
+            width = Math.max(width, child.computeSize(SWT.DEFAULT, SWT.DEFAULT).x);
+        }
         // On the 0<->30 flip, re-dirty the parent so its NoLayout snapshot re-serializes with the new slot.
         if (width != rail.bounds.width) {
             FlutterBridge bridge = rail.getBridge();

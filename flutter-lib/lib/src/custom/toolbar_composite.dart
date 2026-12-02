@@ -332,11 +332,14 @@ class MainToolbarCompositeImpl extends CompositeImpl<ToolbarComposite, VComposit
                 ? Column(
                     children: [
                       const HorizontalMenuBar(),
-                      Expanded(child: singleRow ? centredOverPanelGap(context, toolbarRow, below: true) : toolbarRow),
+                      Expanded(
+                          child: singleRow
+                              ? centredOverPanelGap(context, toolbarRow, toward: AxisDirection.down)
+                              : toolbarRow),
                     ],
                   )
                 : isRootToolbar && singleRow
-                    ? centredOverPanelGap(context, toolbarRow, below: true)
+                    ? centredOverPanelGap(context, toolbarRow, toward: AxisDirection.down)
                     : toolbarRow,
           ),
         ),
@@ -558,16 +561,22 @@ class SideBarComposite extends CompositeSwt<VComposite> {
   State<StatefulWidget> createState() => SideBarCompositeImpl();
 }
 
-/// [child], a trim bar's content, moved half the main composite's panel gap toward the panels
-/// ([below] the bar, or above it). The gap borders the bar in its own colour, so the eye reads bar
-/// and gap as one band; centred on the bar alone, the content sits off that band's centre.
+/// [child], a trim bar's content, moved half the main composite's panel gap [toward] the panels.
+/// The gap borders the bar in its own colour, so the eye reads bar and gap as one band; centred on
+/// the bar alone, the content sits off that band's centre.
 /// Never by more than [slack], the room the content leaves on that side of the bar.
 Widget centredOverPanelGap(BuildContext context, Widget child,
-    {required bool below, double slack = double.infinity}) {
+    {required AxisDirection toward, double slack = double.infinity}) {
   final gap = Theme.of(context).extension<CompositeThemeExtension>()?.panelChildGap ?? 0.0;
   final shift = math.min(gap / 2, slack);
   if (shift <= 0) return child;
-  return Transform.translate(offset: Offset(0, below ? shift : -shift), child: child);
+  final offset = switch (toward) {
+    AxisDirection.down => Offset(0, shift),
+    AxisDirection.up => Offset(0, -shift),
+    AxisDirection.right => Offset(shift, 0),
+    AxisDirection.left => Offset(-shift, 0),
+  };
+  return Transform.translate(offset: offset, child: child);
 }
 
 class StatusBarComposite extends CompositeSwt<VComposite> {
@@ -665,7 +674,7 @@ class StatusBarCompositeImpl extends CompositeImpl<StatusBarComposite, VComposit
           child: centredOverPanelGap(
             context,
             Stack(clipBehavior: Clip.none, children: positionedItems),
-            below: false,
+            toward: AxisDirection.up,
             slack: contentTop,
           ),
         ),
@@ -748,6 +757,9 @@ class SideBarCompositeImpl extends CompositeImpl<SideBarComposite, VComposite> {
       final key = _childKeys.putIfAbsent(i, () => GlobalKey());
       widgets.add(KeyedSubtree(key: key, child: buildMapWidgetFromValue(visibleChildren[i])));
     }
+    final columnChildren = [
+      for (var i = 0; i < visibleChildren.length; i++) _atJavaColumn(visibleChildren[i], widgets[i]),
+    ];
 
     final dividers = [
       for (final dividerY in _dividerLocalYs)
@@ -790,7 +802,10 @@ class SideBarCompositeImpl extends CompositeImpl<SideBarComposite, VComposite> {
                   child: widgets[i],
                 )
             else
-              Column(mainAxisSize: MainAxisSize.max, children: widgets),
+              _overPanelGap(Column(
+                  mainAxisSize: MainAxisSize.max,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: columnChildren)),
             ...dividers,
           ],
         ),
@@ -798,20 +813,50 @@ class SideBarCompositeImpl extends CompositeImpl<SideBarComposite, VComposite> {
     ));
   }
 
+  /// [column], this side bar's content, centred over the bar and the panel gap beside it. The trim
+  /// layout puts a left side bar at its parent's left edge (x 0), so the panels are on its right;
+  /// a right one borders them on its left. The room is what the widest icon leaves across the bar.
+  Widget _overPanelGap(Widget column) {
+    final bounds = state.bounds;
+    if (state.swt != 'SideBar' || bounds == null || bounds.width <= 0) return column;
+    final icon = _widestIcon(state);
+    if (icon <= 0) return column;
+    return centredOverPanelGap(context, column,
+        toward: bounds.x == 0 ? AxisDirection.right : AxisDirection.left,
+        slack: math.max(0.0, (bounds.width - icon) / 2));
+  }
+
+  static double _widestIcon(VControl control) {
+    var widest = 0.0;
+    if (control is VToolBar) {
+      for (final item in control.items ?? const <VToolItem>[]) {
+        widest = math.max(widest, (item.image?.imageData?.width ?? 0).toDouble());
+      }
+    } else if (control is VComposite) {
+      for (final child in control.children ?? const <VControl>[]) {
+        widest = math.max(widest, _widestIcon(child));
+      }
+    }
+    return widest;
+  }
+
+  /// [built] at the x and width Java laid [child] out with (centered across the bar), so what it
+  /// opens lands under it.
+  static Widget _atJavaColumn(VControl child, Widget built) {
+    final bounds = child.bounds;
+    if (bounds == null) return built;
+    return Padding(
+      padding: EdgeInsets.only(left: bounds.x.toDouble()),
+      child: SizedBox(width: bounds.width.toDouble(), child: built),
+    );
+  }
+
   /// The view rail this side bar draws, with whatever else the trim holds between its two ends.
   Widget _buildRail(int side, ToolBarThemeExtension theme) {
     final rails = ViewRails.current.value;
-    // At the x and width Java laid them out with (centered on the rail), so what they open lands
-    // under them.
     final others = [
       for (final child in state.children ?? const <VControl>[])
-        if (child.visible != false && !rails.isTrim(child.id))
-          child.bounds == null
-              ? buildMapWidgetFromValue(child)
-              : Padding(
-                  padding: EdgeInsets.only(left: child.bounds!.x.toDouble()),
-                  child: SizedBox(width: child.bounds!.width.toDouble(), child: buildMapWidgetFromValue(child)),
-                ),
+        if (child.visible != false && !rails.isTrim(child.id)) _atJavaColumn(child, buildMapWidgetFromValue(child)),
     ];
     final edge = BorderSide(color: theme.borderColor, width: theme.borderWidth);
     final boundsHeight = state.bounds?.height;

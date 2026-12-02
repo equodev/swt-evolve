@@ -67,11 +67,25 @@ class TrimBarSideSizingNativeTest {
     }
 
     @Test
-    void a_populated_vertical_trim_reserves_a_rail_not_a_bar() {
+    void a_populated_vertical_trim_is_as_wide_as_its_widest_control() {
         Composite left = trim.getTrimComposite(shell, SWT.LEFT);
-        new Composite(left, SWT.NONE);
+        fixedWidth(new Composite(left, SWT.NONE), 23);
+        fixedWidth(new Composite(left, SWT.NONE), 17);
 
-        assertThat(trimWidth(left)).isEqualTo(30);
+        assertThat(trimWidth(left)).isEqualTo(23);
+    }
+
+    private static void fixedWidth(Composite control, int width) {
+        control.setLayout(new Layout() {
+            @Override
+            protected Point computeSize(Composite composite, int wHint, int hHint, boolean flushCache) {
+                return new Point(width, 20);
+            }
+
+            @Override
+            protected void layout(Composite composite, boolean flushCache) {
+            }
+        });
     }
 
     @Test

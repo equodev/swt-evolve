@@ -226,10 +226,19 @@ class ToolBarImpl<T extends ToolBarSwt, V extends VToolBar>
 
         Widget bar;
         if (shouldWrap && isVertical) {
+          // Each item spans the column Java measured, its button centred, as a native item does.
+          final columnWidth =
+              hasBounds(state.bounds) ? state.bounds!.width.toDouble() : null;
           final limitedToolItems = toolItems.map((item) {
-            return ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: iconSize),
-              child: item,
+            return SizedBox(
+              width: columnWidth,
+              child: Center(
+                heightFactor: 1,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: iconSize),
+                  child: item,
+                ),
+              ),
             );
           }).toList();
 
