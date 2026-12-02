@@ -14,9 +14,9 @@ class ButtonThemeExtension extends ThemeExtension<ButtonThemeExtension> with _$B
   final Color controlBackgroundColor;
 
   final Color pushButtonColor;
-  final Color selectableButtonColor;
-  final Color toggleButtonColor;
-  final Color toggleButtonBorderColor;
+  /// A toggle that is on: it stays pressed, deeper than a passing press, and outlined.
+  final Color toggleButtonOnColor;
+  final Color toggleButtonOnBorderColor;
   final Color dropdownButtonColor;
   final Color checkboxColor;
   
@@ -113,9 +113,8 @@ class ButtonThemeExtension extends ThemeExtension<ButtonThemeExtension> with _$B
     required this.highlightColor,
     required this.controlBackgroundColor,
     required this.pushButtonColor,
-    required this.selectableButtonColor,
-    required this.toggleButtonColor,
-    required this.toggleButtonBorderColor,
+    required this.toggleButtonOnColor,
+    required this.toggleButtonOnBorderColor,
     required this.dropdownButtonColor,
     required this.checkboxColor,
     required this.pushButtonTextColor,

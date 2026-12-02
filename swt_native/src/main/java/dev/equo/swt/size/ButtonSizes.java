@@ -41,14 +41,6 @@ public class ButtonSizes {
         static final boolean EMPTY_TEXT_AFFECTS_SIZING = false;
     }
 
-    static class TOGGLE {
-        static final double MIN_WIDTH = 2.0;
-        static final double MIN_HEIGHT = 2.0;
-        static final double HORIZONTAL_PADDING = 2.0;
-        static final double VERTICAL_PADDING = 2.0;
-        static final boolean EMPTY_TEXT_AFFECTS_SIZING = false;
-    }
-
     public static Point computeSize(DartButton widget, int wHint, int hHint, boolean changed) {
         return computeSizes(widget, wHint, hHint, changed).widget;
     }
@@ -76,7 +68,7 @@ public class ButtonSizes {
             } else {
                 height = Math.max(Math.max(m.text.y(), m.image.y()) + ((m.text.y() > 0 || m.image.y() > 0) ? CHECK.VERTICAL_PADDING : 0), CHECK.MIN_HEIGHT);
             }
-        } else if (hasFlags(style, SWT.PUSH)) {
+        } else if (hasFlags(style, SWT.PUSH) || hasFlags(style, SWT.TOGGLE)) {
             m.text = computeText(widget, m, PUSH.EMPTY_TEXT_AFFECTS_SIZING);
             m.image = computeImage(widget);
             width = wHint != SWT.DEFAULT ? wHint : Math.max((m.text.x() + m.image.x()) + ((m.text.x() > 0 || m.image.x() > 0) ? PUSH.HORIZONTAL_PADDING : 0), PUSH.MIN_WIDTH);
@@ -91,22 +83,6 @@ public class ButtonSizes {
                 height = Math.max(Math.max(wrapped.y(), m.image.y()) + (wrapped.y() > 0 || m.image.y() > 0 ? PUSH.VERTICAL_PADDING : 0), PUSH.MIN_HEIGHT);
             } else {
                 height = Math.max(Math.max(m.text.y(), m.image.y()) + ((m.text.y() > 0 || m.image.y() > 0) ? PUSH.VERTICAL_PADDING : 0), PUSH.MIN_HEIGHT);
-            }
-        } else if (hasFlags(style, SWT.TOGGLE)) {
-            m.text = computeText(widget, m, TOGGLE.EMPTY_TEXT_AFFECTS_SIZING);
-            m.image = computeImage(widget);
-            width = wHint != SWT.DEFAULT ? wHint : Math.max((m.text.x() + m.image.x()) + ((m.text.x() > 0 || m.image.x() > 0) ? TOGGLE.HORIZONTAL_PADDING : 0), TOGGLE.MIN_WIDTH);
-            boolean wraps = hasFlags(style, SWT.WRAP);
-            if (hHint != SWT.DEFAULT) {
-                height = hHint;
-            } else if (wHint != SWT.DEFAULT && wraps && m.textStyle != null) {
-                double imageWidth = m.image.x();
-                double imageSpacing = 0;
-                double availableWidth = Math.max(1.0, wHint - ((m.text.x() > 0 || imageWidth > 0) ? TOGGLE.HORIZONTAL_PADDING : 0) - imageWidth - imageSpacing);
-                PointD wrapped = FontMetricsUtil.getFontSizeWrapped(Drawn.text(widget), m.textStyle, availableWidth);
-                height = Math.max(Math.max(wrapped.y(), m.image.y()) + (wrapped.y() > 0 || m.image.y() > 0 ? TOGGLE.VERTICAL_PADDING : 0), TOGGLE.MIN_HEIGHT);
-            } else {
-                height = Math.max(Math.max(m.text.y(), m.image.y()) + ((m.text.y() > 0 || m.image.y() > 0) ? TOGGLE.VERTICAL_PADDING : 0), TOGGLE.MIN_HEIGHT);
             }
         } else { // ARROW, ARROW|FLAT, ARROW|WRAP
             width = wHint != SWT.DEFAULT ? wHint : ARROW.MIN_WIDTH;

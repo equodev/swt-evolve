@@ -17,9 +17,8 @@ mixin _$ButtonThemeExtensionTailorMixin
   Color get highlightColor;
   Color get controlBackgroundColor;
   Color get pushButtonColor;
-  Color get selectableButtonColor;
-  Color get toggleButtonColor;
-  Color get toggleButtonBorderColor;
+  Color get toggleButtonOnColor;
+  Color get toggleButtonOnBorderColor;
   Color get dropdownButtonColor;
   Color get checkboxColor;
   Color get pushButtonTextColor;
@@ -83,9 +82,8 @@ mixin _$ButtonThemeExtensionTailorMixin
     Color? highlightColor,
     Color? controlBackgroundColor,
     Color? pushButtonColor,
-    Color? selectableButtonColor,
-    Color? toggleButtonColor,
-    Color? toggleButtonBorderColor,
+    Color? toggleButtonOnColor,
+    Color? toggleButtonOnBorderColor,
     Color? dropdownButtonColor,
     Color? checkboxColor,
     Color? pushButtonTextColor,
@@ -149,11 +147,9 @@ mixin _$ButtonThemeExtensionTailorMixin
       controlBackgroundColor:
           controlBackgroundColor ?? this.controlBackgroundColor,
       pushButtonColor: pushButtonColor ?? this.pushButtonColor,
-      selectableButtonColor:
-          selectableButtonColor ?? this.selectableButtonColor,
-      toggleButtonColor: toggleButtonColor ?? this.toggleButtonColor,
-      toggleButtonBorderColor:
-          toggleButtonBorderColor ?? this.toggleButtonBorderColor,
+      toggleButtonOnColor: toggleButtonOnColor ?? this.toggleButtonOnColor,
+      toggleButtonOnBorderColor:
+          toggleButtonOnBorderColor ?? this.toggleButtonOnBorderColor,
       dropdownButtonColor: dropdownButtonColor ?? this.dropdownButtonColor,
       checkboxColor: checkboxColor ?? this.checkboxColor,
       pushButtonTextColor: pushButtonTextColor ?? this.pushButtonTextColor,
@@ -263,19 +259,14 @@ mixin _$ButtonThemeExtensionTailorMixin
         t,
       )!,
       pushButtonColor: Color.lerp(pushButtonColor, other.pushButtonColor, t)!,
-      selectableButtonColor: Color.lerp(
-        selectableButtonColor,
-        other.selectableButtonColor,
+      toggleButtonOnColor: Color.lerp(
+        toggleButtonOnColor,
+        other.toggleButtonOnColor,
         t,
       )!,
-      toggleButtonColor: Color.lerp(
-        toggleButtonColor,
-        other.toggleButtonColor,
-        t,
-      )!,
-      toggleButtonBorderColor: Color.lerp(
-        toggleButtonBorderColor,
-        other.toggleButtonBorderColor,
+      toggleButtonOnBorderColor: Color.lerp(
+        toggleButtonOnBorderColor,
+        other.toggleButtonOnBorderColor,
         t,
       )!,
       dropdownButtonColor: Color.lerp(
@@ -519,16 +510,12 @@ mixin _$ButtonThemeExtensionTailorMixin
               other.pushButtonColor,
             ) &&
             const DeepCollectionEquality().equals(
-              selectableButtonColor,
-              other.selectableButtonColor,
+              toggleButtonOnColor,
+              other.toggleButtonOnColor,
             ) &&
             const DeepCollectionEquality().equals(
-              toggleButtonColor,
-              other.toggleButtonColor,
-            ) &&
-            const DeepCollectionEquality().equals(
-              toggleButtonBorderColor,
-              other.toggleButtonBorderColor,
+              toggleButtonOnBorderColor,
+              other.toggleButtonOnBorderColor,
             ) &&
             const DeepCollectionEquality().equals(
               dropdownButtonColor,
@@ -758,9 +745,8 @@ mixin _$ButtonThemeExtensionTailorMixin
       const DeepCollectionEquality().hash(highlightColor),
       const DeepCollectionEquality().hash(controlBackgroundColor),
       const DeepCollectionEquality().hash(pushButtonColor),
-      const DeepCollectionEquality().hash(selectableButtonColor),
-      const DeepCollectionEquality().hash(toggleButtonColor),
-      const DeepCollectionEquality().hash(toggleButtonBorderColor),
+      const DeepCollectionEquality().hash(toggleButtonOnColor),
+      const DeepCollectionEquality().hash(toggleButtonOnBorderColor),
       const DeepCollectionEquality().hash(dropdownButtonColor),
       const DeepCollectionEquality().hash(checkboxColor),
       const DeepCollectionEquality().hash(pushButtonTextColor),
@@ -829,10 +815,11 @@ extension ButtonThemeExtensionBuildContextProps on BuildContext {
   Color get controlBackgroundColor =>
       buttonThemeExtension.controlBackgroundColor;
   Color get pushButtonColor => buttonThemeExtension.pushButtonColor;
-  Color get selectableButtonColor => buttonThemeExtension.selectableButtonColor;
-  Color get toggleButtonColor => buttonThemeExtension.toggleButtonColor;
-  Color get toggleButtonBorderColor =>
-      buttonThemeExtension.toggleButtonBorderColor;
+
+  /// A toggle that is on: it stays pressed, deeper than a passing press, and outlined.
+  Color get toggleButtonOnColor => buttonThemeExtension.toggleButtonOnColor;
+  Color get toggleButtonOnBorderColor =>
+      buttonThemeExtension.toggleButtonOnBorderColor;
   Color get dropdownButtonColor => buttonThemeExtension.dropdownButtonColor;
   Color get checkboxColor => buttonThemeExtension.checkboxColor;
   Color get pushButtonTextColor => buttonThemeExtension.pushButtonTextColor;

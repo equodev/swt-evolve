@@ -160,11 +160,11 @@ class ButtonImpl<T extends ButtonSwt, V extends VButton>
       button = _withFocusRing(widgetTheme, _buildCheckBox(context, widgetTheme, enabled, text));
     } else if (hasStyle(state.style, SWT.RADIO)) {
       button = _withFocusRing(widgetTheme, _buildRadioButton(context, widgetTheme, enabled, text));
-    } else if (hasStyle(state.style, SWT.TOGGLE)) {
-      button = _buildToggleButton(context, widgetTheme, enabled, text);
     } else if (hasStyle(state.style, SWT.ARROW)) {
       button = _withFocusRing(widgetTheme, _buildArrowButton(context, widgetTheme, enabled, text));
     } else {
+      // A toggle is a push button that stays pressed while selected, as its native bezel does: a row
+      // of icon buttons then shares one look and one size whichever of the two each is.
       button = _buildPushButton(context, widgetTheme, enabled, text);
     }
     return _selectOnReleaseInside(leaveEnterToTheShell(button));
@@ -279,16 +279,22 @@ class ButtonImpl<T extends ButtonSwt, V extends VButton>
       isPrimary: isPrimary,
     );
 
-    final pressedBackgroundColor = getPushButtonPressedColor(widgetTheme, isPrimary);
+    // A toggle that is on stays pressed (see [ButtonThemeExtension.toggleButtonOnColor]).
+    final toggledOn = isPressed && hasStyle(state.style, SWT.TOGGLE);
+    final pressedBackgroundColor = toggledOn && enabled
+        ? getToggleButtonOnColor(widgetTheme)
+        : getPushButtonPressedColor(widgetTheme, isPrimary);
 
-    final borderColor = getPushButtonBorderColor(
-      state,
-      widgetTheme,
-      isPrimary: isPrimary,
-      enabled: enabled,
-      primaryBorderDisabled: widgetTheme.pushButtonDisabledColor,
-      secondaryBorderDisabled: widgetTheme.pushButtonDisabledColor,
-    );
+    final borderColor = toggledOn
+        ? getToggleButtonOnBorderColor(widgetTheme, enabled: enabled)
+        : getPushButtonBorderColor(
+            state,
+            widgetTheme,
+            isPrimary: isPrimary,
+            enabled: enabled,
+            primaryBorderDisabled: widgetTheme.pushButtonDisabledColor,
+            secondaryBorderDisabled: widgetTheme.pushButtonDisabledColor,
+          );
 
     final enablementChanged = _surfaceEnabled != null && _surfaceEnabled != enabled;
     _surfaceEnabled = enabled;
@@ -432,67 +438,6 @@ class ButtonImpl<T extends ButtonSwt, V extends VButton>
     }
     final double half = horizontalRoom > 0 ? horizontalRoom / 2 : 0;
     return padding.copyWith(left: half, right: half);
-  }
-
-  Widget _buildToggleButton(
-    BuildContext context,
-    ButtonThemeExtension widgetTheme,
-    bool enabled,
-    String? text,
-  ) {
-    final isSelected = state.selection ?? false;
-
-    final backgroundColor = getButtonBackgroundColor(
-      state,
-      widgetTheme,
-      isSelected
-          ? widgetTheme.selectableButtonColor
-          : widgetTheme.toggleButtonColor,
-      enabled: enabled,
-    );
-
-    final margin = _bezelMargin;
-    final constraints = _surfaceConstraints(margin);
-    final hasValidBounds = hasBounds(state.bounds);
-
-    Widget button = Material(
-      color: backgroundColor,
-      borderRadius: BorderRadius.circular(widgetTheme.pushButtonBorderRadius),
-      child: InkWell(
-        onTap: _onPressed,
-        focusNode: _focusNode,
-        onFocusChange: _onFocusChange,
-        borderRadius: BorderRadius.circular(widgetTheme.pushButtonBorderRadius),
-        splashColor: widgetTheme.splashColor,
-        highlightColor: widgetTheme.highlightColor,
-        child: Container(
-          constraints: constraints,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(
-              widgetTheme.pushButtonBorderRadius,
-            ),
-            border: Border.all(
-              color: widgetTheme.toggleButtonBorderColor,
-              width: widgetTheme.pushButtonBorderWidth,
-            ),
-          ),
-          child: _buildButtonContent(
-            context,
-            text,
-            widgetTheme,
-            enabled,
-            enabled
-                ? widgetTheme.pushButtonTextColor
-                : widgetTheme.disabledForegroundColor,
-            widgetTheme.pushButtonFontStyle,
-            hasBounds: hasValidBounds,
-          ),
-        ),
-      ),
-    );
-
-    return wrap(_wrapWithSwtBackground(
-        context, _insideBezelMargin(widgetTheme, button, margin)));
   }
 
   Widget _buildCheckBox(
@@ -1018,6 +963,10 @@ class _HoverableButtonState extends State<_HoverableButton> {
         borderRadius: radius,
         splashColor: widget.widgetTheme.splashColor,
         highlightColor: widget.widgetTheme.highlightColor,
+        // The surface shows hover in its own colours and the button draws its own focus ring:
+        // Material's overlays on top would shade a button that was just clicked as if disabled.
+        focusColor: Colors.transparent,
+        hoverColor: Colors.transparent,
         child: look.surface,
       ),
     );

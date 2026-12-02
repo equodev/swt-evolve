@@ -11368,11 +11368,11 @@
             "image": null,
             "text": ""
           },
-          "height": 2.0,
+          "height": 10.0,
           "name": "Button_TOGGLE_empty_font10_noimg",
           "style": "TOGGLE",
           "useFontTheme": false,
-          "width": 2.0
+          "width": 18.0
         },
         {
           "discoveredComponents": {
@@ -11388,11 +11388,11 @@
             ],
             "text": ""
           },
-          "height": 18.0,
+          "height": 26.0,
           "name": "Button_TOGGLE_empty_font10_16x16",
           "style": "TOGGLE",
           "useFontTheme": false,
-          "width": 18.0
+          "width": 34.0
         },
         {
           "discoveredComponents": {
@@ -11408,11 +11408,11 @@
             ],
             "text": ""
           },
-          "height": 50.0,
+          "height": 58.0,
           "name": "Button_TOGGLE_empty_font10_48x48",
           "style": "TOGGLE",
           "useFontTheme": false,
-          "width": 50.0
+          "width": 66.0
         },
         {
           "discoveredComponents": {},
@@ -11420,11 +11420,11 @@
             "image": null,
             "text": ""
           },
-          "height": 2.0,
+          "height": 10.0,
           "name": "Button_TOGGLE_empty_font18_noimg",
           "style": "TOGGLE",
           "useFontTheme": false,
-          "width": 2.0
+          "width": 18.0
         },
         {
           "discoveredComponents": {
@@ -11440,11 +11440,11 @@
             ],
             "text": ""
           },
-          "height": 18.0,
+          "height": 26.0,
           "name": "Button_TOGGLE_empty_font18_16x16",
           "style": "TOGGLE",
           "useFontTheme": false,
-          "width": 18.0
+          "width": 34.0
         },
         {
           "discoveredComponents": {
@@ -11460,11 +11460,11 @@
             ],
             "text": ""
           },
-          "height": 50.0,
+          "height": 58.0,
           "name": "Button_TOGGLE_empty_font18_48x48",
           "style": "TOGGLE",
           "useFontTheme": false,
-          "width": 50.0
+          "width": 66.0
         },
         {
           "discoveredComponents": {
@@ -11486,11 +11486,11 @@
             "image": null,
             "text": "Yes"
           },
-          "height": 14.0,
+          "height": 22.0,
           "name": "Button_TOGGLE_small_font10_noimg",
           "style": "TOGGLE",
           "useFontTheme": false,
-          "width": 18.669921875
+          "width": 34.669921875
         },
         {
           "discoveredComponents": {
@@ -11519,11 +11519,11 @@
             ],
             "text": "Yes"
           },
-          "height": 18.0,
+          "height": 26.0,
           "name": "Button_TOGGLE_small_font10_16x16",
           "style": "TOGGLE",
           "useFontTheme": false,
-          "width": 34.669921875
+          "width": 50.669921875
         },
         {
           "discoveredComponents": {
@@ -11552,11 +11552,11 @@
             ],
             "text": "Yes"
           },
-          "height": 50.0,
+          "height": 58.0,
           "name": "Button_TOGGLE_small_font10_48x48",
           "style": "TOGGLE",
           "useFontTheme": false,
-          "width": 66.669921875
+          "width": 82.669921875
         },
         {
           "discoveredComponents": {
@@ -11578,11 +11578,11 @@
             "image": null,
             "text": "Yes"
           },
-          "height": 23.0,
+          "height": 31.0,
           "name": "Button_TOGGLE_small_font18_noimg",
           "style": "TOGGLE",
           "useFontTheme": false,
-          "width": 32.005859375
+          "width": 48.005859375
         },
         {
           "discoveredComponents": {
@@ -11611,11 +11611,11 @@
             ],
             "text": "Yes"
           },
-          "height": 23.0,
+          "height": 31.0,
           "name": "Button_TOGGLE_small_font18_16x16",
           "style": "TOGGLE",
           "useFontTheme": false,
-          "width": 48.005859375
+          "width": 64.005859375
         },
         {
           "discoveredComponents": {
@@ -11644,11 +11644,11 @@
             ],
             "text": "Yes"
           },
-          "height": 50.0,
+          "height": 58.0,
           "name": "Button_TOGGLE_small_font18_48x48",
           "style": "TOGGLE",
           "useFontTheme": false,
-          "width": 80.005859375
+          "width": 96.005859375
         },
         {
           "discoveredComponents": {
@@ -11670,11 +11670,11 @@
             "image": null,
             "text": "This is a long widget text"
           },
-          "height": 14.0,
+          "height": 22.0,
           "name": "Button_TOGGLE_large_font10_noimg",
           "style": "TOGGLE",
           "useFontTheme": false,
-          "width": 119.3291015625
+          "width": 135.3291015625
         },
         {
           "discoveredComponents": {
@@ -11703,11 +11703,11 @@
             ],
             "text": "This is a long widget text"
           },
-          "height": 18.0,
+          "height": 26.0,
           "name": "Button_TOGGLE_large_font10_16x16",
           "style": "TOGGLE",
           "useFontTheme": false,
-          "width": 135.3291015625
+          "width": 151.3291015625
         },
         {
           "discoveredComponents": {
@@ -11736,11 +11736,11 @@
             ],
             "text": "This is a long widget text"
           },
-          "height": 50.0,
+          "height": 58.0,
           "name": "Button_TOGGLE_large_font10_48x48",
           "style": "TOGGLE",
           "useFontTheme": false,
-          "width": 167.3291015625
+          "width": 183.3291015625
         },
         {
           "discoveredComponents": {
@@ -11762,11 +11762,11 @@
             "image": null,
             "text": "This is a long widget text"
           },
-          "height": 23.0,
+          "height": 31.0,
           "name": "Button_TOGGLE_large_font18_noimg",
           "style": "TOGGLE",
           "useFontTheme": false,
-          "width": 213.1923828125
+          "width": 229.1923828125
         },
         {
           "discoveredComponents": {
@@ -11795,11 +11795,11 @@
             ],
             "text": "This is a long widget text"
           },
-          "height": 23.0,
+          "height": 31.0,
           "name": "Button_TOGGLE_large_font18_16x16",
           "style": "TOGGLE",
           "useFontTheme": false,
-          "width": 229.1923828125
+          "width": 245.1923828125
         },
         {
           "discoveredComponents": {
@@ -11828,11 +11828,11 @@
             ],
             "text": "This is a long widget text"
           },
-          "height": 50.0,
+          "height": 58.0,
           "name": "Button_TOGGLE_large_font18_48x48",
           "style": "TOGGLE",
           "useFontTheme": false,
-          "width": 261.1923828125
+          "width": 277.1923828125
         },
         {
           "discoveredComponents": {},
@@ -11840,11 +11840,11 @@
             "image": null,
             "text": ""
           },
-          "height": 2.0,
+          "height": 10.0,
           "name": "Button_TOGGLE|FLAT_empty_font10_noimg",
           "style": "TOGGLE|FLAT",
           "useFontTheme": false,
-          "width": 2.0
+          "width": 18.0
         },
         {
           "discoveredComponents": {
@@ -11860,11 +11860,11 @@
             ],
             "text": ""
           },
-          "height": 18.0,
+          "height": 26.0,
           "name": "Button_TOGGLE|FLAT_empty_font10_16x16",
           "style": "TOGGLE|FLAT",
           "useFontTheme": false,
-          "width": 18.0
+          "width": 34.0
         },
         {
           "discoveredComponents": {
@@ -11880,11 +11880,11 @@
             ],
             "text": ""
           },
-          "height": 50.0,
+          "height": 58.0,
           "name": "Button_TOGGLE|FLAT_empty_font10_48x48",
           "style": "TOGGLE|FLAT",
           "useFontTheme": false,
-          "width": 50.0
+          "width": 66.0
         },
         {
           "discoveredComponents": {},
@@ -11892,11 +11892,11 @@
             "image": null,
             "text": ""
           },
-          "height": 2.0,
+          "height": 10.0,
           "name": "Button_TOGGLE|FLAT_empty_font18_noimg",
           "style": "TOGGLE|FLAT",
           "useFontTheme": false,
-          "width": 2.0
+          "width": 18.0
         },
         {
           "discoveredComponents": {
@@ -11912,11 +11912,11 @@
             ],
             "text": ""
           },
-          "height": 18.0,
+          "height": 26.0,
           "name": "Button_TOGGLE|FLAT_empty_font18_16x16",
           "style": "TOGGLE|FLAT",
           "useFontTheme": false,
-          "width": 18.0
+          "width": 34.0
         },
         {
           "discoveredComponents": {
@@ -11932,11 +11932,11 @@
             ],
             "text": ""
           },
-          "height": 50.0,
+          "height": 58.0,
           "name": "Button_TOGGLE|FLAT_empty_font18_48x48",
           "style": "TOGGLE|FLAT",
           "useFontTheme": false,
-          "width": 50.0
+          "width": 66.0
         },
         {
           "discoveredComponents": {
@@ -11958,11 +11958,11 @@
             "image": null,
             "text": "Yes"
           },
-          "height": 14.0,
+          "height": 22.0,
           "name": "Button_TOGGLE|FLAT_small_font10_noimg",
           "style": "TOGGLE|FLAT",
           "useFontTheme": false,
-          "width": 18.669921875
+          "width": 34.669921875
         },
         {
           "discoveredComponents": {
@@ -11991,11 +11991,11 @@
             ],
             "text": "Yes"
           },
-          "height": 18.0,
+          "height": 26.0,
           "name": "Button_TOGGLE|FLAT_small_font10_16x16",
           "style": "TOGGLE|FLAT",
           "useFontTheme": false,
-          "width": 34.669921875
+          "width": 50.669921875
         },
         {
           "discoveredComponents": {
@@ -12024,11 +12024,11 @@
             ],
             "text": "Yes"
           },
-          "height": 50.0,
+          "height": 58.0,
           "name": "Button_TOGGLE|FLAT_small_font10_48x48",
           "style": "TOGGLE|FLAT",
           "useFontTheme": false,
-          "width": 66.669921875
+          "width": 82.669921875
         },
         {
           "discoveredComponents": {
@@ -12050,41 +12050,8 @@
             "image": null,
             "text": "Yes"
           },
-          "height": 23.0,
+          "height": 31.0,
           "name": "Button_TOGGLE|FLAT_small_font18_noimg",
-          "style": "TOGGLE|FLAT",
-          "useFontTheme": false,
-          "width": 32.005859375
-        },
-        {
-          "discoveredComponents": {
-            "image": {
-              "height": 16.0,
-              "width": 16.0
-            },
-            "text": {
-              "content": "Yes",
-              "height": 21.0,
-              "softWrap": true,
-              "textStyle": {
-                "fontFamily": "System",
-                "fontSize": 18.0,
-                "fontStyle": 0,
-                "fontWeight": 3,
-                "height": 0.0
-              },
-              "width": 30.005859375
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              16,
-              16
-            ],
-            "text": "Yes"
-          },
-          "height": 23.0,
-          "name": "Button_TOGGLE|FLAT_small_font18_16x16",
           "style": "TOGGLE|FLAT",
           "useFontTheme": false,
           "width": 48.005859375
@@ -12092,6 +12059,39 @@
         {
           "discoveredComponents": {
             "image": {
+              "height": 16.0,
+              "width": 16.0
+            },
+            "text": {
+              "content": "Yes",
+              "height": 21.0,
+              "softWrap": true,
+              "textStyle": {
+                "fontFamily": "System",
+                "fontSize": 18.0,
+                "fontStyle": 0,
+                "fontWeight": 3,
+                "height": 0.0
+              },
+              "width": 30.005859375
+            }
+          },
+          "expectedComponents": {
+            "image": [
+              16,
+              16
+            ],
+            "text": "Yes"
+          },
+          "height": 31.0,
+          "name": "Button_TOGGLE|FLAT_small_font18_16x16",
+          "style": "TOGGLE|FLAT",
+          "useFontTheme": false,
+          "width": 64.005859375
+        },
+        {
+          "discoveredComponents": {
+            "image": {
               "height": 48.0,
               "width": 48.0
             },
@@ -12116,11 +12116,11 @@
             ],
             "text": "Yes"
           },
-          "height": 50.0,
+          "height": 58.0,
           "name": "Button_TOGGLE|FLAT_small_font18_48x48",
           "style": "TOGGLE|FLAT",
           "useFontTheme": false,
-          "width": 80.005859375
+          "width": 96.005859375
         },
         {
           "discoveredComponents": {
@@ -12142,41 +12142,8 @@
             "image": null,
             "text": "This is a long widget text"
           },
-          "height": 14.0,
+          "height": 22.0,
           "name": "Button_TOGGLE|FLAT_large_font10_noimg",
-          "style": "TOGGLE|FLAT",
-          "useFontTheme": false,
-          "width": 119.3291015625
-        },
-        {
-          "discoveredComponents": {
-            "image": {
-              "height": 16.0,
-              "width": 16.0
-            },
-            "text": {
-              "content": "This is a long widget text",
-              "height": 12.0,
-              "softWrap": true,
-              "textStyle": {
-                "fontFamily": "System",
-                "fontSize": 10.0,
-                "fontStyle": 0,
-                "fontWeight": 3,
-                "height": 0.0
-              },
-              "width": 117.3291015625
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              16,
-              16
-            ],
-            "text": "This is a long widget text"
-          },
-          "height": 18.0,
-          "name": "Button_TOGGLE|FLAT_large_font10_16x16",
           "style": "TOGGLE|FLAT",
           "useFontTheme": false,
           "width": 135.3291015625
@@ -12184,6 +12151,39 @@
         {
           "discoveredComponents": {
             "image": {
+              "height": 16.0,
+              "width": 16.0
+            },
+            "text": {
+              "content": "This is a long widget text",
+              "height": 12.0,
+              "softWrap": true,
+              "textStyle": {
+                "fontFamily": "System",
+                "fontSize": 10.0,
+                "fontStyle": 0,
+                "fontWeight": 3,
+                "height": 0.0
+              },
+              "width": 117.3291015625
+            }
+          },
+          "expectedComponents": {
+            "image": [
+              16,
+              16
+            ],
+            "text": "This is a long widget text"
+          },
+          "height": 26.0,
+          "name": "Button_TOGGLE|FLAT_large_font10_16x16",
+          "style": "TOGGLE|FLAT",
+          "useFontTheme": false,
+          "width": 151.3291015625
+        },
+        {
+          "discoveredComponents": {
+            "image": {
               "height": 48.0,
               "width": 48.0
             },
@@ -12208,11 +12208,11 @@
             ],
             "text": "This is a long widget text"
           },
-          "height": 50.0,
+          "height": 58.0,
           "name": "Button_TOGGLE|FLAT_large_font10_48x48",
           "style": "TOGGLE|FLAT",
           "useFontTheme": false,
-          "width": 167.3291015625
+          "width": 183.3291015625
         },
         {
           "discoveredComponents": {
@@ -12234,41 +12234,8 @@
             "image": null,
             "text": "This is a long widget text"
           },
-          "height": 23.0,
+          "height": 31.0,
           "name": "Button_TOGGLE|FLAT_large_font18_noimg",
-          "style": "TOGGLE|FLAT",
-          "useFontTheme": false,
-          "width": 213.1923828125
-        },
-        {
-          "discoveredComponents": {
-            "image": {
-              "height": 16.0,
-              "width": 16.0
-            },
-            "text": {
-              "content": "This is a long widget text",
-              "height": 21.0,
-              "softWrap": true,
-              "textStyle": {
-                "fontFamily": "System",
-                "fontSize": 18.0,
-                "fontStyle": 0,
-                "fontWeight": 3,
-                "height": 0.0
-              },
-              "width": 211.1923828125
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              16,
-              16
-            ],
-            "text": "This is a long widget text"
-          },
-          "height": 23.0,
-          "name": "Button_TOGGLE|FLAT_large_font18_16x16",
           "style": "TOGGLE|FLAT",
           "useFontTheme": false,
           "width": 229.1923828125
@@ -12276,6 +12243,39 @@
         {
           "discoveredComponents": {
             "image": {
+              "height": 16.0,
+              "width": 16.0
+            },
+            "text": {
+              "content": "This is a long widget text",
+              "height": 21.0,
+              "softWrap": true,
+              "textStyle": {
+                "fontFamily": "System",
+                "fontSize": 18.0,
+                "fontStyle": 0,
+                "fontWeight": 3,
+                "height": 0.0
+              },
+              "width": 211.1923828125
+            }
+          },
+          "expectedComponents": {
+            "image": [
+              16,
+              16
+            ],
+            "text": "This is a long widget text"
+          },
+          "height": 31.0,
+          "name": "Button_TOGGLE|FLAT_large_font18_16x16",
+          "style": "TOGGLE|FLAT",
+          "useFontTheme": false,
+          "width": 245.1923828125
+        },
+        {
+          "discoveredComponents": {
+            "image": {
               "height": 48.0,
               "width": 48.0
             },
@@ -12300,11 +12300,11 @@
             ],
             "text": "This is a long widget text"
           },
-          "height": 50.0,
+          "height": 58.0,
           "name": "Button_TOGGLE|FLAT_large_font18_48x48",
           "style": "TOGGLE|FLAT",
           "useFontTheme": false,
-          "width": 261.1923828125
+          "width": 277.1923828125
         },
         {
           "discoveredComponents": {},
@@ -12312,11 +12312,11 @@
             "image": null,
             "text": ""
           },
-          "height": 2.0,
+          "height": 10.0,
           "name": "Button_TOGGLE|WRAP_empty_font10_noimg",
           "style": "TOGGLE|WRAP",
           "useFontTheme": false,
-          "width": 2.0
+          "width": 18.0
         },
         {
           "discoveredComponents": {
@@ -12332,11 +12332,11 @@
             ],
             "text": ""
           },
-          "height": 18.0,
+          "height": 26.0,
           "name": "Button_TOGGLE|WRAP_empty_font10_16x16",
           "style": "TOGGLE|WRAP",
           "useFontTheme": false,
-          "width": 18.0
+          "width": 34.0
         },
         {
           "discoveredComponents": {
@@ -12352,11 +12352,11 @@
             ],
             "text": ""
           },
-          "height": 50.0,
+          "height": 58.0,
           "name": "Button_TOGGLE|WRAP_empty_font10_48x48",
           "style": "TOGGLE|WRAP",
           "useFontTheme": false,
-          "width": 50.0
+          "width": 66.0
         },
         {
           "discoveredComponents": {},
@@ -12364,11 +12364,11 @@
             "image": null,
             "text": ""
           },
-          "height": 2.0,
+          "height": 10.0,
           "name": "Button_TOGGLE|WRAP_empty_font18_noimg",
           "style": "TOGGLE|WRAP",
           "useFontTheme": false,
-          "width": 2.0
+          "width": 18.0
         },
         {
           "discoveredComponents": {
@@ -12384,11 +12384,11 @@
             ],
             "text": ""
           },
-          "height": 18.0,
+          "height": 26.0,
           "name": "Button_TOGGLE|WRAP_empty_font18_16x16",
           "style": "TOGGLE|WRAP",
           "useFontTheme": false,
-          "width": 18.0
+          "width": 34.0
         },
         {
           "discoveredComponents": {
@@ -12404,11 +12404,11 @@
             ],
             "text": ""
           },
-          "height": 50.0,
+          "height": 58.0,
           "name": "Button_TOGGLE|WRAP_empty_font18_48x48",
           "style": "TOGGLE|WRAP",
           "useFontTheme": false,
-          "width": 50.0
+          "width": 66.0
         },
         {
           "discoveredComponents": {
@@ -12430,41 +12430,8 @@
             "image": null,
             "text": "Yes"
           },
-          "height": 14.0,
+          "height": 22.0,
           "name": "Button_TOGGLE|WRAP_small_font10_noimg",
-          "style": "TOGGLE|WRAP",
-          "useFontTheme": false,
-          "width": 18.669921875
-        },
-        {
-          "discoveredComponents": {
-            "image": {
-              "height": 16.0,
-              "width": 16.0
-            },
-            "text": {
-              "content": "Yes",
-              "height": 12.0,
-              "softWrap": true,
-              "textStyle": {
-                "fontFamily": "System",
-                "fontSize": 10.0,
-                "fontStyle": 0,
-                "fontWeight": 3,
-                "height": 0.0
-              },
-              "width": 16.669921875
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              16,
-              16
-            ],
-            "text": "Yes"
-          },
-          "height": 18.0,
-          "name": "Button_TOGGLE|WRAP_small_font10_16x16",
           "style": "TOGGLE|WRAP",
           "useFontTheme": false,
           "width": 34.669921875
@@ -12472,6 +12439,39 @@
         {
           "discoveredComponents": {
             "image": {
+              "height": 16.0,
+              "width": 16.0
+            },
+            "text": {
+              "content": "Yes",
+              "height": 12.0,
+              "softWrap": true,
+              "textStyle": {
+                "fontFamily": "System",
+                "fontSize": 10.0,
+                "fontStyle": 0,
+                "fontWeight": 3,
+                "height": 0.0
+              },
+              "width": 16.669921875
+            }
+          },
+          "expectedComponents": {
+            "image": [
+              16,
+              16
+            ],
+            "text": "Yes"
+          },
+          "height": 26.0,
+          "name": "Button_TOGGLE|WRAP_small_font10_16x16",
+          "style": "TOGGLE|WRAP",
+          "useFontTheme": false,
+          "width": 50.669921875
+        },
+        {
+          "discoveredComponents": {
+            "image": {
               "height": 48.0,
               "width": 48.0
             },
@@ -12496,11 +12496,11 @@
             ],
             "text": "Yes"
           },
-          "height": 50.0,
+          "height": 58.0,
           "name": "Button_TOGGLE|WRAP_small_font10_48x48",
           "style": "TOGGLE|WRAP",
           "useFontTheme": false,
-          "width": 66.669921875
+          "width": 82.669921875
         },
         {
           "discoveredComponents": {
@@ -12522,41 +12522,8 @@
             "image": null,
             "text": "Yes"
           },
-          "height": 23.0,
+          "height": 31.0,
           "name": "Button_TOGGLE|WRAP_small_font18_noimg",
-          "style": "TOGGLE|WRAP",
-          "useFontTheme": false,
-          "width": 32.005859375
-        },
-        {
-          "discoveredComponents": {
-            "image": {
-              "height": 16.0,
-              "width": 16.0
-            },
-            "text": {
-              "content": "Yes",
-              "height": 21.0,
-              "softWrap": true,
-              "textStyle": {
-                "fontFamily": "System",
-                "fontSize": 18.0,
-                "fontStyle": 0,
-                "fontWeight": 3,
-                "height": 0.0
-              },
-              "width": 30.005859375
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              16,
-              16
-            ],
-            "text": "Yes"
-          },
-          "height": 23.0,
-          "name": "Button_TOGGLE|WRAP_small_font18_16x16",
           "style": "TOGGLE|WRAP",
           "useFontTheme": false,
           "width": 48.005859375
@@ -12564,6 +12531,39 @@
         {
           "discoveredComponents": {
             "image": {
+              "height": 16.0,
+              "width": 16.0
+            },
+            "text": {
+              "content": "Yes",
+              "height": 21.0,
+              "softWrap": true,
+              "textStyle": {
+                "fontFamily": "System",
+                "fontSize": 18.0,
+                "fontStyle": 0,
+                "fontWeight": 3,
+                "height": 0.0
+              },
+              "width": 30.005859375
+            }
+          },
+          "expectedComponents": {
+            "image": [
+              16,
+              16
+            ],
+            "text": "Yes"
+          },
+          "height": 31.0,
+          "name": "Button_TOGGLE|WRAP_small_font18_16x16",
+          "style": "TOGGLE|WRAP",
+          "useFontTheme": false,
+          "width": 64.005859375
+        },
+        {
+          "discoveredComponents": {
+            "image": {
               "height": 48.0,
               "width": 48.0
             },
@@ -12588,11 +12588,11 @@
             ],
             "text": "Yes"
           },
-          "height": 50.0,
+          "height": 58.0,
           "name": "Button_TOGGLE|WRAP_small_font18_48x48",
           "style": "TOGGLE|WRAP",
           "useFontTheme": false,
-          "width": 80.005859375
+          "width": 96.005859375
         },
         {
           "discoveredComponents": {
@@ -12614,41 +12614,8 @@
             "image": null,
             "text": "This is a long widget text"
           },
-          "height": 14.0,
+          "height": 22.0,
           "name": "Button_TOGGLE|WRAP_large_font10_noimg",
-          "style": "TOGGLE|WRAP",
-          "useFontTheme": false,
-          "width": 119.3291015625
-        },
-        {
-          "discoveredComponents": {
-            "image": {
-              "height": 16.0,
-              "width": 16.0
-            },
-            "text": {
-              "content": "This is a long widget text",
-              "height": 12.0,
-              "softWrap": true,
-              "textStyle": {
-                "fontFamily": "System",
-                "fontSize": 10.0,
-                "fontStyle": 0,
-                "fontWeight": 3,
-                "height": 0.0
-              },
-              "width": 117.3291015625
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              16,
-              16
-            ],
-            "text": "This is a long widget text"
-          },
-          "height": 18.0,
-          "name": "Button_TOGGLE|WRAP_large_font10_16x16",
           "style": "TOGGLE|WRAP",
           "useFontTheme": false,
           "width": 135.3291015625
@@ -12656,6 +12623,39 @@
         {
           "discoveredComponents": {
             "image": {
+              "height": 16.0,
+              "width": 16.0
+            },
+            "text": {
+              "content": "This is a long widget text",
+              "height": 12.0,
+              "softWrap": true,
+              "textStyle": {
+                "fontFamily": "System",
+                "fontSize": 10.0,
+                "fontStyle": 0,
+                "fontWeight": 3,
+                "height": 0.0
+              },
+              "width": 117.3291015625
+            }
+          },
+          "expectedComponents": {
+            "image": [
+              16,
+              16
+            ],
+            "text": "This is a long widget text"
+          },
+          "height": 26.0,
+          "name": "Button_TOGGLE|WRAP_large_font10_16x16",
+          "style": "TOGGLE|WRAP",
+          "useFontTheme": false,
+          "width": 151.3291015625
+        },
+        {
+          "discoveredComponents": {
+            "image": {
               "height": 48.0,
               "width": 48.0
             },
@@ -12680,11 +12680,11 @@
             ],
             "text": "This is a long widget text"
           },
-          "height": 50.0,
+          "height": 58.0,
           "name": "Button_TOGGLE|WRAP_large_font10_48x48",
           "style": "TOGGLE|WRAP",
           "useFontTheme": false,
-          "width": 167.3291015625
+          "width": 183.3291015625
         },
         {
           "discoveredComponents": {
@@ -12706,11 +12706,11 @@
             "image": null,
             "text": "This is a long widget text"
           },
-          "height": 23.0,
+          "height": 31.0,
           "name": "Button_TOGGLE|WRAP_large_font18_noimg",
           "style": "TOGGLE|WRAP",
           "useFontTheme": false,
-          "width": 213.1923828125
+          "width": 229.1923828125
         },
         {
           "discoveredComponents": {
@@ -12739,11 +12739,11 @@
             ],
             "text": "This is a long widget text"
           },
-          "height": 23.0,
+          "height": 31.0,
           "name": "Button_TOGGLE|WRAP_large_font18_16x16",
           "style": "TOGGLE|WRAP",
           "useFontTheme": false,
-          "width": 229.1923828125
+          "width": 245.1923828125
         },
         {
           "discoveredComponents": {
@@ -12772,11 +12772,11 @@
             ],
             "text": "This is a long widget text"
           },
-          "height": 50.0,
+          "height": 58.0,
           "name": "Button_TOGGLE|WRAP_large_font18_48x48",
           "style": "TOGGLE|WRAP",
           "useFontTheme": false,
-          "width": 261.1923828125
+          "width": 277.1923828125
         }
       ]
     },

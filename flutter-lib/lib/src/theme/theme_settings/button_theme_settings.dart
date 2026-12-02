@@ -72,12 +72,10 @@ ButtonThemeExtension _getButtonTheme({
     secondaryButtonTextColor: colorScheme.onSecondary,
     secondaryButtonBorderColor: colorScheme.secondary,
     
-    // Selectable Button colors
-    selectableButtonColor: colorScheme.primary,
-    
-    // Toggle Button colors
-    toggleButtonColor: colorScheme.primaryContainer,
-    toggleButtonBorderColor: colorScheme.outline,
+    // A toggle that is on stays pressed: the pressed colour deepened with the primary one, and outlined
+    // in it, so its state reads at a glance in a row of icon buttons.
+    toggleButtonOnColor: Color.alphaBlend(colorScheme.primary.withValues(alpha: 0.22), colorSchemeExtension.secondaryPressed),
+    toggleButtonOnBorderColor: colorScheme.primary,
     
     // Radio Button colors
     radioButtonSelectedColor: colorScheme.primary,
@@ -223,6 +221,15 @@ Color getPushButtonBorderColor(
       ? widgetTheme.pushButtonBorderColor
       : widgetTheme.secondaryButtonBorderColor;
 }
+
+/// The fill of a toggle that is on.
+Color getToggleButtonOnColor(ButtonThemeExtension widgetTheme) => widgetTheme.toggleButtonOnColor;
+
+/// The outline of a toggle that is on; faded on a disabled one, which stays told apart from one that
+/// is off.
+Color getToggleButtonOnBorderColor(ButtonThemeExtension widgetTheme, {required bool enabled}) => enabled
+    ? widgetTheme.toggleButtonOnBorderColor
+    : widgetTheme.toggleButtonOnBorderColor.withValues(alpha: 0.4);
 
 Color getPushButtonPressedColor(ButtonThemeExtension widgetTheme, bool isPrimary) {
   return isPrimary
