@@ -5,6 +5,7 @@ import 'package:swtflutter/src/gen/composite.dart';
 import 'package:swtflutter/src/gen/widget.dart';
 import 'package:swtflutter/src/custom/toolbar_composite.dart';
 import 'package:swtflutter/src/custom/main_composite.dart';
+import 'package:swtflutter/src/custom/theme_transition.dart';
 import 'package:swtflutter/src/custom/ewt_evolve.dart';
 import 'package:swtflutter/src/custom/swing_island_evolve.dart';
 import 'package:swtflutter/src/custom/csd/csd_scaffold.dart';
@@ -599,7 +600,10 @@ class EvolveApp extends StatelessWidget {
           actions: {...WidgetsApp.defaultActions, ...TraversalVetoScope.appActions},
           // The navigator's overlay is repainted whenever one of its entries moves, a drag image
           // with every frame of a drag; the layer stops that at the overlay, not the whole window.
-          builder: (ctx, navigator) => SwtZoomScale(child: RepaintBoundary(child: navigator!)),
+          builder: (ctx, navigator) {
+            final window = RepaintBoundary(child: navigator!);
+            return SwtZoomScale(child: isMainWindow ? ThemeTransition(child: window) : window);
+          },
           home: Scaffold(
             backgroundColor: effectiveThemeMode == ThemeMode.dark
                 ? darkTheme.scaffoldBackgroundColor
