@@ -466,6 +466,20 @@ public class GallerySnippet {
         reportTreeSelection(tree, status);
         tree.addSelectionListener(widgetDefaultSelectedAdapter(e ->
                 status.setText("Tree item default-selected: " + ((TreeItem) e.item).getText())));
+        // A context menu built again on every right-button release, as a JFace view that creates its
+        // MenuManager on MouseUp does: the new Menu reaches the Tree while the old one is up.
+        tree.setMenu(treeContextMenu(tree, status));
+        Menu[] replacedTreeMenu = {null};
+        tree.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseUp(MouseEvent e) {
+                if (e.button != 3) return;
+                // The Menu replaced one release earlier has long closed; the one replaced now may be up.
+                if (replacedTreeMenu[0] != null) replacedTreeMenu[0].dispose();
+                replacedTreeMenu[0] = tree.getMenu();
+                tree.setMenu(treeContextMenu(tree, status));
+            }
+        });
 
         // CTabFolder
         Group ctabGroup = section(root, "CTabFolder");
@@ -1058,6 +1072,18 @@ public class GallerySnippet {
     /** The line breaks of {@code text} in order, each spelled as its escape ({@code \r}, {@code \n}). */
     private static String lineBreaksOf(String text) {
         return text.replaceAll("[^\r\n]", "").replace("\r", "\\r").replace("\n", "\\n");
+    }
+
+    /** Empty until it is shown, as a JFace MenuManager that fills its Menu on SWT.Show. */
+    private static Menu treeContextMenu(Tree tree, Label status) {
+        Menu menu = new Menu(tree);
+        menu.addListener(SWT.Show, e -> {
+            for (MenuItem item : menu.getItems()) item.dispose();
+            MenuItem open = new MenuItem(menu, SWT.PUSH);
+            open.setText("Open Branch");
+            open.addSelectionListener(widgetSelectedAdapter(s -> status.setText("Tree menu: Open Branch")));
+        });
+        return menu;
     }
 
     /**

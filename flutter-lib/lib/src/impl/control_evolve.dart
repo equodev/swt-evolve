@@ -48,7 +48,7 @@ import 'utils/test_anchors.dart';
 abstract class ControlImpl<T extends ControlSwt, V extends VControl>
     extends WidgetSwtState<T, V> implements HeldMove {
 
-  final GlobalKey<State<MenuSwt>> _menuKey = GlobalKey<State<MenuSwt>>();
+  GlobalKey<State<MenuSwt>> _menuKey = GlobalKey<State<MenuSwt>>();
   int _lastButton = 1;
   // SWT click count: consecutive same-button downs within the double-click
   // window chain (1, 2, 3…), like a native Display reports them. Java-side
@@ -1505,6 +1505,8 @@ abstract class ControlImpl<T extends ControlSwt, V extends VControl>
       }
     }
 
+    // Ahead of the Stack below: it may move the replaced Menu's popup to [_closingMenus].
+    final contextMenu = _contextMenuFor(menu);
     final detector = GestureDetector(
       // A control that paints itself rather than composing hit-testable children -- a Canvas
       // draws its whole scene through the GC overlay, which is an IgnorePointer over an empty
@@ -1523,7 +1525,8 @@ abstract class ControlImpl<T extends ControlSwt, V extends VControl>
       child: Stack(
         children: [
           child,
-          _contextMenuFor(menu),
+          ..._closingMenus.map((closing) => closing.widget),
+          contextMenu,
         ],
       ),
     );
@@ -1560,16 +1563,47 @@ abstract class ControlImpl<T extends ControlSwt, V extends VControl>
   PointerEvent? _menuPress;
 
   /// Reuses the widget for the same menu: rebuilding the anchor re-lays out its overlay.
+  ///
+  /// A Menu replaced while its popup is up keeps its widget until the popup closes, as a native
+  /// popup outlives `Control.setMenu`: the popup shows that Menu's items, and the new Menu stays
+  /// empty until its own SWT.Show fills it.
   Widget _contextMenuFor(VMenu menu) {
     final key = VRegistry.keyOf(menu);
     final held = _contextMenu;
     if (held != null && held.key == key) return held.widget;
-    final widget = HostedContextMenu(child: MenuSwt(key: _menuKey, value: menu));
+    if (held != null && _presents(_menuKey)) {
+      _closingMenus.add((menuKey: _menuKey, widget: held.widget));
+      _menuKey = GlobalKey<State<MenuSwt>>();
+    }
+    final menuKey = _menuKey;
+    final widget = HostedContextMenu(
+      key: ObjectKey(menuKey),
+      onClosed: () => _forgetClosingMenu(menuKey),
+      child: MenuSwt(key: menuKey, value: menu),
+    );
     _contextMenu = (key: key, widget: widget);
     return widget;
   }
 
   ({int key, Widget widget})? _contextMenu;
+
+  /// The replaced Menus whose popups are still up, oldest first.
+  final List<({GlobalKey<State<MenuSwt>> menuKey, Widget widget})> _closingMenus = [];
+
+  static bool _presents(GlobalKey<State<MenuSwt>> menuKey) {
+    final menuState = menuKey.currentState;
+    return menuState is MenuImpl && menuState.presentsPopup;
+  }
+
+  void _forgetClosingMenu(GlobalKey<State<MenuSwt>> menuKey) {
+    if (!_closingMenus.any((closing) => identical(closing.menuKey, menuKey))) return;
+    // The anchor hides its overlay after onClose when it closes during a build.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      setState(() => _closingMenus.removeWhere((closing) => identical(closing.menuKey, menuKey)));
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
 }
 
 

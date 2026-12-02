@@ -536,6 +536,9 @@ class MenuImpl<T extends MenuSwt, V extends VMenu>
     super.dispose();
   }
 
+  /// Whether this menu's popup is up, or is waiting for Java's SWT.Show to come up.
+  bool get presentsPopup => _menuController.isOpen || _pendingContextMenuPosition != null;
+
   void openContextMenuAt(BuildContext context, Offset position) {
     if (_menuController.isOpen || _pendingContextMenuPosition != null) return;
     if (_presentingPeer != null) return;
@@ -907,6 +910,7 @@ class MenuImpl<T extends MenuSwt, V extends VMenu>
         widget.sendMenuHide(state, menuHideEvent(picked: _pickPending));
         // A chosen item is selected after its menus are hidden, as natively.
         _sendPendingChanges();
+        HostedContextMenu.onClosedOf(context)?.call();
       },
       menuChildren: [
         pointerInterceptor(MenuChangeNotifier(
