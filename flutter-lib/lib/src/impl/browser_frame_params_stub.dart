@@ -74,6 +74,10 @@ void browserRevokeInlineDocumentUrl(String url) {
   }
 }
 
+/// Native webviews take the scroll bar stylesheet as a document-start user script instead.
+void browserSetFrameScrollbarStyle(
+        PlatformWebViewControllerCreationParams? params, String css) {}
+
 /// No iframe to listen to on non-web platforms; desktop webviews get their
 /// re-injection from the `onPageFinished` navigation delegate instead.
 void browserOnFrameLoad(dynamic params, void Function() onLoad) {}

@@ -22,17 +22,32 @@ import java.util.regex.Pattern;
  * body starts it watches the whole document, then only the {@code <head>}. The desktop's copy of
  * this watcher, which posts to a JavaScript channel, is {@code _titleWatchSource} in
  * {@code browser_evolve.dart}: a change to one goes to both.
+ *
+ * <p>It first puts the stylesheet the Browser sets on its iframe for the application's scroll bars
+ * ahead of the document's own styles, so the page shows those bars from its first paint and a page
+ * that styles its scroll bars still has the last word.
  */
 final class BrowserFunctionBootstrap {
 
     private BrowserFunctionBootstrap() {
     }
 
+    /**
+     * The iframe attribute holding the stylesheet that gives the document the application's scroll
+     * bars, and the id of the {@code <style>} it goes in; {@code browser_scrollbar_style.dart} sets
+     * the one and restyles the other when the theme changes.
+     */
+    static final String SCROLLBAR_STYLE_ATTRIBUTE = "data-evolve-scrollbar-style";
+    static final String SCROLLBAR_STYLE_ID = "evolve-scrollbar-style";
+
     /** The event the iframe receives with each new title of its document. */
     static final String TITLE_EVENT = "equo-browser-title";
 
     static final String SCRIPT = "<script>(function(){try{"
             + "var f=window.frameElement,m=f&&/^equo-browser-(-?\\d+)$/.exec(f.name);if(!m)return;"
+            + "var sc=f.getAttribute('" + SCROLLBAR_STYLE_ATTRIBUTE + "'),sr=document.head||document.documentElement;"
+            + "if(sc&&sr){var ss=document.createElement('style');ss.id='" + SCROLLBAR_STYLE_ID + "';"
+            + "ss.textContent=sc;sr.insertBefore(ss,sr.firstChild);}"
             + "var w={subtree:true,childList:true,characterData:true},o=new MutationObserver(t),"
             + "last='',inHead=false;"
             + "function t(){var s=document.title;if(s&&s!==last){last=s;"

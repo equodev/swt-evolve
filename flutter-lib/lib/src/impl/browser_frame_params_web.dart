@@ -8,6 +8,7 @@ import 'package:webview_all_web/webview_all_web.dart';
 
 import 'browser_app_base.dart';
 import 'browser_inline_documents.dart' show injectBaseUrl;
+import 'browser_scrollbar_style.dart' show browserScrollbarStyleAttribute;
 
 /// On web, stamps the WebView's `<iframe>` with a stable `name`
 /// (`equo-browser-<id>`) so a hosting Equo Chromium standalone window can
@@ -145,6 +146,16 @@ void browserRevokeInlineDocumentUrl(String url) {
   } else {
     web.window.fetch(url.toJS, web.RequestInit(method: 'DELETE')).toDart.ignore();
   }
+}
+
+/// Has the documents the iframe loads from this server start with [css], the scroll bar stylesheet:
+/// their bootstrap (`BrowserFunctionBootstrap` in swt_native) reads it from the iframe's
+/// [browserScrollbarStyleAttribute] attribute before the page's own styles are parsed.
+void browserSetFrameScrollbarStyle(
+    PlatformWebViewControllerCreationParams? params, String css) {
+  if (params is! WebWebViewControllerCreationParams) return;
+  // ignore: invalid_use_of_visible_for_testing_member
+  params.iFrame.setAttribute(browserScrollbarStyleAttribute, css);
 }
 
 /// Listens for the iframe's native `load` DOM event, fired every time it lands

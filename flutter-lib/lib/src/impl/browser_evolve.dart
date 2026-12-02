@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
+import 'package:flutter/material.dart' show Theme, kThemeAnimationDuration;
 import 'package:flutter/widgets.dart';
 import 'package:webview_all/webview_all.dart';
 
@@ -16,8 +17,10 @@ import '../gen/event.dart';
 import '../gen/widget.dart';
 import '../gen/widgets.dart' show WireChannel, WireType;
 import '../impl/composite_evolve.dart';
+import '../theme/theme_extensions/scrolledcomposite_theme_extension.dart';
 import 'browser_app_base.dart';
 import 'browser_inline_documents.dart';
+import 'browser_scrollbar_style.dart';
 import 'widget_config.dart';
 import 'browser_frame_params_stub.dart'
     if (dart.library.js_interop) 'browser_frame_params_web.dart';
@@ -85,6 +88,14 @@ class BrowserImpl<T extends BrowserSwt, V extends VBrowser>
 
   /// The lowest opacity Flutter still paints (one alpha step): a hidden Browser stays painted.
   static const double _hiddenOpacity = 1 / 255;
+  // The stylesheet that gives the documents the theme's scroll bars, and, on the desktop, the
+  // document-start script that carries it. Script updates are chained so that a theme switch never
+  // leaves two of them registered.
+  String? _scrollbarCss;
+  String? _pendingScrollbarCss;
+  Timer? _scrollbarSettle;
+  String? _scrollbarScriptId;
+  Future<void> _scrollbarScriptUpdate = Future<void>.value();
   // Last values pushed to Java, to suppress duplicate Title/StatusText events.
   String? _lastTitle;
   String _lastStatus = '';
@@ -134,6 +145,7 @@ class BrowserImpl<T extends BrowserSwt, V extends VBrowser>
                 if (mounted) _emitTitle();
               });
               _applyContentZoom();
+              _styleDocumentScrollbars();
               // Re-expose BrowserFunctions in the freshly-loaded document.
               for (final name in _functionNames) {
                 _injectBrowserFunction(name);
@@ -171,6 +183,7 @@ class BrowserImpl<T extends BrowserSwt, V extends VBrowser>
     // onPageFinished above.
     browserOnFrameLoad(_params, () {
       if (!mounted) return;
+      _styleDocumentScrollbars();
       for (final name in _functionNames) {
         _injectBrowserFunction(name);
       }
@@ -414,6 +427,7 @@ class BrowserImpl<T extends BrowserSwt, V extends VBrowser>
   @override
   void dispose() {
     appScaleNotifier.removeListener(_applyContentZoom);
+    _scrollbarSettle?.cancel();
     _inlineDocuments.dispose();
     unawaited(browserReleaseWebView(_controller));
     super.dispose();
@@ -883,6 +897,70 @@ class BrowserImpl<T extends BrowserSwt, V extends VBrowser>
       } else {
         _controller.runJavaScript(cleanup);
       }
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final theme = Theme.of(context).extension<ScrolledCompositeThemeExtension>();
+    if (theme == null) return;
+    final css = browserScrollbarCss(theme);
+    if (_scrollbarCss == null) {
+      _applyScrollbarCss(css);
+      return;
+    }
+    if (css == (_pendingScrollbarCss ?? _scrollbarCss)) return;
+    // A theme switch animates, changing the colours on every frame: only the theme it settles on
+    // is applied.
+    _pendingScrollbarCss = css;
+    _scrollbarSettle?.cancel();
+    _scrollbarSettle = Timer(_scrollbarSettleDelay, () {
+      final settled = _pendingScrollbarCss;
+      _pendingScrollbarCss = null;
+      if (mounted && settled != null && settled != _scrollbarCss) _applyScrollbarCss(settled);
+    });
+  }
+
+  /// As long as the theme transition itself, so that even a frame that comes late does not let a
+  /// colour from the middle of the transition through.
+  static const Duration _scrollbarSettleDelay = kThemeAnimationDuration;
+
+  void _applyScrollbarCss(String css) {
+    _scrollbarCss = css;
+    browserSetFrameScrollbarStyle(_params, css);
+    if (_params == null) _replaceScrollbarScript(browserScrollbarStyleScript(css));
+    if (_navigationRequested) _styleDocumentScrollbars();
+  }
+
+  /// Desktop: registers [script] to run as each document starts, in place of the previous theme's.
+  void _replaceScrollbarScript(String script) {
+    _scrollbarScriptUpdate = _scrollbarScriptUpdate.then((_) async {
+      final previous = _scrollbarScriptId;
+      _scrollbarScriptId = null;
+      if (previous != null) await _controller.removeUserScript(previous);
+      if (!mounted) return;
+      if (await _controller
+          .isUserScriptInjectionSupported(WebViewUserScriptInjectionTime.documentStart)) {
+        _scrollbarScriptId = await _controller.addUserScript(WebViewUserScript(source: script));
+      }
+    }).catchError((Object e) {});
+  }
+
+  /// Gives the document shown now the theme's scroll bars: one loaded before the theme changed, or
+  /// one the document-start styling did not reach.
+  void _styleDocumentScrollbars() {
+    final css = _scrollbarCss;
+    if (css == null) return;
+    final script = browserScrollbarStyleScript(css);
+    if (_params != null) {
+      try {
+        browserEvalInFrame(_params, script);
+      } catch (_) {
+        // A cross-origin document cannot be styled from here.
+      }
+    } else {
+      _controller.runJavaScript(script).catchError((Object e) {});
     }
   }
 
