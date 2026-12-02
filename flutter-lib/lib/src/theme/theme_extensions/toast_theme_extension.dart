@@ -32,6 +32,9 @@ class ToastThemeExtension extends ThemeExtension<ToastThemeExtension>
   final double closeIconSize;
 
   final EdgeInsets padding;
+
+  /// Around a notification shell's content, which brings its own margins.
+  final EdgeInsets notificationPadding;
   final double width;
 
   /// Distance from the corner of the window the stack is anchored to, and between two stacked
@@ -73,6 +76,7 @@ class ToastThemeExtension extends ThemeExtension<ToastThemeExtension>
     required this.closeIconColor,
     required this.closeIconSize,
     required this.padding,
+    required this.notificationPadding,
     required this.width,
     required this.margin,
     required this.spacing,
@@ -86,3 +90,27 @@ class ToastThemeExtension extends ThemeExtension<ToastThemeExtension>
     required this.shadowOffsetY,
   });
 }
+
+/// The toast's card and motion, shared by a toast and a notification shell.
+extension ToastCardLook on ToastThemeExtension {
+  /// The card's rounded border and shadow over [color].
+  BoxDecoration cardDecoration(Color color) => BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(borderRadius),
+        border: Border.all(color: borderColor, width: borderWidth),
+        boxShadow: [BoxShadow(color: shadowColor, blurRadius: shadowBlurRadius, offset: Offset(0, shadowOffsetY))],
+      );
+
+  /// [child] fading and sliding in from the side as [curve] goes to 1, out as it goes back to 0.
+  Widget slide(Animation<double> curve, Widget child) => FadeTransition(
+        opacity: curve,
+        child: SlideTransition(
+          position: Tween<Offset>(begin: Offset(slideOffsetX, 0), end: Offset.zero).animate(curve),
+          child: child,
+        ),
+      );
+}
+
+/// The toast's easing on [parent]: in fast then settling, out accelerating.
+CurvedAnimation toastCurve(Animation<double> parent) =>
+    CurvedAnimation(parent: parent, curve: Curves.easeOutCubic, reverseCurve: Curves.easeIn);

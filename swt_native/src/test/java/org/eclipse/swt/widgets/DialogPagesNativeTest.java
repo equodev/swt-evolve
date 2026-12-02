@@ -672,6 +672,22 @@ class DialogPagesNativeTest {
     }
 
     @Test
+    @DisplayName("a notification the workbench opens while the user acts in a dialog of a page stays the window's")
+    void notificationIsNotStackedOverTheDialogActedIn() {
+        Shell page = page();
+        page.open();
+        Shell sheet = new Shell(page, DIALOG);
+        Button inSheet = new Button(sheet, SWT.PUSH);
+        sheet.open();
+        DialogPresentation.acted(inSheet);
+        Shell notification = new Shell(main, SWT.NO_TRIM | SWT.ON_TOP | SWT.TOOL);
+        notification.setData(DialogPresentation.DATA_KEY, "notification");
+        notification.open();
+        assertThat(DialogPresentation.of(notification)).isEqualTo(DialogPresentation.NOTIFICATION);
+        assertThat(DialogPresentation.pageOwner(notification)).isNull();
+    }
+
+    @Test
     @DisplayName("a menu or tool item the user chooses counts as an action in its shell")
     void actionsThroughItems() {
         Shell page = page();

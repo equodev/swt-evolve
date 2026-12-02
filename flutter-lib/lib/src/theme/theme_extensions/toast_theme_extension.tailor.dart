@@ -28,6 +28,7 @@ mixin _$ToastThemeExtensionTailorMixin on ThemeExtension<ToastThemeExtension> {
   Color get closeIconColor;
   double get closeIconSize;
   EdgeInsets get padding;
+  EdgeInsets get notificationPadding;
   double get width;
   EdgeInsets get margin;
   double get spacing;
@@ -60,6 +61,7 @@ mixin _$ToastThemeExtensionTailorMixin on ThemeExtension<ToastThemeExtension> {
     Color? closeIconColor,
     double? closeIconSize,
     EdgeInsets? padding,
+    EdgeInsets? notificationPadding,
     double? width,
     EdgeInsets? margin,
     double? spacing,
@@ -91,6 +93,7 @@ mixin _$ToastThemeExtensionTailorMixin on ThemeExtension<ToastThemeExtension> {
       closeIconColor: closeIconColor ?? this.closeIconColor,
       closeIconSize: closeIconSize ?? this.closeIconSize,
       padding: padding ?? this.padding,
+      notificationPadding: notificationPadding ?? this.notificationPadding,
       width: width ?? this.width,
       margin: margin ?? this.margin,
       spacing: spacing ?? this.spacing,
@@ -136,6 +139,9 @@ mixin _$ToastThemeExtensionTailorMixin on ThemeExtension<ToastThemeExtension> {
       closeIconColor: Color.lerp(closeIconColor, other.closeIconColor, t)!,
       closeIconSize: t < 0.5 ? closeIconSize : other.closeIconSize,
       padding: t < 0.5 ? padding : other.padding,
+      notificationPadding: t < 0.5
+          ? notificationPadding
+          : other.notificationPadding,
       width: t < 0.5 ? width : other.width,
       margin: t < 0.5 ? margin : other.margin,
       spacing: t < 0.5 ? spacing : other.spacing,
@@ -218,6 +224,10 @@ mixin _$ToastThemeExtensionTailorMixin on ThemeExtension<ToastThemeExtension> {
               other.closeIconSize,
             ) &&
             const DeepCollectionEquality().equals(padding, other.padding) &&
+            const DeepCollectionEquality().equals(
+              notificationPadding,
+              other.notificationPadding,
+            ) &&
             const DeepCollectionEquality().equals(width, other.width) &&
             const DeepCollectionEquality().equals(margin, other.margin) &&
             const DeepCollectionEquality().equals(spacing, other.spacing) &&
@@ -277,6 +287,7 @@ mixin _$ToastThemeExtensionTailorMixin on ThemeExtension<ToastThemeExtension> {
       const DeepCollectionEquality().hash(closeIconColor),
       const DeepCollectionEquality().hash(closeIconSize),
       const DeepCollectionEquality().hash(padding),
+      const DeepCollectionEquality().hash(notificationPadding),
       const DeepCollectionEquality().hash(width),
       const DeepCollectionEquality().hash(margin),
       const DeepCollectionEquality().hash(spacing),
@@ -315,6 +326,9 @@ extension ToastThemeExtensionBuildContextProps on BuildContext {
   Color get closeIconColor => toastThemeExtension.closeIconColor;
   double get closeIconSize => toastThemeExtension.closeIconSize;
   EdgeInsets get padding => toastThemeExtension.padding;
+
+  /// Around a notification shell's content, which brings its own margins.
+  EdgeInsets get notificationPadding => toastThemeExtension.notificationPadding;
   double get width => toastThemeExtension.width;
 
   /// Distance from the corner of the window the stack is anchored to, and between two stacked

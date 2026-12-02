@@ -24,6 +24,7 @@ import 'menu_evolve.dart';
 import 'menu_key_trace.dart';
 import 'key_mapping.dart';
 import 'dialog_frame.dart';
+import 'notification_card.dart';
 import 'shell_evolve.dart';
 import 'utils/key_edit_order.dart';
 import 'utils/pending_move.dart';
@@ -143,8 +144,12 @@ class _DisplaySwtState extends State<DisplaySwt> {
     final id = _liveId;
     if (id != null && identical(_live[id], this)) _live.remove(id);
     stopDisplayKeyForwarding();
+    _leaving.dispose();
     super.dispose();
   }
+
+  /// Notification shells Java has closed, still drawn while they slide out.
+  final LeavingShells _leaving = LeavingShells();
 
   /// Forwards every physical KeyDown/KeyUp to Java as an SWT key event on the Display's channel.
   /// Returns false so the keystroke still reaches Flutter's own widgets (text editing, tree
@@ -519,8 +524,9 @@ class _DisplaySwtState extends State<DisplaySwt> {
     //
     // A windowed shell is held for the same reason and drawn for none: another client, rooted at
     // that shell in a window of its own, is drawing it. See VDisplay.windowedShellIds.
-    final shells = _drawnShells();
-    _builtShellIds = {for (final s in shells) s.id};
+    final drawnShells = _drawnShells();
+    _builtShellIds = {for (final s in drawnShells) s.id};
+    final shells = _leaving.withLeaving(context, drawnShells, rebuild: () => mounted ? setState(() {}) : null);
     if (shells.isEmpty) return const SizedBox.shrink();
     BootTrace.markOnce('display.firstShellBuild');
     _shellIsMainCache.removeWhere((id, _) => !shells.any((s) => s.id == id));
@@ -610,6 +616,7 @@ class _DisplaySwtState extends State<DisplaySwt> {
               frameHidden: frame.isHidden(s.id),
               crumbs: frame.crumbsOf(s.id),
               centreIn: centreIn,
+              leaving: _leaving.isLeaving(s.id),
               child: gen.mapWidgetFromValue(s),
             ),
           );

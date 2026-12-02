@@ -6,7 +6,7 @@ import org.eclipse.swt.graphics.Rectangle;
 
 /**
  * How a dialog Shell is presented: as an alert, a sheet in its window's single dialog frame, a page,
- * a progress card, or left a window ({@link #NONE}). Only the presentation changes: the Shell's
+ * a progress card, a notification card, or left a window ({@link #NONE}). Only the presentation changes: the Shell's
  * widgets, listeners and event loop are the application's, untouched.
  *
  * <p>JFace's {@code Window.createShell()} stores the JFace window in the Shell's data, so its class is
@@ -19,8 +19,10 @@ public final class DialogPresentation {
     public static final int SHEET = 2;
     public static final int PAGE = 3;
     public static final int PROGRESS = 4;
+    /** A popup that tells the user something, drawn as a card that slides in from the window's side. */
+    public static final int NOTIFICATION = 5;
 
-    /** Shell data an application sets to pin its Shell: {@code alert}, {@code sheet}, {@code page}, {@code progress} or {@code window}. */
+    /** Shell data an application sets to pin its Shell: {@code alert}, {@code sheet}, {@code page}, {@code progress}, {@code notification} or {@code window}. */
     public static final String DATA_KEY = "swt.evolve.presentation";
 
 
@@ -44,6 +46,10 @@ public final class DialogPresentation {
             { "org.eclipse.jface.dialogs.ProgressMonitorDialog", "progress" },
             { "org.eclipse.jface.wizard.WizardDialog", "page" },
             { "org.eclipse.jface.preference.PreferenceDialog", "page" },
+            // Notification popups: p2's "Updates Available" (a PopupDialog), JFace's and Mylyn's.
+            { "org.eclipse.equinox.internal.p2.ui.sdk.scheduler.UpdatesPopup", "notification" },
+            { "org.eclipse.jface.notifications.AbstractNotificationPopup", "notification" },
+            { "org.eclipse.mylyn.commons.ui.dialogs.AbstractNotificationPopup", "notification" },
     };
 
     private static final int TRIM = SWT.TITLE | SWT.CLOSE;
@@ -62,16 +68,29 @@ public final class DialogPresentation {
     /** The presentation of {@code shell}; {@link #NONE} with {@code swt.evolve.modern_dialogs} off. */
     public static int of(Shell shell) {
         if (shell == null || shell.isDisposed() || !enabled(shell.getDisplay())) return NONE;
+        boolean owned = shell.getParent() instanceof Shell;
+        int style = shell.getStyle();
+        // A notification with no parent shell (JFace's) is drawn in the main window when it is a trimless popup.
+        // Any other unowned shell stays a window.
+        boolean unownedPopup = !owned && (style & POPUP) != 0 && (style & TRIM) == 0;
         Object pinned = shell.getData(DATA_KEY);
         if (pinned instanceof String) {
             int p = parse((String) pinned);
+            if (p == NOTIFICATION && !owned && !unownedPopup) return NONE;
             if (p >= 0) return p;
         }
-        int style = shell.getStyle();
-        if (!(shell.getParent() instanceof Shell) || (style & MODAL) == 0 || (style & TRIM) == 0 || (style & POPUP) != 0) {
-            return NONE;
+        if (!owned) {
+            // Its class is only read: nothing is cached in its data.
+            return unownedPopup
+                    && byClass(shell.getData(), Config.getConfigFlags().dialog_presentation) == NOTIFICATION ? NOTIFICATION : NONE;
         }
         // -Dswt.evolve.dialog_presentation=<class>=<presentation>,...: for code the application cannot change.
+        // A notification is a popup known by its class; any other popup is left as it is, only read.
+        // p2's is a plain RESIZE shell: an untitled shell is only read too.
+        if ((style & POPUP) != 0 || (style & TRIM) == 0) {
+            return byClass(shell.getData(), Config.getConfigFlags().dialog_presentation) == NOTIFICATION ? NOTIFICATION : NONE;
+        }
+        if ((style & MODAL) == 0) return NONE;
         int known = knownClass(shell);
         // The editor area takes the workbench window's own pages; one a dialog opens stacks in that dialog's frame.
         if (known == PAGE && parentOf(shell).getParent() instanceof Shell) return SHEET;
@@ -132,7 +151,8 @@ public final class DialogPresentation {
      * stacks in its frame.
      */
     static void opening(Shell shell) {
-        if (of(shell) == NONE) return;
+        int presentation = of(shell);
+        if (presentation == NONE || presentation == NOTIFICATION) return;
         follow(shell.getDisplay());
         Object acted = DialogPages.window(shell).getData(ACTED_KEY);
         Composite parent = shell.getParent();
@@ -259,6 +279,7 @@ public final class DialogPresentation {
             case "sheet": return SHEET;
             case "page": return PAGE;
             case "progress": return PROGRESS;
+            case "notification": return NOTIFICATION;
             case "window": return NONE;
             default: return -1;
         }

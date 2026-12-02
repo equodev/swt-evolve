@@ -30,6 +30,8 @@ import '../impl/colordialog_evolve.dart';
 import '../impl/decorations_evolve.dart';
 import '../impl/dialog_evolve.dart';
 import 'dialog_frame.dart';
+import 'notification_card.dart';
+import '../theme/theme_extensions/toast_theme_extension.dart';
 import '../theme/theme_settings/dialog_frame_theme_settings.dart';
 import 'widget_config.dart';
 import '../impl/key_forwarding.dart';
@@ -65,6 +67,9 @@ class FloatingShellChromeScope extends InheritedWidget {
   /// from, in the window's coordinates.
   final Rect? centreIn;
 
+  /// Gone on the Java side, drawn as it last was only while it slides out (see [LeavingShells]).
+  final bool leaving;
+
   const FloatingShellChromeScope({
     super.key,
     required this.viewportConstraints,
@@ -72,6 +77,7 @@ class FloatingShellChromeScope extends InheritedWidget {
     this.frameHidden = false,
     this.crumbs = const [],
     this.centreIn,
+    this.leaving = false,
     required super.child,
   });
 
@@ -90,6 +96,7 @@ class FloatingShellChromeScope extends InheritedWidget {
       activeShellId != oldWidget.activeShellId ||
       frameHidden != oldWidget.frameHidden ||
       centreIn != oldWidget.centreIn ||
+      leaving != oldWidget.leaving ||
       !listEquals(crumbs, oldWidget.crumbs);
 }
 
@@ -99,7 +106,8 @@ bool isModalShell(VShell shell) =>
 /// [shells], bottom first, as the panes drawn inside a window over the shell that fills it, with the
 /// overlay that dims what the topmost modal one blocks. For a [Stack] that fills [viewport].
 List<Widget> floatingShells(
-    BuildContext context, List<VShell> shells, BoxConstraints viewport, int? activeShellId) {
+    BuildContext context, List<VShell> shells, BoxConstraints viewport, int? activeShellId,
+    {bool Function(int id)? leaving}) {
   final topmostModal = shells.lastIndexWhere(isModalShell);
   return [
     for (var i = 0; i < shells.length; i++) ...[
@@ -114,6 +122,7 @@ List<Widget> floatingShells(
         child: FloatingShellChromeScope(
           viewportConstraints: viewport,
           activeShellId: activeShellId,
+          leaving: leaving?.call(shells[i].id) ?? false,
           child: gen.mapWidgetFromValue(shells[i]),
         ),
       ),
@@ -139,6 +148,23 @@ class ShellImpl<T extends ShellSwt, V extends VShell> extends DecorationsImpl<T,
   int? _closedForPopTarget;
 
   final ValueNotifier<double> _opacityNotifier = ValueNotifier(1.0);
+
+  /// Whether the popup is fading out: its alpha fell twice in a row, as a fade job lowers it, so a
+  /// notification slides out then rather than once the fade it does not draw has run out, and back
+  /// in if the alpha rises again. A single drop is a fixed translucency, not a fade.
+  final ValueNotifier<bool> _fadingOut = ValueNotifier(false);
+  int? _lastAlpha;
+  int _falls = 0;
+
+  void _noteAlpha(VShell value) {
+    _opacityNotifier.value = (value.alpha ?? 255) / 255.0;
+    final alpha = value.alpha ?? 255;
+    final last = _lastAlpha;
+    _lastAlpha = alpha;
+    if (last == null || alpha == last) return;
+    _falls = alpha < last ? _falls + 1 : 0;
+    _fadingOut.value = _falls >= 2;
+  }
   final FocusScopeNode _focusScopeNode = FocusScopeNode(debugLabel: 'ShellFocusScope');
   bool _hasFocus = false;
   bool _autoFocusRequested = false;
@@ -148,11 +174,15 @@ class ShellImpl<T extends ShellSwt, V extends VShell> extends DecorationsImpl<T,
   /// object no longer holds what it held before and there is no earlier copy to compare against.
   late bool _wasVisible;
 
+  /// A notification Java hid, still drawn while it slides out: its own record hid it, so the
+  /// display, which keeps a closed one drawn (see [LeavingShells]), is not told.
+  Timer? _slidingOut;
+
   @override
   void initState() {
     super.initState();
     _wasVisible = state.visible ?? true;
-    _opacityNotifier.value = (state.alpha ?? 255) / 255.0;
+    _noteAlpha(state);
     _focusScopeNode.addListener(_handleFocusScopeChange);
     dialogFramePopTarget.addListener(_onPopTarget);
     // A Tracker is opened on a Shell but is not a Control, so it has no State of its own to receive
@@ -174,6 +204,9 @@ class ShellImpl<T extends ShellSwt, V extends VShell> extends DecorationsImpl<T,
   /// client: Java sends them only to the window drawing them (see `DisplayBridge.syncWindowShells`).
   List<VShell> _windowShells = const [];
   int? _activeShellId;
+
+  /// Notification shells gone from [_windowShells], still drawn while they slide out.
+  final LeavingShells _leavingWindowShells = LeavingShells();
 
   /// What holds [_windowShells]: the window's record, keyed apart from the shell.
   int get _windowShellsKey => WidgetKey.of(gen.WireType.windowShells, state.id);
@@ -382,9 +415,12 @@ class ShellImpl<T extends ShellSwt, V extends VShell> extends DecorationsImpl<T,
     VRegistry.instance.holdsAt(_popupsKey, const []);
     _stopWindowShells?.call();
     VRegistry.instance.holdsAt(_windowShellsKey, const []);
+    _leavingWindowShells.dispose();
     _unlistenRemoteDrag();
     _remoteDrag.dispose();
     _opacityNotifier.dispose();
+    _fadingOut.dispose();
+    _slidingOut?.cancel();
     _focusScopeNode.removeListener(_handleFocusScopeChange);
     _focusScopeNode.dispose();
     super.dispose();
@@ -421,7 +457,7 @@ class ShellImpl<T extends ShellSwt, V extends VShell> extends DecorationsImpl<T,
   /// Alpha-only updates bypass setState/rebuild and just touch this notifier.
   @override
   void setValue(V value) {
-    _opacityNotifier.value = (value.alpha ?? 255) / 255.0;
+    _noteAlpha(value);
     final change = lastChange;
     // An alpha-only delivery is an animation frame: the notifier above has already carried it, and
     // rebuilding the shell for each one is the cost this bypass exists to avoid.
@@ -438,15 +474,29 @@ class ShellImpl<T extends ShellSwt, V extends VShell> extends DecorationsImpl<T,
   /// that transition may re-arm it: re-arming on any update the Shell happens to receive would
   /// send [nextFocus] round the Shell's controls on every delivery, moving the keyboard off
   /// whatever the user is typing into.
+  ///
+  /// A notification Java hides stays drawn while it slides out: [_slidingOut] runs for that.
   void _noteVisibility(bool visible) {
     if (!_wasVisible && visible) _autoFocusRequested = false;
+    if (visible) {
+      _slidingOut?.cancel();
+      _slidingOut = null;
+    } else if (_wasVisible && modernDialogs && DialogPresentation.isNotification(state.presentation)) {
+      final exit = notificationSlideDurations(context).$2;
+      if (exit > Duration.zero) {
+        _slidingOut = Timer(exit, () {
+          _slidingOut = null;
+          if (mounted) setState(() {});
+        });
+      }
+    }
     _wasVisible = visible;
   }
 
   @override
   void didUpdateWidget(covariant T oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _opacityNotifier.value = (state.alpha ?? 255) / 255.0;
+    _noteAlpha(state);
     _noteVisibility(state.visible ?? true);
     if (_interacting) return;
     _size = null;
@@ -510,7 +560,8 @@ class ShellImpl<T extends ShellSwt, V extends VShell> extends DecorationsImpl<T,
     // Shell builds its own tree and never routes through ControlImpl.wrap(), so a hidden shell
     // would keep painting and swallowing pointer input over whatever it covers.
     final scope = FloatingShellChromeScope.maybeOf(context);
-    if (state.visible != null && !state.visible!) {
+    final leaving = (scope?.leaving ?? false) || _slidingOut != null;
+    if (state.visible != null && !state.visible! && !leaving) {
       // Positioned inside the Display's stack, as a shown one is: a child that is not would size
       // the stack, and every shell filling it, to nothing. Its own record hides it ahead of the
       // display's, so the display can still hold it.
@@ -540,6 +591,8 @@ class ShellImpl<T extends ShellSwt, V extends VShell> extends DecorationsImpl<T,
       // Beside the focus scope, not in it: the keyboard in a shell drawn here deactivates this one,
       // and in the popup of such a shell does not activate it. The stack is there with none too, or
       // the first one would rebuild everything in the shell anew.
+      final windowShells =
+          _leavingWindowShells.withLeaving(context, _windowShells, rebuild: () => mounted ? setState(() {}) : null);
       return WindowOriginScope(
         origin: windowOrigin,
         child: Stack(children: [
@@ -549,11 +602,12 @@ class ShellImpl<T extends ShellSwt, V extends VShell> extends DecorationsImpl<T,
               key: ValueKey(popup.id),
               child: Positioned.fill(child: gen.mapWidgetFromValue(popup)),
             ),
-          if (_windowShells.isNotEmpty)
+          if (windowShells.isNotEmpty)
             Positioned.fill(
               child: LayoutBuilder(
                 builder: (context, viewport) => Stack(
-                  children: floatingShells(context, _windowShells, viewport, _activeShellId),
+                  children: floatingShells(context, windowShells, viewport, _activeShellId,
+                      leaving: _leavingWindowShells.isLeaving),
                 ),
               ),
             ),
@@ -573,6 +627,11 @@ class ShellImpl<T extends ShellSwt, V extends VShell> extends DecorationsImpl<T,
     final presented = modern && DialogPresentation.presented(state.presentation);
     final cornerCard = modern && DialogPresentation.cornerCard(state.presentation);
     final hostedPage = modern && DialogPresentation.hostedPage(state);
+    // A theme with no toast look draws a notification as a plain shell.
+    final toast = modern && DialogPresentation.isNotification(state.presentation)
+        ? Theme.of(context).extension<ToastThemeExtension>()
+        : null;
+    final notification = toast != null;
     final frameHidden = scope.frameHidden;
     final crumbs = scope.crumbs;
     final isFullScreen = state.fullScreen == true;
@@ -887,7 +946,8 @@ class ShellImpl<T extends ShellSwt, V extends VShell> extends DecorationsImpl<T,
           _size   = Size(newW, (newFH - headerH).clamp(loFH - headerH, maxBodyH));
         });
 
-    final isTooltipLike = (_style & SWT.ON_TOP) != 0 && (_style & SWT.TOOL) != 0;
+    // A notification card keeps the card surface, whatever its popup's style.
+    final isTooltipLike = !notification && (_style & SWT.ON_TOP) != 0 && (_style & SWT.TOOL) != 0;
     final shellBg = isTooltipLike ? theme.tooltipShellBackgroundColor : null;
     if (shellBg != null) {
       framed = ParentBackgroundScope(background: shellBg, child: framed);
@@ -897,7 +957,19 @@ class ShellImpl<T extends ShellSwt, V extends VShell> extends DecorationsImpl<T,
     // border, a shadow or a rounded corner would be drawn around the full rectangle the region
     // carves that frame out of, not around the frame.
     final isShaped = state.region != null;
-    Widget dialog = Container(
+    // The card's edge around the body, so the body stays where Java placed it.
+    final cardInset = toast == null
+        ? Offset.zero
+        : Offset(toast.notificationPadding.left + toast.borderWidth, toast.notificationPadding.top + toast.borderWidth);
+    Widget dialog = toast != null
+        ? Container(
+            key: ValueKey('notificationCard.${state.id}'),
+            clipBehavior: Clip.antiAlias,
+            padding: toast.notificationPadding,
+            decoration: toast.cardDecoration(theme.dialogBackgroundColor),
+            child: NotificationCardScope(child: framed),
+          )
+        : Container(
       clipBehavior: Clip.none,
       decoration: BoxDecoration(
         color: shellBg ?? theme.dialogBackgroundColor,
@@ -950,11 +1022,12 @@ class ShellImpl<T extends ShellSwt, V extends VShell> extends DecorationsImpl<T,
 
     // Always wrap in Opacity, never conditionally on opacity < 1.0 -- branching the widget
     // TYPE at this position tears down and remounts the whole content subtree on the first
-    // alpha tick, wiping any already-committed GC shapes inside it.
+    // alpha tick, wiping any already-committed GC shapes inside it. A notification card slides in
+    // and out, so the fade its popup animates through the alpha is not drawn.
     Widget opacityWrapped = ValueListenableBuilder<double>(
       valueListenable: _opacityNotifier,
       child: content,
-      builder: (context, opacity, child) => Opacity(opacity: opacity, child: child),
+      builder: (context, opacity, child) => Opacity(opacity: notification ? 1.0 : opacity, child: child),
     );
     final host = state.pageHost;
     if (hostedPage && host != null) {
@@ -976,13 +1049,33 @@ class ShellImpl<T extends ShellSwt, V extends VShell> extends DecorationsImpl<T,
         ),
       );
     }
+    if (notification) {
+      opacityWrapped = ValueListenableBuilder<bool>(
+        valueListenable: _fadingOut,
+        child: opacityWrapped,
+        builder: (context, fadingOut, child) => NotificationSlide(leaving: leaving || fadingOut, child: child!),
+      );
+    }
 
     // Clipped out here rather than around the shell's content: a region shapes the window itself,
     // and the shell's own background is what fills the frame, so clipping only what the shell
     // contains would still paint that background over everything the frame is meant to reveal.
+    var origin = offset - cardInset;
+    if (toast != null && viewport.maxWidth.isFinite && viewport.maxHeight.isFinite) {
+      // The card's edge grows outwards: kept the toast's margin inside the window, so a popup
+      // placed at or past the window's corner shows whole, as far from it on every open.
+      final edge = 2 * toast.borderWidth;
+      final m = toast.margin;
+      final maxX = viewport.maxWidth - w - chromeEdge - toast.notificationPadding.horizontal - edge - m.right;
+      final maxY = viewport.maxHeight - frameH - chromeEdge - toast.notificationPadding.vertical - edge - m.bottom;
+      origin = Offset(
+        origin.dx.clamp(math.min(m.left, maxX), math.max(m.left, maxX)),
+        origin.dy.clamp(math.min(m.top, maxY), math.max(m.top, maxY)),
+      );
+    }
     return Positioned(
-      left: offset.dx,
-      top: offset.dy,
+      left: origin.dx,
+      top: origin.dy,
       child: _ResizableWrapper(
         enabled: _hasResize && !_maximized && !isFullScreen && !hostedPage,
         room: EdgeInsets.fromLTRB(

@@ -67,6 +67,7 @@ ToastThemeExtension _getToastTheme({
     closeIconSize: 16.0,
 
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+    notificationPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
     width: 320.0,
     margin: const EdgeInsets.all(16),
     spacing: 8.0,

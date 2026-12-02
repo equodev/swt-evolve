@@ -274,35 +274,13 @@ class _ToastCardState extends State<_ToastCard> with SingleTickerProviderStateMi
       ));
     }
 
-    final curve = CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeOutCubic,
-      reverseCurve: Curves.easeIn,
-    );
-
-    return FadeTransition(
-      opacity: curve,
-      child: SlideTransition(
-        position: Tween<Offset>(
-          begin: Offset(theme.slideOffsetX, 0),
-          end: Offset.zero,
-        ).animate(curve),
-        child: Material(
+    return theme.slide(
+        toastCurve(_controller),
+        Material(
           color: Colors.transparent,
           child: Container(
             width: theme.width,
-            decoration: BoxDecoration(
-              color: theme.backgroundColor,
-              borderRadius: BorderRadius.circular(theme.borderRadius),
-              border: Border.all(color: theme.borderColor, width: theme.borderWidth),
-              boxShadow: [
-                BoxShadow(
-                  color: theme.shadowColor,
-                  blurRadius: theme.shadowBlurRadius,
-                  offset: Offset(0, theme.shadowOffsetY),
-                ),
-              ],
-            ),
+            decoration: theme.cardDecoration(theme.backgroundColor),
             clipBehavior: Clip.antiAlias,
             child: IntrinsicHeight(
               child: Row(
@@ -342,7 +320,6 @@ class _ToastCardState extends State<_ToastCard> with SingleTickerProviderStateMi
             ),
           ),
         ),
-      ),
     );
   }
 }

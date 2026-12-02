@@ -11,7 +11,9 @@ import dev.equo.swt.FlutterBridge;
 import dev.equo.swt.harness.RecordingBridge;
 import org.eclipse.jface.dialogs.ErrorDialog;
 import org.eclipse.jface.dialogs.MessageDialog;
+import org.eclipse.equinox.internal.p2.ui.sdk.scheduler.UpdatesPopup;
 import org.eclipse.jface.dialogs.MessageDialogWithToggle;
+import org.eclipse.jface.dialogs.PopupDialog;
 import org.eclipse.jface.dialogs.ProgressMonitorDialog;
 import org.eclipse.jface.dialogs.TitleAreaDialog;
 import org.eclipse.jface.preference.PreferenceDialog;
@@ -53,6 +55,8 @@ class DialogPresentationNativeTest {
     void tearDown() {
         Config.getConfigFlags().modern_dialogs = savedFlag;
         Config.getConfigFlags().dialog_presentation = savedOverrides;
+        // The display is shared by every test: a value setEnabled left would outlive the JVM's flag.
+        display.setData("swt.evolve.modernDialogs", null);
         FlutterBridge.set(null);
     }
 
@@ -137,6 +141,142 @@ class DialogPresentationNativeTest {
         assertThat(DialogPresentation.of(new Shell(main, SWT.NO_TRIM | SWT.APPLICATION_MODAL))).isEqualTo(DialogPresentation.NONE);
         assertThat(DialogPresentation.of(new Shell(main, SWT.ON_TOP | SWT.TOOL | SWT.APPLICATION_MODAL))).isEqualTo(DialogPresentation.NONE);
         assertThat(DialogPresentation.of(new Shell(main, DIALOG | SWT.TOOL))).as("a titled tool popup").isEqualTo(DialogPresentation.NONE);
+    }
+
+    @Test
+    @DisplayName("p2's Updates Available popups are notifications; other popup dialogs are left as they are")
+    void updatesPopupIsANotification() {
+        int popup = SWT.NO_TRIM | SWT.ON_TOP | SWT.TOOL | SWT.RESIZE;
+        class AutomaticUpdatesLikePopup extends UpdatesPopup {
+            AutomaticUpdatesLikePopup() {
+                super(null);
+            }
+        }
+        Shell updates = new Shell(main, popup);
+        updates.setData(new UpdatesPopup(null));
+        Shell automatic = new Shell(main, popup);
+        automatic.setData(new AutomaticUpdatesLikePopup());
+        Shell contentAssist = new Shell(main, popup);
+        contentAssist.setData(new PopupDialog(null, SWT.RESIZE, false, false, false, false, false, "Proposals", null));
+        Shell unowned = new Shell(display, popup);
+        unowned.setData(new UpdatesPopup(null));
+
+        assertThat(DialogPresentation.of(updates)).isEqualTo(DialogPresentation.NOTIFICATION);
+        assertThat(DialogPresentation.of(automatic)).as("a subclass").isEqualTo(DialogPresentation.NOTIFICATION);
+        assertThat(DialogPresentation.of(contentAssist)).as("any other PopupDialog").isEqualTo(DialogPresentation.NONE);
+        assertThat(DialogPresentation.of(unowned)).as("with no parent shell").isEqualTo(DialogPresentation.NOTIFICATION);
+        Config.getConfigFlags().modern_dialogs = false;
+        assertThat(DialogPresentation.of(updates)).as("the flag off").isEqualTo(DialogPresentation.NONE);
+    }
+
+    @Test
+    @DisplayName("p2's Updates Available popup is a notification with the shell style its PopupDialog gives it")
+    void updatesPopupWithItsOwnShellStyle() {
+        UpdatesPopup dialog = new UpdatesPopup(main);
+        Shell shell = new Shell(main, dialog.shellStyle());
+        shell.setData(dialog);
+
+        assertThat(DialogPresentation.of(shell)).isEqualTo(DialogPresentation.NOTIFICATION);
+    }
+
+    @Test
+    @DisplayName("JFace's notification popups are notifications, with the top-level shell and the fade they make")
+    void jfaceNotificationPopup() {
+        class JFaceLikePopup extends org.eclipse.jface.notifications.AbstractNotificationPopup {
+            JFaceLikePopup() {
+                super(display);
+            }
+        }
+        JFaceLikePopup popup = new JFaceLikePopup();
+        Shell shell = new Shell(popup.parent(), popup.shellStyle());
+        shell.setData(popup);
+        shell.setAlpha(0);
+
+        assertThat(popup.parent()).isNull();
+        assertThat(DialogPresentation.of(shell)).isEqualTo(DialogPresentation.NOTIFICATION);
+        assertThat(shell.getData("swt.evolve.presentationByClass")).as("a top-level shell is only read").isNull();
+    }
+
+    @Test
+    @DisplayName("Mylyn's notification popups are notifications, with the hidden parent shell and the fade they make")
+    void mylynNotificationPopup() {
+        class MylynLikePopup extends org.eclipse.mylyn.commons.ui.dialogs.AbstractNotificationPopup {
+            MylynLikePopup() {
+                super(display);
+            }
+        }
+        MylynLikePopup popup = new MylynLikePopup();
+        Shell shell = new Shell(popup.parent(), popup.shellStyle());
+        shell.setData(popup);
+        shell.setAlpha(0);
+
+        assertThat(popup.parent().getVisible()).isFalse();
+        assertThat(DialogPresentation.of(shell)).isEqualTo(DialogPresentation.NOTIFICATION);
+    }
+
+    @Test
+    @DisplayName("a top-level popup that is not a notification is left as it is, its data untouched")
+    void topLevelPopupIsLeftAsItIs() {
+        Shell shell = new Shell(display, SWT.NO_TRIM | SWT.ON_TOP | SWT.TOOL);
+        Object window = new Object();
+        shell.setData(window);
+
+        assertThat(DialogPresentation.of(shell)).isEqualTo(DialogPresentation.NONE);
+        assertThat(shell.getData("swt.evolve.presentationByClass")).isNull();
+    }
+
+    @Test
+    @DisplayName("an untitled shell that is not a notification is left as it is, its data untouched")
+    void untitledShellIsLeftAsItIs() {
+        Shell shell = new Shell(main, SWT.RESIZE);
+        Object window = new Object();
+        shell.setData(window);
+
+        assertThat(DialogPresentation.of(shell)).isEqualTo(DialogPresentation.NONE);
+        assertThat(shell.getData("swt.evolve.presentationByClass")).isNull();
+        assertThat(shell.getData()).isSameAs(window);
+    }
+
+    @Test
+    @DisplayName("a popup of a shell that is not a notification is left as it is, its data untouched")
+    void ownedPopupIsLeftAsItIs() {
+        Shell shell = new Shell(main, SWT.NO_TRIM | SWT.ON_TOP | SWT.TOOL);
+        Object window = new Object();
+        shell.setData(window);
+
+        assertThat(DialogPresentation.of(shell)).isEqualTo(DialogPresentation.NONE);
+        assertThat(shell.getData("swt.evolve.presentationByClass")).isNull();
+        assertThat(shell.getData()).isSameAs(window);
+    }
+
+    @Test
+    @DisplayName("a notification pinned on a shell with no parent shell needs a trimless popup, as the class rule")
+    void pinnedNotificationNeedsAParentOrAPopup() {
+        Shell unownedPopup = new Shell(display, SWT.NO_TRIM | SWT.ON_TOP | SWT.TOOL);
+        unownedPopup.setData(DialogPresentation.DATA_KEY, "notification");
+        Shell unownedWindow = new Shell(display, SWT.SHELL_TRIM);
+        unownedWindow.setData(DialogPresentation.DATA_KEY, "notification");
+        Shell owned = new Shell(main, SWT.NO_TRIM | SWT.ON_TOP | SWT.TOOL);
+        owned.setData(DialogPresentation.DATA_KEY, "notification");
+
+        assertThat(DialogPresentation.of(unownedPopup)).isEqualTo(DialogPresentation.NOTIFICATION);
+        assertThat(DialogPresentation.of(unownedWindow)).isEqualTo(DialogPresentation.NONE);
+        assertThat(DialogPresentation.of(owned)).isEqualTo(DialogPresentation.NOTIFICATION);
+    }
+
+    @Test
+    @DisplayName("only a dialog or a popup of a shell has its JFace class looked up")
+    void classLookedUpOnlyForDialogsAndPopups() {
+        Shell window = new Shell(display, SWT.SHELL_TRIM);
+        window.setData(new Object());
+        Shell child = new Shell(main, SWT.SHELL_TRIM);
+        child.setData(new Object());
+
+        DialogPresentation.of(window);
+        DialogPresentation.of(child);
+
+        assertThat(window.getData("swt.evolve.presentationByClass")).as("a top-level window").isNull();
+        assertThat(child.getData("swt.evolve.presentationByClass")).as("a modeless child window").isNull();
     }
 
     @Test

@@ -18,11 +18,16 @@ abstract final class DialogPresentation {
   static const sheet = 2;
   static const page = 3;
   static const progress = 4;
+  static const notification = 5;
 
   /// A card in the window's corner over whatever is shown, the window not dimmed.
   static bool cornerCard(int? p) => p == progress;
 
-  static bool presented(int? p) => p != null && p != none;
+  /// A modeless popup drawn as a card where the application placed it, sliding in and out.
+  static bool isNotification(int? p) => p == notification;
+
+  /// Drawn in the window's dialog frame. A notification is not: it stays where it was placed.
+  static bool presented(int? p) => p != null && p != none && p != notification;
 
   /// A page Java placed over the editor area: drawn there, under the tab strip, blocking nothing.
   static bool hostedPage(VShell s) => s.presentation == page && s.pageHost != null;

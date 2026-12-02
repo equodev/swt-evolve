@@ -16,6 +16,7 @@ import './utils/mnemonic_text.dart';
 import './utils/text_utils.dart';
 import './utils/widget_utils.dart';
 import '../theme/theme_extensions/label_theme_extension.dart';
+import 'notification_card.dart';
 import '../custom/toolbar_composite.dart';
 
 class LabelImpl<T extends LabelSwt, V extends VLabel>
@@ -99,6 +100,8 @@ class LabelImpl<T extends LabelSwt, V extends VLabel>
         indent: 0,
         endIndent: 0,
       );
+    } else if (NotificationCardScope.isIn(context)) {
+      separator = const SizedBox.shrink();
     } else {
       separator = Divider(color: separatorColor, indent: 0, endIndent: 0);
     }
