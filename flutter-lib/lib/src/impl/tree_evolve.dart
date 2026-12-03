@@ -1855,10 +1855,10 @@ class TreeImpl<T extends TreeSwt, V extends VTree> extends CompositeImpl<T, V> {
 
       overlays.add(
         Positioned(
-          left: (bounds.x ?? 0).toDouble(),
-          top: (bounds.y ?? 0).toDouble(),
-          width: (bounds.width ?? 0).toDouble(),
-          height: (bounds.height ?? 0).toDouble(),
+          left: bounds.x.toDouble(),
+          top: bounds.y.toDouble(),
+          width: bounds.width.toDouble(),
+          height: bounds.height.toDouble(),
           child: mapWidgetFromValue(editor),
         ),
       );
