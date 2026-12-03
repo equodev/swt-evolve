@@ -74,10 +74,13 @@ import com.sun.javafx.stage.EmbeddedWindow;
  *       scene-graph mutations on the SWT thread are legal, {@code Platform.runLater} still runs (on
  *       the SWT thread, as upstream), and this canvas renders from the SWT thread too. See
  *       {@link #adoptSwtThreadAsFxUserThread()}. (Amends ADR-019.)</li>
+ *   <li><b>Pop-up windows on SWT shells.</b> A ComboBox list, a ContextMenu or a Tooltip opens
+ *       a window of its own, which the headless backend never shows. Each is drawn on an SWT shell
+ *       placed where JavaFX placed it, and takes pointer input there. See {@link FXCanvasPopups}.</li>
  * </ul>
  *
- * <p>v1 scope: a single interactive scene with pointer + key forwarding, resize,
- * lifecycle and HiDPI rasterisation. Popups/IME/DnD/animation-pumping are follow-ups.</p>
+ * <p>Scope: a single interactive scene and its pop-up windows, with pointer + key forwarding,
+ * resize, lifecycle and HiDPI rasterisation. IME and DnD are follow-ups.</p>
  */
 public class FXCanvas extends Canvas {
 
@@ -118,11 +121,21 @@ public class FXCanvas extends Canvas {
     // toolkit checks it, so a degraded canvas never throws.
     private boolean fxHostUnavailable;
 
-    private EmbeddedWindow stage;
+    private volatile EmbeddedWindow stage;
     private volatile Scene scene;
 
     private volatile EmbeddedStageInterface stagePeer;
     private volatile EmbeddedSceneInterface scenePeer;
+
+    // The shells that draw the pop-up windows the scene opens, where the headless backend runs
+    // JavaFX. SWT-thread only.
+    private FXCanvasPopups popups;
+
+    // Where the embedded stage was last told it sits on the display, so JavaFX's screen coordinates
+    // are the display's: a pop-up is placed from them. SWT-thread only.
+    private EmbeddedStageInterface locatedPeer;
+    private int stageX;
+    private int stageY;
 
     // Latest rendered frame (ARGB, row-major), produced on the FX thread by a
     // snapshot and consumed on the SWT thread by paintControl. Guarded by 'this'.
@@ -159,7 +172,7 @@ public class FXCanvas extends Canvas {
 
     // Cap pulse-driven snapshots (~30 fps). An active animation pulses at ~60 fps, but a caret
     // blink / typical transition needs far less and each snapshot is a full software render.
-    private static final long PULSE_MIN_INTERVAL_NANOS = 33_000_000L;
+    static final long PULSE_MIN_INTERVAL_NANOS = 33_000_000L;
 
     public FXCanvas(Composite parent, int style) {
         super(parent, style);
@@ -167,7 +180,7 @@ public class FXCanvas extends Canvas {
         // arrive before the first setScene(), so the toolkit has to be up by then. Guarded
         // because JavaFX may be absent entirely (the javafx.* imports are optional).
         try {
-            startToolkit();
+            startToolkit(getDisplay());
         } catch (Throwable t) {
             fxHostUnavailable = true;
             warnUnavailable(t);
@@ -236,6 +249,21 @@ public class FXCanvas extends Canvas {
             // drives that drain so the host's (and JavaFX's own) deferred work keeps running.
             startFxPump(getDisplaySafe());
         }
+        if (popups != null && newScene == null) {
+            popups.dispose();
+            popups = null;
+        }
+        // Pop-up windows are native windows on every backend but the headless one, which shows none.
+        FXCanvasPopups attachPopups = null;
+        if (popups == null && newScene != null && needsMonocle() && monocleAvailable() && FxDispatch.READY) {
+            popups = attachPopups = new FXCanvasPopups(this, () -> stage, () -> {
+                EmbeddedStageInterface peer = stagePeer;
+                if (peer != null) {
+                    peer.focusUngrab();
+                }
+            });
+        }
+        final FXCanvasPopups toAttach = attachPopups;
         runOnFxThread(() -> {
             if (pulseScene != null) {
                 pulseScene.removePostLayoutPulseListener(pulseListener);
@@ -251,6 +279,9 @@ public class FXCanvas extends Canvas {
             if (stage != null && newScene == null) {
                 stage.hide();
                 stage = null;
+            }
+            if (toAttach != null) {
+                toAttach.attach();
             }
             if (newScene != null) {
                 // Repaint on the scene's own animation pulses (caret blink, transitions).
@@ -347,6 +378,7 @@ public class FXCanvas extends Canvas {
         "com.sun.javafx.stage",
         "com.sun.javafx.application",
         "com.sun.javafx.tk",
+        "com.sun.javafx.scene",
     };
 
     // Packages the SWT-thread input dispatch reaches by *deep* reflection — reading the
@@ -428,7 +460,7 @@ public class FXCanvas extends Canvas {
         }
     }
 
-    private static void startToolkit() {
+    private static void startToolkit(Display display) {
         if (!TOOLKIT_STARTED.compareAndSet(false, true)) {
             return;
         }
@@ -452,6 +484,10 @@ public class FXCanvas extends Canvas {
             // the only one that can serve. With a real backend, let Prism choose (d3d/es2,
             // falling back to sw by itself where there is no usable device).
             setIfAbsent("prism.order", "sw");
+            // A pop-up window is moved back inside the screen it would overflow, and the headless
+            // screen is 1280x800 unless told otherwise: on a larger display every pop-up past that
+            // edge would open away from what it belongs to.
+            setIfAbsent("headless.geometry", headlessGeometry(display == null ? null : display.getBounds()));
         }
         setIfAbsent("prism.vsync", "false");
         try {
@@ -546,6 +582,22 @@ public class FXCanvas extends Canvas {
         }
     }
 
+    // Large enough that a browser resized after start-up still fits, without paying for a screen
+    // buffer the size of every monitor ever made: the headless screen holds one, 4 bytes a pixel.
+    private static final int MIN_HEADLESS_WIDTH = 2560;
+    private static final int MIN_HEADLESS_HEIGHT = 1600;
+
+    /** The headless screen geometry ({@code WxH-depth}) that covers {@code displayBounds}. */
+    static String headlessGeometry(Rectangle displayBounds) {
+        int w = MIN_HEADLESS_WIDTH;
+        int h = MIN_HEADLESS_HEIGHT;
+        if (displayBounds != null) {
+            w = Math.max(w, displayBounds.x + displayBounds.width);
+            h = Math.max(h, displayBounds.y + displayBounds.height);
+        }
+        return w + "x" + h + "-32";
+    }
+
     private static void setIfAbsent(String key, String value) {
         if (System.getProperty(key) == null) {
             System.setProperty(key, value);
@@ -570,6 +622,45 @@ public class FXCanvas extends Canvas {
     /** The pixels a canvas extent of {@code points} takes at {@code scale} pixels per point. */
     static int pixelExtent(int points, double scale) {
         return scale == 1.0 ? points : Math.max(1, (int) Math.round(points * scale));
+    }
+
+    /**
+     * Rasterises {@code s} at {@code scale} pixels per point over a {@code w}x{@code h}-point area,
+     * as ARGB pixels ({@link #pixelExtent} of each side). Must run on the FX thread.
+     */
+    static int[] snapshotArgb(Scene s, javafx.scene.paint.Paint fill, int w, int h, double scale) {
+        int pw = pixelExtent(w, scale), ph = pixelExtent(h, scale);
+        WritableImage img = new WritableImage(pw, ph);
+        if (pw == w && ph == h && java.util.Objects.equals(fill, s.getFill())) {
+            s.snapshot(img);
+        } else {
+            // Scene.snapshot() takes no transform, so the root is snapshotted instead, with the fill
+            // behind it and a viewport (post-transform) pinned to the area.
+            SnapshotParameters params = new SnapshotParameters();
+            if (pw != w || ph != h) {
+                params.setTransform(new Scale(scale, scale));
+            }
+            params.setViewport(new Rectangle2D(0, 0, pw, ph));
+            params.setFill(fill);
+            s.getRoot().snapshot(params, img);
+        }
+        int[] px = new int[pw * ph];
+        img.getPixelReader().getPixels(0, 0, pw, ph, PixelFormat.getIntArgbInstance(), px, 0, pw);
+        return px;
+    }
+
+    /** Draws an opaque ARGB frame of {@code pw}x{@code ph} pixels into {@code dw}x{@code dh} points of {@code gc}. */
+    static void drawFrame(org.eclipse.swt.graphics.GC gc, Display display, int[] px, int pw, int ph, int dw, int dh) {
+        // snapshot() returns ARGB; render as opaque RGB (alpha dropped).
+        PaletteData palette = new PaletteData(0x00ff0000, 0x0000ff00, 0x000000ff);
+        ImageData imageData = new ImageData(pw, ph, 32, palette);
+        imageData.setPixels(0, 0, pw * ph, px, 0);
+        Image image = new Image(display, imageData);
+        try {
+            gc.drawImage(image, 0, 0, pw, ph, 0, 0, dw, dh);
+        } finally {
+            image.dispose();
+        }
     }
 
     /** Renders the current scene synchronously. Must run on the FX thread. */
@@ -603,21 +694,7 @@ public class FXCanvas extends Canvas {
             // taken at the point size would be magnified there and come out soft.
             double scale = root == null ? 1.0 : dev.equo.swt.Config.rasterScale();
             int pw = pixelExtent(w, scale), ph = pixelExtent(h, scale);
-            WritableImage img = new WritableImage(pw, ph);
-            if (pw == w && ph == h) {
-                s.snapshot(img);
-            } else {
-                // Scene.snapshot() takes no transform, so the root is snapshotted instead, with the
-                // scene's fill behind it and a viewport (post-transform) pinned to the canvas.
-                SnapshotParameters params = new SnapshotParameters();
-                params.setTransform(new Scale(scale, scale));
-                params.setViewport(new Rectangle2D(0, 0, pw, ph));
-                params.setFill(s.getFill());
-                root.snapshot(params, img);
-            }
-            int[] px = new int[pw * ph];
-            img.getPixelReader().getPixels(0, 0, pw, ph,
-                    PixelFormat.getIntArgbInstance(), px, 0, pw);
+            int[] px = snapshotArgb(s, s.getFill(), w, h, scale);
             // Only repaint when the frame actually changed. Repainting on every
             // render would spam the SWT canvas with Paint events (and re-blits)
             // even when nothing on screen differs.
@@ -702,19 +779,9 @@ public class FXCanvas extends Canvas {
             }
         }
 
-        // snapshot() returns ARGB; render as opaque RGB (alpha dropped).
-        PaletteData palette = new PaletteData(0x00ff0000, 0x0000ff00, 0x000000ff);
-        ImageData imageData = new ImageData(pw, ph, 32, palette);
-        imageData.setPixels(0, 0, pw * ph, px, 0);
-
-        Image image = new Image(getDisplay(), imageData);
-        try {
-            pe.gc.drawImage(image, 0, 0, pw, ph, 0, 0, pWidth, pHeight);
-            if (DEBUG && drawCount++ < 3) {
-                System.err.println("[FXCanvas] drawImage frame " + pw + "x" + ph + " -> " + pWidth + "x" + pHeight);
-            }
-        } finally {
-            image.dispose();
+        drawFrame(pe.gc, getDisplay(), px, pw, ph, pWidth, pHeight);
+        if (DEBUG && drawCount++ < 3) {
+            System.err.println("[FXCanvas] drawImage frame " + pw + "x" + ph + " -> " + pWidth + "x" + pHeight);
         }
     }
 
@@ -757,6 +824,7 @@ public class FXCanvas extends Canvas {
         if (peer == null) {
             return;
         }
+        updateStageLocation();
         Point abs = toDisplay(me.x, me.y);
         int stateMask = me.stateMask;
         // Button-down state comes from buttonsDown (updated on MouseDown/MouseUp before this
@@ -793,6 +861,48 @@ public class FXCanvas extends Canvas {
     }
 
     /**
+     * Tells the embedded stage where the canvas sits on the display. A pop-up is placed in screen
+     * coordinates from its owner's window position, so without this every pop-up opens as though
+     * the canvas were at the display's origin. Pointer events reach here before any press that can
+     * open one, which keeps it current without listening to every ancestor's moves.
+     */
+    private void updateStageLocation() {
+        EmbeddedStageInterface peer = stagePeer;
+        if (peer == null) {
+            return;
+        }
+        Point origin = toDisplay(0, 0);
+        if (peer != locatedPeer || origin.x != stageX || origin.y != stageY) {
+            locatedPeer = peer;
+            stageX = origin.x;
+            stageY = origin.y;
+            peer.setLocation(origin.x, origin.y);
+        }
+    }
+
+    /** The shells drawing this canvas's open pop-up windows. Package-visible for the tests. */
+    java.util.List<org.eclipse.swt.widgets.Shell> popupShells() {
+        return popups == null ? java.util.List.of() : popups.shells();
+    }
+
+    /**
+     * The Glass-side listener a scene's input enters through ({@code GlassScene.sceneListener}), for
+     * any scene with a window: the canvas's own or a pop-up's. Null if unreachable or not yet wired.
+     */
+    static Object sceneListenerOf(Scene scene) {
+        if (scene == null || !FxDispatch.READY || FxDispatch.SCENE_PEER == null) {
+            return null;
+        }
+        try {
+            Object peer = FxDispatch.SCENE_PEER.invoke(null, scene);
+            return peer == null || !FxDispatch.SCENE_LISTENER.getDeclaringClass().isInstance(peer)
+                    ? null : FxDispatch.SCENE_LISTENER.get(peer);
+        } catch (ReflectiveOperationException unreachable) {
+            return null;
+        }
+    }
+
+    /**
      * Dispatches a mouse event straight into the JavaFX scene on the calling SWT thread, bypassing
      * {@code EmbeddedScene.mouseEvent}'s {@code Platform.runLater} (which would defer it onto the
      * JavaFX thread). Reproduces that method's body against {@code GlassScene.sceneListener}.
@@ -818,22 +928,32 @@ public class FXCanvas extends Canvas {
         }
         final Object eventType = AbstractEvents.mouseIDToFXEventID(embedMouseType);
         final Object fxButton = AbstractEvents.mouseButtonToFXMouseButton(button);
-        return runAsFxUserThread(() -> {
-            try {
-                FxDispatch.MOUSE_EVENT.invoke(sceneListener, eventType,
-                        (double) x, (double) y, (double) xAbs, (double) yAbs,
-                        fxButton, secondaryDown, false,
-                        shift, control, alt, meta,
-                        primaryDown, middleDown, secondaryDown, false, false);
-            } catch (Throwable handlerFailed) {
-                // A handler running on the FX thread throws to that thread's uncaught handler, never
-                // to SWT's event loop. Preserve that: log, don't let it abort readAndDispatch.
-                Throwable cause = handlerFailed instanceof java.lang.reflect.InvocationTargetException
-                        ? handlerFailed.getCause() : handlerFailed;
-                System.err.println("[FXCanvas] JavaFX mouse handler threw on the SWT thread: " + cause);
-                cause.printStackTrace();
-            }
-        });
+        return runAsFxUserThread(() -> invokeSceneMouse(sceneListener, eventType,
+                x, y, xAbs, yAbs, fxButton, shift, control, alt, meta,
+                primaryDown, middleDown, secondaryDown));
+    }
+
+    /**
+     * Delivers a mouse event to a scene's Glass-side listener. Must run as JavaFX's user thread.
+     * {@code eventType} and {@code fxButton} are a {@code MouseEvent} type and a {@code MouseButton}.
+     */
+    static void invokeSceneMouse(Object sceneListener, Object eventType,
+            double x, double y, double xAbs, double yAbs, Object fxButton,
+            boolean shift, boolean control, boolean alt, boolean meta,
+            boolean primaryDown, boolean middleDown, boolean secondaryDown) {
+        try {
+            FxDispatch.MOUSE_EVENT.invoke(sceneListener, eventType, x, y, xAbs, yAbs,
+                    fxButton, secondaryDown, false,
+                    shift, control, alt, meta,
+                    primaryDown, middleDown, secondaryDown, false, false);
+        } catch (Throwable handlerFailed) {
+            // A handler running on the FX thread throws to that thread's uncaught handler, never
+            // to SWT's event loop. Preserve that: log, don't let it abort readAndDispatch.
+            Throwable cause = handlerFailed instanceof java.lang.reflect.InvocationTargetException
+                    ? handlerFailed.getCause() : handlerFailed;
+            System.err.println("[FXCanvas] JavaFX mouse handler threw on the SWT thread: " + cause);
+            cause.printStackTrace();
+        }
     }
 
     /**
@@ -1165,12 +1285,13 @@ public class FXCanvas extends Canvas {
      * it closed, or a future JavaFX renamed a field), {@link #READY} stays false and dispatch
      * falls back to the async {@code EmbeddedScene} path — today's behaviour, never a hard failure.
      */
-    private static final class FxDispatch {
+    static final class FxDispatch {
         static final boolean READY;
         static final java.lang.reflect.Field FX_USER_THREAD;  // static com.sun.javafx.tk.Toolkit.fxUserThread
         static final java.lang.reflect.Field GLASS_EVENT_THREAD; // static com.sun.glass.ui.Application.eventThread
         static final java.lang.reflect.Field SCENE_LISTENER;  // com.sun.javafx.tk.quantum.GlassScene.sceneListener
         static final java.lang.reflect.Method MOUSE_EVENT;    // com.sun.javafx.tk.TKSceneListener.mouseEvent(...)
+        static final java.lang.reflect.Method SCENE_PEER;     // com.sun.javafx.scene.SceneHelper.getPeer(Scene); optional
 
         static {
             java.lang.reflect.Field userThread = null;
@@ -1207,6 +1328,13 @@ public class FXCanvas extends Canvas {
             SCENE_LISTENER = listener;
             MOUSE_EVENT = mouse;
             READY = ok;
+            java.lang.reflect.Method scenePeer = null;
+            try {
+                scenePeer = Class.forName("com.sun.javafx.scene.SceneHelper").getMethod("getPeer", Scene.class);
+            } catch (Throwable unavailable) {
+                // Pop-up windows then take no pointer input; the canvas's own scene is unaffected.
+            }
+            SCENE_PEER = scenePeer;
         }
 
         private FxDispatch() {
@@ -1322,7 +1450,7 @@ public class FXCanvas extends Canvas {
         }
     }
 
-    private static int swtButtonMask(int swtButton) {
+    static int swtButtonMask(int swtButton) {
         switch (swtButton) {
             case 1: return SWT.BUTTON1;
             case 2: return SWT.BUTTON2;
@@ -1373,6 +1501,10 @@ public class FXCanvas extends Canvas {
     // ---- Lifecycle ----------------------------------------------------------
 
     private void dispose0() {
+        if (popups != null) {
+            popups.dispose();
+            popups = null;
+        }
         final EmbeddedWindow s = stage;
         final Scene ps = pulseScene;
         stage = null;
