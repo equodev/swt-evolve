@@ -111,6 +111,8 @@ void main() {
     await tester.pump();
 
     expect(_drawnWidth(tester), lessThan(964));
+    // There the Browser waits on Java before it loads its URL; nothing answers here.
+    await tester.pump(const Duration(seconds: 1));
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 }
 

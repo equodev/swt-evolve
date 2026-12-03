@@ -55,8 +55,7 @@ class BrowserImpl<T extends BrowserSwt, V extends VBrowser>
   // The Windows webview answers a navigation request by cancelling the navigation and restarting it
   // from its URL, which turns a form POST into a GET without its body. There only the loads started
   // here ask Java (see [_load]).
-  static final bool _asksNavigationRequests =
-      kIsWeb || defaultTargetPlatform != TargetPlatform.windows;
+  static bool get _asksNavigationRequests => kIsWeb || defaultTargetPlatform != TargetPlatform.windows;
   // Navigation is op-driven once the first "navigate" op arrives. The op carries
   // a monotonic seq so a re-navigation to the *same* URL still loads (the
   // state-driven path dedups same-URL pushes on both sides, which would
