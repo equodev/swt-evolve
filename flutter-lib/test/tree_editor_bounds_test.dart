@@ -10,6 +10,7 @@ import 'package:swtflutter/src/gen/rectangle.dart';
 import 'package:swtflutter/src/gen/swt.dart';
 import 'package:swtflutter/src/gen/text.dart';
 import 'package:swtflutter/src/gen/tree.dart';
+import 'package:swtflutter/src/gen/treecolumn.dart';
 import 'package:swtflutter/src/gen/treeeditor.dart';
 import 'package:swtflutter/src/gen/treeitem.dart';
 
@@ -22,7 +23,7 @@ VRectangle _rect(int x, int y, int width, int height) => VRectangle()
   ..width = width
   ..height = height;
 
-VTree _treeEditing(VText text, {VRectangle? editorBounds}) {
+VTree _treeEditing(VText text, {VRectangle? editorBounds, List<VTreeColumn> columns = const [], int column = 0}) {
   final items = [
     VTreeItem()
       ..id = 10
@@ -36,13 +37,14 @@ VTree _treeEditing(VText text, {VRectangle? editorBounds}) {
     ..id = 1
     ..style = SWT.SINGLE
     ..enabled = true
-    ..columns = []
+    ..columns = columns
+    ..headerVisible = columns.isNotEmpty
     ..items = items
     ..children = [text]
     ..editors = [
       VTreeEditor()
         ..id = 70
-        ..column = 0
+        ..column = column
         ..item = items[1]
         ..editor = text,
     ]
@@ -85,9 +87,26 @@ void main() {
     expect(_editorRect(tester), const Rect.fromLTWH(52, 24, 348, 24));
   });
 
-  testWidgets('an editor whose row is scrolled stands where its bounds say, not at the row index', (tester) async {
+  testWidgets('an editor stands at the y of its bounds, not at its row index', (tester) async {
     await _pump(tester, _treeEditing(_text(), editorBounds: _rect(52, 4, 120, 24)));
 
     expect(_editorRect(tester), const Rect.fromLTWH(52, 4, 120, 24));
+  });
+
+  testWidgets('a tree with a header draws an editor of its second column at its bounds', (tester) async {
+    final columns = [
+      VTreeColumn()
+        ..id = 2
+        ..text = 'Name'
+        ..width = 150,
+      VTreeColumn()
+        ..id = 3
+        ..text = 'Size'
+        ..width = 120,
+    ];
+    await _pump(tester, _treeEditing(_text(), editorBounds: _rect(150, 50, 120, 24), columns: columns, column: 1));
+
+    expect(tester.takeException(), isNull);
+    expect(_editorRect(tester), const Rect.fromLTWH(150, 50, 120, 24));
   });
 }
