@@ -9,6 +9,7 @@ import 'gen/widget.dart';
 import 'gen/widgets.dart';
 import 'gen/widgets.dart' as gen;
 import 'impl/utils/live_layer.dart';
+import 'impl/utils/native_overlay.dart';
 import 'impl/utils/widget_utils.dart';
 import 'theme/theme_extensions/composite_theme_extension.dart';
 
@@ -52,8 +53,9 @@ class NoLayout extends StatelessWidget {
               // A panel's child is sized by its own build and then fitted, so only a plain slot
               // lays its child out by the bounds.
               child: isPanelLayout
-                  ? _wrapAsPanel(_AtBounds(control: child, child: BoundsSlot(id: child.id, child: _buildChild(child))),
-                      theme!)
+                  ? _Panel(
+                      theme: theme!,
+                      child: _AtBounds(control: child, child: BoundsSlot(id: child.id, child: _buildChild(child))))
                   : BoundsSlot(
                       id: child.id,
                       child: LiveLayer(
@@ -74,29 +76,49 @@ class NoLayout extends StatelessWidget {
         enabled: true,
         child: childBuilder?.call(child) ?? customWidgetFromValue(child) ?? gen.mapWidgetFromValue(child),
       );
+}
 
-  static Widget _wrapAsPanel(Widget child, CompositeThemeExtension theme) {
+/// A child of a composite that lays its children out as panels: inset by the panel gap, with a
+/// shadow, a rounded border and rounded corners, and the child, laid out at its bounds, fitted into
+/// what the gap leaves.
+///
+/// Holding a native overlay that tracks the tree ([NativeOverlayScope]), it fills its whole slot
+/// instead, unscaled and clipped square: the overlay can be neither scaled nor given rounded corners.
+class _Panel extends StatelessWidget {
+  const _Panel({required this.theme, required this.child});
+
+  final CompositeThemeExtension theme;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      NativeOverlayScope(builder: (context, holdsOverlay, child) => _shape(child, plain: holdsOverlay), child: child);
+
+  /// The same widgets either way, so that changing shape keeps the state of everything in the panel.
+  Widget _shape(Widget child, {required bool plain}) {
     final radius = BorderRadius.all(Radius.circular(theme.panelBorderRadius));
     return Container(
-      margin: EdgeInsets.all(theme.panelChildGap),
+      margin: EdgeInsets.all(plain ? 0 : theme.panelChildGap),
       decoration: BoxDecoration(
         borderRadius: radius,
         boxShadow: [
-          BoxShadow(
-            color: theme.panelShadowColor,
-            blurRadius: theme.panelShadowBlurRadius,
-            offset: Offset(theme.panelShadowDx, theme.panelShadowDy),
-          ),
+          if (!plain)
+            BoxShadow(
+              color: theme.panelShadowColor,
+              blurRadius: theme.panelShadowBlurRadius,
+              offset: Offset(theme.panelShadowDx, theme.panelShadowDy),
+            ),
         ],
       ),
       foregroundDecoration: BoxDecoration(
         borderRadius: radius,
-        border: Border.fromBorderSide(
-          BorderSide(color: theme.panelBorderColor, width: theme.panelBorderWidth),
-        ),
+        border: plain
+            ? null
+            : Border.fromBorderSide(BorderSide(color: theme.panelBorderColor, width: theme.panelBorderWidth)),
       ),
-      child: ClipRRect(
+      child: RoundedOrSquareClip(
         borderRadius: radius,
+        square: plain,
         child: FittedBox(fit: BoxFit.fill, child: child),
       ),
     );

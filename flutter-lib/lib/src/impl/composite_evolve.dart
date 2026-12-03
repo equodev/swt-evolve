@@ -20,6 +20,7 @@ import '../impl/scrollable_evolve.dart';
 import '../custom/toolbar_composite.dart';
 import 'utils/double_tap_detector.dart';
 import 'utils/held_pointer_mouse_region.dart';
+import 'utils/native_overlay.dart';
 import 'utils/hover_arbiter.dart';
 import 'utils/image_utils.dart';
 import 'utils/widget_utils.dart';
@@ -216,13 +217,21 @@ Widget wrapCompositeInteractionChrome(CompositeImpl impl, Widget content) {
     // whenever ANY descendant holds focus -- so a focus-aware swap here would light up blue for
     // as long as focus is anywhere inside the panel (a button click, a nested field), not because
     // the panel itself is "focused" the way a Text field is.
-    bordered = Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        border: Border.fromBorderSide(
-          BorderSide(color: widgetTheme.borderColor, width: widgetTheme.borderWidth),
+    final radius = BorderRadius.circular(widgetTheme.borderRadius);
+    final decoration = BoxDecoration(
+      border: Border.fromBorderSide(
+        BorderSide(color: widgetTheme.borderColor, width: widgetTheme.borderWidth),
+      ),
+      borderRadius: radius,
+    );
+    bordered = NativeOverlayScope(
+      builder: (context, holdsOverlay, child) => DecoratedBox(
+        decoration: decoration,
+        child: RoundedOrSquareClip(
+          borderRadius: radius,
+          square: holdsOverlay,
+          child: Padding(padding: decoration.padding, child: child),
         ),
-        borderRadius: BorderRadius.circular(widgetTheme.borderRadius),
       ),
       child: bordered,
     );

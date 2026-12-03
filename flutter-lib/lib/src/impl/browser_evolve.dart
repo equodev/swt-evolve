@@ -26,6 +26,7 @@ import 'browser_frame_params_stub.dart'
     if (dart.library.js_interop) 'browser_frame_params_web.dart';
 import 'key_mapping.dart';
 import 'utils/held_size.dart';
+import 'utils/native_overlay.dart';
 import 'utils/non_empty_size.dart';
 import 'utils/timed_layout_builder.dart';
 import 'utils/test_anchors.dart';
@@ -1000,10 +1001,12 @@ class BrowserImpl<T extends BrowserSwt, V extends VBrowser>
         child: SizedBox(
           width: hidden ? 1 : double.infinity,
           height: hidden ? 1 : double.infinity,
-          child: inOwnLayer(tagSemantics(state, ValueListenableBuilder<double>(
-            valueListenable: appScaleNotifier,
-            builder: (context, zoom, _) => _unzoomed(WebViewWidget(controller: _controller), zoom),
-          ))),
+          child: NativeOverlay(
+            child: inOwnLayer(tagSemantics(state, ValueListenableBuilder<double>(
+              valueListenable: appScaleNotifier,
+              builder: (context, zoom, _) => _unzoomed(WebViewWidget(controller: _controller), zoom),
+            ))),
+          ),
         ),
       ),
     );

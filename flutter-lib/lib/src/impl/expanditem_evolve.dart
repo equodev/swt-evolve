@@ -4,6 +4,7 @@ import '../gen/widgets.dart';
 import '../impl/item_evolve.dart';
 import '../theme/theme_extensions/expanditem_theme_extension.dart';
 import 'expanditem_header.dart';
+import 'utils/native_overlay.dart';
 import 'utils/widget_utils.dart';
 
 class ExpandItemImpl<T extends ExpandItemSwt, V extends VExpandItem>
@@ -30,13 +31,21 @@ class ExpandItemImpl<T extends ExpandItemSwt, V extends VExpandItem>
       content = mapWidgetFromValue(state.control!);
     }
 
-    return Container(
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        border: Border.all(color: borderColor, width: widgetTheme.borderWidth),
-        borderRadius: BorderRadius.circular(widgetTheme.borderRadius),
+    final radius = BorderRadius.circular(widgetTheme.borderRadius);
+    final decoration = BoxDecoration(
+      color: backgroundColor,
+      border: Border.all(color: borderColor, width: widgetTheme.borderWidth),
+      borderRadius: radius,
+    );
+    return NativeOverlayScope(
+      builder: (context, holdsOverlay, child) => DecoratedBox(
+        decoration: decoration,
+        child: RoundedOrSquareClip(
+          borderRadius: radius,
+          square: holdsOverlay,
+          child: Padding(padding: decoration.padding, child: child),
+        ),
       ),
-      clipBehavior: Clip.antiAlias,
       child: IntrinsicHeight(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
