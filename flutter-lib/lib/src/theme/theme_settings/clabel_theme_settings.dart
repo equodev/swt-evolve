@@ -89,9 +89,10 @@ BoxDecoration? getCLabelDecoration(
   VCLabel state, {
   Color? parentBackground,
   bool overParentImage = false,
+  bool showsParentGround = false,
 }) {
   final background = getBackgroundColor(
-    background: state.background,
+    background: showsParentGround ? null : state.background,
     defaultColor: parentBackground ?? theme.backgroundColor,
   );
   final image = ImageUtils.buildTiledBackgroundImage(state.backgroundImage);

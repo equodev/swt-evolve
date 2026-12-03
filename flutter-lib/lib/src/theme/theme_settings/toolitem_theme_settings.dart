@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../impl/utils/widget_utils.dart';
 import '../theme_extensions/toolitem_theme_extension.dart';
 import '../theme_extensions/color_scheme_extension.dart';
+import 'button_theme_settings.dart' show toggleOnBorderColor, toggleOnColor;
 import 'package:swtflutter/src/impl/widget_config.dart';
 
 /// The size a ToolItem icon is drawn at. Java measures every ToolItem image at it under
@@ -45,8 +46,9 @@ ToolItemThemeExtension _getToolItemTheme({
     disabledColor: colorSchemeExtension.onSurfaceVariantDisabled,
     disabledOpacity: AppOpacities.disabled,
     hoverColor: colorSchemeExtension.stateDefaultHovered,
-    selectedBackgroundColor: colorSchemeExtension.stateDefaultPressed,
-    selectedBorderColor: colorScheme.outline,
+    // A selected CHECK or RADIO item reads like a toggle Button that is on.
+    selectedBackgroundColor: toggleOnColor(colorScheme, colorSchemeExtension),
+    selectedBorderColor: toggleOnBorderColor(colorScheme),
     separatorColor: colorScheme.outline,
     dropdownIconColor: colorScheme.onSurfaceVariant,
     borderRadius: 6.0,

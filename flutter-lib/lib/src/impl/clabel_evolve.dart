@@ -134,6 +134,7 @@ class CLabelImpl<T extends CLabelSwt, V extends VCLabel>
       state,
       parentBackground: ParentBackgroundScope.backgroundOf(context),
       overParentImage: ParentBackgroundScope.backgroundImageOf(context) != null,
+      showsParentGround: ToolbarAreaMarker.showsBarGround(context, state.background),
     );
     final hasValidBounds = hasBounds(state.bounds);
     final constraints = getConstraintsFromBounds(state.bounds);

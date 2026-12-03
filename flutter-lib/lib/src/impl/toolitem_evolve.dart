@@ -16,6 +16,7 @@ import './utils/text_utils.dart';
 import './utils/viewport_clip.dart';
 import './utils/widget_utils.dart';
 import '../custom/main_toolbar_scope.dart';
+import '../custom/toolbar_composite.dart';
 import '../custom/rich_tooltip.dart';
 import '../custom/toast.dart';
 import '../theme/theme_extensions/toolitem_theme_extension.dart';
@@ -331,7 +332,7 @@ class ToolItemImpl<T extends ToolItemSwt, V extends VToolItem>
     final defaultBackgroundColor =
         toolbarTheme?.toolbarBackgroundColor ?? Colors.white;
     final bgColor = getBackgroundColor(
-      background: state.background,
+      background: ToolbarAreaMarker.controlBackground(context, state.background),
       defaultColor: backgroundColor ?? Colors.transparent,
       context: context,
     );
