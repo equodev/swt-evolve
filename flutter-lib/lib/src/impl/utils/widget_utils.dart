@@ -75,14 +75,21 @@ bool appPaintsColors(BuildContext? context) =>
     (getConfigFlags().use_swt_colors ?? false) ||
     (context != null && SwtColorScope.isActive(context));
 
+/// Whether the [background] the application gave a control is painted, by the rule of
+/// [appPaintsColors].
+bool paintsAppBackground(BuildContext? context, VColor? background) =>
+    background != null &&
+    appPaintsColors(context) &&
+    !(context != null && SwtColorScope.leavesToTheme(context, background));
+
 /// Gets background color with SWT color support
 Color? getBackgroundColor({
   required VColor? background,
   required Color? defaultColor,
   BuildContext? context,
 }) {
-  if (appPaintsColors(context) && background != null) {
-    return colorFromVColor(background, defaultColor: defaultColor);
+  if (paintsAppBackground(context, background)) {
+    return colorFromVColor(background!, defaultColor: defaultColor);
   }
 
   return defaultColor;
@@ -276,20 +283,25 @@ double _bisectLightness(HSLColor hsl,
 /// The application picked its colour against its own ground, so on the theme's -- [background],
 /// what is painted behind the text, else the theme's surface -- it is kept legible at the widget
 /// theme's [minContrast] ([legibleOn]). Where the application's backgrounds are painted too
-/// (use_swt_colors, a [SwtColorScope]) the pair is its own choice and the colour is drawn as given.
+/// (use_swt_colors, a [SwtColorScope]) the pair is its own choice and the colour is drawn as given,
+/// unless [ground], the control's own background, is one that is left unpainted
+/// ([paintsAppBackground]): the text then sits on the theme's ground and is kept legible there.
 Color getForegroundColor({
   required BuildContext context,
   required VColor? foreground,
   required Color defaultColor,
   required double minContrast,
   Color? background,
+  VColor? ground,
 }) {
   final useSwtForeground =
       useSwtFontColors(SwtControlScope.nameOf(context)) || SwtColorScope.isActive(context);
 
   if (useSwtForeground && foreground != null) {
     final color = colorFromVColor(foreground, defaultColor: defaultColor);
-    if (appPaintsColors(context)) return color;
+    if (appPaintsColors(context) && (ground == null || paintsAppBackground(context, ground))) {
+      return color;
+    }
     return legibleOn(color, background ?? Theme.of(context).colorScheme.surface,
         minRatio: minContrast);
   }
@@ -425,14 +437,31 @@ EdgeInsets adjustPaddingForAlignment({
 /// theme's, published by a Canvas that paints with those colors itself ([canvasUsesThemeColors]).
 /// A Control the application hosts over such a Canvas -- a grid's cell editor is the usual case --
 /// is part of that drawing, so a themed editor would otherwise land on an application-colored grid.
+///
+/// The ground of a Canvas that draws nothing itself is the exception: where the theme paints the
+/// window, that Canvas leaves the background it was given unpainted ([unpaintedGround]), and a
+/// control given that same colour, as Eclipse Forms gives every control of a section, leaves it
+/// unpainted too. Painting it would show a block of a colour the Canvas around it does not have.
 class SwtColorScope extends InheritedWidget {
-  const SwtColorScope({super.key, required super.child});
+  final VColor? unpaintedGround;
+
+  const SwtColorScope({super.key, this.unpaintedGround, required super.child});
 
   static bool isActive(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<SwtColorScope>() != null;
 
+  /// Whether [background] is the ground of the publishing Canvas, which that Canvas leaves to the theme.
+  static bool leavesToTheme(BuildContext context, VColor background) {
+    final ground = context.dependOnInheritedWidgetOfExactType<SwtColorScope>()?.unpaintedGround;
+    return ground != null && _sameColor(ground, background);
+  }
+
+  static bool _sameColor(VColor? a, VColor? b) =>
+      a?.alpha == b?.alpha && a?.red == b?.red && a?.green == b?.green && a?.blue == b?.blue;
+
   @override
-  bool updateShouldNotify(SwtColorScope oldWidget) => false;
+  bool updateShouldNotify(SwtColorScope oldWidget) =>
+      !_sameColor(unpaintedGround, oldWidget.unpaintedGround);
 }
 
 /// The SWT control a subtree is built for, published by `ControlImpl.wrap`. An item drawn inside a

@@ -745,6 +745,7 @@ class ButtonImpl<T extends ButtonSwt, V extends VButton>
       defaultColor: defaultTextColor,
       context: context,
       minContrast: widgetTheme.minTextContrast,
+      ground: state.background,
     );
 
     final textStyle = _labelStyle(context, textColor, baseTextStyle);

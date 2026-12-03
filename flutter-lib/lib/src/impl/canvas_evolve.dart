@@ -344,7 +344,11 @@ class CanvasImpl<T extends CanvasSwt, V extends VCanvas>
       child: !gcUsesThemeColors(gcOverlay?.themedCanvas) &&
               hostsAppColoredContent &&
               !ToolbarAreaMarker.of(context)
-          ? SwtColorScope(child: NoLayout(children: children, composite: state))
+          ? SwtColorScope(
+              // A Canvas that paints itself may draw that ground where its controls sit, as a grid
+              // fills its cells: there what is under a control is the drawing, not the theme.
+              unpaintedGround: ownGround == null && !gcMounted ? state.background : null,
+              child: NoLayout(children: children, composite: state))
           : NoLayout(children: children, composite: state),
     );
     // Paint this Canvas's own resolved background behind its children (mirrors

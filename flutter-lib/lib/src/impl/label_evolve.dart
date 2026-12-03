@@ -294,6 +294,7 @@ class LabelImpl<T extends LabelSwt, V extends VLabel>
             defaultColor: widgetTheme.primaryTextColor,
             context: context,
             minContrast: widgetTheme.minTextContrast,
+            ground: state.background,
           )
         : widgetTheme.disabledTextColor;
 

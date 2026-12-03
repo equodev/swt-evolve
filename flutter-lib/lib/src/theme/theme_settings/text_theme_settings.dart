@@ -125,6 +125,7 @@ TextStyle getTextFieldTextStyle(
           defaultColor: widgetTheme.textColor,
           context: context,
           minContrast: widgetTheme.minTextContrast,
+          ground: state.background,
         )
       : widgetTheme.disabledTextColor;
 
@@ -190,7 +191,7 @@ InputDecoration getInputDecoration(
       !hasStyle(state.style, SWT.H_SCROLL) &&
       !hasStyle(state.style, SWT.V_SCROLL);
   final paintsOwnGround =
-      !isBare || (appPaintsColors(context) && (state.hasOwnBackground ?? false));
+      !isBare || (paintsAppBackground(context, state.background) && (state.hasOwnBackground ?? false));
 
   final iconColor = enabled ? widgetTheme.textColor : widgetTheme.disabledTextColor;
 

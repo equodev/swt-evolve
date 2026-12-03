@@ -68,6 +68,7 @@ class CLabelImpl<T extends CLabelSwt, V extends VCLabel>
       foreground: state.foreground,
       defaultColor: clabelTheme.primaryTextColor,
       minContrast: clabelTheme.minTextContrast,
+      ground: state.background,
     );
     final textStyle = getTextStyle(
       context: context,
@@ -188,6 +189,7 @@ class CLabelImpl<T extends CLabelSwt, V extends VCLabel>
             foreground: state.foreground,
             defaultColor: widgetTheme.primaryTextColor,
             minContrast: widgetTheme.minTextContrast,
+            ground: state.background,
           )
         : widgetTheme.disabledTextColor;
 
