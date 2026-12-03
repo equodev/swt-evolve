@@ -38,7 +38,13 @@ class EwtWidgetImpl extends CompositeImpl<EwtWidgetSwt, VComposite> {
       // (adjacent EwtWidget regions, Evolve controls), matching how an SWT Composite
       // clips its children. Overflow/overlay could be opted into later (e.g. a style
       // bit) for cases that want the EWT subtree to extend past the region.
-      return ClipRect(child: builder(state.id));
+      //
+      // wrapDnd lets an EwtWidget be a DnD source/target like any Control: a no-op
+      // until a DragSource/DropTarget attaches, after which a workbench drag can drop
+      // onto the region (the drop's data is resolved Java-side, never crossing FFM).
+      // The default buildComposite does this at composite_evolve.dart; this override
+      // must too, or the region silently ignores an attached DropTarget.
+      return wrapDnd(ClipRect(child: builder(state.id)));
     } catch (e, st) {
       debugPrint('EwtWidget region builder failed: $e\n$st');
       return const SizedBox.shrink();
