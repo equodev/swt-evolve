@@ -11,20 +11,34 @@ import org.eclipse.swt.widgets.*;
  * {@link SWT#SHEET} and write whatever comes back into the field (null meaning cancelled).
  *
  * <p>Deliberately no {@code Config.forceEquo()}: in the whole-tree build Config routes the two
- * choosers to the OS on purpose, and that native path is what this snippet exercises.
+ * choosers to the OS on purpose, and that native path is what this snippet exercises. In a browser
+ * the choosers are Evolve's; the gallery hosts it for those.
  */
 public class FileDialogSnippet {
     public static void main(String[] args) {
         Display display = new Display();
         Shell shell = new Shell(display);
         shell.setText("FileDialog");
-        shell.setLayout(new GridLayout(3, false));
+        build(shell);
 
-        new Label(shell, SWT.NONE).setText("Location:");
-        Text location = new Text(shell, SWT.BORDER);
+        shell.setSize(520, 140);
+        shell.open();
+
+        while (!shell.isDisposed()) {
+            if (!display.readAndDispatch()) display.sleep();
+        }
+        display.dispose();
+    }
+
+    public static void build(Composite parent) {
+        Shell shell = parent.getShell();
+        parent.setLayout(new GridLayout(3, false));
+
+        new Label(parent, SWT.NONE).setText("Location:");
+        Text location = new Text(parent, SWT.BORDER);
         location.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
 
-        Composite buttons = new Composite(shell, SWT.NONE);
+        Composite buttons = new Composite(parent, SWT.NONE);
         buttons.setLayout(new GridLayout(2, true));
 
         Button file = new Button(buttons, SWT.PUSH);
@@ -50,13 +64,5 @@ public class FileDialogSnippet {
             if (picked != null)
                 location.setText(picked);
         });
-
-        shell.setSize(520, 140);
-        shell.open();
-
-        while (!shell.isDisposed()) {
-            if (!display.readAndDispatch()) display.sleep();
-        }
-        display.dispose();
     }
 }

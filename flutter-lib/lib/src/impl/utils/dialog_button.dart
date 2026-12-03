@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/theme_extensions/button_theme_extension.dart';
 import 'quiet_animations.dart';
+import 'test_anchors.dart';
 
 /// A push button of an Evolve dialog, drawn from the Button theme; disabled while [onPressed] is
 /// null.
@@ -45,7 +46,8 @@ class _DialogButtonState extends State<DialogButton> {
     }
     final radius = BorderRadius.circular(theme.pushButtonBorderRadius);
 
-    return MouseRegion(
+    // A target of its own for a test, found inside its dialog by the label it paints.
+    return tagSemantics(null, MouseRegion(
       onEnter: (_) => setState(() => _isHovering = true),
       onExit: (_) => setState(() => _isHovering = false),
       child: Material(
@@ -70,6 +72,6 @@ class _DialogButtonState extends State<DialogButton> {
           ),
         ),
       ),
-    );
+    ), id: 'DialogButton/${identityHashCode(this)}');
   }
 }

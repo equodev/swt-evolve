@@ -18,6 +18,7 @@ import '../theme/theme_settings/list_theme_settings.dart';
 import '../theme/theme_settings/text_theme_settings.dart';
 import 'utils/dialog_button.dart';
 import 'utils/pointer.dart';
+import 'utils/test_anchors.dart';
 
 /// Ends each part of a chooser's answer; Java reads it in `ServerFiles.choice`.
 const String choiceSeparator = '\u0000';
@@ -104,6 +105,7 @@ void showFileDialog(BuildContext context, VFileDialog value, int dialogId) {
     filterExtensions: _present(value.filterExtensions),
     filterIndex: math.max(0, value.filterIndex ?? 0),
     overwrite: value.overwrite ?? false,
+    semanticsIdentifier: '${value.swt}/${value.id}',
   );
 }
 
@@ -116,6 +118,7 @@ void showDirectoryDialog(BuildContext context, VDirectoryDialog value, int dialo
     mode: ChooserMode.directory,
     message: value.message ?? '',
     startPath: value.filterPath ?? '',
+    semanticsIdentifier: '${value.swt}/${value.id}',
   );
 }
 
@@ -134,6 +137,7 @@ void _showChooser(
   List<String> filterExtensions = const [],
   int filterIndex = 0,
   bool overwrite = false,
+  String? semanticsIdentifier,
 }) {
   final pending = Queue<Completer<ServerListing>>();
   final token = EquoCommService.on(type, dialogId, WireChannel.navigate, (dynamic payload) {
@@ -161,6 +165,7 @@ void _showChooser(
       filterExtensions: filterExtensions,
       filterIndex: filterIndex,
       overwrite: overwrite,
+      semanticsIdentifier: semanticsIdentifier,
       list: (path, index) => ask(encodeChoice(index, path, const [])),
       createFolder: (path, name, index) => ask(encodeChoice(index, path, [name])),
       onResult: (answer) {
@@ -193,6 +198,9 @@ class FileDialogContent extends StatefulWidget {
   final Future<ServerListing> Function(String path, String name, int filterIndex)? createFolder;
   final ValueChanged<String?> onResult;
 
+  /// What a test finds the chooser by, `{swt}/{id}` of its dialog; one of its own when null.
+  final String? semanticsIdentifier;
+
   const FileDialogContent({
     super.key,
     required this.title,
@@ -207,6 +215,7 @@ class FileDialogContent extends StatefulWidget {
     this.filterExtensions = const [],
     this.filterIndex = 0,
     this.overwrite = false,
+    this.semanticsIdentifier,
   });
 
   @override
@@ -280,6 +289,7 @@ class FileDialogContentState extends State<FileDialogContent> {
         context: context,
         builder: (ctx) => _ChooserFrame.prompt(
           key: const ValueKey('fileDialog.newFolder.failed'),
+          anchorId: 'FileDialogPrompt/${identityHashCode(ctx)}',
           message: 'The folder "$name" could not be created.',
           buttons: [DialogButton(label: 'OK', isPrimary: true, onPressed: () => Navigator.pop(ctx))],
         ),
@@ -314,6 +324,7 @@ class FileDialogContentState extends State<FileDialogContent> {
       final replace = await showDialog<bool>(
         context: context,
         builder: (ctx) => _ChooserFrame.prompt(
+          anchorId: 'FileDialogPrompt/${identityHashCode(ctx)}',
           message: '${names.first} already exists. Do you want to replace it?',
           buttons: [
             DialogButton(
@@ -343,7 +354,9 @@ class FileDialogContentState extends State<FileDialogContent> {
     final listing = _listing;
     final dirsOnly = widget.mode == ChooserMode.directory;
     final save = widget.mode == ChooserMode.save;
+    final hash = identityHashCode(this);
     return _ChooserFrame(
+      anchorId: widget.semanticsIdentifier ?? 'FileDialog/$hash',
       title: widget.title,
       width: theme.width,
       content: SizedBox(
@@ -356,18 +369,18 @@ class FileDialogContentState extends State<FileDialogContent> {
               SizedBox(height: theme.sectionSpacing),
             ],
             Row(children: [
-              _ChooserIconButton(
+              tagSemantics(null, id: 'FileDialogUp/$hash', _ChooserIconButton(
                 key: const ValueKey('fileDialog.up'),
                 tooltip: 'Up',
                 icon: Icons.arrow_upward,
                 onPressed: listing == null || listing.parent.isEmpty ? null : () => _go(listing.parent),
-              ),
+              )),
               Expanded(
-                child: Text(listing?.path ?? '',
-                    key: const ValueKey('fileDialog.path'), style: theme.pathStyle, overflow: TextOverflow.ellipsis),
+                child: tagSemantics(null, id: 'FileDialogPath/$hash', Text(listing?.path ?? '',
+                    key: const ValueKey('fileDialog.path'), style: theme.pathStyle, overflow: TextOverflow.ellipsis)),
               ),
               if (listing != null && listing.roots.length > 1)
-                PopupMenuButton<String>(
+                tagSemantics(null, id: 'FileDialogRoots/$hash', PopupMenuButton<String>(
                   tooltip: 'Roots',
                   color: theme.backgroundColor,
                   icon: Icon(Icons.storage, color: theme.iconColor, size: theme.iconSize),
@@ -375,7 +388,7 @@ class FileDialogContentState extends State<FileDialogContent> {
                   itemBuilder: (_) => [
                     for (final r in listing.roots) PopupMenuItem(value: r, child: Text(r, style: theme.pathStyle)),
                   ],
-                ),
+                )),
             ]),
             SizedBox(height: theme.sectionSpacing),
             Expanded(child: _ListingBox(child: listing == null ? null : _rows(listing, dirsOnly))),
@@ -386,18 +399,18 @@ class FileDialogContentState extends State<FileDialogContent> {
                   Text('Name', style: theme.labelStyle),
                   SizedBox(width: theme.sectionSpacing),
                   Expanded(
-                    child: _ChooserTextField(
+                    child: tagSemantics(null, id: 'FileDialogName/$hash', _ChooserTextField(
                       key: const ValueKey('fileDialog.name'),
                       controller: _name,
                       onChanged: (_) => setState(() => _selected.clear()),
                       onSubmitted: (_) => _canAccept ? _accept() : null,
-                    ),
+                    )),
                   ),
                 ] else
                   const Spacer(),
                 if (widget.filterExtensions.isNotEmpty) ...[
                   SizedBox(width: theme.sectionSpacing),
-                  _filter(listing),
+                  tagSemantics(null, id: 'FileDialogFilter/$hash', _filter(listing)),
                 ],
               ]),
             ],
@@ -488,6 +501,8 @@ class FileDialogContentState extends State<FileDialogContent> {
 /// The chrome every chooser dialog shares, as the MessageBox and ColorDialog draw theirs: a title,
 /// the content, then [leading] buttons on the left and [buttons] on the right.
 class _ChooserFrame extends StatelessWidget {
+  /// What a test finds the dialog by.
+  final String anchorId;
   final String? title;
   final Widget content;
   final double? width;
@@ -495,6 +510,7 @@ class _ChooserFrame extends StatelessWidget {
   final List<Widget> buttons;
 
   const _ChooserFrame({
+    required this.anchorId,
     this.title,
     required this.content,
     required this.buttons,
@@ -503,7 +519,8 @@ class _ChooserFrame extends StatelessWidget {
   });
 
   /// A small message over its [buttons], for a question the chooser asks.
-  _ChooserFrame.prompt({super.key, this.title, String? message, Widget? content, required this.buttons})
+  _ChooserFrame.prompt(
+      {super.key, required this.anchorId, this.title, String? message, Widget? content, required this.buttons})
       : content = content ?? _PromptMessage(message ?? ''),
         width = null,
         leading = const [];
@@ -515,7 +532,7 @@ class _ChooserFrame extends StatelessWidget {
     return Dialog(
       backgroundColor: theme.backgroundColor,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(theme.borderRadius)),
-      child: SizedBox(
+      child: tagSemantics(null, id: anchorId, SizedBox(
         width: width ?? theme.promptWidth,
         child: Padding(
           padding: theme.padding,
@@ -540,7 +557,7 @@ class _ChooserFrame extends StatelessWidget {
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 }
@@ -613,7 +630,9 @@ class _ChooserRowState extends State<_ChooserRow> {
         : list.hoverItemBackgroundColor.withOpacity(_hovered ? theme.hoverOverlayOpacity : 0);
     final textColor = getListItemTextColor(context, list, widget.selected, true);
     final trailing = widget.trailing;
-    return MouseRegion(
+    final hash = identityHashCode(this);
+    // Found by the name it paints; a directory row's Open arrow is a target of its own.
+    return tagSemantics(null, id: 'FileDialogRow/$hash', MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
       child: GestureDetector(
@@ -636,11 +655,11 @@ class _ChooserRowState extends State<_ChooserRow> {
                   style: (list.textStyle ?? const TextStyle()).copyWith(color: textColor),
                   overflow: TextOverflow.ellipsis),
             ),
-            if (trailing != null) trailing,
+            if (trailing != null) tagSemantics(null, id: 'FileDialogOpen/$hash', trailing),
           ]),
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -726,14 +745,15 @@ class _NewFolderPromptState extends State<_NewFolderPrompt> {
 
   @override
   Widget build(BuildContext context) => _ChooserFrame.prompt(
+        anchorId: 'FileDialogPrompt/${identityHashCode(this)}',
         title: 'New Folder',
-        content: _ChooserTextField(
+        content: tagSemantics(null, id: 'FileDialogName/${identityHashCode(this)}', _ChooserTextField(
           key: const ValueKey('fileDialog.newFolder.name'),
           controller: _name,
           autofocus: true,
           onChanged: (_) => setState(() {}),
           onSubmitted: (_) => _create(),
-        ),
+        )),
         buttons: [
           DialogButton(
             key: const ValueKey('fileDialog.newFolder.cancel'),

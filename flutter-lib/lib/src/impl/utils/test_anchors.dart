@@ -269,12 +269,14 @@ class TestAnchors {
     return false;
   }
 
-  /// The text [anchor]'s widget paints: its paragraphs in paint order, joined by spaces.
+  /// The text [anchor]'s widget paints: its paragraphs in paint order, joined by spaces. A subtree
+  /// kept out of semantics (an [Icon]'s glyph, a hidden page) is left out, as a screen reader skips it.
   static String _paintedText(_TestAnchorState anchor) {
     final box = anchor.context.findRenderObject();
     if (box == null) return '';
     final parts = <String>[];
     void visit(RenderObject node) {
+      if (node is RenderExcludeSemantics && node.excluding) return;
       if (node is RenderParagraph) {
         final text = node.text.toPlainText(includeSemanticsLabels: false).trim();
         if (text.isNotEmpty) parts.add(text);
