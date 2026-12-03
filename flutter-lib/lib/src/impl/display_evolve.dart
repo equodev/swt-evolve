@@ -103,9 +103,16 @@ class _DisplaySwtState extends State<DisplaySwt> {
     return true;
   }
 
-  static FutureOr<bool> _clipboardReadOp(int id, Uint8List frame, int start, int end) async {
+  /// Answers without holding the frames behind it: the browser may keep the read pending behind a
+  /// permission prompt for as long as the user leaves it open, and Java stops waiting on its own.
+  static FutureOr<bool> _clipboardReadOp(int id, Uint8List frame, int start, int end) {
     if (!_live.containsKey(id)) return false;
     final reqId = _decode(TaggedValues.decodeAt(frame, start))?['reqId'];
+    unawaited(_answerClipboardRead(id, reqId));
+    return true;
+  }
+
+  static Future<void> _answerClipboardRead(int id, Object? reqId) async {
     String? text;
     try {
       text = (await Clipboard.getData(Clipboard.kTextPlain))?.text;
@@ -120,7 +127,6 @@ class _DisplaySwtState extends State<DisplaySwt> {
       w.string(text);
     }
     EquoCommService.sendWritten(w);
-    return true;
   }
 
   static Map<String, dynamic>? _decode(dynamic args) => args is Map<String, dynamic> ? args : null;
