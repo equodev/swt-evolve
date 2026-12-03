@@ -914,6 +914,16 @@ const _chartAppImages = [
   'xmldoc', 'yellow_arrow_left', 'yellow_arrow_right',
 ];
 
+/// The image names of an embedded-development IDE's main toolbar and Help menu, read live. Each
+/// shows a pack icon in the set's style.
+const _embeddedIdeToolbarImages = ['informationcenter', 'tutorialVideo'];
+
+/// The image lists loaded by bare name, keyed by what each test calls its images.
+const _bareImageNames = {
+  'a charting application image': _chartAppImages,
+  'an embedded IDE toolbar image': _embeddedIdeToolbarImages,
+};
+
 /// Read from the asset manifest: a case-insensitive file system would also find `moveToLowerList`
 /// under `movetolowerlist.svg`.
 Future<bool> _inPack(String name) async {
@@ -1027,10 +1037,12 @@ void main() {
     });
   }
 
-  for (final name in _chartAppImages) {
-    test('a charting application image named $name shows a pack icon in the set\'s style', () async {
-      await _expectPackStyle(await AssetsManager.loadReplacement(name), name);
-    });
+  for (final MapEntry(key: kind, value: names) in _bareImageNames.entries) {
+    for (final name in names) {
+      test('$kind named $name shows a pack icon in the set\'s style', () async {
+        await _expectPackStyle(await AssetsManager.loadReplacement(name), name);
+      });
+    }
   }
 
   test('every alias names a drawing the pack has', () async {
