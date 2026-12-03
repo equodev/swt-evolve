@@ -605,6 +605,7 @@ public class DeskDisplayBridge extends DisplayBridge {
             if (visible == shown || !isAlive()) return;
             shown = visible;
             setShellWindowVisible(context, visible);
+            if (visible) reapplyWindowState(context, shell);
         }
 
         @Override
@@ -1056,7 +1057,22 @@ public class DeskDisplayBridge extends DisplayBridge {
         if (decided && hide != windowHidden) {
             windowHidden = hide;
             setShellWindowVisible(windowContext, !hide);
+            if (!hide) reapplyWindowState(windowContext, shownShell);
         }
+    }
+
+    /**
+     * A window manager may drop a maximized or full-screen state requested while the window was
+     * hidden, and map it at the last size it was given instead.
+     */
+    private void reapplyWindowState(long context, Shell shell) {
+        if (shell == null || shell.isDisposed()) return;
+        int state = windowStateOf(shell);
+        if (fillsTheScreen(state)) setShellWindowState(context, state);
+    }
+
+    private static boolean fillsTheScreen(int state) {
+        return state == ShellWindow.STATE_MAXIMIZED || state == ShellWindow.STATE_FULLSCREEN;
     }
 
     /** What the visible shells ask of the Display's window: one is drawn in it, none is but one
@@ -1088,7 +1104,7 @@ public class DeskDisplayBridge extends DisplayBridge {
     private void takeOverWindowGeometry(Shell shell) {
         int state = windowStateOf(shell);
         // A minimized shell taking the window over is shown restored: it is the one left to see.
-        if (state == ShellWindow.STATE_FULLSCREEN || state == ShellWindow.STATE_MAXIMIZED) {
+        if (fillsTheScreen(state)) {
             setShellWindowState(windowContext, state);
             // A window already in that state reports no new size, and the shell still has the one
             // its own window gave it.

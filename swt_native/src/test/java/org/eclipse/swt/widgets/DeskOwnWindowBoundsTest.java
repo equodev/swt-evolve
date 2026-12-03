@@ -115,6 +115,23 @@ class DeskOwnWindowBoundsTest {
     }
 
     @Test
+    void aWindowOfItsOwnShownAgainIsGivenTheStateItsShellTookWhileHidden() {
+        Shell other = new Shell(display, SWT.SHELL_TRIM);
+        other.setBounds(100, 100, 1024, 768);
+        other.open();
+        drain();
+        other.setVisible(false);
+        drain();
+        other.setMaximized(true);
+        bridge.windowEvents.clear();
+
+        other.setVisible(true);
+        drain();
+
+        assertThat(bridge.windowEvents).containsSubsequence("shown", "state " + ShellWindow.STATE_MAXIMIZED);
+    }
+
+    @Test
     void aClosedWindowStopsListeningForItsShellsFullScreen() {
         Shell other = new Shell(display, SWT.SHELL_TRIM);
         other.open();
@@ -370,10 +387,12 @@ class DeskOwnWindowBoundsTest {
         }
 
         final java.util.List<Integer> states = new java.util.ArrayList<>();
+        final java.util.List<String> windowEvents = new java.util.ArrayList<>();
 
         @Override
         protected void setShellWindowState(long context, int state) {
             states.add(state);
+            windowEvents.add("state " + state);
         }
 
         @Override
@@ -382,6 +401,7 @@ class DeskOwnWindowBoundsTest {
 
         @Override
         protected void setShellWindowVisible(long context, boolean visible) {
+            windowEvents.add(visible ? "shown" : "hidden");
         }
 
         @Override
