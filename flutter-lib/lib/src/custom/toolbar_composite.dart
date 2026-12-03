@@ -123,7 +123,13 @@ class MainToolbarCompositeImpl extends CompositeImpl<ToolbarComposite, VComposit
     // An empty main toolbar still hosts the menu bar: the Shell leaves it to any visible one.
     if (children.isEmpty &&
         !(_isRootToolbar && DecorationsMenuData.of(context)?.hasItems == true)) {
-      return wrap(const SizedBox.shrink());
+      // An empty contribution fills the bounds the trim placed it at, so a press there is its own
+      // and opens its Menu: e4's stretch spacer carries the trim's Menu over the toolbar's free
+      // space. Outside the bounds layout it sits in a Row of unbounded width, where it must not
+      // expand; the root toolbar is sized by its parent and keeps no area when empty.
+      return wrap(widget.useBoundsLayout && !_isRootToolbar
+          ? const SizedBox.expand()
+          : const SizedBox.shrink());
     }
 
     // If all visible children are VCLabel chips, render as chip widget directly.
