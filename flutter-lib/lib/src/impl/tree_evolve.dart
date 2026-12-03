@@ -498,10 +498,7 @@ class TreeImpl<T extends TreeSwt, V extends VTree> extends CompositeImpl<T, V> {
             : null;
 
         // Build editor overlays if editing is active
-        final editorOverlays = _buildEditorOverlays(
-          widgetTheme!,
-          effectiveWidths,
-        );
+        final editorOverlays = _buildEditorOverlays();
         final childControls = buildChildControlLayer(
           state,
           (state.editors ?? const <VTreeEditor>[]).map((e) => e.editor),
@@ -1842,60 +1839,27 @@ class TreeImpl<T extends TreeSwt, V extends VTree> extends CompositeImpl<T, V> {
         .sendDropdrop(dropTargetValue, event);
   }
 
-  /// Builds editor overlay widgets for all active editors.
-  List<Widget> _buildEditorOverlays(
-    TreeThemeExtension widgetTheme,
-    List<double>? effectiveWidths,
-  ) {
+  /// Each editor's control at the bounds its TreeEditor gave it: ControlEditor.layout() sets them
+  /// from the item's cell in the tree's client area, past the indent and image and already moved
+  /// by the scroll, and decides the alignment and grab. SWT draws no frame of its own around it.
+  List<Widget> _buildEditorOverlays() {
     final editors = state.editors;
     if (editors == null || editors.isEmpty) return [];
 
-    final columns = getTreeColumns();
-    final itemHeight =
-        _cachedItemHeight ??
-        (widgetTheme.itemHeight + widgetTheme.itemPadding.vertical);
-    double headerOffset = 0.0;
-    if (state.headerVisible == true) {
-      headerOffset = _cachedHeaderHeight ?? widgetTheme.headerHeight;
-    }
-
     final List<Widget> overlays = [];
     for (final editable in editors) {
-      if (editable.editor == null || editable.item == null) continue;
-
-      final editingItemId = editable.item!.id;
-      final columnIndex = editable.column ?? 0;
-
-      final itemIndex = findItemIndex(editingItemId);
-      if (itemIndex < 0) continue;
-
-      final editorY = headerOffset + (itemIndex * itemHeight);
-
-      double editorX = 0.0;
-      double editorWidth = state.bounds?.width?.toDouble() ?? 0.0;
-
-      if (columns.isNotEmpty &&
-          effectiveWidths != null &&
-          columnIndex < effectiveWidths.length) {
-        editorX = columnLefts(effectiveWidths, displayOrder)[columnIndex];
-        editorWidth = effectiveWidths[columnIndex];
-      }
-
-      final editorWidget = mapWidgetFromValue(editable.editor!);
+      final editor = editable.editor;
+      final bounds = editor?.bounds;
+      if (editor == null || bounds == null || editable.item == null) continue;
+      if (findItemIndex(editable.item!.id) < 0) continue;
 
       overlays.add(
         Positioned(
-          left: editorX,
-          top: editorY,
-          width: editorWidth,
-          height: itemHeight,
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border.all(color: Colors.blue, width: 1),
-            ),
-            child: editorWidget,
-          ),
+          left: (bounds.x ?? 0).toDouble(),
+          top: (bounds.y ?? 0).toDouble(),
+          width: (bounds.width ?? 0).toDouble(),
+          height: (bounds.height ?? 0).toDouble(),
+          child: mapWidgetFromValue(editor),
         ),
       );
     }
