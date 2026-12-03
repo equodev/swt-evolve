@@ -12,7 +12,6 @@ import '../impl/composite_evolve.dart';
 import '../theme/theme_extensions/expandbar_theme_extension.dart';
 import '../theme/theme_extensions/expanditem_theme_extension.dart';
 import 'expanditem_header.dart';
-import 'utils/native_overlay.dart';
 import 'utils/widget_utils.dart';
 import 'utils/image_utils.dart';
 import 'utils/out_of_sight.dart';
@@ -96,15 +95,11 @@ class ExpandBarImpl<T extends ExpandBarSwt, V extends VExpandBar>
         border: Border.all(color: borderColor, width: widgetTheme.borderWidth),
         borderRadius: BorderRadius.circular(widgetTheme.borderRadius),
       ),
-      child: NativeOverlayScope(
-        builder: (context, holdsOverlay, child) => RoundedOrSquareClip(
-          borderRadius: BorderRadius.circular(
-            widgetTheme.borderRadius > widgetTheme.borderWidth
-                ? widgetTheme.borderRadius - widgetTheme.borderWidth
-                : 0,
-          ),
-          square: holdsOverlay,
-          child: child,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(
+          widgetTheme.borderRadius > widgetTheme.borderWidth
+              ? widgetTheme.borderRadius - widgetTheme.borderWidth
+              : 0,
         ),
         child: expandBar,
       ),
@@ -341,17 +336,16 @@ class _ExpandItemWidgetState extends State<_ExpandItemWidget>
             itemTheme.borderWidth,
           );
 
-    final radius = BorderRadius.circular(itemTheme.borderRadius);
-    return tagSemantics(expandItem, NativeOverlayScope(
-        builder: (context, holdsOverlay, child) => Container(
-          // The border is drawn over the item for the same reason as the bar's.
-          decoration: BoxDecoration(borderRadius: radius),
-          foregroundDecoration: BoxDecoration(
-            border: Border.all(color: borderColor, width: itemTheme.borderWidth),
-            borderRadius: radius,
-          ),
-          child: RoundedOrSquareClip(borderRadius: radius, square: holdsOverlay, child: child),
+    return tagSemantics(expandItem, Container(
+        // The border is drawn over the item for the same reason as the bar's.
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(itemTheme.borderRadius),
         ),
+        foregroundDecoration: BoxDecoration(
+          border: Border.all(color: borderColor, width: itemTheme.borderWidth),
+          borderRadius: BorderRadius.circular(itemTheme.borderRadius),
+        ),
+        clipBehavior: Clip.antiAlias,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
