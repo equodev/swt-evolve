@@ -322,17 +322,52 @@ class TreeImpl<T extends TreeSwt, V extends VTree> extends CompositeImpl<T, V> {
   /// whose layout is the one already done.
   void _scrollToTopItem() {
     final target = state.topItem;
+    if (target == null) return;
+    final top = _rowTop(target.id);
+    if (top == null) return;
+    final pixels = _verticalController!.position.pixels;
+    if (pixels >= top && pixels < top + _cachedItemHeight!) return;
+    _jumpVertically(top);
+  }
+
+  /// Scrolls [itemId]'s row just into view, as native trees do for the row a key selects: a row
+  /// above the viewport comes to its top, one below to its bottom, a shown one stays put. The offset
+  /// reaches Java through [_reportScrollOffset], so `getTopItem()` follows.
+  void _revealRow(Object itemId) {
+    final top = _rowTop(itemId);
+    if (top == null) return;
+    final position = _verticalController!.position;
+    final bottom = top + _cachedItemHeight!;
+    if (top < position.pixels) {
+      _jumpVertically(top);
+    } else if (bottom > position.pixels + position.viewportDimension) {
+      _jumpVertically(bottom - position.viewportDimension);
+    }
+  }
+
+  /// The vertical scroll offset at which [itemId]'s row starts; null until the tree is laid out with
+  /// a row height, or when no shown row holds [itemId].
+  double? _rowTop(Object itemId) {
     final controller = _verticalController;
     final rowHeight = _cachedItemHeight;
-    if (target == null || controller == null || !controller.hasClients) return;
-    if (rowHeight == null || rowHeight <= 0) return;
-    final row = _lastFlatRow(target.id) ?? findItemIndex(target.id);
-    if (row < 0) return;
+    if (controller == null || !controller.hasClients) return null;
+    if (rowHeight == null || rowHeight <= 0) return null;
+    final row = _lastFlatRow(itemId) ?? findItemIndex(itemId);
+    return row < 0 ? null : row * rowHeight;
+  }
+
+  /// Scrolls to [offset], held within the scrollable range.
+  void _jumpVertically(double offset) {
+    final controller = _verticalController!;
     final position = controller.position;
-    if ((position.pixels / rowHeight).floor() == row) return;
-    controller.jumpTo(
-      (row * rowHeight).clamp(position.minScrollExtent, position.maxScrollExtent),
-    );
+    controller.jumpTo(offset.clamp(position.minScrollExtent, position.maxScrollExtent));
+  }
+
+  /// Selects [itemId] as a key does: the selection, its Selection event and the row scrolled into
+  /// view.
+  void _selectByKey(Object itemId, {bool toggle = false, bool isShiftPressed = false}) {
+    handleTreeItemSelection(itemId, toggle: toggle, isShiftPressed: isShiftPressed);
+    _revealRow(itemId);
   }
 
   /// The one height every row is laid out, hit-tested and reported at, as `Tree.getItemHeight`
@@ -2012,7 +2047,7 @@ class TreeImpl<T extends TreeSwt, V extends VTree> extends CompositeImpl<T, V> {
       final id = rows[(start + n) % rows.length];
       final item = _findTreeItemById(id);
       if (item != null && treeItemText(item).toLowerCase().startsWith(prefix)) {
-        if (id != (current < 0 ? null : rows[current])) handleTreeItemSelection(id);
+        if (id != (current < 0 ? null : rows[current])) _selectByKey(id);
         return true;
       }
     }
@@ -2033,9 +2068,9 @@ class TreeImpl<T extends TreeSwt, V extends VTree> extends CompositeImpl<T, V> {
       final newItemId = allItems[currentIndex - 1];
 
       if (isMultiSelectionMode() && isShiftPressed) {
-        handleTreeItemSelection(newItemId, isShiftPressed: true);
+        _selectByKey(newItemId, isShiftPressed: true);
       } else {
-        handleTreeItemSelection(newItemId, toggle: isCtrlPressed);
+        _selectByKey(newItemId, toggle: isCtrlPressed);
       }
     }
   }
@@ -2054,9 +2089,9 @@ class TreeImpl<T extends TreeSwt, V extends VTree> extends CompositeImpl<T, V> {
       final newItemId = allItems[currentIndex + 1];
 
       if (isMultiSelectionMode() && isShiftPressed) {
-        handleTreeItemSelection(newItemId, isShiftPressed: true);
+        _selectByKey(newItemId, isShiftPressed: true);
       } else {
-        handleTreeItemSelection(newItemId, toggle: isCtrlPressed);
+        _selectByKey(newItemId, toggle: isCtrlPressed);
       }
     }
   }
@@ -2074,7 +2109,7 @@ class TreeImpl<T extends TreeSwt, V extends VTree> extends CompositeImpl<T, V> {
     } else {
       final parentId = _findParentItemId(selectedItem.id);
       if (parentId != null) {
-        handleTreeItemSelection(parentId);
+        _selectByKey(parentId);
       }
     }
   }
@@ -2092,7 +2127,7 @@ class TreeImpl<T extends TreeSwt, V extends VTree> extends CompositeImpl<T, V> {
     } else if (selectedItem.expanded == true &&
         (selectedItem.items?.isNotEmpty ?? false)) {
       final firstChildId = selectedItem.items!.first.id;
-      handleTreeItemSelection(firstChildId);
+      _selectByKey(firstChildId);
     }
   }
 
@@ -2135,9 +2170,9 @@ class TreeImpl<T extends TreeSwt, V extends VTree> extends CompositeImpl<T, V> {
       final firstItemId = allItems.first;
 
       if (isMultiSelectionMode() && isShiftPressed) {
-        handleTreeItemSelection(firstItemId, isShiftPressed: true);
+        _selectByKey(firstItemId, isShiftPressed: true);
       } else {
-        handleTreeItemSelection(firstItemId, toggle: isCtrlPressed);
+        _selectByKey(firstItemId, toggle: isCtrlPressed);
       }
     }
   }
@@ -2148,9 +2183,9 @@ class TreeImpl<T extends TreeSwt, V extends VTree> extends CompositeImpl<T, V> {
       final lastItemId = allItems.last;
 
       if (isMultiSelectionMode() && isShiftPressed) {
-        handleTreeItemSelection(lastItemId, isShiftPressed: true);
+        _selectByKey(lastItemId, isShiftPressed: true);
       } else {
-        handleTreeItemSelection(lastItemId, toggle: isCtrlPressed);
+        _selectByKey(lastItemId, toggle: isCtrlPressed);
       }
     }
   }

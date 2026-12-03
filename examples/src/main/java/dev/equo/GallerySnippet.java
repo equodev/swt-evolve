@@ -1024,6 +1024,7 @@ public class GallerySnippet {
                 branch.setExpanded(false);
             }
             tree.getItem(0).setExpanded(true);
+            tree.setTopItem(tree.getItem(0));
             restoreCTabs.run();
             ctab.setSelection(0);
             tabFolder.setSelection(0);
