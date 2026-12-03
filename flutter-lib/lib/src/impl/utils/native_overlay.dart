@@ -30,9 +30,10 @@ class _NativeOverlayScopeState extends State<NativeOverlayScope> {
   _NativeOverlayScopeState? _parent;
 
   void _count(int delta) {
+    final held = _overlays > 0;
     _overlays += delta;
     _parent?._count(delta);
-    if (mounted) setState(() {});
+    if (mounted && held != _overlays > 0) setState(() {});
   }
 
   @override
@@ -53,20 +54,21 @@ class _NativeOverlayScopeState extends State<NativeOverlayScope> {
     super.deactivate();
   }
 
-  /// Counts what this holds in [parent] instead of the scope it was counted in.
-  void _moveTo(_NativeOverlayScopeState? parent) => _afterFrame(() {
-        if (identical(_parent, parent)) return;
-        _parent?._count(-_overlays);
-        _parent = parent;
-        parent?._count(_overlays);
-      });
+  /// Counts what this holds in [parent] instead of the scope it was counted in. Where overlays do not
+  /// track the tree nothing is counted, so nothing is scheduled either.
+  void _moveTo(_NativeOverlayScopeState? parent) {
+    if (!nativeOverlaysTrackTree && _parent == null) return;
+    _afterFrame(() {
+      if (identical(_parent, parent)) return;
+      _parent?._count(-_overlays);
+      _parent = parent;
+      parent?._count(_overlays);
+    });
+  }
 
   @override
-  Widget build(BuildContext context) => widget.builder(
-        context,
-        _overlays > 0 && nativeOverlaysTrackTree,
-        _ScopeMarker(scope: this, child: widget.child),
-      );
+  Widget build(BuildContext context) =>
+      widget.builder(context, _overlays > 0 && nativeOverlaysTrackTree, _ScopeMarker(scope: this, child: widget.child));
 }
 
 class _ScopeMarker extends InheritedWidget {
@@ -118,12 +120,15 @@ class _NativeOverlayState extends State<NativeOverlay> {
     super.deactivate();
   }
 
-  void _countIn(_NativeOverlayScopeState? scope) => _afterFrame(() {
-        if (identical(_countedIn, scope)) return;
-        _countedIn?._count(-1);
-        _countedIn = scope;
-        scope?._count(1);
-      });
+  void _countIn(_NativeOverlayScopeState? scope) {
+    if (!nativeOverlaysTrackTree && _countedIn == null) return;
+    _afterFrame(() {
+      if (identical(_countedIn, scope)) return;
+      _countedIn?._count(-1);
+      _countedIn = scope;
+      scope?._count(1);
+    });
+  }
 
   @override
   Widget build(BuildContext context) => widget.child;
@@ -140,8 +145,8 @@ class RoundedOrSquareClip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ClipRRect(
-        borderRadius: borderRadius,
-        clipBehavior: square ? Clip.none : Clip.antiAlias,
-        child: ClipRect(clipBehavior: square ? Clip.hardEdge : Clip.none, child: child),
-      );
+    borderRadius: borderRadius,
+    clipBehavior: square ? Clip.none : Clip.antiAlias,
+    child: ClipRect(clipBehavior: square ? Clip.hardEdge : Clip.none, child: child),
+  );
 }
