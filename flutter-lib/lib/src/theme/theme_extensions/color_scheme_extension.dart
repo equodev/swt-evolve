@@ -41,7 +41,7 @@ class ColorSchemeExtension extends ThemeExtension<ColorSchemeExtension> with _$C
   final Color surfaceBorderDisabled; // sys.color.on_surface.border.disabled #17181933
   final Color surfaceBorderBoldEnabled; // sys.color.on_surface.border_bold.enabled #17181980
   final Color surfaceBorderDataDisplay; // sys.color.on_surface.border_data_display #FFFFFF
-  final Color surfacePlaceholder; // sys.color.on_surface.placeholder #797B7F
+  final Color surfacePlaceholder; // sys.color.on_surface.placeholder #797B7F; #6E7075 for WCAG AA
   final Color onSurfaceVariantError; // sys.color.on_surface.variant.error #DC0A56
   final Color onSurfaceVariantWarning; // sys.color.on_surface.variant.warning #DE7A2D
   final Color onSurfaceVariantDisabled; // sys.color.on_surface.variant.disabled #17181980

@@ -72,6 +72,10 @@ Color calculateBackgroundColor(int? backgroundColor, bool useDarkTheme) {
       : (useDarkTheme ? const Color(0xFF2C2C2C) : const Color(0xFFF2F4F7));
 }
 
+// Placeholder and secondary text: 4.5:1 (WCAG AA) on surface and the surfaceContainer* grounds.
+// The light scheme's onSurfaceVariant and the light extension's surfacePlaceholder share it.
+const _lightPlaceholder = Color(0xFF6E7075);
+
 ColorScheme createLightColorScheme() {
   return ColorScheme.fromSeed(
     seedColor: const Color(0xFF626262),
@@ -91,7 +95,7 @@ ColorScheme createLightColorScheme() {
     
     surface: const Color(0xFFFFFFFF), // #FFFFFF
     onSurface: const Color(0xFF171819), // #171819
-    onSurfaceVariant: const Color(0xFF797B80), // #797B80
+    onSurfaceVariant: _lightPlaceholder,
     surfaceContainerHighest: const Color(0xFFFAFBFC), // #FAFBFC
     surfaceContainerHigh: const Color(0xFFF7F8FA), // #F7F8FA
     surfaceContainerLow: const Color(0xFFF5F5F5), // #F5F5F5
@@ -181,7 +185,7 @@ ColorSchemeExtension createColorSchemeExtension([ColorScheme? colorScheme]) {
     surfaceBorderDisabled: const Color(0x33171819), // #33171819
     surfaceBorderBoldEnabled: const Color(0x80171819), // #80171819
     surfaceBorderDataDisplay: const Color(0xFFFFFFFF), // #FFFFFFFF
-    surfacePlaceholder: const Color(0xFF797B7F), // #797B7F
+    surfacePlaceholder: _lightPlaceholder,
     onSurfaceVariantError: const Color(0xFFDC0A56), // #DC0A56
     onSurfaceVariantWarning: const Color(0xFFDE7A2D), // #DE7A2D
     onSurfaceVariantDisabled: const Color(0x17181980), // #17181980
@@ -767,7 +771,9 @@ ThemeData createDarkNonDefaultTheme(
   final Color finalBackgroundColor = calculateBackgroundColor(backgroundColor, useDarkTheme);
 
   final colorScheme = overrideColorScheme ?? createDarkColorScheme();
-  final colorSchemeExtension = overrideColorSchemeExtension ?? createColorSchemeExtension();
+  // The no-argument extension holds light-palette literals; derive the dark one from the scheme.
+  final colorSchemeExtension =
+      overrideColorSchemeExtension ?? createColorSchemeExtension(colorScheme);
 
   final base = createMaterialTextTheme(colorScheme);
   final materialTextTheme = overrideTypeSizes?.call(base) ?? base;
