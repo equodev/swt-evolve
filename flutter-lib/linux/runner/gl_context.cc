@@ -70,6 +70,7 @@ constexpr int kGlxPbufferHeight = 0x8040;
 constexpr jlong kNoGl = -2;
 
 struct Api {
+  Status (*XInitThreads)();
   Display* (*XOpenDisplay)(const char*);
   int (*XDefaultScreen)(Display*);
   Window (*XRootWindow)(Display*, int);
@@ -124,7 +125,8 @@ Display* OpenDisplay() {
   void* x11 = dlopen("libX11.so.6", RTLD_NOW | RTLD_GLOBAL);
   void* gl = dlopen("libGL.so.1", RTLD_NOW | RTLD_GLOBAL);
   if (!x11 || !gl) return nullptr;
-  bool ok = Resolve(x11, "XOpenDisplay", api.XOpenDisplay) &&
+  bool ok = Resolve(x11, "XInitThreads", api.XInitThreads) &&
+            Resolve(x11, "XOpenDisplay", api.XOpenDisplay) &&
             Resolve(x11, "XDefaultScreen", api.XDefaultScreen) &&
             Resolve(x11, "XRootWindow", api.XRootWindow) &&
             Resolve(x11, "XCreateColormap", api.XCreateColormap) &&
@@ -156,7 +158,10 @@ Display* OpenDisplay() {
       api.glXGetProcAddressARB(reinterpret_cast<const GLubyte*>("glBindBuffer")));
   api.glBindFramebuffer = reinterpret_cast<void (*)(GLenum, GLuint)>(
       api.glXGetProcAddressARB(reinterpret_cast<const GLubyte*>("glBindFramebufferEXT")));
-  // GDK has its own connection; this one only carries the off-screen drawables.
+  // GDK has its own connection; this one only carries the off-screen drawables. Every UI thread
+  // that renders GL reaches it through the driver, outside api_mutex, so Xlib must lock it itself.
+  // Before libX11 1.8 that takes XInitThreads, and only for the connections opened after it.
+  api.XInitThreads();
   display = api.XOpenDisplay(nullptr);
   return display;
 }

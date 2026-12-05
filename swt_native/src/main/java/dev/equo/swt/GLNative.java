@@ -35,6 +35,9 @@ public final class GLNative {
     public static final int SAMPLES = 13;
     public static final int GL_DATA_LENGTH = 14;
 
+    /** The GL contexts alone, without the Flutter bridge, for the web backend. */
+    static final String GL_LIBRARY = "equo_gl";
+
     private static final boolean AVAILABLE = load();
     private static final AtomicBoolean TIMEOUT_LOGGED = new AtomicBoolean();
     private static final AtomicBoolean NO_GL_LOGGED = new AtomicBoolean();
@@ -51,8 +54,17 @@ public final class GLNative {
         try {
             FlutterLibraryLoader.initialize();
             return true;
-        } catch (Throwable e) {
-            log().log(Level.WARNING, "GLCanvas: the native bridge is not available, nothing will be drawn", e);
+        } catch (Throwable bridgeMissing) {
+            // The web backend ships no desktop bridge: its contexts come from the same GL sources built
+            // as a library of their own, which the server's OpenGL renders into.
+            try {
+                System.loadLibrary(GL_LIBRARY);
+                return true;
+            } catch (Throwable glLibraryMissing) {
+                bridgeMissing.addSuppressed(glLibraryMissing);
+            }
+            log().log(Level.WARNING, "GLCanvas: neither the native bridge nor " + GL_LIBRARY
+                    + " is available, nothing will be drawn", bridgeMissing);
             return false;
         }
     }
