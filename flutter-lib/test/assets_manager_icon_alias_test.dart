@@ -884,6 +884,32 @@ const _eclipseWizardImages = [
   'xhtml_wiz',
 ];
 
+/// Image names of a Java IDE's Maven, Gradle, Ant, JUnit, Markdown, server and container tooling,
+/// read live from its New menu and wizards, Package Explorer, editors and views, and from its
+/// plugins for the states a test run or build shows. Each shows a pack icon in the set's style.
+const _javaIdeToolingImages = [
+  'ant_view', 'api_tools', 'build_scan', 'build_scan_disabled', 'bytecodeview',
+  'cancel_build_execution', 'cfilter', 'compare', 'consoles_view', 'creation_wiz', 'ctx_help_wiz',
+  'dbgroup_obj', 'ds_wizard_obj', 'editor-icon', 'editor-pom', 'executions_view', 'faillist',
+  'failures', 'faulty_project', 'gradle_file', 'import_m2_project', 'interest-folding', 'julaunch',
+  'junit', 'juniterr', 'juniterrq', 'junitsucc', 'junitsuccq', 'launch_config', 'link_to_selection',
+  'maven_indexes', 'mock-repository', 'monitorView', 'new_ant_project', 'new_cheatsheet_wiz',
+  'new_m2_project', 'new_testsuite', 'newcompact_wiz', 'newprj-wiz', 'operation_failure',
+  'operation_inprogress', 'operation_skipped', 'operation_success', 'operation_test_err_output',
+  'operation_test_output', 'project_hierarchy', 'relaunchf', 'remove_all_pages', 'remove_page',
+  'repositories-blue', 'rerun', 'rerun_failed_tests', 'run_config_arguments',
+  'run_config_gradle_distribution', 'run_config_tasks', 'run_tasks', 'servers_view', 'sort_by_type',
+  'sort_by_visibility', 'stackframe', 'stkfrm_obj', 'switch_page', 'task-group', 'task-list',
+  'task_disabled', 'task_private', 'task_project', 'task_project_private', 'tasks_view',
+  'test_launch_config', 'testassumptionfailed', 'testerr', 'testfail', 'testfile_obj', 'testhier',
+  'testignored', 'testok', 'toc_wiz', 'tsuite', 'tsuiteerror', 'tsuitefail', 'tsuiteok',
+  'tsuiterun', 'webresources16', 'wiz_new_server',
+];
+
+/// The Maven images among [_javaIdeToolingImages]: each draws Maven's M, so a Maven project or pom
+/// reads apart from a Java project or plain XML file.
+const _mavenToolingImages = ['new_m2_project', 'editor-pom', 'import_m2_project', 'maven_indexes'];
+
 /// The image names of a desktop charting application's views, read live from its toolbars, view tabs
 /// and trees, including the SVG icons it rasterizes itself (named after the bundled file their pixels
 /// come from). Each shows a pack icon in the set's style.
@@ -1027,6 +1053,21 @@ void main() {
   for (final file in _hdlIdeIconFiles) {
     test('a hardware design IDE image named $file shows a pack icon in the set\'s style', () async {
       await _expectPackStyle(await AssetsManager.loadReplacement('icons/obj16/$file.png'), file);
+    });
+  }
+
+  for (final name in _javaIdeToolingImages) {
+    test('a Java IDE tooling image named $name shows a pack icon in the set\'s style', () async {
+      await _expectPackStyle(await AssetsManager.loadReplacement(name), name);
+    });
+  }
+
+  for (final name in _mavenToolingImages) {
+    test('a Maven tooling image named $name carries an M, as Java project images carry a J', () async {
+      final svg = await AssetsManager.loadReplacement(name);
+      expect(svg, isA<String>(), reason: '$name has a pack icon');
+      expect(svg as String, matches(RegExp(r'<text[^>]*font-weight="bold"[^>]*>M</text>')),
+          reason: 'pack letters are bold <text> glyphs, like the Java project J');
     });
   }
 
