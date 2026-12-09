@@ -1,7 +1,6 @@
-// Every ToolItem icon comes out the same size whatever else its bar holds. Under `bigger_icon_size`
-// Java measures every image as an icon of the theme's size and it is drawn at that size, unshrunk.
-// Without it an item is measured from its image and its icon shrinks into that item's own box: a
-// bar that also hosts a control (drawn at its Java size) must not draw its icons larger.
+// Every ToolItem icon comes out the same size whatever else its bar holds. An item is measured from
+// its image and its icon shrinks into that item's own box: a bar that also hosts a control (drawn at
+// its Java size) must not draw its icons larger.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,7 +16,6 @@ import 'package:swtflutter/src/gen/toolbar.dart';
 import 'package:swtflutter/src/gen/toolitem.dart';
 import 'package:swtflutter/src/impl/config_flags.dart';
 import 'package:swtflutter/src/impl/widget_config.dart';
-import 'package:swtflutter/src/theme/theme_settings/toolitem_theme_settings.dart';
 import 'support/icon_renders.dart';
 
 const List<int> _pngBytes = <int>[
@@ -32,8 +30,6 @@ const List<int> _pngBytes = <int>[
   0x42, 0x60, 0x82,
 ];
 
-/// What Sizes.computeSize(DartToolItem) measures every image at under the flag.
-final int _themeIconSize = toolItemIconSize.round();
 const int _imageSize = 16;
 
 /// The platform padding Sizes.computeSize(DartToolItem) adds around an item's icon.
@@ -128,23 +124,6 @@ Future<Size> _iconSize(WidgetTester tester, VToolBar bar) async {
 void main() {
   tearDown(resetConfigFlags);
 
-  testWidgets('with bigger_icon_size every bar draws its icons at the theme size', (tester) async {
-    setConfigFlags(ConfigFlags()..bigger_icon_size = true);
-    final withDropDown = await _iconSize(tester, _bar(3, _themeIconSize, dropDown: true));
-    final withControl = await _iconSize(tester, _bar(2, _themeIconSize, hostsControl: true));
-    final iconsOnly = await _iconSize(tester, _bar(1, _themeIconSize));
-
-    expect(withDropDown.width, moreOrLessEquals(_themeIconSize.toDouble(), epsilon: 0.5),
-        reason: 'a drop-down item must fit its icon and arrow in the width Java measured');
-    expect(iconsOnly.width, moreOrLessEquals(_themeIconSize.toDouble(), epsilon: 0.5),
-        reason: 'an icon-only bar must not shrink its icons');
-    expect(withControl.width, moreOrLessEquals(_themeIconSize.toDouble(), epsilon: 0.5),
-        reason: 'a bar that hosts a control must draw its icons at the same size');
-    expect(tester.getRect(find.byType(ToolItemSwt<VToolItem>).first).width,
-        lessThanOrEqualTo(_themeIconSize + _padW + 0.5),
-        reason: 'an icon item must fit the width Java measured for it');
-  });
-
   testWidgets('measured from its image, a bar that hosts a control draws its icons at the size an '
       'icon-only bar does', (tester) async {
     final withControl = await _iconSize(tester, _bar(2, _imageSize, hostsControl: true));
@@ -158,7 +137,7 @@ void main() {
         reason: 'an icon item must fit the width Java measured for it');
   });
 
-  testWidgets('without bigger_icon_size an icon is drawn at its image size, not stretched',
+  testWidgets('an icon is drawn at its image size, not stretched',
       (tester) async {
     final icon = await _iconSize(tester, _bar(1, _imageSize));
 

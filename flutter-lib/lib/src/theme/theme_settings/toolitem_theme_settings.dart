@@ -5,8 +5,7 @@ import '../theme_extensions/color_scheme_extension.dart';
 import 'button_theme_settings.dart' show toggleOnBorderColor, toggleOnColor;
 import 'package:swtflutter/src/impl/widget_config.dart';
 
-/// The size a ToolItem icon is drawn at. Java measures every ToolItem image at it under
-/// `bigger_icon_size`, through `ToolItemSizes.java`, which `tool/measure_toolitem.dart` generates.
+/// The size a ToolItem icon is drawn at when neither its image nor its state image gives one.
 const double toolItemIconSize = 30.0;
 
 ToolItemThemeExtension getToolItemLightTheme({

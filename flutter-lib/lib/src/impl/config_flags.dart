@@ -91,10 +91,6 @@ class ConfigFlags implements WireReadable {
   /// side (`swt.evolve.push_button_margin`). 0 paints the button over its whole bounds.
   int? push_button_margin;
 
-  /// ToolItem icons are drawn at the theme's icon size rather than their image's
-  /// (`swt.evolve.bigger_icon_size`). Off unless that property is true and icons are replaced.
-  bool? bigger_icon_size;
-
   /// CHECK and RADIO menu items draw no box or ring, only the mark while selected
   /// (`swt.evolve.transparent_menu_check_box`). Off by default: the theme's box is drawn.
   bool? transparent_menu_check_box;
@@ -215,8 +211,6 @@ class ConfigFlags implements WireReadable {
         scale_vertical_minimum_at_top = r.boolean();
       case WireKey.k_ConfigFlags_ctabfolder_chevron_after_tabs:
         ctabfolder_chevron_after_tabs = r.boolean();
-      case WireKey.k_ConfigFlags_bigger_icon_size:
-        bigger_icon_size = r.boolean();
       case WireKey.k_ConfigFlags_gc_approximate_batching:
         gc_approximate_batching = r.boolean();
       case WireKey.k_ConfigFlags_trim_drag_handles:

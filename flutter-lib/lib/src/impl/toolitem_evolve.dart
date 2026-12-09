@@ -541,12 +541,10 @@ class ToolItemImpl<T extends ToolItemSwt, V extends VToolItem>
       baseTextStyle: widgetTheme.fontStyle,
     );
 
-    final iconSize = biggerIconSize
-        ? widgetTheme.defaultIconSize
-        // Java measures the item from `image` alone, so the hot or disabled image is drawn at that size.
-        : _imageSize(state.image) ??
-            _imageSize(_getImageForState(enabled)) ??
-            widgetTheme.defaultIconSize;
+    // Java measures the item from `image` alone, so the hot or disabled image is drawn at that size.
+    final iconSize = _imageSize(state.image) ??
+        _imageSize(_getImageForState(enabled)) ??
+        widgetTheme.defaultIconSize;
     final effectiveDefaultIconSize =
         constraints != null ? _calculateIconSize(constraints, iconSize) : iconSize;
 

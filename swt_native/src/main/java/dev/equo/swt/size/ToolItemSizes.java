@@ -4,7 +4,6 @@ import dev.equo.swt.Config;
 import dev.equo.swt.FontMetricsUtil;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.FontData;
-import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.widgets.DartControl;
 import org.eclipse.swt.widgets.DartToolItem;
@@ -64,15 +63,12 @@ public class ToolItemSizes {
 
         if (hasFlags(style, SWT.PUSH)) {
             m.text = computeText(widget, m, PUSH.EMPTY_TEXT_AFFECTS_SIZING);
-            m.image = computeImage(widget);
-            width = wHint != SWT.DEFAULT ? wHint : Math.max((m.text.x() + m.image.x()) + ((m.text.x() > 0 || m.image.x() > 0) ? PUSH.HORIZONTAL_PADDING : 0), PUSH.MIN_WIDTH);
+            width = wHint != SWT.DEFAULT ? wHint : Math.max(m.text.x() + (m.text.x() > 0 ? PUSH.HORIZONTAL_PADDING : 0), PUSH.MIN_WIDTH);
             boolean wraps = hasFlags(style, SWT.WRAP);
             if (hHint != SWT.DEFAULT) {
                 height = hHint;
             } else if (wHint != SWT.DEFAULT && wraps && m.textStyle != null) {
-                double imageWidth = m.image.x();
-                double imageSpacing = 0;
-                double availableWidth = Math.max(1.0, wHint - ((m.text.x() > 0 || imageWidth > 0) ? PUSH.HORIZONTAL_PADDING : 0) - imageWidth - imageSpacing);
+                double availableWidth = Math.max(1.0, wHint - PUSH.HORIZONTAL_PADDING);
                 PointD wrapped = FontMetricsUtil.getFontSizeWrapped(Drawn.text(widget), m.textStyle, availableWidth);
                 height = Math.max(wrapped.y() + PUSH.VERTICAL_PADDING, PUSH.MIN_HEIGHT);
             } else {
@@ -80,15 +76,12 @@ public class ToolItemSizes {
             }
         } else if (hasFlags(style, SWT.SEPARATOR)) {
             m.text = computeText(widget, m, SEPARATOR.EMPTY_TEXT_AFFECTS_SIZING);
-            m.image = computeImage(widget);
-            width = wHint != SWT.DEFAULT ? wHint : Math.max((m.text.x() + m.image.x()) + ((m.text.x() > 0 || m.image.x() > 0) ? SEPARATOR.HORIZONTAL_PADDING : 0), SEPARATOR.MIN_WIDTH);
+            width = wHint != SWT.DEFAULT ? wHint : Math.max(m.text.x() + (m.text.x() > 0 ? SEPARATOR.HORIZONTAL_PADDING : 0), SEPARATOR.MIN_WIDTH);
             boolean wraps = hasFlags(style, SWT.WRAP);
             if (hHint != SWT.DEFAULT) {
                 height = hHint;
             } else if (wHint != SWT.DEFAULT && wraps && m.textStyle != null) {
-                double imageWidth = m.image.x();
-                double imageSpacing = 0;
-                double availableWidth = Math.max(1.0, wHint - ((m.text.x() > 0 || imageWidth > 0) ? SEPARATOR.HORIZONTAL_PADDING : 0) - imageWidth - imageSpacing);
+                double availableWidth = Math.max(1.0, wHint - SEPARATOR.HORIZONTAL_PADDING);
                 PointD wrapped = FontMetricsUtil.getFontSizeWrapped(Drawn.text(widget), m.textStyle, availableWidth);
                 height = Math.max(wrapped.y() + SEPARATOR.VERTICAL_PADDING, SEPARATOR.MIN_HEIGHT);
             } else {
@@ -96,15 +89,12 @@ public class ToolItemSizes {
             }
         } else if (hasFlags(style, SWT.DROP_DOWN)) {
             m.text = computeText(widget, m, DROP_DOWN.EMPTY_TEXT_AFFECTS_SIZING);
-            m.image = computeImage(widget);
-            width = wHint != SWT.DEFAULT ? wHint : Math.max((m.text.x() + m.image.x()) + ((m.text.x() > 0 || m.image.x() > 0) ? DROP_DOWN.HORIZONTAL_PADDING : 0), DROP_DOWN.MIN_WIDTH);
+            width = wHint != SWT.DEFAULT ? wHint : Math.max(m.text.x() + (m.text.x() > 0 ? DROP_DOWN.HORIZONTAL_PADDING : 0), DROP_DOWN.MIN_WIDTH);
             boolean wraps = hasFlags(style, SWT.WRAP);
             if (hHint != SWT.DEFAULT) {
                 height = hHint;
             } else if (wHint != SWT.DEFAULT && wraps && m.textStyle != null) {
-                double imageWidth = m.image.x();
-                double imageSpacing = 0;
-                double availableWidth = Math.max(1.0, wHint - ((m.text.x() > 0 || imageWidth > 0) ? DROP_DOWN.HORIZONTAL_PADDING : 0) - imageWidth - imageSpacing);
+                double availableWidth = Math.max(1.0, wHint - DROP_DOWN.HORIZONTAL_PADDING);
                 PointD wrapped = FontMetricsUtil.getFontSizeWrapped(Drawn.text(widget), m.textStyle, availableWidth);
                 height = Math.max(wrapped.y() + DROP_DOWN.VERTICAL_PADDING, DROP_DOWN.MIN_HEIGHT);
             } else {
@@ -112,15 +102,12 @@ public class ToolItemSizes {
             }
         } else { // CHECK, RADIO
             m.text = computeText(widget, m, CHECK.EMPTY_TEXT_AFFECTS_SIZING);
-            m.image = computeImage(widget);
-            width = wHint != SWT.DEFAULT ? wHint : Math.max((m.text.x() + m.image.x()) + ((m.text.x() > 0 || m.image.x() > 0) ? CHECK.HORIZONTAL_PADDING : 0), CHECK.MIN_WIDTH);
+            width = wHint != SWT.DEFAULT ? wHint : Math.max(m.text.x() + (m.text.x() > 0 ? CHECK.HORIZONTAL_PADDING : 0), CHECK.MIN_WIDTH);
             boolean wraps = hasFlags(style, SWT.WRAP);
             if (hHint != SWT.DEFAULT) {
                 height = hHint;
             } else if (wHint != SWT.DEFAULT && wraps && m.textStyle != null) {
-                double imageWidth = m.image.x();
-                double imageSpacing = 0;
-                double availableWidth = Math.max(1.0, wHint - ((m.text.x() > 0 || imageWidth > 0) ? CHECK.HORIZONTAL_PADDING : 0) - imageWidth - imageSpacing);
+                double availableWidth = Math.max(1.0, wHint - CHECK.HORIZONTAL_PADDING);
                 PointD wrapped = FontMetricsUtil.getFontSizeWrapped(Drawn.text(widget), m.textStyle, availableWidth);
                 height = Math.max(wrapped.y() + CHECK.VERTICAL_PADDING, CHECK.MIN_HEIGHT);
             } else {
@@ -130,14 +117,6 @@ public class ToolItemSizes {
 
         m.widget = new Point((int) Math.ceil(width), (int) Math.ceil(height));
         return m;
-    }
-
-    /** The size the icon is drawn at, whatever the size of the image. */
-    public static final double ICON_SIZE = 30.0;
-
-    private static PointD computeImage(DartToolItem widget) {
-        if (Drawn.image(widget) == null) return PointD.zero;
-        return new PointD(ICON_SIZE, ICON_SIZE);
     }
 
     private static PointD computeText(DartToolItem widget, Measure m, boolean emptyTextAffectsSizing) {

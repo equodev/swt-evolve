@@ -19,7 +19,6 @@ import org.eclipse.swt.widgets.ToolItem;
  * </pre>
  *
  * <p>What to look at: each separator draws a thin line between its neighbours, as native SWT does.
- * With {@code -Dswt.evolve.bigger_icon_size=true} it is a gap with no line.
  */
 public class ToolBarSeparatorSnippet {
     public static void main(String[] args) {

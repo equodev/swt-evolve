@@ -8,7 +8,6 @@ import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.graphics.Rectangle;
 import org.junit.jupiter.api.*;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
@@ -19,7 +18,6 @@ import static org.mockito.Mockito.when;
  * keeps one column, and every item of a run takes the extent of the largest one across the bar.
  */
 @Tag("native-unit")
-@ExtendWith(ImageMeasuredToolItems.class)
 class ToolBarLayoutBoundsNativeTest {
 
     private static final int ITEM_W = 23;

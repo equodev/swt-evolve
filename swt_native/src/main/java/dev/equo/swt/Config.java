@@ -933,11 +933,6 @@ public class Config {
         return null;
     }
 
-    /** Whether application icons can be swapped for themed ones: Evolve's set or a client pack. */
-    static boolean replacesIcons(ConfigFlags flags) {
-        return !flags.disable_evolve_icons || (flags.assets_path != null && !flags.assets_path.trim().isEmpty());
-    }
-
     /** Whether {@code product} is an Eclipse IDE: an EPP package, the SDK or the Platform. */
     public static boolean isEclipseIde(String product) {
         return product != null && (product.startsWith("org.eclipse.epp.package.")
@@ -1018,8 +1013,6 @@ public class Config {
             //   -Ddev.equo.swt.csd.os=mac|windows|linux
             configFlags.csd_os = normalizeOs(System.getProperty("dev.equo.swt.csd.os", os));
             configFlags.push_button_margin = Integer.getInteger("swt.evolve.push_button_margin", 0);
-            configFlags.bigger_icon_size = replacesIcons(configFlags)
-                    && Boolean.getBoolean("swt.evolve.bigger_icon_size");
             configFlags.transparent_menu_check_box = Boolean.getBoolean("swt.evolve.transparent_menu_check_box");
             configFlags.scale_vertical_minimum_at_top = Boolean.getBoolean("swt.evolve.scale_vertical_minimum_at_top");
             configFlags.ctabfolder_chevron_after_tabs = Boolean.getBoolean("swt.evolve.ctabfolder_chevron_after_tabs");

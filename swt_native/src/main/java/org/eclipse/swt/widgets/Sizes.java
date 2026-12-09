@@ -518,15 +518,9 @@ public class Sizes {
             return ToolItemSizes.computeSize(w, SWT.DEFAULT, SWT.DEFAULT, true);
         } else {
             if (hasImage) {
-                int imageWidth, imageHeight;
-                // A folder's own buttons and its top-right bar are not enlarged, so they fit its tab row.
-                if (Config.getConfigFlags().bigger_icon_size && !CTabFolderHelper.keepsImageSize(w.parent)) {
-                    imageWidth = imageHeight = (int) Math.round(ToolItemSizes.ICON_SIZE);
-                } else {
-                    Rectangle imageBounds = w.image.getBounds();
-                    imageWidth = imageBounds.width;
-                    imageHeight = imageBounds.height;
-                }
+                Rectangle imageBounds = w.image.getBounds();
+                int imageWidth = imageBounds.width;
+                int imageHeight = imageBounds.height;
 
                 if (hasText) {
                     Point textSize = toolItemTextSize(w);

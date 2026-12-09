@@ -10,7 +10,7 @@ public final class WireTable {
     }
 
     /** The table's fingerprint, which the client compares with its own when it connects. */
-    public static final int FINGERPRINT = 1122181707;
+    public static final int FINGERPRINT = 413460207;
 
     /** Channel names by number: a global name, or what follows a widget's type and id. */
     public static final String[] CHANNELS = {
@@ -888,7 +888,7 @@ public final class WireTable {
             "yDirection",
             "year",
             "zoom",
-            "bigger_icon_size",
+            null,
             "scale_vertical_minimum_at_top",
             "bufferScaleY",
             "stripLayoutSeq",
@@ -1069,7 +1069,6 @@ public final class WireTable {
         property(1126, "ConfigFlags.use_swt_font_colors", "bool?");
         property(1127, "ConfigFlags.use_swt_font_colors_by_widget", "boolMap");
         property(1128, "ConfigFlags.use_swt_fonts", "bool");
-        property(1129, "ConfigFlags.bigger_icon_size", "bool");
         property(1130, "ConfigFlags.scale_vertical_minimum_at_top", "bool");
         property(1131, "ConfigFlags.ctabfolder_chevron_after_tabs", "bool");
         property(1132, "ConfigFlags.regional_locale", "string");
@@ -2973,9 +2972,6 @@ public final class WireTable {
 
     /** The flag `use_swt_fonts`. */
     public static final int CONFIG_FLAGS_USE_SWT_FONTS = 1128;
-
-    /** The flag `bigger_icon_size`. */
-    public static final int CONFIG_FLAGS_BIGGER_ICON_SIZE = 1129;
 
     /** The flag `scale_vertical_minimum_at_top`. */
     public static final int CONFIG_FLAGS_SCALE_VERTICAL_MINIMUM_AT_TOP = 1130;

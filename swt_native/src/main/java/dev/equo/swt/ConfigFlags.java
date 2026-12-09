@@ -261,15 +261,6 @@ public class ConfigFlags implements WireObject {
      *  Set with {@code -Dswt.evolve.push_button_margin=<px>}. */
     public int push_button_margin;
 
-    /** Measures every {@code ToolItem} image as an icon of the theme's size, whatever the size of the
-     *  image, so every ToolBar draws its icons at that one size and none is shrunk to fit its bar.
-     *  A ToolBar in a {@code CTabFolder}'s tab row (the folder's own buttons, and its top-right
-     *  control and the bars inside it) keeps its image size, so it fits that row.
-     *  Off by default: an item is measured from its image, as the platform does. Turn it on with
-     *  {@code -Dswt.evolve.bigger_icon_size=true}; it only takes effect when icons are replaced
-     *  (Evolve's set, or an {@code assets_path} pack). */
-    public boolean bigger_icon_size;
-
     /** Draws a CHECK or RADIO menu item without its box or ring: only the mark, in the item text
      *  colour, while the item is selected, as native menus do. Off by default: the theme's box is
      *  drawn. Set with {@code -Dswt.evolve.transparent_menu_check_box=true}. */
@@ -313,7 +304,7 @@ public class ConfigFlags implements WireObject {
             "font_point_scale", "push_button_margin", "hover_delay_ms", "ctabfolder_tab_scroll",
             "decimal_separator", "locale", "transparent_menu_check_box", "use_swt_border",
             "scale_vertical_minimum_at_top", "ctabfolder_chevron_after_tabs",
-            "bigger_icon_size", "regional_locale", "gc_approximate_batching", "trim_drag_handles",
+            "regional_locale", "gc_approximate_batching", "trim_drag_handles",
             "modern_dialogs", "canvas_keep_data_colors",
     };
 
@@ -417,8 +408,6 @@ public class ConfigFlags implements WireObject {
         w.write(scale_vertical_minimum_at_top);
         w.key(WireTable.CONFIG_FLAGS_CTABFOLDER_CHEVRON_AFTER_TABS);
         w.write(ctabfolder_chevron_after_tabs);
-        w.key(WireTable.CONFIG_FLAGS_BIGGER_ICON_SIZE);
-        w.write(bigger_icon_size);
         w.key(WireTable.CONFIG_FLAGS_REGIONAL_LOCALE);
         w.write(regional_locale);
         w.key(WireTable.CONFIG_FLAGS_GC_APPROXIMATE_BATCHING);
@@ -481,7 +470,6 @@ public class ConfigFlags implements WireObject {
         c.csd_titlebar_color = csd_titlebar_color;
         c.font_point_scale = font_point_scale;
         c.push_button_margin = push_button_margin;
-        c.bigger_icon_size = bigger_icon_size;
         c.trim_drag_handles = trim_drag_handles;
         c.transparent_menu_check_box = transparent_menu_check_box;
         c.use_swt_border = use_swt_border;
@@ -542,7 +530,6 @@ public class ConfigFlags implements WireObject {
                 ", csd_titlebar_color='" + csd_titlebar_color + '\'' +
                 ", font_point_scale=" + font_point_scale +
                 ", push_button_margin=" + push_button_margin +
-                ", bigger_icon_size=" + bigger_icon_size +
                 ", regional_locale='" + regional_locale + '\'' +
                 ", gc_approximate_batching=" + gc_approximate_batching +
                 ", trim_drag_handles=" + trim_drag_handles +

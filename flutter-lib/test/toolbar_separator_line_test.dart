@@ -1,5 +1,5 @@
 // A SWT.SEPARATOR ToolItem draws a visible line between its neighbours, across the bar but short of
-// its edges, when icons are drawn at their own size. Under `bigger_icon_size` it stays a plain gap.
+// its edges.
 
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -108,9 +108,7 @@ void main() {
   for (final vertical in [false, true]) {
     final orientation = vertical ? 'vertical' : 'horizontal';
 
-    testWidgets('without bigger_icon_size a $orientation bar draws a separator line short of its edges',
-        (tester) async {
-      setConfigFlags(ConfigFlags()..bigger_icon_size = false);
+    testWidgets('a $orientation bar draws a separator line short of its edges', (tester) async {
       await _pumpBar(tester, _bar(vertical: vertical));
       final (bytes, width, gap) = await _shotAndGap(tester, vertical: vertical);
 
@@ -139,9 +137,7 @@ void main() {
       final source = swtColors ? 'SWT.COLOR_WIDGET_NORMAL_SHADOW under use_swt_colors' : "the theme's separator colour";
       final bar = squeezed ? ' scaled down into a smaller bar' : '';
       testWidgets('a $orientation separator line$bar is drawn in $source', (tester) async {
-        setConfigFlags(ConfigFlags()
-          ..bigger_icon_size = false
-          ..use_swt_colors = swtColors);
+        setConfigFlags(ConfigFlags()..use_swt_colors = swtColors);
         await _pumpBar(tester, _bar(vertical: vertical, squeezed: squeezed));
         final (bytes, width, gap) = await _shotAndGap(tester, vertical: vertical);
 
@@ -166,17 +162,5 @@ void main() {
             reason: 'line core $core, expected $expected');
       });
     }
-
-    testWidgets('with bigger_icon_size a $orientation bar keeps the separator a plain gap',
-        (tester) async {
-      setConfigFlags(ConfigFlags()..bigger_icon_size = true);
-      await _pumpBar(tester, _bar(vertical: vertical));
-      final (bytes, width, gap) = await _shotAndGap(tester, vertical: vertical);
-
-      final c = gap.center;
-      final ground = _pixel(bytes, width, gap.left + 1, c.dy);
-      expect(_pixel(bytes, width, c.dx, c.dy), ground,
-          reason: 'with enlarged icons the groups are split by a gap with no line');
-    });
   }
 }

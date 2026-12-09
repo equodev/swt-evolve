@@ -72,32 +72,6 @@ public class CTabFolderHelper {
         return growth;
     }
 
-    /** Whether {@code bar} is the one a folder builds for its own minimize, maximize or chevron button. */
-    public static boolean ownsToolBar(ToolBar bar) {
-        if (!(bar.getParent() instanceof CTabFolder)) return false;
-        DartCTabFolder folder = (DartCTabFolder) bar.getParent().getImpl();
-        return bar == folder.minMaxTb || bar == folder.chevronTb;
-    }
-
-    /**
-     * Whether {@code bar}'s icons keep their image size under {@code bigger_icon_size}: the bars in
-     * a folder's tab row (its own buttons and its top-right control) must fit that row, or a
-     * {@code SWT.WRAP} top-right moves to a row of its own.
-     */
-    public static boolean keepsImageSize(ToolBar bar) {
-        return ownsToolBar(bar) || inTopRight(bar);
-    }
-
-    private static boolean inTopRight(ToolBar bar) {
-        Control child = bar;
-        for (Composite parent = bar.getParent(); parent != null; child = parent, parent = parent.getParent()) {
-            if (parent instanceof CTabFolder) {
-                return child == ((DartCTabFolder) parent.getImpl()).topRight;
-            }
-        }
-        return false;
-    }
-
     private static int imageGrowth(Image image) {
         if (image == null || image.isDisposed()) return 0;
         return Math.max(0, image.getBounds().height - CTabFolderSizes.TAB_IMAGE_HEIGHT);

@@ -33614,146 +33614,38 @@
         {
           "discoveredComponents": {},
           "expectedComponents": {
-            "image": null,
             "text": ""
           },
           "height": 20.0,
-          "name": "ToolItem_CHECK_empty_noimg",
+          "name": "ToolItem_CHECK_empty",
           "style": "CHECK",
           "useFontTheme": false,
           "width": 24.0
         },
         {
           "discoveredComponents": {
-            "image": {
-              "height": 30.0,
-              "width": 30.0
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              16,
-              16
-            ],
-            "text": ""
-          },
-          "height": 30.0,
-          "name": "ToolItem_CHECK_empty_16x16",
-          "style": "CHECK",
-          "useFontTheme": false,
-          "width": 34.0
-        },
-        {
-          "discoveredComponents": {
-            "image": {
-              "height": 30.0,
-              "width": 30.0
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              48,
-              48
-            ],
-            "text": ""
-          },
-          "height": 30.0,
-          "name": "ToolItem_CHECK_empty_48x48",
-          "style": "CHECK",
-          "useFontTheme": false,
-          "width": 34.0
-        },
-        {
-          "discoveredComponents": {
             "text": {
               "content": "Yes",
               "height": 16.0,
               "softWrap": true,
               "textStyle": {
                 "fontFamily": "Inter",
-                "fontSize": 14.0,
+                "fontSize": 12.0,
                 "fontStyle": null,
-                "fontWeight": 4,
-                "height": 1.1428571428571428
+                "fontWeight": 3,
+                "height": 1.3333333333333333
               },
-              "width": 23.8232421875
+              "width": 20.138671875
             }
           },
           "expectedComponents": {
-            "image": null,
             "text": "Yes"
           },
           "height": 20.0,
-          "name": "ToolItem_CHECK_small_noimg",
+          "name": "ToolItem_CHECK_small",
           "style": "CHECK",
           "useFontTheme": false,
-          "width": 51.8232421875
-        },
-        {
-          "discoveredComponents": {
-            "image": {
-              "height": 30.0,
-              "width": 30.0
-            },
-            "text": {
-              "content": "Yes",
-              "height": 16.0,
-              "softWrap": true,
-              "textStyle": {
-                "fontFamily": "Inter",
-                "fontSize": 14.0,
-                "fontStyle": null,
-                "fontWeight": 4,
-                "height": 1.1428571428571428
-              },
-              "width": 23.8232421875
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              16,
-              16
-            ],
-            "text": "Yes"
-          },
-          "height": 30.0,
-          "name": "ToolItem_CHECK_small_16x16",
-          "style": "CHECK",
-          "useFontTheme": false,
-          "width": 61.8232421875
-        },
-        {
-          "discoveredComponents": {
-            "image": {
-              "height": 30.0,
-              "width": 30.0
-            },
-            "text": {
-              "content": "Yes",
-              "height": 16.0,
-              "softWrap": true,
-              "textStyle": {
-                "fontFamily": "Inter",
-                "fontSize": 14.0,
-                "fontStyle": null,
-                "fontWeight": 4,
-                "height": 1.1428571428571428
-              },
-              "width": 23.8232421875
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              48,
-              48
-            ],
-            "text": "Yes"
-          },
-          "height": 30.0,
-          "name": "ToolItem_CHECK_small_48x48",
-          "style": "CHECK",
-          "useFontTheme": false,
-          "width": 61.8232421875
+          "width": 48.138671875
         },
         {
           "discoveredComponents": {
@@ -33763,141 +33655,33 @@
               "softWrap": true,
               "textStyle": {
                 "fontFamily": "Inter",
-                "fontSize": 14.0,
+                "fontSize": 12.0,
                 "fontStyle": null,
-                "fontWeight": 4,
-                "height": 1.1428571428571428
+                "fontWeight": 3,
+                "height": 1.3333333333333333
               },
-              "width": 163.32421875
+              "width": 138.380859375
             }
           },
           "expectedComponents": {
-            "image": null,
             "text": "This is a long widget text"
           },
           "height": 20.0,
-          "name": "ToolItem_CHECK_large_noimg",
+          "name": "ToolItem_CHECK_large",
           "style": "CHECK",
           "useFontTheme": false,
-          "width": 191.32421875
-        },
-        {
-          "discoveredComponents": {
-            "image": {
-              "height": 30.0,
-              "width": 30.0
-            },
-            "text": {
-              "content": "This is a long widget text",
-              "height": 16.0,
-              "softWrap": true,
-              "textStyle": {
-                "fontFamily": "Inter",
-                "fontSize": 14.0,
-                "fontStyle": null,
-                "fontWeight": 4,
-                "height": 1.1428571428571428
-              },
-              "width": 163.32421875
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              16,
-              16
-            ],
-            "text": "This is a long widget text"
-          },
-          "height": 30.0,
-          "name": "ToolItem_CHECK_large_16x16",
-          "style": "CHECK",
-          "useFontTheme": false,
-          "width": 201.32421875
-        },
-        {
-          "discoveredComponents": {
-            "image": {
-              "height": 30.0,
-              "width": 30.0
-            },
-            "text": {
-              "content": "This is a long widget text",
-              "height": 16.0,
-              "softWrap": true,
-              "textStyle": {
-                "fontFamily": "Inter",
-                "fontSize": 14.0,
-                "fontStyle": null,
-                "fontWeight": 4,
-                "height": 1.1428571428571428
-              },
-              "width": 163.32421875
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              48,
-              48
-            ],
-            "text": "This is a long widget text"
-          },
-          "height": 30.0,
-          "name": "ToolItem_CHECK_large_48x48",
-          "style": "CHECK",
-          "useFontTheme": false,
-          "width": 201.32421875
+          "width": 166.380859375
         },
         {
           "discoveredComponents": {},
           "expectedComponents": {
-            "image": null,
             "text": ""
           },
           "height": 20.0,
-          "name": "ToolItem_PUSH_empty_noimg",
+          "name": "ToolItem_PUSH_empty",
           "style": "PUSH",
           "useFontTheme": false,
           "width": 24.0
-        },
-        {
-          "discoveredComponents": {
-            "image": {
-              "height": 30.0,
-              "width": 30.0
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              16,
-              16
-            ],
-            "text": ""
-          },
-          "height": 30.0,
-          "name": "ToolItem_PUSH_empty_16x16",
-          "style": "PUSH",
-          "useFontTheme": false,
-          "width": 34.0
-        },
-        {
-          "discoveredComponents": {
-            "image": {
-              "height": 30.0,
-              "width": 30.0
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              48,
-              48
-            ],
-            "text": ""
-          },
-          "height": 30.0,
-          "name": "ToolItem_PUSH_empty_48x48",
-          "style": "PUSH",
-          "useFontTheme": false,
-          "width": 34.0
         },
         {
           "discoveredComponents": {
@@ -33907,89 +33691,22 @@
               "softWrap": true,
               "textStyle": {
                 "fontFamily": "Inter",
-                "fontSize": 14.0,
+                "fontSize": 12.0,
                 "fontStyle": null,
-                "fontWeight": 4,
-                "height": 1.1428571428571428
+                "fontWeight": 3,
+                "height": 1.3333333333333333
               },
-              "width": 23.8232421875
+              "width": 20.138671875
             }
           },
           "expectedComponents": {
-            "image": null,
             "text": "Yes"
           },
           "height": 16.0,
-          "name": "ToolItem_PUSH_small_noimg",
+          "name": "ToolItem_PUSH_small",
           "style": "PUSH",
           "useFontTheme": false,
-          "width": 35.8232421875
-        },
-        {
-          "discoveredComponents": {
-            "image": {
-              "height": 30.0,
-              "width": 30.0
-            },
-            "text": {
-              "content": "Yes",
-              "height": 16.0,
-              "softWrap": true,
-              "textStyle": {
-                "fontFamily": "Inter",
-                "fontSize": 14.0,
-                "fontStyle": null,
-                "fontWeight": 4,
-                "height": 1.1428571428571428
-              },
-              "width": 23.8232421875
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              16,
-              16
-            ],
-            "text": "Yes"
-          },
-          "height": 30.0,
-          "name": "ToolItem_PUSH_small_16x16",
-          "style": "PUSH",
-          "useFontTheme": false,
-          "width": 61.8232421875
-        },
-        {
-          "discoveredComponents": {
-            "image": {
-              "height": 30.0,
-              "width": 30.0
-            },
-            "text": {
-              "content": "Yes",
-              "height": 16.0,
-              "softWrap": true,
-              "textStyle": {
-                "fontFamily": "Inter",
-                "fontSize": 14.0,
-                "fontStyle": null,
-                "fontWeight": 4,
-                "height": 1.1428571428571428
-              },
-              "width": 23.8232421875
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              48,
-              48
-            ],
-            "text": "Yes"
-          },
-          "height": 30.0,
-          "name": "ToolItem_PUSH_small_48x48",
-          "style": "PUSH",
-          "useFontTheme": false,
-          "width": 61.8232421875
+          "width": 32.138671875
         },
         {
           "discoveredComponents": {
@@ -33999,233 +33716,58 @@
               "softWrap": true,
               "textStyle": {
                 "fontFamily": "Inter",
-                "fontSize": 14.0,
+                "fontSize": 12.0,
                 "fontStyle": null,
-                "fontWeight": 4,
-                "height": 1.1428571428571428
+                "fontWeight": 3,
+                "height": 1.3333333333333333
               },
-              "width": 163.32421875
+              "width": 138.380859375
             }
           },
           "expectedComponents": {
-            "image": null,
             "text": "This is a long widget text"
           },
           "height": 16.0,
-          "name": "ToolItem_PUSH_large_noimg",
+          "name": "ToolItem_PUSH_large",
           "style": "PUSH",
           "useFontTheme": false,
-          "width": 175.32421875
-        },
-        {
-          "discoveredComponents": {
-            "image": {
-              "height": 30.0,
-              "width": 30.0
-            },
-            "text": {
-              "content": "This is a long widget text",
-              "height": 16.0,
-              "softWrap": true,
-              "textStyle": {
-                "fontFamily": "Inter",
-                "fontSize": 14.0,
-                "fontStyle": null,
-                "fontWeight": 4,
-                "height": 1.1428571428571428
-              },
-              "width": 163.32421875
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              16,
-              16
-            ],
-            "text": "This is a long widget text"
-          },
-          "height": 30.0,
-          "name": "ToolItem_PUSH_large_16x16",
-          "style": "PUSH",
-          "useFontTheme": false,
-          "width": 201.32421875
-        },
-        {
-          "discoveredComponents": {
-            "image": {
-              "height": 30.0,
-              "width": 30.0
-            },
-            "text": {
-              "content": "This is a long widget text",
-              "height": 16.0,
-              "softWrap": true,
-              "textStyle": {
-                "fontFamily": "Inter",
-                "fontSize": 14.0,
-                "fontStyle": null,
-                "fontWeight": 4,
-                "height": 1.1428571428571428
-              },
-              "width": 163.32421875
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              48,
-              48
-            ],
-            "text": "This is a long widget text"
-          },
-          "height": 30.0,
-          "name": "ToolItem_PUSH_large_48x48",
-          "style": "PUSH",
-          "useFontTheme": false,
-          "width": 201.32421875
+          "width": 150.380859375
         },
         {
           "discoveredComponents": {},
           "expectedComponents": {
-            "image": null,
             "text": ""
           },
           "height": 20.0,
-          "name": "ToolItem_RADIO_empty_noimg",
+          "name": "ToolItem_RADIO_empty",
           "style": "RADIO",
           "useFontTheme": false,
           "width": 24.0
         },
         {
           "discoveredComponents": {
-            "image": {
-              "height": 30.0,
-              "width": 30.0
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              16,
-              16
-            ],
-            "text": ""
-          },
-          "height": 30.0,
-          "name": "ToolItem_RADIO_empty_16x16",
-          "style": "RADIO",
-          "useFontTheme": false,
-          "width": 34.0
-        },
-        {
-          "discoveredComponents": {
-            "image": {
-              "height": 30.0,
-              "width": 30.0
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              48,
-              48
-            ],
-            "text": ""
-          },
-          "height": 30.0,
-          "name": "ToolItem_RADIO_empty_48x48",
-          "style": "RADIO",
-          "useFontTheme": false,
-          "width": 34.0
-        },
-        {
-          "discoveredComponents": {
             "text": {
               "content": "Yes",
               "height": 16.0,
               "softWrap": true,
               "textStyle": {
                 "fontFamily": "Inter",
-                "fontSize": 14.0,
+                "fontSize": 12.0,
                 "fontStyle": null,
-                "fontWeight": 4,
-                "height": 1.1428571428571428
+                "fontWeight": 3,
+                "height": 1.3333333333333333
               },
-              "width": 23.8232421875
+              "width": 20.138671875
             }
           },
           "expectedComponents": {
-            "image": null,
             "text": "Yes"
           },
           "height": 20.0,
-          "name": "ToolItem_RADIO_small_noimg",
+          "name": "ToolItem_RADIO_small",
           "style": "RADIO",
           "useFontTheme": false,
-          "width": 51.8232421875
-        },
-        {
-          "discoveredComponents": {
-            "image": {
-              "height": 30.0,
-              "width": 30.0
-            },
-            "text": {
-              "content": "Yes",
-              "height": 16.0,
-              "softWrap": true,
-              "textStyle": {
-                "fontFamily": "Inter",
-                "fontSize": 14.0,
-                "fontStyle": null,
-                "fontWeight": 4,
-                "height": 1.1428571428571428
-              },
-              "width": 23.8232421875
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              16,
-              16
-            ],
-            "text": "Yes"
-          },
-          "height": 30.0,
-          "name": "ToolItem_RADIO_small_16x16",
-          "style": "RADIO",
-          "useFontTheme": false,
-          "width": 61.8232421875
-        },
-        {
-          "discoveredComponents": {
-            "image": {
-              "height": 30.0,
-              "width": 30.0
-            },
-            "text": {
-              "content": "Yes",
-              "height": 16.0,
-              "softWrap": true,
-              "textStyle": {
-                "fontFamily": "Inter",
-                "fontSize": 14.0,
-                "fontStyle": null,
-                "fontWeight": 4,
-                "height": 1.1428571428571428
-              },
-              "width": 23.8232421875
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              48,
-              48
-            ],
-            "text": "Yes"
-          },
-          "height": 30.0,
-          "name": "ToolItem_RADIO_small_48x48",
-          "style": "RADIO",
-          "useFontTheme": false,
-          "width": 61.8232421875
+          "width": 48.138671875
         },
         {
           "discoveredComponents": {
@@ -34235,233 +33777,58 @@
               "softWrap": true,
               "textStyle": {
                 "fontFamily": "Inter",
-                "fontSize": 14.0,
+                "fontSize": 12.0,
                 "fontStyle": null,
-                "fontWeight": 4,
-                "height": 1.1428571428571428
+                "fontWeight": 3,
+                "height": 1.3333333333333333
               },
-              "width": 163.32421875
+              "width": 138.380859375
             }
           },
           "expectedComponents": {
-            "image": null,
             "text": "This is a long widget text"
           },
           "height": 20.0,
-          "name": "ToolItem_RADIO_large_noimg",
+          "name": "ToolItem_RADIO_large",
           "style": "RADIO",
           "useFontTheme": false,
-          "width": 191.32421875
-        },
-        {
-          "discoveredComponents": {
-            "image": {
-              "height": 30.0,
-              "width": 30.0
-            },
-            "text": {
-              "content": "This is a long widget text",
-              "height": 16.0,
-              "softWrap": true,
-              "textStyle": {
-                "fontFamily": "Inter",
-                "fontSize": 14.0,
-                "fontStyle": null,
-                "fontWeight": 4,
-                "height": 1.1428571428571428
-              },
-              "width": 163.32421875
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              16,
-              16
-            ],
-            "text": "This is a long widget text"
-          },
-          "height": 30.0,
-          "name": "ToolItem_RADIO_large_16x16",
-          "style": "RADIO",
-          "useFontTheme": false,
-          "width": 201.32421875
-        },
-        {
-          "discoveredComponents": {
-            "image": {
-              "height": 30.0,
-              "width": 30.0
-            },
-            "text": {
-              "content": "This is a long widget text",
-              "height": 16.0,
-              "softWrap": true,
-              "textStyle": {
-                "fontFamily": "Inter",
-                "fontSize": 14.0,
-                "fontStyle": null,
-                "fontWeight": 4,
-                "height": 1.1428571428571428
-              },
-              "width": 163.32421875
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              48,
-              48
-            ],
-            "text": "This is a long widget text"
-          },
-          "height": 30.0,
-          "name": "ToolItem_RADIO_large_48x48",
-          "style": "RADIO",
-          "useFontTheme": false,
-          "width": 201.32421875
+          "width": 166.380859375
         },
         {
           "discoveredComponents": {},
           "expectedComponents": {
-            "image": null,
             "text": ""
           },
           "height": 544.0,
-          "name": "ToolItem_SEPARATOR_empty_noimg",
+          "name": "ToolItem_SEPARATOR_empty",
           "style": "SEPARATOR",
           "useFontTheme": false,
           "width": 20.0
         },
         {
           "discoveredComponents": {
-            "image": {
-              "height": 30.0,
-              "width": 30.0
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              16,
-              16
-            ],
-            "text": ""
-          },
-          "height": 30.0,
-          "name": "ToolItem_SEPARATOR_empty_16x16",
-          "style": "SEPARATOR",
-          "useFontTheme": false,
-          "width": 34.0
-        },
-        {
-          "discoveredComponents": {
-            "image": {
-              "height": 30.0,
-              "width": 30.0
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              48,
-              48
-            ],
-            "text": ""
-          },
-          "height": 30.0,
-          "name": "ToolItem_SEPARATOR_empty_48x48",
-          "style": "SEPARATOR",
-          "useFontTheme": false,
-          "width": 34.0
-        },
-        {
-          "discoveredComponents": {
             "text": {
               "content": "Yes",
               "height": 16.0,
               "softWrap": true,
               "textStyle": {
                 "fontFamily": "Inter",
-                "fontSize": 14.0,
+                "fontSize": 12.0,
                 "fontStyle": null,
-                "fontWeight": 4,
-                "height": 1.1428571428571428
+                "fontWeight": 3,
+                "height": 1.3333333333333333
               },
-              "width": 23.8232421875
+              "width": 20.138671875
             }
           },
           "expectedComponents": {
-            "image": null,
             "text": "Yes"
           },
           "height": 16.0,
-          "name": "ToolItem_SEPARATOR_small_noimg",
+          "name": "ToolItem_SEPARATOR_small",
           "style": "SEPARATOR",
           "useFontTheme": false,
-          "width": 35.8232421875
-        },
-        {
-          "discoveredComponents": {
-            "image": {
-              "height": 30.0,
-              "width": 30.0
-            },
-            "text": {
-              "content": "Yes",
-              "height": 16.0,
-              "softWrap": true,
-              "textStyle": {
-                "fontFamily": "Inter",
-                "fontSize": 14.0,
-                "fontStyle": null,
-                "fontWeight": 4,
-                "height": 1.1428571428571428
-              },
-              "width": 23.8232421875
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              16,
-              16
-            ],
-            "text": "Yes"
-          },
-          "height": 30.0,
-          "name": "ToolItem_SEPARATOR_small_16x16",
-          "style": "SEPARATOR",
-          "useFontTheme": false,
-          "width": 61.8232421875
-        },
-        {
-          "discoveredComponents": {
-            "image": {
-              "height": 30.0,
-              "width": 30.0
-            },
-            "text": {
-              "content": "Yes",
-              "height": 16.0,
-              "softWrap": true,
-              "textStyle": {
-                "fontFamily": "Inter",
-                "fontSize": 14.0,
-                "fontStyle": null,
-                "fontWeight": 4,
-                "height": 1.1428571428571428
-              },
-              "width": 23.8232421875
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              48,
-              48
-            ],
-            "text": "Yes"
-          },
-          "height": 30.0,
-          "name": "ToolItem_SEPARATOR_small_48x48",
-          "style": "SEPARATOR",
-          "useFontTheme": false,
-          "width": 61.8232421875
+          "width": 32.138671875
         },
         {
           "discoveredComponents": {
@@ -34471,233 +33838,58 @@
               "softWrap": true,
               "textStyle": {
                 "fontFamily": "Inter",
-                "fontSize": 14.0,
+                "fontSize": 12.0,
                 "fontStyle": null,
-                "fontWeight": 4,
-                "height": 1.1428571428571428
+                "fontWeight": 3,
+                "height": 1.3333333333333333
               },
-              "width": 163.32421875
+              "width": 138.380859375
             }
           },
           "expectedComponents": {
-            "image": null,
             "text": "This is a long widget text"
           },
           "height": 16.0,
-          "name": "ToolItem_SEPARATOR_large_noimg",
+          "name": "ToolItem_SEPARATOR_large",
           "style": "SEPARATOR",
           "useFontTheme": false,
-          "width": 175.32421875
-        },
-        {
-          "discoveredComponents": {
-            "image": {
-              "height": 30.0,
-              "width": 30.0
-            },
-            "text": {
-              "content": "This is a long widget text",
-              "height": 16.0,
-              "softWrap": true,
-              "textStyle": {
-                "fontFamily": "Inter",
-                "fontSize": 14.0,
-                "fontStyle": null,
-                "fontWeight": 4,
-                "height": 1.1428571428571428
-              },
-              "width": 163.32421875
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              16,
-              16
-            ],
-            "text": "This is a long widget text"
-          },
-          "height": 30.0,
-          "name": "ToolItem_SEPARATOR_large_16x16",
-          "style": "SEPARATOR",
-          "useFontTheme": false,
-          "width": 201.32421875
-        },
-        {
-          "discoveredComponents": {
-            "image": {
-              "height": 30.0,
-              "width": 30.0
-            },
-            "text": {
-              "content": "This is a long widget text",
-              "height": 16.0,
-              "softWrap": true,
-              "textStyle": {
-                "fontFamily": "Inter",
-                "fontSize": 14.0,
-                "fontStyle": null,
-                "fontWeight": 4,
-                "height": 1.1428571428571428
-              },
-              "width": 163.32421875
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              48,
-              48
-            ],
-            "text": "This is a long widget text"
-          },
-          "height": 30.0,
-          "name": "ToolItem_SEPARATOR_large_48x48",
-          "style": "SEPARATOR",
-          "useFontTheme": false,
-          "width": 201.32421875
+          "width": 150.380859375
         },
         {
           "discoveredComponents": {},
           "expectedComponents": {
-            "image": null,
             "text": ""
           },
           "height": 20.0,
-          "name": "ToolItem_DROP_DOWN_empty_noimg",
+          "name": "ToolItem_DROP_DOWN_empty",
           "style": "DROP_DOWN",
           "useFontTheme": false,
           "width": 41.0
         },
         {
           "discoveredComponents": {
-            "image": {
-              "height": 30.0,
-              "width": 30.0
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              16,
-              16
-            ],
-            "text": ""
-          },
-          "height": 30.0,
-          "name": "ToolItem_DROP_DOWN_empty_16x16",
-          "style": "DROP_DOWN",
-          "useFontTheme": false,
-          "width": 51.0
-        },
-        {
-          "discoveredComponents": {
-            "image": {
-              "height": 30.0,
-              "width": 30.0
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              48,
-              48
-            ],
-            "text": ""
-          },
-          "height": 30.0,
-          "name": "ToolItem_DROP_DOWN_empty_48x48",
-          "style": "DROP_DOWN",
-          "useFontTheme": false,
-          "width": 51.0
-        },
-        {
-          "discoveredComponents": {
             "text": {
               "content": "Yes",
               "height": 16.0,
               "softWrap": true,
               "textStyle": {
                 "fontFamily": "Inter",
-                "fontSize": 14.0,
+                "fontSize": 12.0,
                 "fontStyle": null,
-                "fontWeight": 4,
-                "height": 1.1428571428571428
+                "fontWeight": 3,
+                "height": 1.3333333333333333
               },
-              "width": 23.8232421875
+              "width": 20.138671875
             }
           },
           "expectedComponents": {
-            "image": null,
             "text": "Yes"
           },
           "height": 16.0,
-          "name": "ToolItem_DROP_DOWN_small_noimg",
+          "name": "ToolItem_DROP_DOWN_small",
           "style": "DROP_DOWN",
           "useFontTheme": false,
-          "width": 52.8232421875
-        },
-        {
-          "discoveredComponents": {
-            "image": {
-              "height": 30.0,
-              "width": 30.0
-            },
-            "text": {
-              "content": "Yes",
-              "height": 16.0,
-              "softWrap": true,
-              "textStyle": {
-                "fontFamily": "Inter",
-                "fontSize": 14.0,
-                "fontStyle": null,
-                "fontWeight": 4,
-                "height": 1.1428571428571428
-              },
-              "width": 23.8232421875
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              16,
-              16
-            ],
-            "text": "Yes"
-          },
-          "height": 30.0,
-          "name": "ToolItem_DROP_DOWN_small_16x16",
-          "style": "DROP_DOWN",
-          "useFontTheme": false,
-          "width": 78.8232421875
-        },
-        {
-          "discoveredComponents": {
-            "image": {
-              "height": 30.0,
-              "width": 30.0
-            },
-            "text": {
-              "content": "Yes",
-              "height": 16.0,
-              "softWrap": true,
-              "textStyle": {
-                "fontFamily": "Inter",
-                "fontSize": 14.0,
-                "fontStyle": null,
-                "fontWeight": 4,
-                "height": 1.1428571428571428
-              },
-              "width": 23.8232421875
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              48,
-              48
-            ],
-            "text": "Yes"
-          },
-          "height": 30.0,
-          "name": "ToolItem_DROP_DOWN_small_48x48",
-          "style": "DROP_DOWN",
-          "useFontTheme": false,
-          "width": 78.8232421875
+          "width": 49.138671875
         },
         {
           "discoveredComponents": {
@@ -34707,89 +33899,22 @@
               "softWrap": true,
               "textStyle": {
                 "fontFamily": "Inter",
-                "fontSize": 14.0,
+                "fontSize": 12.0,
                 "fontStyle": null,
-                "fontWeight": 4,
-                "height": 1.1428571428571428
+                "fontWeight": 3,
+                "height": 1.3333333333333333
               },
-              "width": 163.32421875
+              "width": 138.380859375
             }
           },
           "expectedComponents": {
-            "image": null,
             "text": "This is a long widget text"
           },
           "height": 16.0,
-          "name": "ToolItem_DROP_DOWN_large_noimg",
+          "name": "ToolItem_DROP_DOWN_large",
           "style": "DROP_DOWN",
           "useFontTheme": false,
-          "width": 192.32421875
-        },
-        {
-          "discoveredComponents": {
-            "image": {
-              "height": 30.0,
-              "width": 30.0
-            },
-            "text": {
-              "content": "This is a long widget text",
-              "height": 16.0,
-              "softWrap": true,
-              "textStyle": {
-                "fontFamily": "Inter",
-                "fontSize": 14.0,
-                "fontStyle": null,
-                "fontWeight": 4,
-                "height": 1.1428571428571428
-              },
-              "width": 163.32421875
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              16,
-              16
-            ],
-            "text": "This is a long widget text"
-          },
-          "height": 30.0,
-          "name": "ToolItem_DROP_DOWN_large_16x16",
-          "style": "DROP_DOWN",
-          "useFontTheme": false,
-          "width": 218.32421875
-        },
-        {
-          "discoveredComponents": {
-            "image": {
-              "height": 30.0,
-              "width": 30.0
-            },
-            "text": {
-              "content": "This is a long widget text",
-              "height": 16.0,
-              "softWrap": true,
-              "textStyle": {
-                "fontFamily": "Inter",
-                "fontSize": 14.0,
-                "fontStyle": null,
-                "fontWeight": 4,
-                "height": 1.1428571428571428
-              },
-              "width": 163.32421875
-            }
-          },
-          "expectedComponents": {
-            "image": [
-              48,
-              48
-            ],
-            "text": "This is a long widget text"
-          },
-          "height": 30.0,
-          "name": "ToolItem_DROP_DOWN_large_48x48",
-          "style": "DROP_DOWN",
-          "useFontTheme": false,
-          "width": 218.32421875
+          "width": 167.380859375
         }
       ],
       "fontFromParent": true

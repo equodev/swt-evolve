@@ -494,12 +494,6 @@ class ToolBarImpl<T extends ToolBarSwt, V extends VToolBar>
   Widget _buildToolBarSeparator(
       BuildContext context, bool isVertical, ToolBarThemeExtension theme) {
     final axis = isVertical ? Axis.vertical : Axis.horizontal;
-    // Enlarged icons split their groups by a plain gap; the vertical one keeps its 1 px extent.
-    if (biggerIconSize) {
-      return isVertical
-          ? SizedBox(height: theme.separatorThickness)
-          : SizedBox(width: theme.separatorWidth);
-    }
     final itemTheme = Theme.of(context).extension<ToolItemThemeExtension>()!;
     return _ToolBarSeparator(
       axis: axis,
