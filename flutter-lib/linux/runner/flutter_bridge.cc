@@ -852,6 +852,9 @@ Java_dev_equo_swt_FlutterNative_PumpMessages(JNIEnv *env, jclass cls, jint maxMe
   return count;
 }
 
+// The longest one Pump call dispatches for: about one frame at 60 Hz.
+static constexpr gint64 kPumpBudgetUs = 16000;
+
 // Pumps a window surface's event loop. Returns -2 once per user close gesture (the window is still
 // up — "delete-event" was vetoed) and -1 once the window is really gone. Both are FlutterNative's
 // pump contract; -2 is PUMP_CLOSE_REQUESTED there. The struct outlives a -1: Java keeps the handle
@@ -861,10 +864,17 @@ Java_dev_equo_swt_FlutterNative_Pump(JNIEnv *env, jclass cls, jlong context) {
   FlutterWindow *ctx = reinterpret_cast<FlutterWindow *>(context);
   int count = 0;
   EngineTraceBegin("Equo::Pump");
+  // Bounded in time: an event can queue another (a frame drawn here can make the next one ready), and
+  // then the queue never reads empty and the application's readAndDispatch loop never gets control back.
+  // What is left is taken by the next call; an idle WaitEvents takes it at once.
+  const gint64 deadline = g_get_monotonic_time() + kPumpBudgetUs;
   while (gtk_events_pending()) {
     gtk_main_iteration_do(FALSE);
     count++;
     if (ctx && ctx->closed) {
+      break;
+    }
+    if (g_get_monotonic_time() >= deadline) {
       break;
     }
   }
