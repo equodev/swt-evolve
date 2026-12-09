@@ -780,6 +780,7 @@ Java_dev_equo_swt_FlutterNative_Dispose(JNIEnv *env, jclass cls, jlong context) 
   }
   ReleaseA11yChannel(w);
   if (w->top_window) {
+    EngineHoldAtExit();
     // window surface: destroying the toplevel destroys the FlView and shuts the engine down.
     //
     // Destroyed from the main loop rather than inline, because inline can be inside the engine's own

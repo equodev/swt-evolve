@@ -20,6 +20,7 @@
 #include "opaque_present.h"
 
 #include "engine_got.h"
+#include "engine_vsync.h"
 
 #include <dlfcn.h>
 #include <gdk/gdkx.h>
@@ -228,6 +229,8 @@ void EngineClearCurrent() {
 
 void DrawOpaque(cairo_t *cr, GdkWindow *window, int source, int source_type, int buffer_scale, int x, int y,
                 int width, int height) {
+  static const bool hold = (EngineHoldAtExit(), true);
+  (void)hold;
   GdkGLContext *context = gdk_gl_context_get_current();
   Held held = g_held;
   g_held = Held();

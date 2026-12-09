@@ -28,4 +28,10 @@ GObject *EngineMouseCursorHandler(FlEngine *engine);
 void EngineTraceBegin(const char *name);
 void EngineTraceEnd(const char *name);
 
+// From now on, process exit first holds every engine's threads where they are. Nothing stops the engines
+// before exit runs the destructors of the libraries their threads use (the GL driver, ICU), and a frame
+// under way then crashes. Exit handlers run last registered first, so call it when a frame has been drawn
+// and again when a window closes: a library may register its own in between.
+void EngineHoldAtExit();
+
 #endif // RUNNER_ENGINE_VSYNC_H_

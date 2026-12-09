@@ -2,9 +2,13 @@
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
+#include <condition_variable>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
+#include <mutex>
+#include <vector>
 
 #include "flutter_embedder/embedder.h"
 
@@ -140,6 +144,50 @@ void EngineTraceEnd(const char *name) {
   if (g_trace_end != nullptr) g_trace_end(name);
 }
 
+namespace {
+std::vector<GObject *> g_engines;
+void OnEngineGone(gpointer, GObject *engine) {
+  g_engines.erase(std::remove(g_engines.begin(), g_engines.end(), engine), g_engines.end());
+}
+
+// Never destroyed: held threads use it until the process is gone.
+struct Hold {
+  std::mutex lock;
+  std::condition_variable changed;
+  int render = 0, ui = 0;
+};
+Hold *g_hold = nullptr;
+// The threads are normally between tasks or drawing one frame; one that does not come must not stop the exit.
+constexpr std::chrono::milliseconds kHoldLimit{500};
+
+// Runs on each thread of an engine, between two of its tasks.
+void HoldThread(FlutterNativeThreadType type, void *) {
+  if (type == kFlutterNativeThreadTypePlatform) return;
+  std::unique_lock<std::mutex> lock(g_hold->lock);
+  if (type == kFlutterNativeThreadTypeRender) g_hold->render++;
+  if (type == kFlutterNativeThreadTypeUI) g_hold->ui++;
+  g_hold->changed.notify_all();
+  for (;;) g_hold->changed.wait(lock);
+}
+
+void HoldEngines() {
+  if (g_hold != nullptr) return;
+  g_hold = new Hold();
+  int engines = 0;
+  for (GObject *engine : g_engines) {
+    auto *instance = reinterpret_cast<FlEngineInstance *>(engine);
+    if (instance->engine == nullptr || instance->embedder_api.PostCallbackOnAllNativeThreads == nullptr) continue;
+    if (instance->embedder_api.PostCallbackOnAllNativeThreads(instance->engine, HoldThread, nullptr) == kSuccess) engines++;
+  }
+  std::unique_lock<std::mutex> lock(g_hold->lock);
+  g_hold->changed.wait_for(lock, kHoldLimit, [&] { return g_hold->render >= engines && g_hold->ui >= engines; });
+}
+} // namespace
+
+void EngineHoldAtExit() {
+  atexit(HoldEngines);
+}
+
 bool EngineVsyncInstall(FlEngine *engine, GtkWidget *window) {
   if (engine == nullptr || window == nullptr) return false;
   auto *instance = reinterpret_cast<FlEngineInstance *>(engine);
@@ -148,6 +196,8 @@ bool EngineVsyncInstall(FlEngine *engine, GtkWidget *window) {
     return false;
   }
   if (instance->embedder_api.Initialize == InitializeWithVsync) return true;
+  g_engines.push_back(G_OBJECT(engine));
+  g_object_weak_ref(G_OBJECT(engine), OnEngineGone, nullptr);
   g_trace_begin = instance->embedder_api.TraceEventDurationBegin;
   g_trace_end = instance->embedder_api.TraceEventDurationEnd;
   // EQUO_SWT_VSYNC=timer keeps the engine's own 60 Hz timer.
