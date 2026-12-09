@@ -1,6 +1,8 @@
 // GDK 3.24 makes a window's GLX context only from an fbconfig on the window's own visual
 // (find_fbconfig_for_visual). Some GLX implementations have none for the default depth-24 visual but
 // do for the depth-32 RGBA one, and the window stays black; such a window is moved to the RGBA visual.
+// NVIDIA's render offload has none for either, only for visuals of its own: the window then takes one
+// of those, of the default visual's depth and colour layout.
 
 #include "glx_visual.h"
 
@@ -61,6 +63,28 @@ bool GdkHasFbconfig(const Glx &glx, ::Display *dpy, int screen, VisualID visual,
   return found;
 }
 
+// A visual GLX has an fbconfig for that GDK also knows, laid out as |like| is, or null.
+GdkVisual *VisualWithFbconfig(const Glx &glx, ::Display *dpy, int screen_number, GdkScreen *screen, GdkVisual *like) {
+  const int attribs[] = {kGlxDrawableType, kGlxWindowBit, kGlxRenderType, kGlxRgbaBit,
+                         kGlxDoublebuffer, 1, kGlxRedSize, 1, kGlxGreenSize, 1, kGlxBlueSize, 1, 0};
+  guint32 red = 0;
+  gdk_visual_get_red_pixel_details(like, &red, nullptr, nullptr);
+  int count = 0;
+  GLXFBConfig *configs = glx.ChooseFBConfig(dpy, screen_number, attribs, &count);
+  if (configs == nullptr) return nullptr;
+  GdkVisual *found = nullptr;
+  for (int i = 0; i < count && found == nullptr; i++) {
+    XVisualInfo *info = glx.GetVisualFromFBConfig(dpy, configs[i]);
+    if (info == nullptr) continue;
+    if (info->c_class == TrueColor && info->depth == gdk_visual_get_depth(like) && info->red_mask == red) {
+      found = gdk_x11_screen_lookup_visual(screen, info->visualid);
+    }
+    glx.Free(info);
+  }
+  glx.Free(configs);
+  return found;
+}
+
 VisualID XVisualId(GdkVisual *visual) { return XVisualIDFromVisual(gdk_x11_visual_get_xvisual(visual)); }
 
 } // namespace
@@ -79,12 +103,15 @@ void GlxVisualSelect(GtkWidget *window) {
   // Computed for the first window: every Flutter toplevel starts on the same default visual and screen.
   static const bool current_has = GdkHasFbconfig(glx, dpy, number, XVisualId(current), false);
   static const bool rgba_has = !current_has && GdkHasFbconfig(glx, dpy, number, XVisualId(rgba), true);
-  if (current_has || !rgba_has) return;
+  if (current_has) return;
+  static GdkVisual *const other = rgba_has ? nullptr : VisualWithFbconfig(glx, dpy, number, screen, current);
+  if (!rgba_has && other == nullptr) return;
+  GdkVisual *chosen = rgba_has ? rgba : other;
   static bool reported = false;
   if (!reported) {
-    g_printerr("Evolve: GLX has no config for visual 0x%lx; Flutter windows use the RGBA visual 0x%lx\n",
-               XVisualId(current), XVisualId(rgba));
+    g_printerr("Evolve: GLX has no config for visual 0x%lx; Flutter windows use the %s visual 0x%lx\n",
+               XVisualId(current), rgba_has ? "RGBA" : "default-depth", XVisualId(chosen));
     reported = true;
   }
-  gtk_widget_set_visual(window, rgba);
+  gtk_widget_set_visual(window, chosen);
 }
