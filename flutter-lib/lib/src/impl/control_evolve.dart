@@ -998,24 +998,7 @@ abstract class ControlImpl<T extends ControlSwt, V extends VControl>
     if (state.dragSource == true) {
       content = MetaData(behavior: HitTestBehavior.opaque, child: content);
     }
-    content = wrapDropTarget<DndDragPayload>(
-      child: content,
-      state: state,
-      onDrop: (_, __, ___, position) => sendControlDrop(position),
-      // Painted under the control in a layer of its own, so the border coming and going repaints
-      // nothing else, and the control is not built again.
-      builder: (context, child, isHovering) => Stack(
-        fit: StackFit.passthrough,
-        children: [
-          Positioned.fill(
-            child: IgnorePointer(
-              child: RepaintBoundary(child: CustomPaint(painter: _DropBorderPainter(isHovering))),
-            ),
-          ),
-          child,
-        ],
-      ),
-    );
+    content = wrapControlDropTarget(content);
     return wrapDraggable<DndDragPayload>(
       child: content,
       data: DndDragPayload(sourceControlId: state.id),
@@ -1029,6 +1012,26 @@ abstract class ControlImpl<T extends ControlSwt, V extends VControl>
       onDragStartVerdict: _dragStartAnswered,
     );
   }
+
+  /// The whole control as the drop area of its SWT DropTarget, without making it a drag source.
+  Widget wrapControlDropTarget(Widget content) => wrapDropTarget<DndDragPayload>(
+        child: content,
+        state: state,
+        onDrop: (_, __, ___, position) => sendControlDrop(position),
+        // Painted under the control in a layer of its own, so the border coming and going repaints
+        // nothing else, and the control is not built again.
+        builder: (context, child, isHovering) => Stack(
+          fit: StackFit.passthrough,
+          children: [
+            Positioned.fill(
+              child: IgnorePointer(
+                child: RepaintBoundary(child: CustomPaint(painter: _DropBorderPainter(isHovering))),
+              ),
+            ),
+            child,
+          ],
+        ),
+      );
 
   void sendControlDrop(Offset position) {
     final dropTargetId = state.dropTargetId;

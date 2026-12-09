@@ -60,6 +60,8 @@ class StyledTextImpl<T extends StyledTextSwt, V extends VStyledText>
   bool get forwardsKeysFromWrap => false;
 
   // Flutter's Draggable fires on any pointer jitter, turning ordinary clicks into spurious drag/drop.
+  // The drop half is kept: [build] wraps the editor in [wrapControlDropTarget] when it has a
+  // DropTarget.
   @override
   bool get wrapsWholeWidgetForDnd => false;
 
@@ -1066,23 +1068,24 @@ class StyledTextImpl<T extends StyledTextSwt, V extends VStyledText>
       ),
     );
 
-    // Outermost boundary: a scroll, blink or keystroke re-lays the editor out, and a layout pass
-    // repaints up to the nearest boundary above it.
-    return RepaintBoundary(
-      child: wrap(
-        SizedBox(
-          width: bounds.width,
-          height: bounds.height,
-          child: Stack(
-            children: [
-              Positioned.fill(child: contentLayer),
-              ..._marginStrips(showVBar ? trackSize : 0, showHBar ? trackSize : 0),
-              Positioned.fill(child: interactionLayer),
-            ],
-          ),
-        ),
+    Widget editor = SizedBox(
+      width: bounds.width,
+      height: bounds.height,
+      child: Stack(
+        children: [
+          Positioned.fill(child: contentLayer),
+          ..._marginStrips(showVBar ? trackSize : 0, showHBar ? trackSize : 0),
+          Positioned.fill(child: interactionLayer),
+        ],
       ),
     );
+    // Every blink and keystroke rebuilds this method, so only an editor with a DropTarget pays for
+    // the drop wrapper. The subtree rebuilt when one attaches holds no state: it all lives here.
+    if (state.dropTargetId != null) editor = wrapControlDropTarget(editor);
+
+    // Outermost boundary: a scroll, blink or keystroke re-lays the editor out, and a layout pass
+    // repaints up to the nearest boundary above it.
+    return RepaintBoundary(child: wrap(editor));
   }
   /// StyledText#setMarginColor: the four margins painted in the application's colour, over the
   /// content so they stay put while the text scrolls. Nothing when the application set none.
