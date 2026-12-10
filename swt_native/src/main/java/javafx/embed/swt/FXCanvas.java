@@ -387,10 +387,13 @@ public class FXCanvas extends Canvas {
     // package opened, not merely exported. Both thread fields are repointed together: Scene's mouse
     // processing gates on Toolkit.checkFxUserThread AND com.sun.glass.ui.Application.checkEventThread,
     // which read *different* static fields, so pointing only one still throws on the other.
+    // com.sun.glass.ui.monocle holds the runnable queue FxPump drains: left closed, the SWT thread
+    // is never adopted and a host's own JavaFX calls from an SWT listener fail the thread check.
     private static final String[] FX_DISPATCH_OPEN_PACKAGES = {
         "com.sun.javafx.tk",
         "com.sun.javafx.tk.quantum",
         "com.sun.glass.ui",
+        "com.sun.glass.ui.monocle",
     };
 
     // Longest the SWT thread will wait for the JavaFX thread to reach the parking point before an
