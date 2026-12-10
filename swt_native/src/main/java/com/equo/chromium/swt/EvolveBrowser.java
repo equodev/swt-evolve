@@ -33,6 +33,7 @@ public class EvolveBrowser extends WebBrowser {
     // is one-shot and only routes once the Dart State exists, and the serialized state can't stand
     // in for it: for a file: URL the loadable /local-file/<token>/ path travels in this op alone.
     private java.util.Map<String, Object> lastNavArgs;
+    private Object webBrowser;
 
     private DartWidget getDartWidget() {
         return (DartWidget) browser.getImpl();
@@ -198,6 +199,13 @@ public class EvolveBrowser extends WebBrowser {
         visibilityKey = null;
         closeKey = null;
         return super.close();
+    }
+
+    /** Equo Chromium's own Browser returns its ChromiumBrowser here, and apps rely on it. */
+    @Override
+    public Object getWebBrowser() {
+        if (webBrowser == null) webBrowser = ChromiumBrowserAdapter.create(browser);
+        return webBrowser;
     }
 
     @Override
