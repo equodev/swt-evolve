@@ -5,6 +5,7 @@ import 'dart:ui' show BoxWidthStyle;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show PipelineOwner;
+import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import 'package:flutter/services.dart';
 import '../comm/comm.dart';
 import '../gen/event.dart';
@@ -644,6 +645,26 @@ class TextImpl<T extends TextSwt, V extends VText>
     }
   }
 
+  /// Mounts the TextField in the frame Java's focus request waits, so the request focuses it rather
+  /// than the node at rest: FocusIn then reaches Java only once the field takes typing, and the keys
+  /// pressed right after it are not lost to a field still being mounted.
+  @override
+  void prepareForRequestedFocus() {
+    if (swtFocusNode != _restFocus) return;
+    // A request handed back while the tree is locked (an element being disposed) goes through the
+    // node at rest.
+    final locked = SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks;
+    if (locked && !(context as Element).dirty) return;
+    handOver(() {
+      _selectFromJava();
+      // A hidden control's request is skipped and never focuses the field: end the handover here.
+      if (state.visible == false) setState(handedOver);
+    });
+  }
+
+  void _selectFromJava() =>
+      fromJava(() => _controller.javaSelection = _javaSelection(_controller.javaText.length));
+
   void _reportFocusIn() {
     if (_focusReported) return;
     _focusReported = true;
@@ -664,7 +685,7 @@ class TextImpl<T extends TextSwt, V extends VText>
           _controller.selection = _clickSelection(tapped.clamp(0, end), clicks);
           _selectDragFromRest(tapped);
         } else {
-          fromJava(() => _controller.javaSelection = _javaSelection(_controller.javaText.length));
+          _selectFromJava();
         }
         _focusNode.requestFocus();
       });

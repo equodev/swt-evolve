@@ -169,6 +169,7 @@ abstract class ControlImpl<T extends ControlSwt, V extends VControl>
     if (node == null) return;
     if (!FocusRequests.instance.claim(state.id)) return;
     _focusClaimed = true;
+    prepareForRequestedFocus();
     // After the next frame: Java often creates or moves the control in the same pass that focuses it,
     // and focusing a text field opens the platform input connection at its current layout position.
     afterNextFrame(() {
@@ -180,6 +181,10 @@ abstract class ControlImpl<T extends ControlSwt, V extends VControl>
       swtFocusNode?.requestFocus();
     });
   }
+
+  /// Called when this control claims a focus request from Java, a frame before [swtFocusNode] is
+  /// read and focused: what has to be built for that node to take the keys is built in that frame.
+  void prepareForRequestedFocus() {}
 
   /// A focus request this element claimed and has not applied yet.
   bool _focusClaimed = false;
