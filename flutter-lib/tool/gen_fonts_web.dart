@@ -15,6 +15,7 @@
 // DWDS), reads this process's stdout for the markers, merges the enclosed source into the
 // already-checked-in `GenFontMetrics.java`, then kills both processes — since there's no `exit()`
 // on web to let this script terminate itself.
+import 'package:flutter/services.dart' show FontLoader, rootBundle;
 import 'package:flutter/widgets.dart';
 
 import 'package:swtflutter/src/impl/utils/deferred_fonts.dart';
@@ -28,9 +29,16 @@ const String endMarker = '===EQUO_FONT_METRICS_END===';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // The bundled faces the page keeps from the engine's start (web/flutter_bootstrap.js).
+  // The bundled faces the application's bootstrap script keeps from the engine's start.
   DeferredFonts.configure(getDeferredFontManifest());
   await DeferredFonts.all();
+  // The engine's fallback face, which the application's bootstrap script puts in the engine's
+  // manifest and a plain `flutter run` page does not: without its bold, "System" bold would be
+  // measured with the regular face's advances. Keep these faces in step with that script's.
+  await (FontLoader('Roboto')
+        ..addFont(rootBundle.load('assets/fonts/Roboto-Regular.ttf'))
+        ..addFont(rootBundle.load('assets/fonts/Roboto-Bold.ttf')))
+      .load();
 
   final fonts = <String, List<(String, FontStyle, FontWeight)>>{};
   addFontsWebMain(fonts);

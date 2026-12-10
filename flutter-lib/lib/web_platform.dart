@@ -23,8 +23,14 @@ external JSBoolean? get _enableTestSemantics;
 @JS('window.evolve.confirmClose')
 external JSBoolean? get _confirmClose;
 
-@JS('window.evolve.deferredFontManifest')
-external JSString? get _deferredFontManifest;
+/// The page's `window.evolve`, absent from a page the application's server did not write (a tool run
+/// under `flutter run`).
+@JS('window.evolve')
+external _EvolvePage? get _evolvePage;
+
+extension type _EvolvePage(JSObject _) implements JSObject {
+  external JSString? get deferredFontManifest;
+}
 
 @JS('window.name')
 external JSString? get _windowName;
@@ -143,7 +149,7 @@ bool getUiThreadOwn(List<String> args) => false;
 bool getFollowPlatformSemantics(List<String> args) => true;
 
 /// The font families flutter_bootstrap.js kept from the engine's start, for DeferredFonts.
-String? getDeferredFontManifest() => _deferredFontManifest?.toDart;
+String? getDeferredFontManifest() => _evolvePage?.deferredFontManifest?.toDart;
 
 /// Whether this document is running inside an SWT Browser widget's own
 /// `<iframe>`. The Browser widget stamps its iframe's browsing-context name as

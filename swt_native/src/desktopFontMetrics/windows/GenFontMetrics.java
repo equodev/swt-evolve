@@ -10,73 +10,73 @@ public final class GenFontMetrics {
     public static final Map<String, Metrics> DATA = new HashMap<>();
 
     static {
-        DATA.put("Modern-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, Modern_0_3()));
-        DATA.put("Roman-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Script-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
+        DATA.put("Modern-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, Modern_0_3(), Modern_0_3_kerning()));
+        DATA.put("Roman-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Script-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
         DATA.put("Noto Sans SC Medium-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
         DATA.put("@Noto Sans SC Medium-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Marlett-0-3", new Metrics(1.0791, 0.2509, 1.3301, 6.9542, Marlett_0_3()));
-        DATA.put("Arial-0-3", new Metrics(0.9216, 0.2282, 1.1495, 5.2695, Arial_0_3()));
-        DATA.put("Arabic Transparent-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Arial Baltic-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Arial CE-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Arial CYR-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Arial Greek-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Arial TUR-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Arial-0-6", new Metrics(0.9216, 0.2282, 1.1495, 5.5124, Arial_0_6()));
-        DATA.put("Arabic Transparent-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, Arabic_Transparent_0_6()));
-        DATA.put("Arial Baltic-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths()));
-        DATA.put("Arial CE-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths()));
-        DATA.put("Arial CYR-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths()));
-        DATA.put("Arial Greek-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths()));
-        DATA.put("Arial TUR-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths()));
-        DATA.put("Arial-1-6", new Metrics(0.9216, 0.2282, 1.1495, 5.5124, DATA.get("Arial-0-6").glyphWidths()));
-        DATA.put("Arabic Transparent-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, Arabic_Transparent_1_6()));
-        DATA.put("Arial Baltic-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, DATA.get("Arabic Transparent-1-6").glyphWidths()));
-        DATA.put("Arial CE-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, DATA.get("Arabic Transparent-1-6").glyphWidths()));
-        DATA.put("Arial CYR-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, DATA.get("Arabic Transparent-1-6").glyphWidths()));
-        DATA.put("Arial Greek-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, DATA.get("Arabic Transparent-1-6").glyphWidths()));
-        DATA.put("Arial TUR-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, DATA.get("Arabic Transparent-1-6").glyphWidths()));
-        DATA.put("Arial-1-3", new Metrics(0.9216, 0.2282, 1.1495, 5.2695, DATA.get("Arial-0-3").glyphWidths()));
-        DATA.put("Arabic Transparent-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, Arabic_Transparent_1_3()));
-        DATA.put("Arial Baltic-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
-        DATA.put("Arial CE-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
-        DATA.put("Arial CYR-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
-        DATA.put("Arial Greek-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
-        DATA.put("Arial TUR-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
-        DATA.put("Arial Black-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Bahnschrift Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Bahnschrift SemiLight-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Bahnschrift-0-3", new Metrics(0.8940, 0.3061, 1.1998, 4.9954, Bahnschrift_0_3()));
-        DATA.put("Bahnschrift-0-6", new Metrics(0.8940, 0.3061, 1.1998, 4.9954, DATA.get("Bahnschrift-0-3").glyphWidths()));
-        DATA.put("Bahnschrift SemiBold-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Bahnschrift Light SemiCondensed-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Bahnschrift SemiLight SemiConde-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Bahnschrift SemiCondensed-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Bahnschrift SemiCondensed-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths()));
-        DATA.put("Bahnschrift SemiBold SemiConden-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Bahnschrift Light Condensed-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Bahnschrift SemiLight Condensed-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Bahnschrift Condensed-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Bahnschrift Condensed-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths()));
-        DATA.put("Bahnschrift SemiBold Condensed-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Calibri-0-3", new Metrics(0.9521, 0.2685, 1.2196, 4.7319, Calibri_0_3()));
-        DATA.put("Calibri-0-6", new Metrics(0.9521, 0.2685, 1.2196, 4.8430, Calibri_0_6()));
-        DATA.put("Calibri-1-6", new Metrics(0.9521, 0.2685, 1.2196, 4.8360, Calibri_1_6()));
-        DATA.put("Calibri-1-3", new Metrics(0.9521, 0.2685, 1.2196, 4.7210, Calibri_1_3()));
-        DATA.put("Calibri Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Calibri Light-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
-        DATA.put("Cambria-0-3", new Metrics(0.9501, 0.2221, 1.1754, 5.0877, Cambria_0_3()));
-        DATA.put("Cambria-0-6", new Metrics(0.9501, 0.2221, 1.1754, 5.3871, Cambria_0_6()));
-        DATA.put("Cambria-1-6", new Metrics(0.9501, 0.2221, 1.1754, 5.2061, Cambria_1_6()));
-        DATA.put("Cambria-1-3", new Metrics(0.9501, 0.2221, 1.1754, 4.8943, Cambria_1_3()));
-        DATA.put("Cambria Math-0-3", new Metrics(0.8640, 0.3083, 1.1754, 5.1765, Cambria_Math_0_3()));
-        DATA.put("Candara-0-3", new Metrics(0.9521, 0.2685, 1.2196, 4.8353, Candara_0_3()));
-        DATA.put("Candara-0-6", new Metrics(0.9521, 0.2685, 1.2196, 4.8619, Candara_0_6()));
-        DATA.put("Candara-1-6", new Metrics(0.9521, 0.2685, 1.2196, 4.7501, Candara_1_6()));
-        DATA.put("Candara-1-3", new Metrics(0.9521, 0.2685, 1.2196, 4.6483, Candara_1_3()));
-        DATA.put("Candara Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Candara Light-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
+        DATA.put("Marlett-0-3", new Metrics(1.0791, 0.2509, 1.3301, 6.9542, Marlett_0_3(), Marlett_0_3_kerning()));
+        DATA.put("Arial-0-3", new Metrics(0.9216, 0.2282, 1.1495, 5.2695, Arial_0_3(), Arial_0_3_kerning()));
+        DATA.put("Arabic Transparent-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Arial Baltic-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Arial CE-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Arial CYR-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Arial Greek-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Arial TUR-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Arial-0-6", new Metrics(0.9216, 0.2282, 1.1495, 5.5124, Arial_0_6(), Arial_0_6_kerning()));
+        DATA.put("Arabic Transparent-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, Arabic_Transparent_0_6(), Arabic_Transparent_0_6_kerning()));
+        DATA.put("Arial Baltic-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths(), DATA.get("Arabic Transparent-0-6").kerning()));
+        DATA.put("Arial CE-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths(), DATA.get("Arabic Transparent-0-6").kerning()));
+        DATA.put("Arial CYR-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths(), DATA.get("Arabic Transparent-0-6").kerning()));
+        DATA.put("Arial Greek-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths(), DATA.get("Arabic Transparent-0-6").kerning()));
+        DATA.put("Arial TUR-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths(), DATA.get("Arabic Transparent-0-6").kerning()));
+        DATA.put("Arial-1-6", new Metrics(0.9216, 0.2282, 1.1495, 5.5124, DATA.get("Arial-0-6").glyphWidths(), Arial_1_6_kerning()));
+        DATA.put("Arabic Transparent-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, Arabic_Transparent_1_6(), Arabic_Transparent_1_6_kerning()));
+        DATA.put("Arial Baltic-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, DATA.get("Arabic Transparent-1-6").glyphWidths(), DATA.get("Arabic Transparent-1-6").kerning()));
+        DATA.put("Arial CE-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, DATA.get("Arabic Transparent-1-6").glyphWidths(), DATA.get("Arabic Transparent-1-6").kerning()));
+        DATA.put("Arial CYR-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, DATA.get("Arabic Transparent-1-6").glyphWidths(), DATA.get("Arabic Transparent-1-6").kerning()));
+        DATA.put("Arial Greek-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, DATA.get("Arabic Transparent-1-6").glyphWidths(), DATA.get("Arabic Transparent-1-6").kerning()));
+        DATA.put("Arial TUR-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, DATA.get("Arabic Transparent-1-6").glyphWidths(), DATA.get("Arabic Transparent-1-6").kerning()));
+        DATA.put("Arial-1-3", new Metrics(0.9216, 0.2282, 1.1495, 5.2695, DATA.get("Arial-0-3").glyphWidths(), Arial_1_3_kerning()));
+        DATA.put("Arabic Transparent-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, Arabic_Transparent_1_3(), Arabic_Transparent_1_3_kerning()));
+        DATA.put("Arial Baltic-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
+        DATA.put("Arial CE-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
+        DATA.put("Arial CYR-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
+        DATA.put("Arial Greek-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
+        DATA.put("Arial TUR-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
+        DATA.put("Arial Black-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Bahnschrift Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Bahnschrift SemiLight-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Bahnschrift-0-3", new Metrics(0.8940, 0.3061, 1.1998, 4.9954, Bahnschrift_0_3(), Bahnschrift_0_3_kerning()));
+        DATA.put("Bahnschrift-0-6", new Metrics(0.8940, 0.3061, 1.1998, 4.9954, DATA.get("Bahnschrift-0-3").glyphWidths(), DATA.get("Bahnschrift-0-3").kerning()));
+        DATA.put("Bahnschrift SemiBold-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Bahnschrift Light SemiCondensed-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Bahnschrift SemiLight SemiConde-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Bahnschrift SemiCondensed-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Bahnschrift SemiCondensed-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths(), DATA.get("Arabic Transparent-0-6").kerning()));
+        DATA.put("Bahnschrift SemiBold SemiConden-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Bahnschrift Light Condensed-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Bahnschrift SemiLight Condensed-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Bahnschrift Condensed-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Bahnschrift Condensed-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths(), DATA.get("Arabic Transparent-0-6").kerning()));
+        DATA.put("Bahnschrift SemiBold Condensed-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Calibri-0-3", new Metrics(0.9521, 0.2685, 1.2196, 4.7319, Calibri_0_3(), Calibri_0_3_kerning()));
+        DATA.put("Calibri-0-6", new Metrics(0.9521, 0.2685, 1.2196, 4.8430, Calibri_0_6(), Calibri_0_6_kerning()));
+        DATA.put("Calibri-1-6", new Metrics(0.9521, 0.2685, 1.2196, 4.8360, Calibri_1_6(), Calibri_1_6_kerning()));
+        DATA.put("Calibri-1-3", new Metrics(0.9521, 0.2685, 1.2196, 4.7210, Calibri_1_3(), Calibri_1_3_kerning()));
+        DATA.put("Calibri Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Calibri Light-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
+        DATA.put("Cambria-0-3", new Metrics(0.9501, 0.2221, 1.1754, 5.0877, Cambria_0_3(), Cambria_0_3_kerning()));
+        DATA.put("Cambria-0-6", new Metrics(0.9501, 0.2221, 1.1754, 5.3871, Cambria_0_6(), Cambria_0_6_kerning()));
+        DATA.put("Cambria-1-6", new Metrics(0.9501, 0.2221, 1.1754, 5.2061, Cambria_1_6(), Cambria_1_6_kerning()));
+        DATA.put("Cambria-1-3", new Metrics(0.9501, 0.2221, 1.1754, 4.8943, Cambria_1_3(), DATA.get("Cambria-1-6").kerning()));
+        DATA.put("Cambria Math-0-3", new Metrics(0.8640, 0.3083, 1.1754, 5.1765, Cambria_Math_0_3(), Cambria_Math_0_3_kerning()));
+        DATA.put("Candara-0-3", new Metrics(0.9521, 0.2685, 1.2196, 4.8353, Candara_0_3(), Candara_0_3_kerning()));
+        DATA.put("Candara-0-6", new Metrics(0.9521, 0.2685, 1.2196, 4.8619, Candara_0_6(), Candara_0_6_kerning()));
+        DATA.put("Candara-1-6", new Metrics(0.9521, 0.2685, 1.2196, 4.7501, Candara_1_6(), Candara_1_6_kerning()));
+        DATA.put("Candara-1-3", new Metrics(0.9521, 0.2685, 1.2196, 4.6483, Candara_1_3(), Candara_1_3_kerning()));
+        DATA.put("Candara Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Candara Light-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
         DATA.put("Comic Sans MS-0-3", new Metrics(1.1020, 0.2915, 1.3923, 5.6067, Comic_Sans_MS_0_3()));
         DATA.put("Comic Sans MS-0-6", new Metrics(1.1020, 0.2915, 1.3923, 5.8293, Comic_Sans_MS_0_6()));
         DATA.put("Comic Sans MS-1-6", new Metrics(1.1020, 0.2915, 1.3923, 5.8293, DATA.get("Comic Sans MS-0-6").glyphWidths()));
@@ -85,78 +85,78 @@ public final class GenFontMetrics {
         DATA.put("Consolas-0-6", new Metrics(0.9199, 0.2509, 1.1696, 5.4980, null));
         DATA.put("Consolas-1-6", new Metrics(0.9199, 0.2509, 1.1696, 5.4980, null));
         DATA.put("Consolas-1-3", new Metrics(0.9199, 0.2509, 1.1696, 5.4980, null));
-        DATA.put("Constantia-0-3", new Metrics(0.9521, 0.2685, 1.2196, 5.1437, Constantia_0_3()));
-        DATA.put("Constantia-0-6", new Metrics(0.9521, 0.2685, 1.2196, 5.3931, Constantia_0_6()));
-        DATA.put("Constantia-1-6", new Metrics(0.9521, 0.2685, 1.2196, 5.3490, Constantia_1_6()));
-        DATA.put("Constantia-1-3", new Metrics(0.9521, 0.2685, 1.2196, 5.0681, Constantia_1_3()));
-        DATA.put("Corbel-0-3", new Metrics(0.9521, 0.2685, 1.2196, 4.8876, Corbel_0_3()));
-        DATA.put("Corbel-0-6", new Metrics(0.9521, 0.2685, 1.2196, 5.1002, Corbel_0_6()));
-        DATA.put("Corbel-1-6", new Metrics(0.9521, 0.2685, 1.2196, 4.9933, Corbel_1_6()));
-        DATA.put("Corbel-1-3", new Metrics(0.9521, 0.2685, 1.2196, 4.7570, Corbel_1_3()));
-        DATA.put("Corbel Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Corbel Light-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
+        DATA.put("Constantia-0-3", new Metrics(0.9521, 0.2685, 1.2196, 5.1437, Constantia_0_3(), Constantia_0_3_kerning()));
+        DATA.put("Constantia-0-6", new Metrics(0.9521, 0.2685, 1.2196, 5.3931, Constantia_0_6(), Constantia_0_6_kerning()));
+        DATA.put("Constantia-1-6", new Metrics(0.9521, 0.2685, 1.2196, 5.3490, Constantia_1_6(), Constantia_1_6_kerning()));
+        DATA.put("Constantia-1-3", new Metrics(0.9521, 0.2685, 1.2196, 5.0681, Constantia_1_3(), Constantia_1_3_kerning()));
+        DATA.put("Corbel-0-3", new Metrics(0.9521, 0.2685, 1.2196, 4.8876, Corbel_0_3(), Corbel_0_3_kerning()));
+        DATA.put("Corbel-0-6", new Metrics(0.9521, 0.2685, 1.2196, 5.1002, Corbel_0_6(), Corbel_0_6_kerning()));
+        DATA.put("Corbel-1-6", new Metrics(0.9521, 0.2685, 1.2196, 4.9933, Corbel_1_6(), Corbel_1_6_kerning()));
+        DATA.put("Corbel-1-3", new Metrics(0.9521, 0.2685, 1.2196, 4.7570, Corbel_1_3(), Corbel_1_3_kerning()));
+        DATA.put("Corbel Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Corbel Light-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
         DATA.put("Courier New-0-3", new Metrics(0.8325, 0.3002, 1.1317, 6.0009, null));
-        DATA.put("Courier New Baltic-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Courier New CE-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Courier New CYR-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Courier New Greek-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Courier New TUR-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
+        DATA.put("Courier New Baltic-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Courier New CE-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Courier New CYR-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Courier New Greek-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Courier New TUR-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
         DATA.put("Courier New-0-6", new Metrics(0.8325, 0.3002, 1.1317, 6.0009, null));
-        DATA.put("Courier New Baltic-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths()));
-        DATA.put("Courier New CE-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths()));
-        DATA.put("Courier New CYR-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths()));
-        DATA.put("Courier New Greek-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths()));
-        DATA.put("Courier New TUR-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths()));
+        DATA.put("Courier New Baltic-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths(), DATA.get("Arabic Transparent-0-6").kerning()));
+        DATA.put("Courier New CE-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths(), DATA.get("Arabic Transparent-0-6").kerning()));
+        DATA.put("Courier New CYR-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths(), DATA.get("Arabic Transparent-0-6").kerning()));
+        DATA.put("Courier New Greek-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths(), DATA.get("Arabic Transparent-0-6").kerning()));
+        DATA.put("Courier New TUR-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths(), DATA.get("Arabic Transparent-0-6").kerning()));
         DATA.put("Courier New-1-6", new Metrics(0.8325, 0.3002, 1.1317, 6.0009, null));
-        DATA.put("Courier New Baltic-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, DATA.get("Arabic Transparent-1-6").glyphWidths()));
-        DATA.put("Courier New CE-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, DATA.get("Arabic Transparent-1-6").glyphWidths()));
-        DATA.put("Courier New CYR-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, DATA.get("Arabic Transparent-1-6").glyphWidths()));
-        DATA.put("Courier New Greek-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, DATA.get("Arabic Transparent-1-6").glyphWidths()));
-        DATA.put("Courier New TUR-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, DATA.get("Arabic Transparent-1-6").glyphWidths()));
+        DATA.put("Courier New Baltic-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, DATA.get("Arabic Transparent-1-6").glyphWidths(), DATA.get("Arabic Transparent-1-6").kerning()));
+        DATA.put("Courier New CE-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, DATA.get("Arabic Transparent-1-6").glyphWidths(), DATA.get("Arabic Transparent-1-6").kerning()));
+        DATA.put("Courier New CYR-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, DATA.get("Arabic Transparent-1-6").glyphWidths(), DATA.get("Arabic Transparent-1-6").kerning()));
+        DATA.put("Courier New Greek-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, DATA.get("Arabic Transparent-1-6").glyphWidths(), DATA.get("Arabic Transparent-1-6").kerning()));
+        DATA.put("Courier New TUR-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, DATA.get("Arabic Transparent-1-6").glyphWidths(), DATA.get("Arabic Transparent-1-6").kerning()));
         DATA.put("Courier New-1-3", new Metrics(0.8325, 0.3002, 1.1317, 6.0009, null));
-        DATA.put("Courier New Baltic-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
-        DATA.put("Courier New CE-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
-        DATA.put("Courier New CYR-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
-        DATA.put("Courier New Greek-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
-        DATA.put("Courier New TUR-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
+        DATA.put("Courier New Baltic-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
+        DATA.put("Courier New CE-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
+        DATA.put("Courier New CYR-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
+        DATA.put("Courier New Greek-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
+        DATA.put("Courier New TUR-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
         DATA.put("Ebrima-0-3", new Metrics(1.0930, 0.2648, 1.3574, 5.1046, Ebrima_0_3()));
         DATA.put("Ebrima-0-6", new Metrics(1.0183, 0.2575, 1.2738, 5.5225, Ebrima_0_6()));
-        DATA.put("Franklin Gothic Medium-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Franklin Gothic Medium-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
-        DATA.put("Gabriola-0-3", new Metrics(1.0335, 0.6663, 1.6996, 3.6694, Gabriola_0_3()));
+        DATA.put("Franklin Gothic Medium-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Franklin Gothic Medium-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
+        DATA.put("Gabriola-0-3", new Metrics(1.0335, 0.6663, 1.6996, 3.6694, Gabriola_0_3(), Gabriola_0_3_kerning()));
         DATA.put("Gadugi-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
         DATA.put("Gadugi-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths()));
         DATA.put("Georgia-0-3", new Metrics(0.9169, 0.2192, 1.1374, 5.4989, Georgia_0_3()));
         DATA.put("Georgia-0-6", new Metrics(0.9169, 0.2192, 1.1374, 6.2268, Georgia_0_6()));
         DATA.put("Georgia-1-6", new Metrics(0.9169, 0.2192, 1.1374, 6.2725, Georgia_1_6()));
         DATA.put("Georgia-1-3", new Metrics(0.9169, 0.2192, 1.1374, 5.5455, Georgia_1_3()));
-        DATA.put("Impact-0-3", new Metrics(1.0087, 0.2109, 1.2202, 4.5623, Impact_0_3()));
+        DATA.put("Impact-0-3", new Metrics(1.0087, 0.2109, 1.2202, 4.5623, Impact_0_3(), Impact_0_3_kerning()));
         DATA.put("Ink Free-0-3", new Metrics(0.9100, 0.3279, 1.2382, 5.1302, Ink_Free_0_3()));
-        DATA.put("Javanese Text-0-3", new Metrics(1.2500, 1.0205, 2.2688, 5.4057, Javanese_Text_0_3()));
-        DATA.put("Leelawadee UI-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Leelawadee UI-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5553, Leelawadee_UI_0_6()));
-        DATA.put("Leelawadee UI Semilight-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
+        DATA.put("Javanese Text-0-3", new Metrics(1.2500, 1.0205, 2.2688, 5.4057, Javanese_Text_0_3(), Javanese_Text_0_3_kerning()));
+        DATA.put("Leelawadee UI-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), Leelawadee_UI_0_3_kerning()));
+        DATA.put("Leelawadee UI-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5553, Leelawadee_UI_0_6(), DATA.get("Arabic Transparent-0-6").kerning()));
+        DATA.put("Leelawadee UI Semilight-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
         DATA.put("Lucida Console-0-3", new Metrics(0.7890, 0.2109, 1.0000, 6.0253, null));
         DATA.put("Lucida Sans Unicode-0-3", new Metrics(1.0966, 0.4399, 1.5390, 5.6438, Lucida_Sans_Unicode_0_3()));
-        DATA.put("Malgun Gothic-0-3", new Metrics(1.0883, 0.2416, 1.3301, 5.2851, Malgun_Gothic_0_3()));
-        DATA.put("Malgun Gothic-0-6", new Metrics(1.0883, 0.2416, 1.3301, 5.6168, Malgun_Gothic_0_6()));
-        DATA.put("@Malgun Gothic-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("@Malgun Gothic-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths()));
-        DATA.put("Malgun Gothic Semilight-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("@Malgun Gothic Semilight-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Microsoft Himalaya-0-3", new Metrics(0.5917, 0.4082, 1.0000, 3.4174, Microsoft_Himalaya_0_3()));
-        DATA.put("Microsoft JhengHei-0-3", new Metrics(1.0756, 0.2543, 1.3301, 5.5085, Microsoft_JhengHei_0_3()));
-        DATA.put("Microsoft JhengHei-0-6", new Metrics(1.0756, 0.2543, 1.3301, 5.7151, Microsoft_JhengHei_0_6()));
-        DATA.put("@Microsoft JhengHei-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("@Microsoft JhengHei-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths()));
-        DATA.put("Microsoft JhengHei UI-0-3", new Metrics(1.0156, 0.2543, 1.2688, 5.5085, DATA.get("Microsoft JhengHei-0-3").glyphWidths()));
-        DATA.put("Microsoft JhengHei UI-0-6", new Metrics(1.0156, 0.2543, 1.2688, 5.7151, DATA.get("Microsoft JhengHei-0-6").glyphWidths()));
-        DATA.put("@Microsoft JhengHei UI-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("@Microsoft JhengHei UI-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths()));
-        DATA.put("Microsoft JhengHei Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("@Microsoft JhengHei Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Microsoft JhengHei UI Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("@Microsoft JhengHei UI Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
+        DATA.put("Malgun Gothic-0-3", new Metrics(1.0883, 0.2416, 1.3301, 5.2851, Malgun_Gothic_0_3(), Malgun_Gothic_0_3_kerning()));
+        DATA.put("Malgun Gothic-0-6", new Metrics(1.0883, 0.2416, 1.3301, 5.6168, Malgun_Gothic_0_6(), Malgun_Gothic_0_6_kerning()));
+        DATA.put("@Malgun Gothic-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("@Malgun Gothic-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths(), DATA.get("Arabic Transparent-0-6").kerning()));
+        DATA.put("Malgun Gothic Semilight-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("@Malgun Gothic Semilight-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Microsoft Himalaya-0-3", new Metrics(0.5917, 0.4082, 1.0000, 3.4174, Microsoft_Himalaya_0_3(), Microsoft_Himalaya_0_3_kerning()));
+        DATA.put("Microsoft JhengHei-0-3", new Metrics(1.0756, 0.2543, 1.3301, 5.5085, Microsoft_JhengHei_0_3(), DATA.get("Malgun Gothic-0-3").kerning()));
+        DATA.put("Microsoft JhengHei-0-6", new Metrics(1.0756, 0.2543, 1.3301, 5.7151, Microsoft_JhengHei_0_6(), DATA.get("Malgun Gothic-0-3").kerning()));
+        DATA.put("@Microsoft JhengHei-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("@Microsoft JhengHei-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths(), DATA.get("Arabic Transparent-0-6").kerning()));
+        DATA.put("Microsoft JhengHei UI-0-3", new Metrics(1.0156, 0.2543, 1.2688, 5.5085, DATA.get("Microsoft JhengHei-0-3").glyphWidths(), DATA.get("Malgun Gothic-0-3").kerning()));
+        DATA.put("Microsoft JhengHei UI-0-6", new Metrics(1.0156, 0.2543, 1.2688, 5.7151, DATA.get("Microsoft JhengHei-0-6").glyphWidths(), DATA.get("Malgun Gothic-0-3").kerning()));
+        DATA.put("@Microsoft JhengHei UI-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("@Microsoft JhengHei UI-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths(), DATA.get("Arabic Transparent-0-6").kerning()));
+        DATA.put("Microsoft JhengHei Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("@Microsoft JhengHei Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Microsoft JhengHei UI Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("@Microsoft JhengHei UI Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
         DATA.put("Microsoft New Tai Lue-0-3", new Metrics(0.9272, 0.3808, 1.3081, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
         DATA.put("Microsoft New Tai Lue-0-6", new Metrics(0.9272, 0.3808, 1.3081, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths()));
         DATA.put("Microsoft PhagsPa-0-3", new Metrics(1.0439, 0.2353, 1.2795, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
@@ -164,182 +164,182 @@ public final class GenFontMetrics {
         DATA.put("Microsoft Sans Serif-0-3", new Metrics(0.9218, 0.2099, 1.1317, 5.2696, Microsoft_Sans_Serif_0_3()));
         DATA.put("Microsoft Tai Le-0-3", new Metrics(0.9272, 0.3442, 1.2688, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
         DATA.put("Microsoft Tai Le-0-6", new Metrics(0.9272, 0.3442, 1.2688, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths()));
-        DATA.put("Microsoft YaHei-0-3", new Metrics(1.0581, 0.2617, 1.3203, 5.5951, Microsoft_YaHei_0_3()));
-        DATA.put("Microsoft YaHei-0-6", new Metrics(1.0581, 0.2617, 1.3203, 5.9486, Microsoft_YaHei_0_6()));
-        DATA.put("@Microsoft YaHei-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("@Microsoft YaHei-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths()));
-        DATA.put("Microsoft YaHei UI-0-3", new Metrics(1.0156, 0.2543, 1.2688, 5.5951, DATA.get("Microsoft YaHei-0-3").glyphWidths()));
-        DATA.put("Microsoft YaHei UI-0-6", new Metrics(1.0156, 0.2543, 1.2688, 5.9486, DATA.get("Microsoft YaHei-0-6").glyphWidths()));
-        DATA.put("@Microsoft YaHei UI-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("@Microsoft YaHei UI-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths()));
-        DATA.put("Microsoft YaHei Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("@Microsoft YaHei Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Microsoft YaHei UI Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("@Microsoft YaHei UI Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
+        DATA.put("Microsoft YaHei-0-3", new Metrics(1.0581, 0.2617, 1.3203, 5.5951, Microsoft_YaHei_0_3(), DATA.get("Malgun Gothic-0-3").kerning()));
+        DATA.put("Microsoft YaHei-0-6", new Metrics(1.0581, 0.2617, 1.3203, 5.9486, Microsoft_YaHei_0_6(), DATA.get("Malgun Gothic-0-6").kerning()));
+        DATA.put("@Microsoft YaHei-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("@Microsoft YaHei-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths(), DATA.get("Arabic Transparent-0-6").kerning()));
+        DATA.put("Microsoft YaHei UI-0-3", new Metrics(1.0156, 0.2543, 1.2688, 5.5951, DATA.get("Microsoft YaHei-0-3").glyphWidths(), DATA.get("Malgun Gothic-0-3").kerning()));
+        DATA.put("Microsoft YaHei UI-0-6", new Metrics(1.0156, 0.2543, 1.2688, 5.9486, DATA.get("Microsoft YaHei-0-6").glyphWidths(), DATA.get("Malgun Gothic-0-6").kerning()));
+        DATA.put("@Microsoft YaHei UI-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("@Microsoft YaHei UI-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths(), DATA.get("Arabic Transparent-0-6").kerning()));
+        DATA.put("Microsoft YaHei Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("@Microsoft YaHei Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Microsoft YaHei UI Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("@Microsoft YaHei UI Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
         DATA.put("Microsoft Yi Baiti-0-3", new Metrics(0.8723, 0.1545, 1.0257, 4.3813, Microsoft_Yi_Baiti_0_3()));
         DATA.put("MingLiU-ExtB-0-3", new Metrics(0.9003, 0.2988, 1.1998, 5.0000, null));
-        DATA.put("@MingLiU-ExtB-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
+        DATA.put("@MingLiU-ExtB-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
         DATA.put("PMingLiU-ExtB-0-3", new Metrics(0.9003, 0.2988, 1.1998, 4.7947, PMingLiU_ExtB_0_3()));
-        DATA.put("@PMingLiU-ExtB-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
+        DATA.put("@PMingLiU-ExtB-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
         DATA.put("MingLiU_HKSCS-ExtB-0-3", new Metrics(0.9003, 0.2988, 1.1998, 5.0000, null));
-        DATA.put("@MingLiU_HKSCS-ExtB-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
+        DATA.put("@MingLiU_HKSCS-ExtB-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
         DATA.put("MingLiU_MSCS-ExtB-0-3", new Metrics(0.9003, 0.2988, 1.1998, 5.0000, null));
-        DATA.put("@MingLiU_MSCS-ExtB-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Mongolian Baiti-0-3", new Metrics(0.8891, 0.2641, 1.1540, 5.1008, Mongolian_Baiti_0_3()));
+        DATA.put("@MingLiU_MSCS-ExtB-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Mongolian Baiti-0-3", new Metrics(0.8891, 0.2641, 1.1540, 5.1008, Mongolian_Baiti_0_3(), Mongolian_Baiti_0_3_kerning()));
         DATA.put("MS Gothic-0-3", new Metrics(0.8593, 0.1406, 1.0000, 5.0000, null));
-        DATA.put("@MS Gothic-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
+        DATA.put("@MS Gothic-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
         DATA.put("MS UI Gothic-0-3", new Metrics(0.8593, 0.1406, 1.0000, 4.7882, MS_UI_Gothic_0_3()));
-        DATA.put("@MS UI Gothic-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
+        DATA.put("@MS UI Gothic-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
         DATA.put("MS PGothic-0-3", new Metrics(0.8593, 0.1406, 1.0000, 4.7882, DATA.get("MS UI Gothic-0-3").glyphWidths()));
-        DATA.put("@MS PGothic-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
+        DATA.put("@MS PGothic-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
         DATA.put("MV Boli-0-3", new Metrics(1.1391, 0.4721, 1.6134, 5.6245, MV_Boli_0_3()));
         DATA.put("Myanmar Text-0-3", new Metrics(1.0361, 0.8247, 1.8624, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
         DATA.put("Myanmar Text-0-6", new Metrics(1.0791, 0.8247, 1.9059, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths()));
-        DATA.put("Nirmala UI-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Nirmala UI-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths()));
-        DATA.put("Nirmala UI Semilight-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Nirmala Text-0-3", new Metrics(1.2070, 0.6552, 1.8624, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Nirmala Text-0-6", new Metrics(1.2070, 0.6552, 1.8624, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths()));
-        DATA.put("Nirmala Text Semilight-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Palatino Linotype-0-3", new Metrics(1.0498, 0.2993, 1.3509, 5.2664, Palatino_Linotype_0_3()));
-        DATA.put("Palatino Linotype-0-6", new Metrics(1.0498, 0.2993, 1.3509, 5.3791, Palatino_Linotype_0_6()));
-        DATA.put("Palatino Linotype-1-6", new Metrics(1.0498, 0.2993, 1.3509, 5.3242, Palatino_Linotype_1_6()));
-        DATA.put("Palatino Linotype-1-3", new Metrics(1.0498, 0.2993, 1.3509, 5.1076, Palatino_Linotype_1_3()));
-        DATA.put("Sans Serif Collection-0-3", new Metrics(1.6209, 1.0300, 2.6490, 5.3356, Sans_Serif_Collection_0_3()));
-        DATA.put("Segoe Fluent Icons-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1349, Segoe_Fluent_Icons_0_3()));
-        DATA.put("Segoe MDL2 Assets-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Segoe Print-0-3", new Metrics(1.2587, 0.5063, 1.7618, 6.0036, Segoe_Print_0_3()));
-        DATA.put("Segoe Print-0-6", new Metrics(1.2587, 0.5063, 1.7618, 5.9788, Segoe_Print_0_6()));
-        DATA.put("Segoe Script-0-3", new Metrics(1.0888, 0.4951, 1.5805, 6.1764, Segoe_Script_0_3()));
-        DATA.put("Segoe Script-0-6", new Metrics(1.0998, 0.5061, 1.6056, 6.1764, DATA.get("Segoe Script-0-3").glyphWidths()));
-        DATA.put("Segoe UI-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Segoe UI-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths()));
-        DATA.put("Segoe UI-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, DATA.get("Arabic Transparent-1-6").glyphWidths()));
-        DATA.put("Segoe UI-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
-        DATA.put("Segoe UI Black-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Segoe UI Black-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
-        DATA.put("Segoe UI Emoji-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Segoe UI Historic-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Segoe UI Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Segoe UI Light-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
-        DATA.put("Segoe UI Semibold-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Segoe UI Semibold-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
-        DATA.put("Segoe UI Semilight-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Segoe UI Semilight-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
-        DATA.put("Segoe UI Symbol-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Segoe UI Variable Small Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Segoe UI Variable Small Semilig-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Segoe UI Variable Small-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.2768, Segoe_UI_Variable_Small_0_3()));
-        DATA.put("Segoe UI Variable Small-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.6342, Segoe_UI_Variable_Small_0_6()));
-        DATA.put("Segoe UI Variable Small Semibol-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Segoe UI Variable Text Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Segoe UI Variable Text Semiligh-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Segoe UI Variable Text-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1160, Segoe_UI_Variable_Text_0_3()));
-        DATA.put("Segoe UI Variable Text-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5408, Segoe_UI_Variable_Text_0_6()));
-        DATA.put("Segoe UI Variable Text Semibold-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Segoe UI Variable Display Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Segoe UI Variable Display Semil-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Segoe UI Variable Display-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0890, Segoe_UI_Variable_Display_0_3()));
-        DATA.put("Segoe UI Variable Display-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5287, Segoe_UI_Variable_Display_0_6()));
-        DATA.put("Segoe UI Variable Display Semib-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
+        DATA.put("Nirmala UI-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Leelawadee UI-0-3").kerning()));
+        DATA.put("Nirmala UI-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths(), DATA.get("Leelawadee UI-0-3").kerning()));
+        DATA.put("Nirmala UI Semilight-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Nirmala Text-0-3", new Metrics(1.2070, 0.6552, 1.8624, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Leelawadee UI-0-3").kerning()));
+        DATA.put("Nirmala Text-0-6", new Metrics(1.2070, 0.6552, 1.8624, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths(), DATA.get("Leelawadee UI-0-3").kerning()));
+        DATA.put("Nirmala Text Semilight-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Palatino Linotype-0-3", new Metrics(1.0498, 0.2993, 1.3509, 5.2664, Palatino_Linotype_0_3(), Palatino_Linotype_0_3_kerning()));
+        DATA.put("Palatino Linotype-0-6", new Metrics(1.0498, 0.2993, 1.3509, 5.3791, Palatino_Linotype_0_6(), Palatino_Linotype_0_6_kerning()));
+        DATA.put("Palatino Linotype-1-6", new Metrics(1.0498, 0.2993, 1.3509, 5.3242, Palatino_Linotype_1_6(), Palatino_Linotype_1_6_kerning()));
+        DATA.put("Palatino Linotype-1-3", new Metrics(1.0498, 0.2993, 1.3509, 5.1076, Palatino_Linotype_1_3(), Palatino_Linotype_1_3_kerning()));
+        DATA.put("Sans Serif Collection-0-3", new Metrics(1.6209, 1.0300, 2.6490, 5.3356, Sans_Serif_Collection_0_3(), Sans_Serif_Collection_0_3_kerning()));
+        DATA.put("Segoe Fluent Icons-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1349, Segoe_Fluent_Icons_0_3(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Segoe MDL2 Assets-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Segoe Print-0-3", new Metrics(1.2587, 0.5063, 1.7618, 6.0036, Segoe_Print_0_3(), Segoe_Print_0_3_kerning()));
+        DATA.put("Segoe Print-0-6", new Metrics(1.2587, 0.5063, 1.7618, 5.9788, Segoe_Print_0_6(), DATA.get("Segoe Print-0-3").kerning()));
+        DATA.put("Segoe Script-0-3", new Metrics(1.0888, 0.4951, 1.5805, 6.1764, Segoe_Script_0_3(), Segoe_Script_0_3_kerning()));
+        DATA.put("Segoe Script-0-6", new Metrics(1.0998, 0.5061, 1.6056, 6.1764, DATA.get("Segoe Script-0-3").glyphWidths(), Segoe_Script_0_6_kerning()));
+        DATA.put("Segoe UI-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Segoe UI-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths(), DATA.get("Arabic Transparent-0-6").kerning()));
+        DATA.put("Segoe UI-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, DATA.get("Arabic Transparent-1-6").glyphWidths(), DATA.get("Arabic Transparent-1-6").kerning()));
+        DATA.put("Segoe UI-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
+        DATA.put("Segoe UI Black-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Segoe UI Black-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
+        DATA.put("Segoe UI Emoji-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Leelawadee UI-0-3").kerning()));
+        DATA.put("Segoe UI Historic-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Leelawadee UI-0-3").kerning()));
+        DATA.put("Segoe UI Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Segoe UI Light-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
+        DATA.put("Segoe UI Semibold-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Segoe UI Semibold-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
+        DATA.put("Segoe UI Semilight-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Segoe UI Semilight-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
+        DATA.put("Segoe UI Symbol-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Leelawadee UI-0-3").kerning()));
+        DATA.put("Segoe UI Variable Small Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Segoe UI Variable Small Semilig-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Segoe UI Variable Small-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.2768, Segoe_UI_Variable_Small_0_3(), Segoe_UI_Variable_Small_0_3_kerning()));
+        DATA.put("Segoe UI Variable Small-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.6342, Segoe_UI_Variable_Small_0_6(), Segoe_UI_Variable_Small_0_6_kerning()));
+        DATA.put("Segoe UI Variable Small Semibol-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Segoe UI Variable Text Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Segoe UI Variable Text Semiligh-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Segoe UI Variable Text-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1160, Segoe_UI_Variable_Text_0_3(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Segoe UI Variable Text-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5408, Segoe_UI_Variable_Text_0_6(), Segoe_UI_Variable_Text_0_6_kerning()));
+        DATA.put("Segoe UI Variable Text Semibold-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Segoe UI Variable Display Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Segoe UI Variable Display Semil-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Segoe UI Variable Display-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0890, Segoe_UI_Variable_Display_0_3(), Segoe_UI_Variable_Display_0_3_kerning()));
+        DATA.put("Segoe UI Variable Display-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5287, Segoe_UI_Variable_Display_0_6(), Segoe_UI_Variable_Display_0_6_kerning()));
+        DATA.put("Segoe UI Variable Display Semib-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
         DATA.put("SimSun-0-3", new Metrics(0.9296, 0.2109, 1.1427, 5.0000, null));
-        DATA.put("@SimSun-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
+        DATA.put("@SimSun-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
         DATA.put("NSimSun-0-3", new Metrics(0.9296, 0.2109, 1.1427, 5.0000, null));
-        DATA.put("@NSimSun-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
+        DATA.put("@NSimSun-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
         DATA.put("SimSun-ExtB-0-3", new Metrics(0.8593, 0.1406, 1.0000, 5.0000, null));
-        DATA.put("@SimSun-ExtB-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Sitka Small-0-3", new Metrics(0.8819, 0.3682, 1.2490, 6.0700, Sitka_Small_0_3()));
-        DATA.put("Sitka Small-0-6", new Metrics(0.8819, 0.3682, 1.2490, 6.3508, Sitka_Small_0_6()));
-        DATA.put("Sitka Small-1-3", new Metrics(0.8819, 0.3682, 1.2490, 6.0363, Sitka_Small_1_3()));
-        DATA.put("Sitka Small-1-6", new Metrics(0.8819, 0.3682, 1.2490, 6.3182, Sitka_Small_1_6()));
-        DATA.put("Sitka Small Semibold-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Sitka Small Semibold-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
-        DATA.put("Sitka Text-0-3", new Metrics(0.8819, 0.3682, 1.2490, 5.6527, Sitka_Text_0_3()));
-        DATA.put("Sitka Text-0-6", new Metrics(0.8819, 0.3682, 1.2490, 5.9274, Sitka_Text_0_6()));
-        DATA.put("Sitka Text-1-3", new Metrics(0.8819, 0.3682, 1.2490, 5.6261, Sitka_Text_1_3()));
-        DATA.put("Sitka Text-1-6", new Metrics(0.8819, 0.3682, 1.2490, 5.8982, Sitka_Text_1_6()));
-        DATA.put("Sitka Text Semibold-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Sitka Text Semibold-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
-        DATA.put("Sitka Subheading-0-3", new Metrics(0.8819, 0.3682, 1.2490, 5.3297, Sitka_Subheading_0_3()));
-        DATA.put("Sitka Subheading-0-6", new Metrics(0.8819, 0.3682, 1.2490, 5.6048, Sitka_Subheading_0_6()));
-        DATA.put("Sitka Subheading-1-3", new Metrics(0.8819, 0.3682, 1.2490, 5.3121, Sitka_Subheading_1_3()));
-        DATA.put("Sitka Subheading-1-6", new Metrics(0.8819, 0.3682, 1.2490, 5.5793, Sitka_Subheading_1_6()));
-        DATA.put("Sitka Subheading Semibold-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Sitka Subheading Semibold-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
-        DATA.put("Sitka Heading-0-3", new Metrics(0.8819, 0.3682, 1.2490, 5.0879, Sitka_Heading_0_3()));
-        DATA.put("Sitka Heading-0-6", new Metrics(0.8819, 0.3682, 1.2490, 5.3631, Sitka_Heading_0_6()));
-        DATA.put("Sitka Heading-1-3", new Metrics(0.8819, 0.3682, 1.2490, 5.0769, Sitka_Heading_1_3()));
-        DATA.put("Sitka Heading-1-6", new Metrics(0.8819, 0.3682, 1.2490, 5.3404, Sitka_Heading_1_6()));
-        DATA.put("Sitka Heading Semibold-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Sitka Heading Semibold-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
-        DATA.put("Sitka Display-0-3", new Metrics(0.8819, 0.3682, 1.2490, 4.8864, Sitka_Display_0_3()));
-        DATA.put("Sitka Display-0-6", new Metrics(0.8819, 0.3682, 1.2490, 5.1614, Sitka_Display_0_6()));
-        DATA.put("Sitka Display-1-3", new Metrics(0.8819, 0.3682, 1.2490, 4.8808, Sitka_Display_1_3()));
-        DATA.put("Sitka Display-1-6", new Metrics(0.8819, 0.3682, 1.2490, 5.1408, Sitka_Display_1_6()));
-        DATA.put("Sitka Display Semibold-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Sitka Display Semibold-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
-        DATA.put("Sitka Banner-0-3", new Metrics(0.8819, 0.3682, 1.2490, 4.7251, Sitka_Banner_0_3()));
-        DATA.put("Sitka Banner-0-6", new Metrics(0.8819, 0.3682, 1.2490, 5.0000, Sitka_Banner_0_6()));
-        DATA.put("Sitka Banner-1-3", new Metrics(0.8819, 0.3682, 1.2490, 4.7237, Sitka_Banner_1_3()));
-        DATA.put("Sitka Banner-1-6", new Metrics(0.8819, 0.3682, 1.2490, 4.9816, Sitka_Banner_1_6()));
-        DATA.put("Sitka Banner Semibold-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Sitka Banner Semibold-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
-        DATA.put("Sylfaen-0-3", new Metrics(1.0068, 0.3100, 1.3183, 5.0381, Sylfaen_0_3()));
+        DATA.put("@SimSun-ExtB-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Sitka Small-0-3", new Metrics(0.8819, 0.3682, 1.2490, 6.0700, Sitka_Small_0_3(), Sitka_Small_0_3_kerning()));
+        DATA.put("Sitka Small-0-6", new Metrics(0.8819, 0.3682, 1.2490, 6.3508, Sitka_Small_0_6(), Sitka_Small_0_6_kerning()));
+        DATA.put("Sitka Small-1-3", new Metrics(0.8819, 0.3682, 1.2490, 6.0363, Sitka_Small_1_3(), Sitka_Small_1_3_kerning()));
+        DATA.put("Sitka Small-1-6", new Metrics(0.8819, 0.3682, 1.2490, 6.3182, Sitka_Small_1_6(), Sitka_Small_1_6_kerning()));
+        DATA.put("Sitka Small Semibold-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Sitka Small Semibold-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
+        DATA.put("Sitka Text-0-3", new Metrics(0.8819, 0.3682, 1.2490, 5.6527, Sitka_Text_0_3(), Sitka_Text_0_3_kerning()));
+        DATA.put("Sitka Text-0-6", new Metrics(0.8819, 0.3682, 1.2490, 5.9274, Sitka_Text_0_6(), Sitka_Text_0_6_kerning()));
+        DATA.put("Sitka Text-1-3", new Metrics(0.8819, 0.3682, 1.2490, 5.6261, Sitka_Text_1_3(), Sitka_Text_1_3_kerning()));
+        DATA.put("Sitka Text-1-6", new Metrics(0.8819, 0.3682, 1.2490, 5.8982, Sitka_Text_1_6(), Sitka_Text_1_6_kerning()));
+        DATA.put("Sitka Text Semibold-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Sitka Text Semibold-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
+        DATA.put("Sitka Subheading-0-3", new Metrics(0.8819, 0.3682, 1.2490, 5.3297, Sitka_Subheading_0_3(), Sitka_Subheading_0_3_kerning()));
+        DATA.put("Sitka Subheading-0-6", new Metrics(0.8819, 0.3682, 1.2490, 5.6048, Sitka_Subheading_0_6(), Sitka_Subheading_0_6_kerning()));
+        DATA.put("Sitka Subheading-1-3", new Metrics(0.8819, 0.3682, 1.2490, 5.3121, Sitka_Subheading_1_3(), Sitka_Subheading_1_3_kerning()));
+        DATA.put("Sitka Subheading-1-6", new Metrics(0.8819, 0.3682, 1.2490, 5.5793, Sitka_Subheading_1_6(), Sitka_Subheading_1_6_kerning()));
+        DATA.put("Sitka Subheading Semibold-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Sitka Subheading Semibold-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
+        DATA.put("Sitka Heading-0-3", new Metrics(0.8819, 0.3682, 1.2490, 5.0879, Sitka_Heading_0_3(), Sitka_Heading_0_3_kerning()));
+        DATA.put("Sitka Heading-0-6", new Metrics(0.8819, 0.3682, 1.2490, 5.3631, Sitka_Heading_0_6(), Sitka_Heading_0_6_kerning()));
+        DATA.put("Sitka Heading-1-3", new Metrics(0.8819, 0.3682, 1.2490, 5.0769, Sitka_Heading_1_3(), Sitka_Heading_1_3_kerning()));
+        DATA.put("Sitka Heading-1-6", new Metrics(0.8819, 0.3682, 1.2490, 5.3404, Sitka_Heading_1_6(), Sitka_Heading_1_6_kerning()));
+        DATA.put("Sitka Heading Semibold-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Sitka Heading Semibold-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
+        DATA.put("Sitka Display-0-3", new Metrics(0.8819, 0.3682, 1.2490, 4.8864, Sitka_Display_0_3(), Sitka_Display_0_3_kerning()));
+        DATA.put("Sitka Display-0-6", new Metrics(0.8819, 0.3682, 1.2490, 5.1614, Sitka_Display_0_6(), Sitka_Display_0_6_kerning()));
+        DATA.put("Sitka Display-1-3", new Metrics(0.8819, 0.3682, 1.2490, 4.8808, Sitka_Display_1_3(), Sitka_Display_1_3_kerning()));
+        DATA.put("Sitka Display-1-6", new Metrics(0.8819, 0.3682, 1.2490, 5.1408, Sitka_Display_1_6(), Sitka_Display_1_6_kerning()));
+        DATA.put("Sitka Display Semibold-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Sitka Display Semibold-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
+        DATA.put("Sitka Banner-0-3", new Metrics(0.8819, 0.3682, 1.2490, 4.7251, Sitka_Banner_0_3(), Sitka_Banner_0_3_kerning()));
+        DATA.put("Sitka Banner-0-6", new Metrics(0.8819, 0.3682, 1.2490, 5.0000, Sitka_Banner_0_6(), Sitka_Banner_0_6_kerning()));
+        DATA.put("Sitka Banner-1-3", new Metrics(0.8819, 0.3682, 1.2490, 4.7237, Sitka_Banner_1_3(), Sitka_Banner_1_3_kerning()));
+        DATA.put("Sitka Banner-1-6", new Metrics(0.8819, 0.3682, 1.2490, 4.9816, Sitka_Banner_1_6(), Sitka_Banner_1_6_kerning()));
+        DATA.put("Sitka Banner Semibold-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Sitka Banner Semibold-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
+        DATA.put("Sylfaen-0-3", new Metrics(1.0068, 0.3100, 1.3183, 5.0381, Sylfaen_0_3(), Sylfaen_0_3_kerning()));
         DATA.put("Symbol-0-3", new Metrics(1.0053, 0.2197, 1.2246, 5.4791, Symbol_0_3()));
-        DATA.put("Tahoma-0-3", new Metrics(1.0004, 0.2065, 1.2066, 5.3526, Tahoma_0_3()));
+        DATA.put("Tahoma-0-3", new Metrics(1.0004, 0.2065, 1.2066, 5.3526, Tahoma_0_3(), Tahoma_0_3_kerning()));
         DATA.put("Tahoma-0-6", new Metrics(1.0004, 0.2065, 1.2066, 6.2009, Tahoma_0_6()));
-        DATA.put("Times New Roman-0-3", new Metrics(0.9123, 0.2375, 1.1495, 5.1008, DATA.get("Mongolian Baiti-0-3").glyphWidths()));
-        DATA.put("Times New Roman Baltic-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Times New Roman CE-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Times New Roman CYR-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Times New Roman Greek-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Times New Roman TUR-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Times New Roman-0-6", new Metrics(0.9123, 0.2375, 1.1495, 5.3521, Times_New_Roman_0_6()));
-        DATA.put("Times New Roman Baltic-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths()));
-        DATA.put("Times New Roman CE-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths()));
-        DATA.put("Times New Roman CYR-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths()));
-        DATA.put("Times New Roman Greek-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths()));
-        DATA.put("Times New Roman TUR-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths()));
-        DATA.put("Times New Roman-1-6", new Metrics(0.9123, 0.2375, 1.1495, 5.1434, Times_New_Roman_1_6()));
-        DATA.put("Times New Roman Baltic-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, DATA.get("Arabic Transparent-1-6").glyphWidths()));
-        DATA.put("Times New Roman CE-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, DATA.get("Arabic Transparent-1-6").glyphWidths()));
-        DATA.put("Times New Roman CYR-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, DATA.get("Arabic Transparent-1-6").glyphWidths()));
-        DATA.put("Times New Roman Greek-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, DATA.get("Arabic Transparent-1-6").glyphWidths()));
-        DATA.put("Times New Roman TUR-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, DATA.get("Arabic Transparent-1-6").glyphWidths()));
-        DATA.put("Times New Roman-1-3", new Metrics(0.9123, 0.2375, 1.1495, 5.0329, Times_New_Roman_1_3()));
-        DATA.put("Times New Roman Baltic-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
-        DATA.put("Times New Roman CE-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
-        DATA.put("Times New Roman CYR-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
-        DATA.put("Times New Roman Greek-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
-        DATA.put("Times New Roman TUR-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
-        DATA.put("Trebuchet MS-0-3", new Metrics(0.9389, 0.2221, 1.1618, 5.0705, Trebuchet_MS_0_3()));
-        DATA.put("Trebuchet MS-0-6", new Metrics(0.9389, 0.2221, 1.1618, 5.4070, Trebuchet_MS_0_6()));
-        DATA.put("Trebuchet MS-1-6", new Metrics(0.9389, 0.2221, 1.1618, 5.5287, Trebuchet_MS_1_6()));
-        DATA.put("Trebuchet MS-1-3", new Metrics(0.9389, 0.2221, 1.1618, 5.0832, Trebuchet_MS_1_3()));
-        DATA.put("Verdana-0-3", new Metrics(1.0053, 0.2099, 1.2125, 6.1521, Verdana_0_3()));
+        DATA.put("Times New Roman-0-3", new Metrics(0.9123, 0.2375, 1.1495, 5.1008, DATA.get("Mongolian Baiti-0-3").glyphWidths(), Times_New_Roman_0_3_kerning()));
+        DATA.put("Times New Roman Baltic-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Times New Roman CE-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Times New Roman CYR-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Times New Roman Greek-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Times New Roman TUR-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Times New Roman-0-6", new Metrics(0.9123, 0.2375, 1.1495, 5.3521, Times_New_Roman_0_6(), Times_New_Roman_0_6_kerning()));
+        DATA.put("Times New Roman Baltic-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths(), DATA.get("Arabic Transparent-0-6").kerning()));
+        DATA.put("Times New Roman CE-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths(), DATA.get("Arabic Transparent-0-6").kerning()));
+        DATA.put("Times New Roman CYR-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths(), DATA.get("Arabic Transparent-0-6").kerning()));
+        DATA.put("Times New Roman Greek-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths(), DATA.get("Arabic Transparent-0-6").kerning()));
+        DATA.put("Times New Roman TUR-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths(), DATA.get("Arabic Transparent-0-6").kerning()));
+        DATA.put("Times New Roman-1-6", new Metrics(0.9123, 0.2375, 1.1495, 5.1434, Times_New_Roman_1_6(), Times_New_Roman_1_6_kerning()));
+        DATA.put("Times New Roman Baltic-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, DATA.get("Arabic Transparent-1-6").glyphWidths(), DATA.get("Arabic Transparent-1-6").kerning()));
+        DATA.put("Times New Roman CE-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, DATA.get("Arabic Transparent-1-6").glyphWidths(), DATA.get("Arabic Transparent-1-6").kerning()));
+        DATA.put("Times New Roman CYR-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, DATA.get("Arabic Transparent-1-6").glyphWidths(), DATA.get("Arabic Transparent-1-6").kerning()));
+        DATA.put("Times New Roman Greek-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, DATA.get("Arabic Transparent-1-6").glyphWidths(), DATA.get("Arabic Transparent-1-6").kerning()));
+        DATA.put("Times New Roman TUR-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, DATA.get("Arabic Transparent-1-6").glyphWidths(), DATA.get("Arabic Transparent-1-6").kerning()));
+        DATA.put("Times New Roman-1-3", new Metrics(0.9123, 0.2375, 1.1495, 5.0329, Times_New_Roman_1_3(), Times_New_Roman_1_3_kerning()));
+        DATA.put("Times New Roman Baltic-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
+        DATA.put("Times New Roman CE-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
+        DATA.put("Times New Roman CYR-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
+        DATA.put("Times New Roman Greek-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
+        DATA.put("Times New Roman TUR-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
+        DATA.put("Trebuchet MS-0-3", new Metrics(0.9389, 0.2221, 1.1618, 5.0705, Trebuchet_MS_0_3(), Trebuchet_MS_0_3_kerning()));
+        DATA.put("Trebuchet MS-0-6", new Metrics(0.9389, 0.2221, 1.1618, 5.4070, Trebuchet_MS_0_6(), Trebuchet_MS_0_6_kerning()));
+        DATA.put("Trebuchet MS-1-6", new Metrics(0.9389, 0.2221, 1.1618, 5.5287, Trebuchet_MS_1_6(), Trebuchet_MS_1_6_kerning()));
+        DATA.put("Trebuchet MS-1-3", new Metrics(0.9389, 0.2221, 1.1618, 5.0832, Trebuchet_MS_1_3(), Trebuchet_MS_1_3_kerning()));
+        DATA.put("Verdana-0-3", new Metrics(1.0053, 0.2099, 1.2125, 6.1521, Verdana_0_3(), Verdana_0_3_kerning()));
         DATA.put("Verdana-0-6", new Metrics(1.0053, 0.2099, 1.2125, 6.8819, Verdana_0_6()));
         DATA.put("Verdana-1-6", new Metrics(1.0053, 0.2099, 1.2125, 6.8817, Verdana_1_6()));
         DATA.put("Verdana-1-3", new Metrics(1.0053, 0.2099, 1.2125, 6.1507, Verdana_1_3()));
         DATA.put("Webdings-0-3", new Metrics(0.7998, 0.2001, 1.0000, 9.8024, Webdings_0_3()));
         DATA.put("Wingdings-0-3", new Metrics(0.8989, 0.2109, 1.1126, 9.0870, Wingdings_0_3()));
-        DATA.put("Yu Gothic-0-3", new Metrics(1.1423, 0.4597, 1.5999, 5.5156, Yu_Gothic_0_3()));
-        DATA.put("Yu Gothic-0-6", new Metrics(1.1457, 0.4562, 1.5999, 5.7795, Yu_Gothic_0_6()));
-        DATA.put("@Yu Gothic-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("@Yu Gothic-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths()));
-        DATA.put("Yu Gothic UI-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1497, Yu_Gothic_UI_0_3()));
-        DATA.put("Yu Gothic UI-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.3122, Yu_Gothic_UI_0_6()));
-        DATA.put("@Yu Gothic UI-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("@Yu Gothic UI-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths()));
-        DATA.put("Yu Gothic UI Semibold-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("@Yu Gothic UI Semibold-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Yu Gothic Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("@Yu Gothic Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Yu Gothic UI Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("@Yu Gothic UI Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Yu Gothic Medium-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("@Yu Gothic Medium-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Yu Gothic UI Semilight-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("@Yu Gothic UI Semilight-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
+        DATA.put("Yu Gothic-0-3", new Metrics(1.1423, 0.4597, 1.5999, 5.5156, Yu_Gothic_0_3(), Yu_Gothic_0_3_kerning()));
+        DATA.put("Yu Gothic-0-6", new Metrics(1.1457, 0.4562, 1.5999, 5.7795, Yu_Gothic_0_6(), Yu_Gothic_0_6_kerning()));
+        DATA.put("@Yu Gothic-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("@Yu Gothic-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths(), DATA.get("Arabic Transparent-0-6").kerning()));
+        DATA.put("Yu Gothic UI-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1497, Yu_Gothic_UI_0_3(), Yu_Gothic_UI_0_3_kerning()));
+        DATA.put("Yu Gothic UI-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.3122, Yu_Gothic_UI_0_6(), Yu_Gothic_UI_0_6_kerning()));
+        DATA.put("@Yu Gothic UI-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("@Yu Gothic UI-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths(), DATA.get("Arabic Transparent-0-6").kerning()));
+        DATA.put("Yu Gothic UI Semibold-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("@Yu Gothic UI Semibold-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Yu Gothic Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("@Yu Gothic Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Yu Gothic UI Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("@Yu Gothic UI Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Yu Gothic Medium-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("@Yu Gothic Medium-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Yu Gothic UI Semilight-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("@Yu Gothic UI Semilight-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
         DATA.put("SimSun-ExtG-0-3", new Metrics(0.8593, 0.1406, 1.0000, 5.0000, null));
         DATA.put("@SimSun-ExtG-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
         DATA.put("Agency FB-0-3", new Metrics(0.9531, 0.2309, 1.1818, 3.6462, Agency_FB_0_3()));
@@ -531,50 +531,50 @@ public final class GenFontMetrics {
         DATA.put("Lato-0-6", new Metrics(0.9869, 0.2130, 1.1998, 5.3147, Lato_0_6()));
         DATA.put("Noto Sans SC-0-3", new Metrics(1.1600, 0.2880, 1.4491, 5.3471, Noto_Sans_SC_0_3()));
         DATA.put("@Noto Sans SC-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Cascadia Code ExtraLight-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Cascadia Code ExtraLight-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
-        DATA.put("Cascadia Code Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Cascadia Code Light-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
-        DATA.put("Cascadia Code SemiLight-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Cascadia Code SemiLight-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
+        DATA.put("Cascadia Code ExtraLight-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Cascadia Code ExtraLight-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
+        DATA.put("Cascadia Code Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Cascadia Code Light-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
+        DATA.put("Cascadia Code SemiLight-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Cascadia Code SemiLight-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
         DATA.put("Cascadia Code-0-3", new Metrics(0.9277, 0.2343, 1.1618, 5.8593, null));
         DATA.put("Cascadia Code-0-6", new Metrics(0.9277, 0.2343, 1.1618, 5.8593, null));
         DATA.put("Cascadia Code-1-3", new Metrics(0.9277, 0.2343, 1.1618, 5.8593, null));
         DATA.put("Cascadia Code-1-6", new Metrics(0.9277, 0.2343, 1.1618, 5.8593, null));
-        DATA.put("Cascadia Code SemiBold-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Cascadia Code SemiBold-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
-        DATA.put("Cascadia Mono ExtraLight-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Cascadia Mono ExtraLight-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
-        DATA.put("Cascadia Mono Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Cascadia Mono Light-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
-        DATA.put("Cascadia Mono SemiLight-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Cascadia Mono SemiLight-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
+        DATA.put("Cascadia Code SemiBold-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Cascadia Code SemiBold-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
+        DATA.put("Cascadia Mono ExtraLight-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Cascadia Mono ExtraLight-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
+        DATA.put("Cascadia Mono Light-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Cascadia Mono Light-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
+        DATA.put("Cascadia Mono SemiLight-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Cascadia Mono SemiLight-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
         DATA.put("Cascadia Mono-0-3", new Metrics(0.9277, 0.2343, 1.1618, 5.8593, null));
         DATA.put("Cascadia Mono-0-6", new Metrics(0.9277, 0.2343, 1.1618, 5.8593, null));
         DATA.put("Cascadia Mono-1-3", new Metrics(0.9277, 0.2343, 1.1618, 5.8593, null));
         DATA.put("Cascadia Mono-1-6", new Metrics(0.9277, 0.2343, 1.1618, 5.8593, null));
-        DATA.put("Cascadia Mono SemiBold-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("Cascadia Mono SemiBold-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
-        DATA.put("Inter-0-3", new Metrics(0.9687, 0.2412, 1.2123, 5.5272, Inter_0_3()));
-        DATA.put("Inter-0-6", new Metrics(0.9687, 0.2412, 1.2123, 5.8006, Inter_0_6()));
-        DATA.put("Inter-1-3", new Metrics(0.9687, 0.2412, 1.2123, 5.5272, DATA.get("Inter-0-3").glyphWidths()));
-        DATA.put("Inter-1-6", new Metrics(0.9687, 0.2412, 1.2123, 5.8006, DATA.get("Inter-0-6").glyphWidths()));
-        DATA.put("Inter-0-2", new Metrics(0.9687, 0.2412, 1.2123, 5.4134, Inter_0_2()));
-        DATA.put("Inter-1-2", new Metrics(0.9687, 0.2412, 1.2123, 5.4134, DATA.get("Inter-0-2").glyphWidths()));
-        DATA.put("Inter-0-4", new Metrics(0.9687, 0.2412, 1.2123, 5.6183, Inter_0_4()));
-        DATA.put("Inter-1-4", new Metrics(0.9687, 0.2412, 1.2123, 5.6183, DATA.get("Inter-0-4").glyphWidths()));
-        DATA.put("Inter-0-5", new Metrics(0.9687, 0.2412, 1.2123, 5.7092, Inter_0_5()));
-        DATA.put("Inter-1-5", new Metrics(0.9687, 0.2412, 1.2123, 5.7092, DATA.get("Inter-0-5").glyphWidths()));
-        DATA.put("System-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths()));
-        DATA.put("System-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths()));
-        DATA.put("System-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths()));
-        DATA.put("System-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, DATA.get("Arabic Transparent-1-6").glyphWidths()));
-        DATA.put("System-0-2", new Metrics(1.0791, 0.2509, 1.3301, 4.8766, System_0_2()));
-        DATA.put("System-1-2", new Metrics(1.0791, 0.2509, 1.3301, 4.8351, System_1_2()));
-        DATA.put("System-0-4", new Metrics(1.0791, 0.2509, 1.3301, 5.2964, System_0_4()));
-        DATA.put("System-1-4", new Metrics(1.0812, 0.2531, 1.3378, 5.2698, System_1_4()));
-        DATA.put("System-0-5", new Metrics(1.0791, 0.2509, 1.3301, 5.2964, DATA.get("System-0-4").glyphWidths()));
-        DATA.put("System-1-5", new Metrics(1.0812, 0.2531, 1.3378, 5.2698, DATA.get("System-1-4").glyphWidths()));
+        DATA.put("Cascadia Mono SemiBold-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("Cascadia Mono SemiBold-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
+        DATA.put("Inter-0-3", new Metrics(0.9687, 0.2412, 1.2123, 5.5272, Inter_0_3(), Inter_0_3_kerning()));
+        DATA.put("Inter-0-6", new Metrics(0.9687, 0.2412, 1.2123, 5.8006, Inter_0_6(), Inter_0_6_kerning()));
+        DATA.put("Inter-1-3", new Metrics(0.9687, 0.2412, 1.2123, 5.5272, DATA.get("Inter-0-3").glyphWidths(), DATA.get("Inter-0-3").kerning()));
+        DATA.put("Inter-1-6", new Metrics(0.9687, 0.2412, 1.2123, 5.8006, DATA.get("Inter-0-6").glyphWidths(), DATA.get("Inter-0-6").kerning()));
+        DATA.put("Inter-0-2", new Metrics(0.9687, 0.2412, 1.2123, 5.4134, Inter_0_2(), Inter_0_2_kerning()));
+        DATA.put("Inter-1-2", new Metrics(0.9687, 0.2412, 1.2123, 5.4134, DATA.get("Inter-0-2").glyphWidths(), DATA.get("Inter-0-2").kerning()));
+        DATA.put("Inter-0-4", new Metrics(0.9687, 0.2412, 1.2123, 5.6183, Inter_0_4(), Inter_0_4_kerning()));
+        DATA.put("Inter-1-4", new Metrics(0.9687, 0.2412, 1.2123, 5.6183, DATA.get("Inter-0-4").glyphWidths(), DATA.get("Inter-0-4").kerning()));
+        DATA.put("Inter-0-5", new Metrics(0.9687, 0.2412, 1.2123, 5.7092, Inter_0_5(), Inter_0_5_kerning()));
+        DATA.put("Inter-1-5", new Metrics(0.9687, 0.2412, 1.2123, 5.7092, DATA.get("Inter-0-5").glyphWidths(), DATA.get("Inter-0-5").kerning()));
+        DATA.put("System-0-3", new Metrics(1.0791, 0.2509, 1.3301, 5.1329, DATA.get("Modern-0-3").glyphWidths(), DATA.get("Modern-0-3").kerning()));
+        DATA.put("System-0-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5555, DATA.get("Arabic Transparent-0-6").glyphWidths(), DATA.get("Arabic Transparent-0-6").kerning()));
+        DATA.put("System-1-3", new Metrics(1.0791, 0.2509, 1.3301, 5.0933, DATA.get("Arabic Transparent-1-3").glyphWidths(), DATA.get("Arabic Transparent-1-3").kerning()));
+        DATA.put("System-1-6", new Metrics(1.0791, 0.2509, 1.3301, 5.5434, DATA.get("Arabic Transparent-1-6").glyphWidths(), DATA.get("Arabic Transparent-1-6").kerning()));
+        DATA.put("System-0-2", new Metrics(1.0791, 0.2509, 1.3301, 4.8766, System_0_2(), System_0_2_kerning()));
+        DATA.put("System-1-2", new Metrics(1.0791, 0.2509, 1.3301, 4.8351, System_1_2(), System_1_2_kerning()));
+        DATA.put("System-0-4", new Metrics(1.0791, 0.2509, 1.3301, 5.2964, System_0_4(), System_0_4_kerning()));
+        DATA.put("System-1-4", new Metrics(1.0812, 0.2531, 1.3378, 5.2698, System_1_4(), System_1_4_kerning()));
+        DATA.put("System-0-5", new Metrics(1.0791, 0.2509, 1.3301, 5.2964, DATA.get("System-0-4").glyphWidths(), DATA.get("System-0-4").kerning()));
+        DATA.put("System-1-5", new Metrics(1.0812, 0.2531, 1.3378, 5.2698, DATA.get("System-1-4").glyphWidths(), DATA.get("System-1-4").kerning()));
     }
     private static double[] Modern_0_3() {
         return new double[] {
@@ -26315,5 +26315,3873 @@ public final class GenFontMetrics {
             3.3691,
             6.9628
         };
+    }
+
+    private static String Modern_0_3_kerning() {
+        return "AC-1953,AG-1953,AJ4589,AO-1953,AT-7177,AU-1953,AV-6835,AW-6835,AY-6835,AZ2929,Av-1953,Aw-1953,Ay-195"
+            + "3,BT-4492,BY-3222,CC-2685,CG-2685,CO-2685,DA-2441,DT-4492,DV-2441,DW-2441,DX-2929,DZ-2441,FA-5859,FJ"
+            + "-3222,Fa-3417,GT-2392,GV-1953,GW-1953,GX-1953,Gy-1953,Gz-1953,JA-2441,JJ-3906,KC-4394,KG-4394,KJ4394"
+            + ",KO-4394,KV1953,KW1953,KX2441,KY1953,KZ1953,Kc-1318,Kd-1318,Ke-1318,Kg-1318,Ko-2441,Kq-2441,Kt-2294,"
+            + "Kv-3417,Kw-3417,Kx1464,Ky-4394,LA2929,LC-3417,LG-3222,LJ4882,LO-3417,LT-6835,LU-1953,LV-5859,LW-5859"
+            + ",LY-5859,LZ2880,Lt-1318,Lv-4882,Lw-4882,Ly-4882,OA-2441,OJ-488,OT-4492,OV-2441,OW-2441,OX-2441,OY-24"
+            + "41,OZ-2441,PA-6835,PJ-6298,PX-2441,Pa-3417,Pc-3710,Pd-3710,Pe-3710,Pg-3710,Po-3710,Pq-3710,QA-2441,Q"
+            + "T-4492,QV-2441,QW-2441,QX-2441,QY-2441,QZ-2441,RC-1416,RG-1416,RJ2783,RO-976,RT-4492,RY-1904,Rc-2929"
+            + ",Rd-2929,Re-2929,Rg-2929,Ro-2929,Rq-2587,St-3222,Sv-2441,Sw-1464,Sx-1464,Sy-2929,Sz-2929,TA-6835,TC-"
+            + "4638,TG-4638,TJ-5517,TO-4638,TS-1953,TT1953,TV2099,TW2099,TY1953,Ta-11230,Tc-9765,Td-9765,Te-9765,Tf"
+            + "-4687,Tg-9765,Tm-8691,Tn-8691,To-9765,Tp-8691,Tq-9765,Tr-8691,Ts-7519,Tv-4980,Tw-5517,Tx-8789,Ty-551"
+            + "7,Tz-5517,UA-2441,VA-5859,VC-2441,VG-2441,VJ-3417,VO-2441,VT1904,Va-7324,Vc-6347,Vd-6347,Ve-6347,Vg-"
+            + "6347,Vm-3906,Vn-3906,Vo-6347,Vp-3710,Vq-6347,Vr-3710,Vs-3222,Vu-2441,WA-3906,WT1904,Wa-3906,Wc-3906,"
+            + "Wd-3906,We-3906,Wg-3906,Wo-3906,Wq-3906,XC-1123,XG-1123,XJ4687,XO-1123,XT1611,YA-7812,YC-3906,YG-390"
+            + "6,YJ-3222,YO-3906,YT1904,Ya-8789,Yc-8789,Yd-8789,Ye-8789,Yf-1318,Yg-8789,Ym-6884,Yn-6884,Yo-8789,Yp-"
+            + "6835,Yq-8789,Yr-6884,Ys-6494,ZJ4003,ZT1904,Zy-2587,";
+    }
+
+    private static String Marlett_0_3_kerning() {
+        return "AC-1953,AG-1953,AJ4589,AO-1953,AT-7177,AU-1953,AV-6835,AY-6835,AZ2929,BT-4492,BY-3222,CC-2685,CG-268"
+            + "5,CO-2685,DA-2441,DT-4492,DV-2441,DX-2929,DZ-2441,FA-5859,FJ-3222,GT-2392,GV-1953,GX-1953,Gz-1953,JA"
+            + "-2441,JJ-3906,KC-4394,KG-4394,KJ4394,KO-4394,KV1953,KX2441,KY1953,KZ1953,LA2929,LC-3417,LG-3222,LJ48"
+            + "82,LO-3417,LT-6835,LU-1953,LV-5859,LY-5859,LZ2880,OA-2441,OJ-488,OT-4492,OV-2441,OX-2441,OY-2441,OZ-"
+            + "2441,PA-6835,PJ-6298,PX-2441,QA-2441,QT-4492,QV-2441,QX-2441,QY-2441,QZ-2441,RC-1416,RG-1416,RJ2783,"
+            + "RO-976,RT-4492,RY-1904,Sz-2929,TA-6835,TC-4638,TG-4638,TJ-5517,TO-4638,TS-1953,TT1953,TV2099,TY1953,"
+            + "Tz-5517,UA-2441,VA-5859,VC-2441,VG-2441,VJ-3417,VO-2441,VT1904,XC-1123,XG-1123,XJ4687,XO-1123,XT1611"
+            + ",YA-7812,YC-3906,YG-3906,YJ-3222,YO-3906,YT1904,ZJ4003,ZT1904,";
+    }
+
+    private static String Arial_0_3_kerning() {
+        return " A-5517, T-1806, Y-1806,11-7421,A -5517,AT-7421,AV-7421,AW-3710,AY-7421,Av-1806,Aw-1806,Ay-1806,F,-1"
+            + "1083,F.-11083,FA-5517,L -3710,LT-7421,LV-7421,LW-7421,LY-7421,Ly-3710,P -1806,P,-12890,P.-12890,PA-7"
+            + "421,RT-1806,RV-1806,RW-1806,RY-1806,T -1806,T,-11083,T--5517,T.-11083,T:-11083,T;-11083,TA-7421,TO-1"
+            + "806,Ta-11083,Tc-11083,Te-11083,Ti-3710,To-11083,Tr-3710,Ts-11083,Tu-3710,Tw-5517,Ty-5517,V,-9179,V--"
+            + "5517,V.-9179,V:-3710,V;-3710,VA-7421,Va-7421,Ve-5517,Vi-1806,Vo-5517,Vr-3710,Vu-3710,Vy-3710,W,-5517"
+            + ",W--1806,W.-5517,W:-1806,W;-1806,WA-3710,Wa-3710,We-1806,Wo-1806,Wr-1806,Wu-1806,Wy-878,Y -1806,Y,-1"
+            + "2890,Y--9179,Y.-12890,Y:-5517,Y;-6494,YA-7421,Ya-7421,Ye-9179,Yi-3710,Yo-9179,Yp-7421,Yq-9179,Yu-551"
+            + "7,Yv-5517,ff-1806,r,-5517,r.-5517,v,-7421,v.-7421,w,-5517,w.-5517,y,-7421,y.-7421,";
+    }
+
+    private static String Arial_0_6_kerning() {
+        return " A-3710, Y-1806,11-5517,A -3710,AT-7421,AV-7421,AW-5517,AY-9179,Av-3710,Aw-1806,Ay-3710,F,-11083,F.-"
+            + "11083,FA-5517,L -1806,LT-7421,LV-7421,LW-5517,LY-9179,Ly-3710,P -1806,P,-12890,P.-12890,PA-7421,RV-1"
+            + "806,RW-1806,RY-3710,T,-11083,T--5517,T.-11083,T:-11083,T;-11083,TA-7421,TO-1806,Ta-7421,Tc-7421,Te-7"
+            + "421,Ti-1806,To-7421,Tr-5517,Ts-7421,Tu-7421,Tw-7421,Ty-7421,V,-9179,V--5517,V.-9179,V:-5517,V;-5517,"
+            + "VA-7421,Va-5517,Ve-5517,Vi-1806,Vo-7421,Vr-5517,Vu-3710,Vy-3710,W,-5517,W--2001,W.-5517,W:-1806,W;-1"
+            + "806,WA-5517,Wa-3710,We-1806,Wi-878,Wo-1806,Wr-1806,Wu-1806,Wy-1806,Y -1806,Y,-11083,Y--5517,Y.-11083"
+            + ",Y:-7421,Y;-7421,YA-9179,Ya-5517,Ye-5517,Yi-3710,Yo-7421,Yp-5517,Yq-7421,Yu-5517,Yv-5517,r,-5517,r.-"
+            + "5517,v,-7421,v.-7421,w,-3710,w.-3710,y,-7421,y.-7421,";
+    }
+
+    private static String Arabic_Transparent_0_6_kerning() {
+        return "\"r-2001,\"s-2490,'r-2978,'s-4980,(j9277,*A-6494,*J-6005,*c-4003,*d-4003,*e-4003,*g-4003,*o-4003,*q-40"
+            + "03,A*-6005,A,2880,A;2880,AC-1513,AG-976,AJ3808,AO-1513,AT-6982,AU-1708,AV-5517,AW-3222,AY-7519,AZ112"
+            + "3,At-2001,Av-2197,Aw-1513,Ay-2001,BT-2392,BY-2490,C?1123,CC-2978,CG-2978,CO-1220,CQ-2197,D,-4980,D.-"
+            + "4980,DA-1513,DT-3515,DX-2978,DZ-2001,EA1416,EJ2392,ET878,EV488,EW2001,EX2001,F,-6982,F.-6982,FA-5419"
+            + ",FJ-2490,FS-976,FT1220,Fa-2978,Ff878,GT-2001,GV-976,Gy-976,J,-4003,J.-4003,JA-2978,JJ-2490,Ja-976,K,"
+            + "2978,K;2978,K?1123,KC-2880,KG-2880,KJ2880,KO-2880,KQ-2880,KT488,KX2001,KZ2001,Kc-976,Kd-976,Ke-976,K"
+            + "g-976,Ko-976,Kq-976,Kt-2490,Kv-3515,Kw-2490,Ky-4199,L*-10009,L?-4003,LA2197,LC-2490,LG-2490,LJ2783,L"
+            + "O-2490,LQ-2490,LT-6591,LU-2001,LV-5712,LW-3515,LY-7080,LZ2880,Lt-976,Lv-4492,Lw-2978,Ly-3515,O,-4980"
+            + ",O.-3906,OA-1513,OJ-976,OT-4003,OX-2490,OY-2001,OZ-2001,P,-17089,P.-14990,PA-5908,PG488,PJ-6591,PW17"
+            + "08,PX-2197,Pa-2490,Pc-2978,Pd-2978,Pe-2978,Pg-2978,Po-2978,Pq-2978,Q,-3906,Q.-3906,QA-976,QT-4003,QX"
+            + "-2001,QY-1513,QZ-2001,R;4003,RC-976,RG-976,RJ2392,RO-976,RQ-976,RT-2001,RY-976,Rc-2490,Rd-2490,Re-24"
+            + "90,Rg-2490,Ro-2490,Rq-2490,St-2490,Sv-2001,Sw-976,Sy-2490,T,-7080,T.-9082,T:-878,T;-878,TA-6982,TC-3"
+            + "515,TG-3515,TJ-6591,TO-3710,TQ-3710,TT2001,TV2880,TW2001,TX-195,TY2001,Ta-8496,Tc-8984,Td-8984,Te-89"
+            + "84,Tf-4003,Tg-8984,Tm-6884,Tn-6884,To-8984,Tp-6396,Tq-8984,Tr-7519,Ts-7519,Tu-6884,Tv-4003,Tw-4492,T"
+            + "x-6982,Ty-4492,Tz-3906,UA-2197,UJ-1806,V,-10009,V.-10009,V:-2001,V;-2001,V?781,VA-5175,VC-2001,VG-20"
+            + "01,VJ-5615,VO-195,VQ-1220,VS-976,VT2001,Va-7519,Vc-6494,Vd-6494,Ve-6494,Vg-6005,Vm-3515,Vn-2978,Vo-6"
+            + "494,Vp-3515,Vq-6494,Vr-3515,Vs-3808,Vu-2685,W,-6005,W.-6005,W:-976,W;-976,WA-3515,WT1416,Wa-4003,Wc-"
+            + "2685,Wd-2685,We-2685,Wg-2685,Wo-2685,Wq-2001,X,2880,X.2880,X;2880,XC-1513,XG-1513,XJ3320,XO-1513,XQ-"
+            + "1513,XT2001,Y,-11083,Y.-11083,YA-7519,YC-2490,YG-2490,YJ-5615,YO-2490,YQ-2490,YS-976,YT2001,Ya-8984,"
+            + "Yc-8984,Yd-8984,Ye-8984,Yf-1513,Yg-8984,Ym-6494,Yn-6494,Yo-8984,Yp-6689,Yq-8984,Yr-6494,Ys-5517,Yu-6"
+            + "494,ZJ2392,ZT2001,Zy-2490,[j8300,ba-976,bf-488,bx-2001,cJ3417,cT-4003,cY-2978,e\"-4003,e'-6982,f)3808"
+            + ",f*2099,f,-4980,f--4003,f.-4980,f:4003,f;4003,f?2978,f]3808,fb1513,fh878,fk488,fl488,ft1904,fv2001,f"
+            + "w2001,fx878,fy2001,f}2880,gj878,jj1416,k,4003,k--5517,k.4003,k:4003,k;4003,kc-1416,kd-976,ke-1416,kg"
+            + "-1416,ko-1416,kq-976,kt-585,kz781,n\"-4003,n'-6005,o\"-5615,o'-8007,oa-976,of-1513,oj-195,ox-2001,pa-9"
+            + "76,pf-1513,px-2001,qj4394,r,-8007,r--4980,r.-8007,r:4003,r;4003,rc-390,rd-390,re-390,rf2490,rg-390,r"
+            + "h292,ri390,rm292,rn292,ro-390,rq-976,rs585,rt2880,ru292,rv4003,rw3417,rx2685,ry4003,rz2001,t--4492,t"
+            + "?-4003,tc-390,td-390,te-390,tg-390,to-390,tq-390,tx1416,u\"-2490,u'-4003,v,-6005,v.-6005,va-1513,vc-6"
+            + "83,vd-683,ve-976,vg-976,vo-976,vq-976,w,-4003,w.-4003,wc-488,wd-488,we-488,wg-488,wo-488,wq-488,xc-1"
+            + "708,xd-1708,xe-1708,xg-1708,xo-1708,xq-1708,y\"1123,y'2001,y,-5517,y.-5517,y?97,yc-976,yd-976,ye-976,"
+            + "yf781,yg-976,yo-976,yq-976,yt195,{j7812,";
+    }
+
+    private static String Arial_1_6_kerning() {
+        return " A-3710, Y-1806,11-7421,A -3710,AT-7421,AV-7421,AW-5517,AY-7421,F,-11083,F.-11083,FA-5517,L -1806,LT"
+            + "-7421,LV-5517,LW-5517,LY-7421,P -3710,P,-12890,P.-12890,PA-7421,RT-1806,RW-1806,RY-1806,T,-7421,T--5"
+            + "517,T.-7421,T:-7421,T;-7421,TA-7421,TO-1806,Ta-3710,Tc-3710,Te-3710,Ti-1806,To-3710,Tr-1806,Ts-3710,"
+            + "Tu-1806,Tw-3710,Ty-3710,V,-9179,V--3710,V.-9179,V:-3710,V;-3710,VA-7421,Va-3710,Ve-3710,Vi-3710,Vo-3"
+            + "710,Vr-1806,Vu-1806,Vy-1806,W,-7421,W--3710,W.-7421,W:-3710,W;-3710,WA-5517,Wa-1806,We-1806,Wi-878,W"
+            + "o-1806,Wr-1806,Wu-1806,Wy-1806,Y -1806,Y,-9179,Y--7421,Y.-9179,Y:-5517,Y;-5517,YA-7421,Ya-3710,Ye-37"
+            + "10,Yi-3710,Yo-3710,Yp-3710,Yq-3710,Yu-3710,Yv-3710,ff-1806,r,-5517,r.-5517,v,-5517,v.-5517,w,-3710,w"
+            + ".-3710,y,-3710,y.-3710,";
+    }
+
+    private static String Arabic_Transparent_1_6_kerning() {
+        return "\"r-2880,\"s-3710,'r-2880,'s-3710,'t97,(j13085,*A-9277,*J-8593,*c-5712,*d-5712,*e-5712,*g-5712,*o-5712"
+            + ",*q-5712,/74003,/94492,A*-7177,A,3808,A;3808,A?-3515,AC-1513,AG-1513,AJ5322,AO-1513,AQ-2978,AT-8300,"
+            + "AU-1513,AV-6591,AW-4199,AY-8789,AZ3320,At-1513,Av-2392,Aw-1513,Ay-2099,BC-488,BG-488,BO-488,BQ-488,B"
+            + "T-5175,BU-976,BV-2490,BY-3710,Ba-488,Bd-488,Bg-488,Bq-488,C)2001,C?97,CC-3076,CG-3076,CJ1904,CO-1513"
+            + ",CQ-3076,C]2001,Cc-976,Cd-976,Ce-976,Cg-976,Co-976,Cq-976,C}2001,D,-7177,D.-7177,D?-4492,DA-1904,DT-"
+            + "5175,DV-2978,DW-2001,DX-2978,DY-5078,DZ-2783,EA97,EJ3808,ET97,EV976,EW1611,EX976,EY97,F,-8593,F.-859"
+            + "3,F?97,FA-7519,FJ-3710,FS-1513,FT97,Fa-4296,Ff97,GT-2783,GV-1513,GY-2490,Gy-1513,J,-5712,J.-5712,JA-"
+            + "2099,JJ-3710,Ja-1513,K,2197,K.4003,K;2197,K?2099,KC-5078,KG-5078,KJ5078,KO-5078,KQ-5078,KT97,KX2099,"
+            + "KZ2197,Ka-2490,Kc-1513,Kd-1513,Ke-1513,Kg-1513,Ko-1513,Kq-1513,Kt-2587,Ku-2001,Kv-4199,Kw-2978,Ky-51"
+            + "75,L*-11621,L?-5712,LA3320,LC-3710,LG-3710,LJ5615,LO-3906,LQ-3906,LT-6298,LU-1611,LV-6591,LW-2783,LY"
+            + "-7177,LZ3320,La-976,Lc-2001,Ld-976,Le-2001,Lg-976,Lo-2001,Lq-976,Lt-1513,Lu-976,Lv-5712,Lw-3710,Ly-4"
+            + "296,O,-5175,O.-5175,O?-4492,OA-1513,OJ-976,OT-5175,OV-2978,OW-2490,OX-2099,OY-1416,OZ-2783,P,-18310,"
+            + "P.-18310,PA-8886,PG97,PJ-7177,PT-2978,PW2197,PX-3417,PY-976,PZ-4003,Pa-3710,Pc-4296,Pd-4296,Pe-4296,"
+            + "Pf97,Pg-4296,Po-4296,Pq-4199,Pt97,Q,-5175,Q.-7177,QA-1513,QT-5175,QV-2978,QW-2490,QX-2099,QY-4492,QZ"
+            + "-2783,Qj4492,R,97,R;4589,RC-1611,RG-1611,RJ3222,RO-1123,RQ-1123,RT-2978,RY-2197,Rc-2978,Rd-2978,Re-3"
+            + "222,Rg-3222,Ro-3320,Rq-2978,Ru-976,SG-1513,St-3710,Sv-2783,Sw-1513,Sy-2587,T,-7177,T.-10107,T:-1318,"
+            + "T;-1318,T?1123,TA-8593,TC-5175,TG-5175,TJ-6298,TO-5175,TQ-5175,TT2197,TV2392,TW2197,TX-488,TY1611,Ta"
+            + "-12207,Tc-11816,Td-11816,Te-11816,Tf-5419,Tg-11816,Tm-10009,Tn-10009,To-11816,Tp-10009,Tq-11816,Tr-1"
+            + "0009,Ts-8593,Tu-10009,Tv-5712,Tw-6298,Tx-10107,Ty-6298,Tz-7177,U,97,U.97,UA-2294,UJ-2490,V,-11523,V."
+            + "-12890,V:97,V;97,V?1123,VA-6591,VC-2392,VG-2392,VJ-3906,VO97,VQ-2392,VS-1513,VT2197,Va-8300,Vc-7177,"
+            + "Vd-7177,Ve-7177,Vg-7177,Vm-4296,Vn-4296,Vo-7177,Vp-4296,Vq-7177,Vr-4296,Vs-3710,Vu-4296,W,-6591,W.-7"
+            + "177,W:97,W;97,W?2099,WA-4199,WT2197,Wa-4296,Wc-2783,Wd-2783,We-2783,Wg-2783,Wo-2783,Wq-2783,X,3808,X"
+            + ".3222,X;4589,XC-1318,XG-1318,XJ5419,XO-1318,XQ-1318,XT1904,Xa-2490,Xc-2978,Xd-2490,Xe-2978,Xg-2490,X"
+            + "o-2978,Xq-2490,Xt-2490,Xu-2001,Xy-3515,Y,-9912,Y.-10888,Y:-976,Y;-976,Y?2099,YA-8886,YC-2490,YG-2490"
+            + ",YJ-3710,YO-2490,YQ-2490,YS-1513,YT2197,Ya-11181,Yc-10107,Yd-10107,Ye-10107,Yf-1513,Yg-10107,Ym-7910"
+            + ",Yn-7910,Yo-10107,Yp-7910,Yq-10107,Yr-7910,Ys-7519,Yu-7910,Z?97,ZJ4589,ZT2197,Zc-976,Zd-976,Ze-976,Z"
+            + "g-976,Zo-976,Zq-976,Zy-2978,[j13085,b?-2490,ba-1513,bf-781,bv-1513,bx-1416,by-976,cJ3906,cT-5712,cV-"
+            + "2978,cY-4296,cc-976,ce-976,co-976,e\"-5810,e'-5810,f)7910,f*6005,f,-7177,f--5712,f.-7177,f:4589,f;458"
+            + "9,f?3710,f]7910,fb976,ff1708,fh976,fi97,fj1220,fk97,fl97,ft2099,fu97,fv2197,fw2197,fx976,fy1904,fz97"
+            + ",f}4589,gj2587,hv-976,hy-976,if97,jj2001,k,4589,k--7812,k.4589,k:4589,k;4589,ka-2978,kc-2294,kd-1513"
+            + ",ke-2294,kf97,kg-2294,kj-488,ko-2294,kq-1513,kt781,ku97,kv781,kw585,kz585,mv-976,my-976,n\"-5810,n'-5"
+            + "810,nv-976,ny-976,o\"-8105,o'-8105,oa-1513,of-2099,oj97,ov-2001,ow-1513,ox-1416,oy-1318,p?-2490,pa-15"
+            + "13,pf-2099,pv-1513,px-1416,py-976,qj5712,r,-8886,r--7177,r.-9521,r:4589,r;4589,ra-488,rc-1513,rd-151"
+            + "3,re-1513,rf2197,rg-1513,rh97,ri97,rj97,rm585,rn585,ro-1513,rq-1513,rs683,rt3320,ru97,rv4589,rw4589,"
+            + "rx3320,ry4589,rz2197,sa-976,sc-1513,sd-976,se-976,sg-976,so-1513,sq-781,sv-1806,sw-2001,sy-390,t--62"
+            + "98,t?-2978,ta-488,tc-1513,td-1513,te-195,tg-488,to-195,tq-488,tx1611,u\"-3710,u'-3710,v,-6591,v.-7177"
+            + ",v?97,va-2099,vc-976,vd-1318,ve-976,vg-976,vo-488,vq-976,w,-5078,w.-5712,wc-976,wd-976,we-976,wg-976"
+            + ",wo97,wq-781,xa-1611,xc-2099,xd-1611,xe-1611,xg-1611,xo-1611,xq-1611,y\"1611,y'1611,y,-5712,y.-7080,y"
+            + "?-4296,yc-781,yd-781,ye-781,yf97,yg-781,yo-488,yq-1318,yt976,{j11376,";
+    }
+
+    private static String Arial_1_3_kerning() {
+        return " A-3710, Y-1806,11-7421,A -3710,AT-7421,AV-5517,AW-1806,AY-7421,Av-1806,Aw-1806,Ay-878,F -1806,F,-12"
+            + "890,F.-12890,FA-7421,L -1806,LT-7421,LV-5517,LW-3710,LY-9179,Ly-1806,P -3710,P,-12890,P.-12890,PA-74"
+            + "21,RT-1806,RV-1806,RW-1806,RY-3710,T,-9179,T--9179,T.-9179,T:-7421,T;-7421,TA-7421,TO-1806,Ta-9179,T"
+            + "c-9179,Te-9179,Ti-878,To-9179,Tr-7421,Ts-9179,Tu-7421,Tw-7421,Ty-7421,V,-7421,V--3710,V.-7421,V:-180"
+            + "6,V;-1806,VA-5517,Va-3710,Ve-3710,Vi-1806,Vo-3710,Vr-1806,Vu-1806,Vy-1806,W,-3710,W--1806,W.-3710,WA"
+            + "-1806,Wa-1806,We-1806,Wi-878,Y -1806,Y,-9179,Y--7421,Y.-9179,Y:-3710,Y;-3710,YA-5517,Ya-7421,Ye-5517"
+            + ",Yi-1806,Yo-5517,Yp-5517,Yq-5517,Yu-3710,Yv-3710,r,-5517,r--1806,r.-3710,v,-7421,v.-7421,w,-5517,w.-"
+            + "5517,y,-7421,y.-7421,";
+    }
+
+    private static String Arabic_Transparent_1_3_kerning() {
+        return "'r-4785,'s-3417,'t1318,(j10498,*A97,*J-6005,*c97,*d97,*e97,*g97,*o97,*q97,/74003,/94492,A*-6005,A,40"
+            + "03,A;4003,A?-3515,AC-3613,AG-3613,AJ3710,AO-3808,AQ-3808,AT-6689,AU-2490,AV-5908,AW-2978,AY-6982,AZ1"
+            + "318,At-976,Av-4003,Aw-2001,Ay-2978,BC-683,BG-683,BO-683,BQ-683,BT-4785,BU-976,BV-2685,BY-4003,Ba-488"
+            + ",Bd-488,Bg-488,Bq-488,C)2001,C?97,CC-976,CG-976,CJ3417,CO-976,CQ-976,C]2001,Cc-976,Cd-976,Ce-976,Cg-"
+            + "976,Co-976,Cq-976,C}2001,D,-2490,D.-2490,D?-4492,DA195,DT-5078,DV-3515,DW-2001,DX-2294,DY-4003,DZ-97"
+            + ",EA97,EJ2880,ET-195,EV976,EW97,EX976,EY97,F,-6787,F.-7421,F?97,FA-2685,FJ-4492,FS-195,FT97,Fa97,Ff97"
+            + ",GT-1123,GV97,GY-2783,Gy97,J,-3515,J.-3515,JA-976,JJ-3076,Ja97,K,2197,K;2197,KC-5078,KG-5078,KJ5078,"
+            + "KO-5078,KQ-5078,KX2099,KZ2197,Kc-1513,Kd-1513,Ke-1513,Kg-1513,Ko-1513,Kq-1513,Kt-2587,Kv-4199,Kw-297"
+            + "8,Ky-5175,L*-9082,L?97,LA2978,LC-6103,LG-6103,LJ3613,LO-6103,LQ-6103,LT-7910,LU-4589,LV-7617,LW-6005"
+            + ",LY-8496,LZ1904,La-976,Lc-2001,Ld-976,Le-2001,Lg-976,Lo-2001,Lq-976,Lt-2490,Lu-976,Lv-4003,Lw-2001,L"
+            + "y-4003,O,-3076,O.-3710,O?-4492,OA195,OJ-1318,OT-5078,OV-3320,OW-2294,OX-2197,OY-4199,OZ97,P,-14306,P"
+            + ".-14892,PA-5517,PG97,PJ-5810,PT-3320,PW97,PX-4199,PY-1318,PZ-4003,Pa-1513,Pc-1513,Pd-1513,Pe-1513,Pf"
+            + "97,Pg-1513,Po-1513,Pq-1513,Pt97,Q,-3076,Q.-3710,QA97,QT-5078,QV-3320,QW-2294,QX-2294,QY-4492,QZ97,Qj"
+            + "4492,R,97,R;97,RC-195,RG-195,RJ1123,RO-195,RQ-195,RT-3076,RY-2783,Rc-2490,Rd-2490,Re-2490,Rg-2490,Ro"
+            + "-2490,Rq-2490,Ru-976,SG-1806,St97,Sv-4003,Sw-976,Sy-3515,T,-11621,T.-11621,T:-4687,T;-4687,T?97,TA-4"
+            + "882,TC-3515,TG-3515,TJ-5175,TO-3515,TQ-3515,TT683,TV683,TW781,TX-1123,TY390,Ta-8496,Tc-8984,Td-8984,"
+            + "Te-8984,Tf-2001,Tg-8984,Tm-5517,Tn-5517,To-8984,Tp-5517,Tq-8984,Tr-5517,Ts-6982,Tu-5517,Tv-6005,Tw-5"
+            + "517,Tx-6005,Ty-4492,Tz-4980,U,-1708,U.-1708,UA97,UJ-3613,V,-11181,V.-11816,V:-1123,V;-1123,V?97,VA-4"
+            + "492,VC-390,VG-390,VJ-6005,VO-683,VQ-390,VS-390,VT683,Va-5810,Vc-4785,Vd-5810,Ve-4785,Vg-5810,Vm-3515"
+            + ",Vn-3515,Vo-4785,Vp-3515,Vq-5810,Vr-3515,Vs-4003,Vu-3515,W,-6591,W.-8593,W:97,W;97,W?97,WA-1416,WT78"
+            + "1,Wa-1220,Wc-1220,Wd-1220,We-1220,Wg-1220,Wo-1220,Wq-1220,X,2783,X.2783,X;4003,XC-2197,XG-2197,XJ122"
+            + "0,XO-2197,XQ-2197,XT390,Xa-2978,Xc-3320,Xd-2978,Xe-3320,Xg-2490,Xo-3320,Xq-2490,Xt-2490,Xu-2001,Xy-3"
+            + "515,Y,-11621,Y.-12792,Y:-2197,Y;-2197,Y?97,YA-4296,YC-488,YG-488,YJ-4687,YO-488,YQ-488,YS-488,YT390,"
+            + "Ya-8300,Yc-7324,Yd-8300,Ye-7324,Yf97,Yg-8300,Ym-4003,Yn-4003,Yo-7324,Yp-4003,Yq-8300,Yr-4003,Ys-4003"
+            + ",Yu-4003,Z?97,ZJ2392,ZT488,Zc-976,Zd-976,Ze-976,Zg-976,Zo-976,Zq-976,Zy97,[j10498,b?-2490,ba97,bf97,"
+            + "bv-1220,bx-976,by-976,cJ2001,cT-4003,cV-2978,cY-4003,cc-976,ce-976,co-878,e'-7617,f)5517,f*6005,f,-4"
+            + "003,f--2001,f.-4003,f:4003,f;4003,f?3710,f]5517,fb97,ff2001,fh97,fi97,fj1416,fk97,fl97,ft2490,fu97,f"
+            + "v976,fw2001,fx97,fy1611,fz97,f}4003,gj1513,hv-976,hy-976,if97,jj3417,k,97,k--4492,k.97,k:97,k;97,ka-"
+            + "2587,kc-2197,kd-2587,ke-2197,kf97,kg-2880,kj97,ko-2490,kq-2685,kt97,ku97,kv97,kw97,kz97,mv-976,my-97"
+            + "6,n'-8300,nv-976,ny-976,o'-10595,oa97,of-1708,oj97,ov-2001,ow-878,ox-976,oy-976,p?-2490,pa488,pf-200"
+            + "1,pv-1220,px-976,py-976,qj4980,r,-7519,r--4492,r.-7519,r:2001,r;2001,ra-683,rc-195,rd-195,re97,rf200"
+            + "1,rg-683,rh97,ri97,rj97,rm97,rn97,ro-195,rq-683,rs976,rt2001,ru97,rv2001,rw2978,rx976,ry2001,rz976,s"
+            + "a-976,sc-2001,sd-976,se-976,sg-976,so-2001,sq-976,sv-2001,sw-2001,sy-976,t-97,t?-2978,ta-488,tc97,td"
+            + "-488,te97,tg-488,to97,tq-488,tx97,u'-6005,v,-6103,v.-6103,v?97,va-488,vc-195,vd-488,ve-292,vg-292,vo"
+            + "-195,vq-292,w,-4199,w.-4199,wc195,wd97,we195,wg-97,wo195,wq-97,xa-488,xc-878,xd-488,xe-488,xg-488,xo"
+            + "-488,xq-488,y'390,y,-5517,y.-5517,y?97,ya292,yc390,yd195,ye195,yf683,yg390,yo683,yq390,yt1318,{j8007"
+            + ",";
+    }
+
+    private static String Bahnschrift_0_3_kerning() {
+        return "\"$-1953,\"0-1953,\"@-1953,\"A-3906,\"C-1953,\"G-1953,\"J-4882,\"O-1953,\"Q-1953,\"S-1953,\"T3906,\"U-1953,\"a-19"
+            + "53,\"c-2929,\"d-2929,\"e-2929,\"g-2929,\"i-1953,\"j-1953,\"m-1953,\"n-1953,\"o-2929,\"p-1953,\"q-2929,\"r-1953,\""
+            + "s-1953,\"t-2441,\"u-1953,\"v-1953,\"w-1953,\"y-1953,\"z-1953,u00234-3906,u00236-1953,$$-1953,$,-2929,$.-29"
+            + "29,$0-1953,$3-488,$:-2929,$;-2929,$@-1953,$A-2929,$B-976,$C-1953,$D-976,$E-976,$F-976,$G-1953,$H-976"
+            + ",$I-976,$J-1953,$K-976,$L-976,$M-976,$N-976,$O-1953,$P-976,$Q-1953,$R-976,$S-1953,$U-1953,$X-1464,$Z"
+            + "-4882,$s-488,'$-1953,'0-1953,'@-1953,'A-3906,'C-1953,'G-1953,'J-4882,'O-1953,'Q-1953,'S-1953,'T3906,"
+            + "'U-1953,'a-1953,'c-2929,'d-2929,'e-2929,'g-2929,'i-1953,'j-1953,'m-1953,'n-1953,'o-2929,'p-1953,'q-2"
+            + "929,'r-1953,'s-1953,'t-2441,'u-1953,'v-1953,'w-1953,'y-1953,'z-1953,*c-3906,*d-3906,*e-3906,*g-3906,"
+            + "*o-3906,*q-3906,+c-976,+d-976,+e-976,+g-976,+o-976,+q-976,,\"-4394,,$-2929,,'-4394,,0-2929,,@-2929,,C"
+            + "-2929,,G-2929,,O-2929,,Q-2929,,S-2929,,T-2441,,U-2929,,V-4882,,W-4882,,X3417,,Y-6835,,Z2929,,c-1953,"
+            + ",d-1953,,e-1953,,g-1953,,o-1953,,q-1953,,v-5859,,w-5859,,y-5859,-1-1464,-7-3417,-A-1464,-J-1464,-V-1"
+            + "464,-W-1464,-Y-1464,-f-1464,.\"-4394,.$-2929,.'-4394,.0-2929,.@-2929,.C-2929,.G-2929,.O-2929,.Q-2929,"
+            + ".S-2929,.T-2441,.U-2929,.V-4882,.W-4882,.X3417,.Y-6835,.Z2929,.c-1953,.d-1953,.e-1953,.g-1953,.o-195"
+            + "3,.q-1953,.v-5859,.w-5859,.y-5859,/$3906,/03906,/14394,/31953,/51464,/73417,/@3906,/C3906,/G3906,/O3"
+            + "906,/Q3906,/S3906,/U3906,/V6591,/W6591,/Y6591,/c-976,/d-976,/e-976,/g-976,/o-976,/q-976,0$-1953,0,-2"
+            + "929,0.-2929,00-1953,03-488,0:-2929,0;-2929,0@-1953,0A-2929,0B-976,0C-1953,0D-976,0E-976,0F-976,0G-19"
+            + "53,0H-976,0I-976,0J-1953,0K-976,0L-976,0M-976,0N-976,0O-1953,0P-976,0Q-1953,0R-976,0S-1953,0U-1953,0"
+            + "X-1464,0Z-4882,0s-488,24-2929,26-2929,3/-3906,41-2441,5/-1464,7/-5371,74-3906,76-3906,7\\3906,7c-488,"
+            + "7d-488,7e-488,7g-488,7o-488,7q-488,9/-5371,94-3906,96-3906,9\\3906,9c-488,9d-488,9e-488,9g-488,9o-488"
+            + ",9q-488,:\"-4394,:$-2929,:'-4394,:0-2929,:@-2929,:C-2929,:G-2929,:O-2929,:Q-2929,:S-2929,:T-2441,:U-2"
+            + "929,:V-4882,:W-4882,:X3417,:Y-6835,:Z2929,:c-1953,:d-1953,:e-1953,:g-1953,:o-1953,:q-1953,:v-5859,:w"
+            + "-5859,:y-5859,;\"-4394,;$-2929,;'-4394,;0-2929,;@-2929,;C-2929,;G-2929,;O-2929,;Q-2929,;S-2929,;T-244"
+            + "1,;U-2929,;V-4882,;W-4882,;X3417,;Y-6835,;Z2929,;c-1953,;d-1953,;e-1953,;g-1953,;o-1953,;q-1953,;v-5"
+            + "859,;w-5859,;y-5859,<c-976,<d-976,<e-976,<g-976,<o-976,<q-976,=c-976,=d-976,=e-976,=g-976,=o-976,=q-"
+            + "976,>c-976,>d-976,>e-976,>g-976,>o-976,>q-976,@$-1953,@,-2929,@.-2929,@0-1953,@3-488,@:-2929,@;-2929"
+            + ",@@-1953,@A-2929,@B-976,@C-1953,@D-976,@E-976,@F-976,@G-1953,@H-976,@I-976,@J-1953,@K-976,@L-976,@M-"
+            + "976,@N-976,@O-1953,@P-976,@Q-1953,@R-976,@S-1953,@U-1953,@X-1464,@Z-4882,@s-488,A\"-3906,A$-3906,A'-3"
+            + "906,A--1464,A0-3906,A@-3906,AA976,AC-3906,AG-3906,AJ976,AO-3906,AQ-3906,AS-3906,AT-1953,AU-3906,AV-4"
+            + "394,AW-4394,AY-4394,Av-1464,Aw-1464,Ay-1464,B$-1464,B0-1464,B@-1464,BA-1464,BC-1464,BG-1464,BJ-1464,"
+            + "BO-1464,BQ-1464,BS-1464,BU-1464,C$-1953,C,-2929,C.-2929,C0-1953,C3-488,C:-2929,C;-2929,C@-1953,CA-29"
+            + "29,CB-976,CC-1953,CD-976,CE-976,CF-976,CG-1953,CH-976,CI-976,CJ-1953,CK-976,CL-976,CM-976,CN-976,CO-"
+            + "1953,CP-976,CQ-1953,CR-976,CS-1953,CU-1953,CX-1464,CZ-4882,Cs-488,D$-1953,D,-2929,D.-2929,D0-1953,D3"
+            + "-488,D:-2929,D;-2929,D@-1953,DA-2929,DB-976,DC-1953,DD-976,DE-976,DF-976,DG-1953,DH-976,DI-976,DJ-19"
+            + "53,DK-976,DL-976,DM-976,DN-976,DO-1953,DP-976,DQ-1953,DR-976,DS-1953,DU-1953,DX-1464,DZ-4882,Ds-488,"
+            + "ET1953,F,-4394,F.-4394,F:-4394,F;-4394,FA-4882,FB976,FD976,FE976,FF976,FH976,FI976,FJ-4882,FK976,FL9"
+            + "76,FM976,FN976,FP976,FR976,FT5371,FV3906,FW3906,FY3906,Fi1464,Fj1464,G$-1953,G,-2929,G.-2929,G0-1953"
+            + ",G3-488,G:-2929,G;-2929,G@-1953,GA-2929,GB-976,GC-1953,GD-976,GE-976,GF-976,GG-1953,GH-976,GI-976,GJ"
+            + "-1953,GK-976,GL-976,GM-976,GN-976,GO-1953,GP-976,GQ-1953,GR-976,GS-1953,GU-1953,GX-1464,GZ-4882,Gs-4"
+            + "88,HA-976,HJ-976,HT3906,HV1953,HW1953,HY1953,IA-976,IJ-976,IT3906,IV1953,IW1953,IY1953,JA-2441,JJ-24"
+            + "41,JT976,K$-2929,K,3417,K.3417,K0-2929,K:3417,K;3417,K@-2929,KB976,KC-2929,KD976,KE976,KF976,KG-2929"
+            + ",KH976,KI976,KK976,KL976,KM976,KN976,KO-2929,KP976,KQ-2929,KR976,KS-2929,KT3906,KU-2929,KV1953,KX195"
+            + "3,KY1953,Ka-976,Kc-976,Kd-976,Ke-976,Kg-976,Km-976,Kn-976,Ko-976,Kp-976,Kq-976,Kr-976,Ks-976,Ku-976,"
+            + "Kv-2441,Kw-2441,Ky-2441,Kz-976,L\"-4394,L$-1953,L'-4394,L0-1953,L@-1953,LA976,LC-1953,LG-1953,LJ976,L"
+            + "O-1953,LQ-1953,LS-1953,LT-2929,LU-1953,LV-3417,LW-3417,LY-3417,Lv-244,Lw-244,Ly-244,MA-976,MJ-976,MT"
+            + "3906,MV1953,MW1953,MY1953,NA-976,NJ-976,NT3906,NV1953,NW1953,NY1953,O$-1953,O,-2929,O.-2929,O0-1953,"
+            + "O3-488,O:-2929,O;-2929,O@-1953,OA-2929,OB-976,OC-1953,OD-976,OE-976,OF-976,OG-1953,OH-976,OI-976,OJ-"
+            + "1953,OK-976,OL-976,OM-976,ON-976,OO-1953,OP-976,OQ-1953,OR-976,OS-1953,OU-1953,OX-1464,OZ-4882,Os-48"
+            + "8,P\"2929,P$-976,P'2929,P,-4882,P--1464,P.-4882,P/-2685,P0-976,P4-3906,P6-3906,P:-4882,P;-4882,P@-976"
+            + ",PA-4394,PB-976,PC-976,PD-976,PE-976,PF-976,PG-976,PH-976,PI-976,PJ-3906,PK-976,PL-976,PM-976,PN-976"
+            + ",PO-976,PP-976,PQ-976,PR-976,PS-976,PT5859,PU-976,PX-976,PZ-1953,Pa-2441,Pc-4394,Pd-4394,Pe-4394,Pg-"
+            + "4394,Pm-2441,Pn-2441,Po-4394,Pp-2441,Pq-4394,Pr-2441,Ps-2441,Pu-2441,Pv-2441,Pw-2441,Px-1953,Py-2441"
+            + ",Pz-2441,Qa-488,Qm-488,Qn-488,Qp-488,Qr-488,Qs-488,Qu-488,Qz-488,R$-1953,R0-1953,R@-1953,RA-2441,RC-"
+            + "1953,RG-1953,RJ-976,RO-1953,RQ-1953,RS-1953,RU-1953,RV-488,RW-488,RY-488,Ra-1464,Rc-1953,Rd-1953,Re-"
+            + "1953,Rg-1953,Ri-976,Rj-976,Rm-1464,Rn-1464,Ro-1953,Rp-1464,Rq-1953,Rr-1464,Rs-1464,Ru-1464,Rv-976,Rw"
+            + "-976,Ry-976,Rz-1464,S$-1953,S,-2929,S.-2929,S0-1953,S3-488,S:-2929,S;-2929,S@-1953,SB-976,SC-1953,SD"
+            + "-976,SE-976,SF-976,SG-1953,SH-976,SI-976,SK-976,SL-976,SM-976,SN-976,SO-1953,SP-976,SQ-1953,SR-976,S"
+            + "S-1953,SU-1953,SX-1464,SZ-4882,Ss-488,T\"7812,T'7812,T,-3906,T.-3906,T:-3906,T;-3906,TA-2441,TB1953,T"
+            + "D1953,TE1953,TF1953,TH1953,TI1953,TJ-2441,TK1953,TL1953,TM1953,TN1953,TP1953,TR1953,TT7324,TV5859,TW"
+            + "5859,TX2929,TY5859,TZ2441,Ta-3906,Tc-5371,Td-5371,Te-5371,Tg-5371,Tm-3906,Tn-3906,To-5371,Tp-3906,Tq"
+            + "-5371,Tr-3906,Ts-3906,Tu-3906,Tv-3417,Tw-3417,Tx-1953,Ty-3417,Tz-3906,U$-1953,U,-2929,U.-2929,U0-195"
+            + "3,U3-488,U:-2929,U;-2929,U@-1953,UA-2929,UB-976,UC-1953,UD-976,UE-976,UF-976,UG-1953,UH-976,UI-976,U"
+            + "J-1953,UK-976,UL-976,UM-976,UN-976,UO-1953,UP-976,UQ-1953,UR-976,US-1953,UU-1953,UX-1464,UZ-4882,Us-"
+            + "488,V\"2929,V$-976,V'2929,V,-4882,V--1464,V.-4882,V/-2685,V0-976,V4-3906,V6-3906,V:-4882,V;-4882,V@-9"
+            + "76,VA-4394,VB488,VC-976,VD488,VE488,VF488,VG-976,VH488,VI488,VJ-3906,VK488,VL488,VM488,VN488,VO-976,"
+            + "VP488,VQ-976,VR488,VS-976,VT5859,VU-976,VV6835,VW4882,VX1953,VY2929,VZ-1953,Va-2441,Vc-4394,Vd-4394,"
+            + "Ve-4394,Vg-4394,Vm-2441,Vn-2441,Vo-4394,Vp-2441,Vq-4394,Vr-2441,Vs-2441,Vu-2441,Vv-2441,Vw-2441,Vx-1"
+            + "953,Vy-2441,Vz-2441,W\"2929,W$-976,W'2929,W,-4882,W--1464,W.-4882,W/-2685,W0-976,W4-3906,W6-3906,W:-4"
+            + "882,W;-4882,W@-976,WA-4394,WB488,WC-976,WD488,WE488,WF488,WG-976,WH488,WI488,WJ-3906,WK488,WL488,WM4"
+            + "88,WN488,WO-976,WP488,WQ-976,WR488,WS-976,WT5859,WU-976,WV6835,WW4882,WX1953,WY2929,WZ-1953,Wa-2441,"
+            + "Wc-4394,Wd-4394,We-4394,Wg-4394,Wm-2441,Wn-2441,Wo-4394,Wp-2441,Wq-4394,Wr-2441,Ws-2441,Wu-2441,Wv-2"
+            + "441,Ww-2441,Wx-1953,Wy-2441,Wz-2441,X$-2929,X,3417,X.3417,X0-2929,X:3417,X;3417,X@-2929,XB976,XC-292"
+            + "9,XD976,XE976,XF976,XG-2929,XH976,XI976,XK976,XL976,XM976,XN976,XO-2929,XP976,XQ-2929,XR976,XS-2929,"
+            + "XT3906,XU-2929,XV1953,XX1953,XY1953,Xa-976,Xc-976,Xd-976,Xe-976,Xg-976,Xm-976,Xn-976,Xo-976,Xp-976,X"
+            + "q-976,Xr-976,Xs-976,Xu-976,Xv-3417,Xw-3417,Xy-3417,Xz-976,Y\"2929,Y$-976,Y'2929,Y,-6835,Y--1464,Y.-68"
+            + "35,Y/-2685,Y0-976,Y4-3906,Y6-3906,Y:-6835,Y;-6835,Y@-976,YA-4394,YB488,YC-976,YD488,YE488,YF488,YG-9"
+            + "76,YH488,YI488,YJ-3906,YK488,YL488,YM488,YN488,YO-976,YP488,YQ-976,YR488,YS-976,YT5859,YU-976,YV6835"
+            + ",YW4882,YX1953,YY2929,YZ-1953,Ya-2441,Yc-4394,Yd-4394,Ye-4394,Yg-4394,Ym-2441,Yn-2441,Yo-4394,Yp-244"
+            + "1,Yq-4394,Yr-2441,Ys-2441,Yu-2441,Yv-2441,Yw-2441,Yx-1953,Yy-2441,Yz-2441,Z$-976,Z,2929,Z.2929,Z0-97"
+            + "6,Z:2929,Z;2929,Z@-976,ZC-976,ZG-976,ZO-976,ZQ-976,ZS-976,ZT2441,ZU-976,Zv-3417,Zw-3417,Zy-3417,^c-9"
+            + "76,^d-976,^e-976,^g-976,^o-976,^q-976,a\"-1953,a'-1953,a*-976,aT-3906,aV-3906,aW-3906,aX-976,aY-3906,"
+            + "a^-976,av-1464,aw-1464,ay-1464,b\"-2929,b'-2929,b+-976,b,-1953,b.-1953,b:-1953,b;-1953,b<-976,b=-976,"
+            + "b>-976,bT-5371,bV-3906,bW-3906,bX-976,bY-3906,b^-976,bu-1220,bv-1953,bw-1953,bx-1464,by-1953,b~-976,"
+            + "c\"-2929,c'-2929,c+-976,c,-1953,c.-1953,c:-1953,c;-1953,c<-976,c=-976,c>-976,cT-5371,cV-4394,cW-4394,"
+            + "cX-976,cY-4394,c^-976,cu-1220,cv-1953,cw-1953,cx-1464,cy-1953,c~-976,e\"-2929,e'-2929,e+-976,e,-1953,"
+            + "e.-1953,e:-1953,e;-1953,e<-976,e=-976,e>-976,eT-5371,eV-4394,eW-4394,eX-976,eY-4394,e^-976,eu-1220,e"
+            + "v-1953,ew-1953,ex-1464,ey-1953,e~-976,f,-3906,f.-3906,f:-3906,f;-3906,fT2929,fV2441,fW2441,fY2441,fa"
+            + "-1953,fc-1464,fd-1464,fe-1464,fg-1464,fi1464,fj1464,fm-1953,fn-1953,fo-1464,fp-1953,fq-1464,fr-1953,"
+            + "fs-1953,fu-1953,fz-1953,g\"-1953,g'-1953,g*-976,gT-3906,gV-3906,gW-3906,gX-976,gY-3906,g^-976,gv-1464"
+            + ",gw-1464,gy-1464,h\"-1953,h'-1953,h*-976,hT-3906,hV-3906,hW-3906,hX-976,hY-3906,h^-976,hv-1464,hw-146"
+            + "4,hy-1464,iV-1953,iW-1953,iY-1953,jV-1953,jW-1953,jY-1953,k\"-1953,k'-1953,k*-976,kT-3906,kV-3906,kW-"
+            + "3906,kX-976,kY-3906,k^-976,kv-1464,kw-1464,ky-1464,la-488,lm-488,ln-488,lp-488,lr-488,ls-488,lu-488,"
+            + "lz-488,m\"-1953,m'-1953,m*-976,mT-3906,mV-3906,mW-3906,mX-976,mY-3906,m^-976,mv-1464,mw-1464,my-1464,"
+            + "n\"-1953,n'-1953,n*-976,nT-3906,nV-3906,nW-3906,nX-976,nY-3906,n^-976,nv-1464,nw-1464,ny-1464,o\"-2929"
+            + ",o'-2929,o+-976,o,-1953,o.-1953,o:-1953,o;-1953,o<-976,o=-976,o>-976,oT-5371,oV-4394,oW-4394,oX-976,"
+            + "oY-4394,o^-976,ou-1220,ov-1953,ow-1953,ox-1464,oy-1953,o~-976,p\"-2929,p'-2929,p+-976,p,-1953,p.-1953"
+            + ",p:-1953,p;-1953,p<-976,p=-976,p>-976,pT-5371,pV-4394,pW-4394,pX-976,pY-4394,p^-976,pu-1220,pv-1953,"
+            + "pw-1953,px-1464,py-1953,p~-976,q\"-1953,q'-1953,q*-976,qT-3906,qV-3906,qW-3906,qX-976,qY-3906,q^-976,"
+            + "qv-1464,qw-1464,qy-1464,r,-6347,r--4882,r.-6347,r:-6347,r;-6347,rT-2929,rc-976,rd-976,re-976,rg-976,"
+            + "ro-976,rq-976,s\"-1953,s'-1953,s*-976,sT-3906,sV-3906,sW-3906,sX-976,sY-3906,s^-976,sv-1464,sw-1464,s"
+            + "y-1464,u\"-1953,u'-1953,u*-976,uT-3906,uV-3906,uW-3906,uX-976,uY-3906,u^-976,uv-1464,uw-1464,uy-1464,"
+            + "v$976,v,-5859,v.-5859,v0976,v:-5859,v;-5859,v@976,vA-1464,vC976,vG976,vJ-1464,vO976,vQ976,vS976,vT-2"
+            + "441,vU976,vV-976,vW-976,vY-976,vc-976,vd-976,ve-976,vg-976,vo-976,vq-976,vt976,w$976,w,-5859,w.-5859"
+            + ",w0976,w:-5859,w;-5859,w@976,wA-1464,wC976,wG976,wJ-1464,wO976,wQ976,wS976,wT-2441,wU976,wV-976,wW-9"
+            + "76,wY-976,wc-976,wd-976,we-976,wg-976,wo-976,wq-976,wt976,xT-1953,xc-1464,xd-1464,xe-1464,xg-1464,xo"
+            + "-1464,xq-1464,y$976,y,-5859,y.-5859,y0976,y:-5859,y;-5859,y@976,yA-1464,yC976,yG976,yJ-1464,yO976,yQ"
+            + "976,yS976,yT-2441,yU976,yV-976,yW-976,yY-976,yc-976,yd-976,ye-976,yg-976,yo-976,yq-976,yt976,z\"-1953"
+            + ",z'-1953,z*-976,zT-3906,zV-3906,zW-3906,zX-976,zY-3906,z^-976,zv-1464,zw-1464,zy-1464,~c-976,~d-976,"
+            + "~e-976,~g-976,~o-976,~q-976,";
+    }
+
+    private static String Calibri_0_3_kerning() {
+        return "(g488,(j3076,++732,,A830,,J1074,,T-6494,,V-6787,,W-7324,,X488,,Y-7177,,t-2099,-Y-4931,-f-878,-v-878,"
+            + "-x-1855,-y-976,.--5517,.A585,.C-1855,.G-1855,.J927,.O-1074,.Q-1074,.T-7470,.U-878,.V-7373,.W-7031,.Y"
+            + "-9179,.f-1953,.g1074,.t-2148,.v-3759,.w-3320,.y-3759,.z488,/A-3466,/J-1806,/a-1806,/c-1806,/e-1806,/"
+            + "g-1708,/o-1708,/s-1904,A,732,A--732,A.585,A?-3320,AC-732,AG-732,AJ1123,AO-1123,AQ-1123,AT-7812,AU-15"
+            + "62,AV-4345,AW-3906,AY-7324,At-2539,Av-1855,Ay-2001,B,-1367,BA-976,BT-2343,BV-1220,BW-1171,BX-2148,BY"
+            + "-2783,BZ-976,Bf-976,Bt-976,Bv-976,Bx-732,By-976,C,-439,CG-878,CJ585,CO-878,CQ-878,CT488,D,-2685,D.-2"
+            + "343,DA-1464,DJ-1074,DT-1123,DV-1171,DW-683,DX-1513,DY-1904,DZ-1074,E--1318,EA-1074,EC-1171,EG-1171,E"
+            + "O-1562,EQ-1562,ES-976,EZ-488,Ea-1660,Ec-1367,Ed-1464,Ee-1806,Ef-3125,Eo-1806,Eq-1464,Et-1171,Ev-2343"
+            + ",Ew-1660,Ey-2343,F,-9960,F.-9423,F/-3173,FA-5615,FC-878,FG-878,FJ-5322,FO-878,FQ-878,FS-1416,FX-1074"
+            + ",FZ-537,Fa-2685,Fc-1367,Fd-976,Fe-1464,Fo-1367,Fq-976,Fs-1708,GT-488,GV-488,GW-439,GY-1464,Gv-1416,G"
+            + "w-1074,Gx-683,Gy-1464,J,-1318,J.-878,JA-1708,JX-976,K--1660,KC-3808,KG-3906,KO-4736,KQ-4736,KS-878,K"
+            + "U-1416,KW-1660,Ka-1660,Kc-1953,Kd-1611,Ke-1806,Kf-1220,Km-1562,Kn-1562,Ko-1806,Kp-1562,Kq-1611,Kr-15"
+            + "62,Ks-878,Kt-1855,Ku-1562,Kv-4931,Kw-4638,Ky-4150,L,830,LC-1074,LG-2294,LJ1220,LO-2197,LQ-2197,LT-73"
+            + "24,LU-2148,LV-7177,LW-5761,LY-8154,Lf-1123,Lt-1855,Lv-3808,Lw-3515,Ly-3857,O,-2343,O.-1464,OA-1123,O"
+            + "J-1318,OT-2685,OV-1220,OW-1074,OX-3125,OY-2685,OZ-1855,Ox-585,Oz-488,P,-12402,P--2978,P.-12744,P/-52"
+            + "73,PA-7373,PJ-6835,PT-439,PV-488,PX-1708,PY-537,PZ-1416,Pa-2148,Pc-2099,Pd-1660,Pe-2001,Pf585,Po-200"
+            + "1,Pq-1660,Ps-1562,Pt585,Py585,Q)1464,Q,5126,Q/6640,Q;2929,QJ2001,QT-2294,QV-1220,QW-585,QX585,QY-224"
+            + "6,Q]1562,Qg2880,Qj3857,Qx1513,Q}1464,R.488,RC-878,RG-927,RO-976,RQ-976,RS-1318,RT-976,RV-1367,RW-878"
+            + ",RY-1464,Re-1757,Ro-2050,Rv-1269,Rw-1611,Ry-1611,S--439,SA-732,SJ-439,ST-683,SV-683,SW-732,SX-634,SY"
+            + "-976,Sv-1123,Sw-830,Sy-1220,T,-10253,T--7812,T.-9912,T/-5224,T:-6542,T;-5566,TA-7812,TC-2050,TG-2880"
+            + ",TJ-3173,TO-2832,TQ-2832,TS-488,TT1367,Ta-7812,Tc-8642,Td-7177,Te-8886,Tg-7373,Tm-6201,Tn-6201,To-88"
+            + "86,Tp-6201,Tq-7177,Tr-6201,Ts-7470,Tu-6201,Tv-4492,Tw-4199,Tx-4394,Ty-4541,Tz-6933,U,-1367,U.-1757,U"
+            + "A-2197,UJ-1953,V,-8105,V--4931,V.-10009,V/-5175,V:-3564,V;-5273,VA-4687,VC-878,VG-1220,VJ-3906,VO-13"
+            + "18,VQ-1318,VS-585,VV439,Va-5566,Vc-5029,Vd-4248,Ve-4980,Vg-4882,Vm-2441,Vn-2441,Vo-4199,Vp-2441,Vq-4"
+            + "248,Vr-2441,Vs-4394,Vu-2441,Vy-1708,Vz-4003,W,-10546,W--4296,W.-10058,W;-7617,WA-4541,WC-1074,WG-107"
+            + "4,WJ-4296,WO-1074,WQ-1074,WS-488,WX-634,Wa-3466,Wc-3808,Wd-3515,We-3662,Wg-2636,Wm-2929,Wn-2929,Wo-4"
+            + "199,Wp-2929,Wq-3515,Wr-2929,Ws-3564,Wu-2929,Wv-1660,Wy-2587,X--3955,XC-2783,XG-3173,XO-2783,XQ-2783,"
+            + "XS-976,Xd-2148,Xe-1904,Xg-439,Xo-1855,Xq-2148,Xt-1513,Xu-1855,Xv-2685,Xw-2392,Xy-2099,Y,-12304,Y--57"
+            + "12,Y.-11572,Y/-6103,Y:-7519,Y;-6738,YA-7421,YC-3271,YG-3271,YJ-5468,YO-3222,YQ-3222,YS-830,YZ-488,Ya"
+            + "-6542,Yc-7763,Yd-6396,Ye-7177,Yf-3027,Yg-6933,Yi-1562,Yj-2392,Ym-4589,Yn-4589,Yo-7470,Yp-4589,Yq-639"
+            + "6,Yr-4589,Ys-5615,Yt-2148,Yu-4589,Yv-3369,Yw-3027,Yx-3417,Yy-3173,Yz-4882,Z--2197,ZA-537,ZC-1220,ZG-"
+            + "1171,ZO-1171,ZQ-1171,ZW-341,ZY-341,Za-488,Zc-585,Zd-878,Ze-1513,Zo-1416,Zq-878,Zv-2197,Zw-1855,Zy-18"
+            + "06,af-585,at-927,av-1660,aw-683,ax-927,ay-1855,bf-830,bs-488,bt-439,bv-488,bw-488,bx-2001,by-488,bz-"
+            + "1367,ca-830,co-830,ef-878,et-537,ev-488,ew-488,ex-1513,ey-634,ez-976,f)1464,f,-6152,f--2685,f.-6640,"
+            + "fa-1953,fb-537,fc-2197,fd-2587,fe-2490,ff-2685,fg-2929,fh-488,fi-537,fj-1513,fk-537,fl-537,fo-2099,f"
+            + "q-2587,fs-1318,ft-2441,fv634,fw292,fy488,fz-976,g,1123,g/3564,ga-1855,gc-585,gd-927,ge-830,gg927,go-"
+            + "683,gq-927,gt-1513,hf-585,ht-927,hv-1660,hw-683,hx-927,hy-1855,k--3759,ka-1708,kc-2343,kd-2734,ke-32"
+            + "22,ko-3369,kq-2734,ks-927,kt-488,ku-1269,mf-585,mt-927,mv-1660,mw-683,mx-927,my-1855,nf-585,nt-927,n"
+            + "v-1660,nw-683,nx-927,ny-1855,o,-1806,ov-439,ow-390,ox-1953,oy-537,oz-1318,pf-830,ps-488,pt-439,pv-48"
+            + "8,pw-488,px-2001,py-488,pz-1367,qg488,r,-8593,r--2929,r.-10058,ra-2050,rc-1464,rd-1367,re-1318,rg-13"
+            + "67,ro-1611,rq-1367,rs-1708,rv927,rw537,ry488,sf-927,st-1123,sv-1513,sw-488,sx-1074,sy-1806,sz-878,t-"
+            + "-3076,ta-1220,tc-1220,td-1123,te-1074,tf-2783,ti-732,to-976,tq-1123,tt-3564,v,-7763,v--2294,v.-8203,"
+            + "va-1464,vc-1220,vd-976,ve-976,vf537,vg-1367,vo-927,vq-976,vs-439,vt488,vv585,vw585,vy585,vz-1269,w,-"
+            + "8593,w--2099,w.-6396,wa-1123,wc-976,wd-878,we-878,wf292,wg-878,wo-927,wq-878,ws-878,wt195,wv585,ww39"
+            + "0,wy585,wz-830,x--3027,xa-1806,xc-2246,xd-2148,xe-2636,xo-2685,xq-2148,xs-585,xt292,xu-976,y,-7128,y"
+            + "--2197,y.-6591,ya-1513,yc-1269,yd-1171,ye-1220,yf488,yg-1269,yo-1171,yq-1171,ys-927,yt488,yv585,yw39"
+            + "0,yy488,yz-830,za-1660,zc-2197,zd-2246,ze-2246,zf-488,zg-830,zo-2197,zq-2246,zs-1074,zu-488,zv-878,z"
+            + "w-1074,zy-878,";
+    }
+
+    private static String Calibri_0_6_kerning() {
+        return "(g488,(j2441,++1220,,A1464,,J2197,,T-4931,,V-4931,,W-4687,,X878,,Y-6054,,t-1464,-Y-4150,-f-732,-v-73"
+            + "2,-x-1708,-y-976,.--3955,.A732,.C-1708,.G-1708,.J1708,.O-1220,.Q-1220,.T-6835,.U-732,.V-6591,.W-4687"
+            + ",.Y-9033,.f-1953,.g1220,.t-2441,.v-3417,.w-3173,.y-3417,.z488,/A-4394,/J-2441,/a-2441,/c-2441,/e-244"
+            + "1,/g-2197,/o-2197,/s-2685,A,1220,A--1220,A.732,A?-4101,AC-1171,AG-1220,AJ1367,AO-1367,AQ-1367,AT-781"
+            + "2,AU-1708,AV-5126,AW-3906,AY-8154,At-3076,Av-2441,Ay-2978,B,-1220,BA-976,BT-2197,BV-1708,BW-1464,BX-"
+            + "2441,BY-3417,BZ-976,Bf-976,Bt-976,Bv-976,Bx-1220,By-976,C,-341,CG-732,CJ732,CO-732,CQ-732,CT488,D,-2"
+            + "197,D.-2197,DA-2343,DJ-1171,DT-1416,DV-1464,DW-976,DX-2490,DY-2685,DZ-1220,E--1953,EA-1220,EC-1464,E"
+            + "G-1464,EO-1708,EQ-1708,ES-976,EZ-488,Ea-1318,Ec-1220,Ed-1464,Ee-1660,Ef-2685,Eo-1660,Eq-1464,Et-1464"
+            + ",Ev-2587,Ew-1953,Ey-2587,F,-8544,F.-7861,F/-2685,FA-5664,FC-732,FG-732,FJ-5273,FO-732,FQ-732,FS-1318"
+            + ",FX-1220,FZ-683,Fa-2734,Fc-1220,Fd-976,Fe-1464,Fo-1220,Fq-976,Fs-1220,GT-488,GV-488,GW-390,GY-1464,G"
+            + "v-1318,Gw-1074,Gx-976,Gy-1464,J,-976,J.-732,JA-2197,JX-976,K--1953,KC-3662,KG-3906,KO-4394,KQ-4394,K"
+            + "S-732,KU-1269,KW-1123,Ka-1269,Kc-2001,Kd-1806,Ke-1806,Kf-1708,Km-1074,Kn-1074,Ko-1611,Kp-1074,Kq-180"
+            + "6,Kr-1074,Ks-732,Kt-2490,Ku-1074,Kv-4345,Kw-4150,Ky-4003,L,1464,LC-1220,LG-1953,LJ1611,LO-1757,LQ-17"
+            + "57,LT-7324,LU-2441,LV-7812,LW-5566,LY-8789,Lf-1367,Lt-1904,Lv-3808,Lw-3466,Ly-4052,O,-2197,O.-1464,O"
+            + "A-1367,OJ-976,OT-2197,OV-1708,OW-1220,OX-3417,OY-3173,OZ-1611,Ox-683,Oz-488,P,-10986,P--2197,P.-1103"
+            + "5,P/-4150,PA-6787,PJ-6005,PT-292,PV-488,PX-2197,PY-634,PZ-1367,Pa-1953,Pc-1855,Pd-1220,Pe-1611,Pf732"
+            + ",Po-1611,Pq-1220,Ps-1074,Pt732,Py732,Q)1464,Q,4638,Q/5371,Q;2929,QJ1611,QT-1953,QV-1708,QW-732,QX195"
+            + ",QY-2880,Q]1708,Qg2734,Qj3857,Qx1123,Q}1464,R.488,RC-732,RG-781,RO-976,RQ-976,RS-976,RT-976,RV-1220,"
+            + "RW-732,RY-1855,Re-1464,Ro-1757,Rv-878,Rw-1074,Ry-1074,S--390,SA-1220,SJ-390,ST-976,SV-1025,SW-732,SX"
+            + "-927,SY-1904,Sv-1123,Sw-927,Sy-1416,T,-9277,T--6835,T.-8349,T/-5859,T:-4199,T;-4150,TA-7861,TC-2197,"
+            + "TG-2734,TJ-3564,TO-2685,TQ-2685,TS-488,TT1220,Ta-7568,Tc-8691,Td-7226,Te-8642,Tg-7177,Tm-5126,Tn-512"
+            + "6,To-8642,Tp-5126,Tq-7226,Tr-5126,Ts-6640,Tu-5126,Tv-3125,Tw-2929,Tx-3662,Ty-3125,Tz-5224,U,-1220,U."
+            + "-1269,UA-2685,UJ-1562,V,-7714,V--4150,V.-9521,V/-4687,V:-2929,V;-4150,VA-5322,VC-1611,VG-1708,VJ-390"
+            + "6,VO-1953,VQ-1953,VS-781,VV439,Va-5517,Vc-5322,Vd-4492,Ve-5126,Vg-4882,Vm-2832,Vn-2832,Vo-4638,Vp-28"
+            + "32,Vq-4492,Vr-2832,Vs-4199,Vu-2832,Vy-1416,Vz-3808,W,-8447,W--3173,W.-8593,W;-5419,WA-4687,WC-1269,W"
+            + "G-1220,WJ-4150,WO-1220,WQ-1220,WS-488,WX-732,Wa-3613,Wc-3808,Wd-3320,We-3564,Wg-2783,Wm-2734,Wn-2734"
+            + ",Wo-3906,Wp-2734,Wq-3320,Wr-2734,Ws-3320,Wu-2734,Wv-1220,Wy-1757,X--3173,XC-3417,XG-3662,XO-3417,XQ-"
+            + "3417,XS-976,Xd-2246,Xe-1904,Xg-341,Xo-1904,Xq-2246,Xt-2246,Xu-1708,Xv-3564,Xw-3173,Xy-3173,Y,-11621,"
+            + "Y--5371,Y.-11230,Y/-6591,Y:-6884,Y;-6591,YA-8544,YC-3906,YG-3906,YJ-5615,YO-3759,YQ-3759,YS-1464,YZ-"
+            + "488,Ya-6835,Yc-8496,Yd-7080,Ye-8007,Yf-3173,Yg-7470,Yi-1513,Yj-2246,Ym-4882,Yn-4882,Yo-8056,Yp-4882,"
+            + "Yq-7080,Yr-4882,Ys-6201,Yt-2441,Yu-4882,Yv-3369,Yw-3125,Yx-4199,Yy-3662,Yz-5468,Z--1708,ZA-683,ZC-16"
+            + "60,ZG-1464,ZO-1464,ZQ-1464,ZW-585,ZY-634,Za-488,Zc-732,Zd-732,Ze-1513,Zo-1269,Zq-732,Zv-2099,Zw-1904"
+            + ",Zy-1708,af-537,at-927,av-1416,aw-781,ax-927,ay-1806,bf-537,bs-488,bt-390,bv-488,bw-488,bx-1806,by-5"
+            + "37,bz-1220,ca-585,co-488,ef-732,et-683,ev-488,ew-488,ex-1562,ey-927,ez-976,f)1464,f,-4882,f--2197,f."
+            + "-5371,fa-1611,fb-830,fc-1708,fd-1806,fe-1757,ff-3222,fg-1953,fh-830,fi-781,fj-1757,fk-878,fl-781,fo-"
+            + "1513,fq-1806,fs-976,ft-2734,fv976,fw341,fy488,fz-976,g,1464,g/2929,ga-1708,gc-732,gd-1123,ge-1074,gg"
+            + "830,go-976,gq-1123,gt-732,hf-537,ht-927,hv-1416,hw-781,hx-927,hy-1806,k--3417,ka-1220,kc-2197,kd-224"
+            + "6,ke-2734,ko-2832,kq-2246,ks-830,kt-488,ku-1220,mf-537,mt-927,mv-1416,mw-781,mx-927,my-1806,nf-537,n"
+            + "t-927,nv-1416,nw-781,nx-927,ny-1806,o,-1464,ov-292,ow-195,ox-2001,oy-585,oz-1025,pf-537,ps-488,pt-39"
+            + "0,pv-488,pw-488,px-1806,py-537,pz-1220,qg439,r,-7324,r--1953,r.-8789,ra-2197,rc-1416,rd-1220,re-1123"
+            + ",rg-1171,ro-1220,rq-1220,rs-1220,rv878,rw585,ry439,sf-830,st-1123,sv-1367,sw-488,sx-1074,sy-1513,sz-"
+            + "732,t--2441,ta-976,tc-1318,td-1123,te-1220,tf-3027,ti-683,to-976,tq-1123,tt-3710,v,-5908,v--2001,v.-"
+            + "7080,va-1464,vc-1220,vd-976,ve-927,vf683,vg-1123,vo-927,vq-976,vs-292,vt488,vv732,vw732,vy732,vz-878"
+            + ",w,-7324,w--1464,w.-5810,wa-1074,wc-927,wd-732,we-781,wf341,wg-781,wo-830,wq-732,ws-634,wt292,wv732,"
+            + "ww585,wy732,wz-585,x--3173,xa-1562,xc-2294,xd-1904,xe-2392,xo-2294,xq-1904,xs-732,xu-976,y,-6054,y--"
+            + "1708,y.-6103,ya-1513,yc-1269,yd-1123,ye-1123,yf488,yg-976,yo-1074,yq-1123,ys-634,yt488,yv732,yw585,y"
+            + "y488,yz-585,za-1269,zc-1806,zd-1855,ze-1855,zf-488,zg-537,zo-1708,zq-1855,zs-878,zu-488,zv-732,zw-83"
+            + "0,zy-732,";
+    }
+
+    private static String Calibri_1_6_kerning() {
+        return "(j2490,++1220,,A1269,,J2197,,T-6396,,V-5859,,W-5908,,X830,,Y-6787,,t-2197,-Y-4150,-v-732,-x-1757,-y-"
+            + "976,.--4003,.A732,.C-1757,.G-1757,.J1660,.O-1220,.Q-1220,.T-6152,.U-732,.V-6152,.W-3955,.Y-8300,.t-2"
+            + "441,.v-3417,.w-3173,.y-3173,.z488,/A-4394,/J-2441,/c-2441,/e-2441,/o-2197,/s-2441,A,1220,A--2490,A.7"
+            + "32,A?-5566,AC-2197,AG-2246,AJ1367,AO-2636,AQ-2636,AT-8056,AU-2734,AV-6835,AW-5126,AY-8935,At-3222,Av"
+            + "-3466,Ay-3955,B,-1269,BA-1025,BT-2294,BV-2148,BW-1708,BX-2587,BY-3515,BZ-1025,Bf-1220,Bt-1220,Bv-107"
+            + "4,Bx-1562,By-1220,C,-292,CG-732,CJ976,CO-976,CQ-976,CT488,D,-2490,D.-2441,DA-1757,DJ-976,DT-1953,DV-"
+            + "1562,DW-976,DX-2539,DY-2685,DZ-537,E--1416,EA-1220,EC-1708,EG-1562,EO-1757,EQ-1757,ES-976,EZ-488,Ea-"
+            + "1757,Ec-1513,Ed-1757,Ee-1757,Ef-2197,Eg-1757,Em-488,En-488,Eo-1708,Ep-488,Eq-1757,Er-488,Et-1562,Eu-"
+            + "488,Ev-2539,Ew-2246,Ey-2539,F,-7812,F.-7128,F/-3906,FA-4687,FC-732,FG-732,FJ-4541,FO-732,FQ-732,FS-1"
+            + "123,FX-1220,FZ-683,Fa-1220,Fc-1269,Fd-1220,Fe-1513,Fg-1220,Fm-976,Fn-976,Fo-1513,Fp-976,Fq-1220,Fr-9"
+            + "76,Fs-1269,Fu-976,GT-488,GV-585,GW-341,GY-1562,Gv-927,Gw-830,Gx-732,Gy-1171,J,-1025,J.-732,JA-2197,J"
+            + "X-976,K--1953,KC-3662,KG-3906,KO-4394,KQ-4394,KS-732,KU-1562,KW-1123,Ka-2246,Kc-2148,Kd-2246,Ke-2050"
+            + ",Kf-1123,Kg-2246,Km-488,Kn-488,Ko-2001,Kp-488,Kq-2246,Kr-488,Ks-732,Kt-2490,Ku-488,Kv-4345,Kw-4150,K"
+            + "y-4199,L,1416,LC-2685,LG-2978,LJ1708,LO-2929,LQ-2929,LT-7714,LU-3710,LV-7763,LW-5957,LY-8544,Lt-1953"
+            + ",Lv-4101,Lw-3710,Ly-4101,O,-1953,O.-1513,OA-1367,OJ-1025,OT-2197,OV-1806,OW-1220,OX-3125,OY-2929,OZ-"
+            + "1513,Ox-488,Oz-488,P,-9570,P--1220,P.-10302,P/-5371,PA-5615,PJ-5517,PT-48,PV-488,PX-1953,PY-634,PZ-1"
+            + "171,Pa-1318,Pc-1611,Pd-1318,Pe-1611,Pf976,Pg-1318,Po-1611,Pq-1318,Pt976,Py976,Q)1513,Q,4638,Q/5371,Q"
+            + ";2880,QJ2001,QT-2050,QV-1904,QW-976,QY-3173,Q]1513,Qj4101,Qx1025,Q}1269,R.488,RC-732,RG-732,RO-732,R"
+            + "Q-732,RS-1025,RT-1855,RV-1855,RW-976,RY-2148,Re-1464,Ro-1708,Rv-878,Rw-1074,Ry-1074,SA-537,SJ634,ST-"
+            + "1074,SV-1611,SW-878,SX-732,SY-1904,Sv-1367,Sw-927,Sy-1416,T,-8544,T--6884,T.-8300,T/-5810,T:-4199,T;"
+            + "-4150,TA-6982,TC-1464,TG-1904,TJ-2685,TO-1904,TQ-1904,TT1269,Ta-7470,Tc-7421,Td-7470,Te-7519,Tg-7470"
+            + ",Tm-3466,Tn-3466,To-7421,Tp-3466,Tq-7470,Tr-3466,Ts-6201,Tu-3466,Tv-2636,Tw-2734,Tx-2880,Ty-2685,Tz-"
+            + "4931,U,-1464,U.-1220,UA-2685,UJ-976,V,-7714,V--4394,V.-9082,V/-4931,V:-2978,V;-4150,VA-4980,VC-1611,"
+            + "VG-1660,VJ-3906,VO-1904,VQ-1904,VS-781,VV439,Va-4882,Vc-5371,Vd-4882,Ve-5126,Vg-4882,Vm-2587,Vn-2587"
+            + ",Vo-4492,Vp-2587,Vq-4882,Vr-2587,Vs-3955,Vu-2587,Vy-1220,Vz-3564,W,-6250,W--3222,W.-8544,W;-1953,WA-"
+            + "4638,WC-1025,WG-976,WJ-3662,WO-976,WQ-976,WS-439,WX-537,Wa-3564,Wc-4003,Wd-3564,We-3808,Wg-3564,Wm-2"
+            + "197,Wn-2197,Wo-3759,Wp-2197,Wq-3564,Wr-2197,Ws-2539,Wu-2197,Wv-1220,Wy-1757,X--4199,XC-3222,XG-3369,"
+            + "XO-3320,XQ-3320,XS-976,Xa-2197,Xd-2197,Xe-1953,Xg-2197,Xo-1953,Xq-2197,Xt-2246,Xu-1757,Xv-3515,Xw-31"
+            + "25,Xy-3173,Y,-9863,Y--5419,Y.-10205,Y/-6591,Y:-5957,Y;-6103,YA-8154,YC-3417,YG-3369,YJ-4687,YO-2978,"
+            + "YQ-2978,YS-1123,YZ-488,Ya-7275,Yc-7812,Yd-7275,Ye-7714,Yf-2880,Yg-7275,Yi-1318,Yj-1757,Ym-4687,Yn-46"
+            + "87,Yo-7568,Yp-4687,Yq-7275,Yr-4687,Ys-6201,Yt-2441,Yu-4687,Yv-3417,Yw-3125,Yx-4101,Yy-3369,Yz-4882,Z"
+            + "--1708,ZA-683,ZC-1269,ZG-1220,ZO-1318,ZQ-1318,ZW-537,ZY-585,Za-781,Zc-976,Zd-781,Ze-1269,Zg-781,Zo-1"
+            + "367,Zq-781,Zv-2099,Zw-1953,Zy-1708,bf-146,bs-488,bt-390,bv-488,bw-488,bx-1806,by-537,bz-1269,ca-781,"
+            + "cc-1123,cd-781,ce-732,cg-781,co-927,cq-781,ef-244,et-683,ev-830,ew-781,ex-2294,ey-878,ez-1171,f)1513"
+            + ",f,-3613,f--976,f.-4443,fa-732,fb-781,fc-1123,fd-732,fe-1171,ff-3222,fg-732,fh-830,fi-781,fj-1757,fk"
+            + "-878,fl-781,fo-732,fq-732,fs-244,ft-3173,fv732,fw585,fy732,fz-488,ht-927,hv-1464,hw-976,hx-927,hy-15"
+            + "62,k--3417,ka-2587,kc-2880,kd-2587,ke-2832,kg-2587,ko-2880,kq-2587,ks-830,kt-488,ku-1611,mt-927,mv-1"
+            + "464,mw-976,mx-927,my-1562,nt-927,nv-1464,nw-976,nx-927,ny-1562,o,-1513,ov-292,ow-439,ox-2099,oy-830,"
+            + "oz-1025,pf-146,ps-488,pt-390,pv-488,pw-488,px-1806,py-537,pz-1269,r,-6152,r--1220,r.-7275,rv878,rw48"
+            + "8,ry634,sf-48,st-1171,sv-1074,sw-585,sx-1123,sy-1513,sz-732,t--2490,ta-1171,tc-1074,td-1171,te-878,t"
+            + "f-3027,tg-1171,ti-683,to-1074,tq-1171,tt-3710,tx-292,v,-4882,v.-5664,vf732,vo-390,vs-292,vt488,vv732"
+            + ",vw732,vy732,vz-878,w,-4931,w.-4345,wf244,wt244,wv488,ww488,wy488,x--2636,xa-2001,xc-2343,xd-2001,xe"
+            + "-2001,xg-2001,xo-1953,xq-2001,xs-634,xu-976,y,-4882,y.-4882,yf732,yt488,yv488,yw488,yy244,za-1513,zc"
+            + "-1464,zd-1513,ze-1074,zg-1513,zo-1318,zq-1513,zs-634,zu-732,";
+    }
+
+    private static String Calibri_1_3_kerning() {
+        return "(j3076,++732,,A781,,J1074,,T-6982,,V-7128,,W-7763,,X439,,Y-7421,,t-2343,-Y-4980,-v-878,-x-1904,-y-97"
+            + "6,.--5517,.A585,.C-1904,.G-1904,.J927,.O-1074,.Q-1074,.T-6884,.U-878,.V-6591,.W-5810,.Y-8300,.t-2148"
+            + ",.v-3710,.w-3320,.y-3320,.z488,/A-3417,/J-1855,/c-1855,/e-1855,/o-1757,/s-1513,A,732,A--2783,A.585,A"
+            + "?-5712,AC-2343,AG-2343,AJ1123,AO-2832,AQ-2832,AT-8203,AU-2880,AV-7128,AW-5908,AY-8593,At-2783,Av-346"
+            + "6,Ay-3662,B,-1416,BA-1074,BT-2490,BV-1953,BW-1562,BX-2392,BY-2929,BZ-1074,Bf-1367,Bt-1367,Bv-1074,Bx"
+            + "-1318,By-1367,C,-439,CG-878,CJ634,CO-976,CQ-976,CT488,D,-3076,D.-2734,DA-1562,DJ-1269,DT-1953,DV-126"
+            + "9,DW-878,DX-2197,DY-1953,DZ-830,E--1123,EA-1074,EC-1562,EG-1269,EO-1611,EQ-1611,ES-976,EZ-488,Ea-180"
+            + "6,Ec-1513,Ed-1806,Ee-1855,Ef-2978,Eg-1806,Em-830,En-830,Eo-1855,Ep-830,Eq-1806,Er-830,Et-1318,Eu-830"
+            + ",Ev-2294,Ew-2197,Ey-2294,F,-9667,F.-9179,F/-3613,FA-5273,FC-878,FG-878,FJ-5126,FO-878,FQ-878,FS-1367"
+            + ",FX-1074,FZ-537,Fa-1367,Fc-1416,Fd-1367,Fe-1513,Fg-1367,Fm-1318,Fn-1318,Fo-1513,Fp-1318,Fq-1367,Fr-1"
+            + "318,Fs-1757,Fu-1318,GT-488,GV-537,GW-439,GY-1513,Gv-1318,Gw-1025,Gx-585,Gy-1367,J,-1318,J.-878,JA-17"
+            + "57,JX-976,K--1660,KC-3808,KG-3906,KO-4736,KQ-4736,KS-878,KU-1562,KW-1708,Ka-2197,Kc-2001,Kd-2197,Ke-"
+            + "2099,Kf-1025,Kg-2197,Km-830,Kn-830,Ko-1953,Kp-830,Kq-2197,Kr-830,Ks-878,Kt-1855,Ku-830,Kv-4882,Kw-46"
+            + "38,Ky-4199,L,830,LC-3173,LG-3271,LJ1220,LO-3271,LQ-3271,LT-7763,LU-4345,LV-7128,LW-6250,LY-8056,Lt-1"
+            + "904,Lv-4248,Lw-3906,Ly-3906,O,-2246,O.-1513,OA-1123,OJ-1318,OT-2636,OV-1269,OW-1074,OX-2978,OY-2587,"
+            + "OZ-1806,Ox-488,Oz-488,P,-11279,P--2001,P.-12207,P/-5712,PA-6347,PJ-6689,PT-341,PV-488,PX-1660,PY-537"
+            + ",PZ-1416,Pa-1806,Pc-2001,Pd-1806,Pe-2001,Pf634,Pg-1806,Po-2001,Pq-1806,Pt634,Py634,Q)1513,Q,5126,Q/6"
+            + "640,Q;2880,QJ2294,QT-2246,QV-1611,QW-976,QX292,QY-2685,Q]1513,Qj3955,Qx1318,Q}1416,R.488,RC-878,RG-8"
+            + "78,RO-878,RQ-878,RS-1318,RT-2441,RV-2441,RW-1318,RY-2050,Re-1757,Ro-2050,Rv-1269,Rw-1611,Ry-1611,SA-"
+            + "537,SJ244,ST-683,SV-1513,SW-927,SX-585,SY-1318,Sv-1269,Sw-781,Sy-1220,T,-9912,T--7812,T.-9863,T/-522"
+            + "4,T:-6542,T;-5566,TA-7373,TC-1806,TG-2539,TJ-2783,TO-2539,TQ-2539,TT1416,Ta-8496,Tc-8154,Td-8496,Te-"
+            + "8447,Tg-8496,Tm-4785,Tn-4785,To-8447,Tp-4785,Tq-8496,Tr-4785,Ts-7324,Tu-4785,Tv-4248,Tw-4443,Tx-4101"
+            + ",Ty-4394,Tz-6835,U,-1806,U.-1708,UA-2246,UJ-976,V,-8105,V--5371,V.-9863,V/-5224,V:-3564,V;-5273,VA-4"
+            + "296,VC-878,VG-1220,VJ-3906,VO-1318,VQ-1318,VS-585,VV390,Va-4882,Vc-5126,Vd-4882,Ve-4980,Vg-4882,Vm-2"
+            + "978,Vn-2978,Vo-4248,Vp-2978,Vq-4882,Vr-2978,Vs-4296,Vu-2978,Vy-1318,Vz-3955,W,-7568,W--4296,W.-10009"
+            + ",W;-2587,WA-4492,WC-1025,WG-976,WJ-3808,WO-976,WQ-976,WS-439,WX-488,Wa-3955,Wc-4052,Wd-3955,We-4003,"
+            + "Wg-3955,Wm-2685,Wn-2685,Wo-4150,Wp-2685,Wq-3955,Wr-2685,Ws-2636,Wu-2685,Wv-1660,Wy-2539,X--5322,XC-3"
+            + "027,XG-3076,XO-2978,XQ-2978,XS-976,Xa-2099,Xd-2099,Xe-1904,Xg-2099,Xo-1904,Xq-2099,Xt-1513,Xu-1611,X"
+            + "v-2685,Xw-2343,Xy-2099,Y,-9472,Y--5712,Y.-9912,Y/-6152,Y:-5957,Y;-5957,YA-7275,YC-2783,YG-2734,YJ-45"
+            + "41,YO-2587,YQ-2587,YS-732,YZ-488,Ya-6787,Yc-6835,Yd-6787,Ye-7031,Yf-2587,Yg-6787,Yi-1171,Yj-1611,Ym-"
+            + "4833,Yn-4833,Yo-6982,Yp-4833,Yq-6787,Yr-4833,Ys-5615,Yt-2148,Yu-4833,Yv-3417,Yw-3027,Yx-3564,Yy-3076"
+            + ",Yz-4589,Z--2148,ZA-537,ZC-1171,ZG-1074,ZO-1220,ZQ-1220,ZW-244,ZY-292,Za-927,Zc-976,Zd-927,Ze-1123,Z"
+            + "g-927,Zo-1416,Zq-927,Zv-2148,Zw-1904,Zy-1855,bf-48,bs-488,bt-439,bv-488,bw-488,bx-2001,by-488,bz-141"
+            + "6,ca-634,cc-878,cd-634,ce-634,cg-634,co-830,cq-634,ef-97,et-537,ev-634,ew-585,ex-2050,ey-634,ez-1123"
+            + ",f)1513,f,-4736,f--1269,f.-5078,fa-1220,fb-488,fc-1611,fd-1220,fe-1562,ff-2685,fg-1220,fh-537,fi-537"
+            + ",fj-1513,fk-537,fl-537,fo-1220,fq-1220,fs-390,ft-2880,fv585,fw341,fy585,fz-830,ht-976,hv-1757,hw-976"
+            + ",hx-1220,hy-1806,k--3710,ka-3222,kc-3076,kd-3222,ke-3320,kg-3222,ko-3417,kq-3222,ks-927,kt-488,ku-21"
+            + "97,mt-976,mv-1757,mw-976,mx-1220,my-1806,nt-976,nv-1757,nw-976,nx-1220,ny-1806,o,-1806,ov-439,ow-488"
+            + ",ox-2050,oy-585,oz-1318,pf-48,ps-488,pt-439,pv-488,pw-488,px-2001,py-488,pz-1416,r,-7519,r--2001,r.-"
+            + "8203,rv927,rw488,ry537,st-1123,sv-1074,sw-585,sx-1123,sy-1806,sz-878,t--3076,ta-1367,tc-1123,td-1367"
+            + ",te-1074,tf-2783,tg-1367,ti-732,to-1220,tq-1367,tt-3564,tx-146,v,-6152,v.-6396,vf585,vo-439,vs-439,v"
+            + "t488,vv585,vw585,vy585,vz-1269,w,-5859,w.-4589,wf97,wt97,wv146,ww146,wy146,x--2490,xa-2294,xc-2294,x"
+            + "d-2294,xe-2050,xg-2294,xo-2001,xq-2294,xs-537,xt292,xu-976,y,-5810,y.-4833,yf585,yt488,yv146,yw146,y"
+            + "y97,za-1806,zc-1464,zd-1806,ze-1416,zg-1806,zo-1513,zq-1806,zs-1025,zu-878,";
+    }
+
+    private static String Cambria_0_3_kerning() {
+        return "\"A-13671,'A-13671,(J2929,(g1464,(j2929,(y2441,,\"-6835,,'-6835,-A-1855,-S-2929,-T-10253,-V-4394,-W-25"
+            + "39,-X-5517,-Y-9277,-Z-2441,-x-2929,.\"-6835,.'-6835,:\"-1953,:'-1953,;\"-1953,;'-1953,A\"-9277,A'-9277,A"
+            + "*-7812,A--1953,AC-1611,AG-1611,AJ-830,AO-1611,AQ-1611,AS-1464,AT-5859,AU-2343,AV-5908,AW-4296,AY-722"
+            + "6,Ab-732,Ac-781,Ad-781,Ae-781,Ao-781,Aq-781,At-1464,Au-1416,Av-4052,Aw-3271,Ay-4052,BA-1269,BT-732,B"
+            + "V-1367,BX-1123,BY-1757,BZ-732,Bv-976,Bw-976,By-976,CC-585,CG-585,CO-585,CQ-585,CS-634,Cu-732,Cv-1464"
+            + ",Cw-1171,Cy-1464,D\"-1464,D'-1464,D,-2441,D.-2441,DA-2929,DT-1367,DV-1611,DW-488,DX-2148,DY-2343,DZ-1"
+            + "953,EA-732,Ec-488,Ed-488,Ee-488,Eo-488,Eq-488,Et-488,Eu-683,Ev-1953,Ew-1562,Ey-1953,F,-10253,F--2929"
+            + ",F.-10253,F:-2929,F;-2929,FA-6835,FC-732,FG-732,FO-732,FQ-732,Fa-3417,Fc-3906,Fd-3906,Fe-3906,Fg-341"
+            + "7,Fm-1953,Fn-1953,Fo-3906,Fp-1953,Fq-3906,Fr-1953,Fs-2929,Fu-1464,Fv-1464,Fw-732,Fx-1953,Fy-1464,Fz-"
+            + "2441,G\"-1464,G'-1464,GA-732,GT-1367,GV-1220,GW-488,GX-732,GY-2197,GZ-781,Gv-1464,Gw-488,Gy-1464,HU48"
+            + ",IU48,JA-2099,K--3417,KC-4394,KG-4394,KJ-732,KO-4394,KQ-4394,KS-1464,KT-488,KU-1464,Kc-2197,Kd-2197,"
+            + "Ke-2197,Ko-2197,Kq-2197,Kt-2197,Ku-2929,Kv-6591,Kw-5371,Ky-6591,L\"-9277,L'-9277,L*-5859,LC-732,LG-73"
+            + "2,LO-732,LQ-732,LS-683,LT-10253,LU-2636,LV-8300,LW-5859,LY-10253,Lv-3906,Lw-2441,Ly-3906,MU48,N,-146"
+            + "4,N.-1464,NA-1904,NX-634,O\"-1464,O'-1464,O,-2441,O.-2441,OA-2929,OT-1367,OV-1611,OW-488,OX-2148,OY-2"
+            + "343,OZ-1953,P,-12695,P--3906,P.-12695,PA-6982,PX-781,Pa-1953,Pc-1855,Pd-1855,Pe-1855,Pg-1074,Po-1855"
+            + ",Pq-1855,Ps-732,Q\"-1464,Q'-1464,Q,-2441,Q.-2441,QA-2929,QT-1367,QV-1611,QW-488,QX-2148,QY-2343,QZ-19"
+            + "53,R\"-3564,R'-3564,R*-1464,R--2441,RC-2001,RG-2001,RJ-1123,RO-2001,RQ-2001,RS-1464,RT-3125,RU-2246,R"
+            + "V-4052,RW-2978,RY-4687,RZ-683,Ra-781,Rc-1806,Rd-1806,Re-1806,Rg-976,Ro-1806,Rq-1806,Rs-976,Rt-1562,R"
+            + "u-1953,Rv-2441,Rw-1269,Ry-2441,Rz-976,SA-878,ST-1220,SV-1074,SX-1220,SY-1074,Sv-1953,Sw-1171,Sy-1953"
+            + ",T,-11230,T--10253,T.-11230,T:-2441,T;-2441,TA-7910,TC-1367,TG-1367,TO-1367,TQ-1367,Ta-7812,Tc-8105,"
+            + "Td-8105,Te-8105,Tf-1464,Tg-6835,Tm-3417,Tn-3417,To-8105,Tp-3173,Tq-8105,Tr-3417,Ts-6347,Tu-2441,Tv-2"
+            + "441,Tw-2929,Tx-3417,Ty-2441,Tz-4882,U,-2392,U.-2392,UA-3808,UX-1562,Ua-976,V,-10253,V--6347,V.-10253"
+            + ",V:-5371,V;-5371,VA-8398,VC-2929,VG-2929,VO-2929,VQ-2929,VS-1416,Va-5859,Vc-6835,Vd-6835,Ve-6835,Vf-"
+            + "1953,Vg-5371,Vm-3417,Vn-3417,Vo-6835,Vp-3417,Vq-6835,Vr-3417,Vs-4882,Vt-1953,Vu-5859,Vv-4394,Vw-4394"
+            + ",Vx-4882,Vy-4394,Vz-5371,W,-9765,W--5371,W.-9765,W:-1953,W;-1953,WA-7470,WC-1953,WG-1953,WO-1953,WQ-"
+            + "1953,Wa-4394,Wc-5859,Wd-5859,We-5859,Wf-1367,Wg-4394,Wm-2441,Wn-2441,Wo-5859,Wp-1953,Wq-5859,Wr-2441"
+            + ",Ws-4150,Wt-976,Wu-3417,Wv-2929,Ww-2929,Wx-2929,Wy-2929,Wz-2929,X--4882,XC-2343,XG-2343,XO-2343,XQ-2"
+            + "343,XS-1269,XU-1562,Xc-1953,Xd-1953,Xe-1953,Xo-1953,Xp-976,Xq-1953,Xs-976,Xt-1464,Xu-1953,Xv-4394,Xw"
+            + "-3613,Xy-4394,Y,-10253,Y--12207,Y.-10253,Y:-5859,Y;-5859,YA-10253,YC-3955,YG-3955,YO-3955,YQ-3955,YS"
+            + "-1074,Ya-7324,Yc-8789,Yd-8789,Ye-8789,Yf-1953,Yg-8789,Ym-5859,Yn-5859,Yo-8789,Yp-5371,Yq-8789,Yr-585"
+            + "9,Ys-7812,Yt-1953,Yu-5859,Yv-6347,Yw-6347,Yx-6347,Yy-6347,Yz-6835,ZC-1611,ZG-1611,ZO-1611,ZQ-1611,Zu"
+            + "-976,Zv-3417,Zw-2929,Zy-3417,[J2929,[g1464,[j2929,[y2441,a\"-2929,a'-2929,a*-1953,av-1953,aw-1318,ay-"
+            + "1953,b\"-2929,b'-2929,b*-1464,bv-1464,bw-488,bx-1464,by-1464,dv-2001,dw-1708,dy-2001,e\"-2929,e'-2929,"
+            + "e*-1464,ev-976,ex-1171,ey-976,f!8300,f\"8300,f%5371,f'8300,f)8300,f*8300,f78300,f?8300,f\\8300,f]8300,"
+            + "f^5371,fa-1171,fc-1220,fd-1220,fe-1220,fg-976,fo-1220,fq-1220,fs-732,f|5371,f}8300,ga-830,gb-585,gh-"
+            + "683,gk-683,gl-683,h\"-2929,h'-2929,h*-1953,hv-1953,hw-1318,hy-1953,iv-2001,iw-1708,iy-2001,jv-1220,jy"
+            + "-1220,k--3417,ka-732,kb-927,kc-1708,kd-1708,ke-1708,kg-732,ko-1708,kp-732,kq-1708,ks-732,ku-1220,lv-"
+            + "2001,lw-1708,ly-2001,m\"-2929,m'-2929,m*-1953,mv-1953,mw-1318,my-1953,n\"-2929,n'-2929,n*-1953,nv-1953"
+            + ",nw-1318,ny-1953,o\"-2929,o'-2929,o*-1464,ov-1464,ow-488,ox-1464,oy-1464,p\"-2929,p'-2929,p*-1464,pv-1"
+            + "464,pw-488,px-1464,py-1464,qv-878,qw-732,qy-878,r*1464,r,-9765,r.-9765,ra-1708,rb-488,rc-1464,rd-146"
+            + "4,re-1464,rg-683,rh-488,rk-488,rl-488,ro-1464,rq-1464,sv-732,sw-488,sx-781,sy-732,t*1464,t,1464,t.14"
+            + "64,tb-732,tc-878,td-878,te-878,tg-732,to-878,tq-878,uv-2001,uw-1708,uy-2001,v,-8300,v--1464,v.-8300,"
+            + "va-2148,vb-781,vc-1953,vd-1953,ve-1953,vg-1708,vh-1220,vk-1220,vl-1220,vo-1953,vq-1953,vs-1074,w,-73"
+            + "24,w--1464,w.-7324,wa-1855,wb-683,wc-1269,wd-1269,we-1269,wg-732,wh-976,wk-976,wl-976,wo-1269,wq-126"
+            + "9,ws-830,x--3906,xa-1367,xb-683,xc-2197,xd-2197,xe-2197,xg-1220,xo-2197,xq-2197,xs-976,xu-1464,y,-83"
+            + "00,y--1464,y.-8300,ya-2148,yb-781,yc-1953,yd-1953,ye-1953,yg-1708,yh-1220,yk-1220,yl-1220,yo-1953,yq"
+            + "-1953,ys-1074,z--976,{J2929,{g1464,{j2929,{y2441,";
+    }
+
+    private static String Cambria_0_6_kerning() {
+        return "\"A-13671,'A-13671,(J2929,(g1464,(j2929,(y2441,,\"-6835,,'-6835,-A-2343,-S-2929,-T-10253,-V-4394,-W-25"
+            + "39,-X-5517,-Y-8789,-Z-2441,-x-2929,.\"-6835,.'-6835,:\"-1953,:'-1953,;\"-1953,;'-1953,A\"-9277,A'-9277,A"
+            + "*-7812,A--1953,AC-2099,AG-2099,AJ-830,AO-2099,AQ-2099,AS-1123,AT-8056,AU-3710,AV-6884,AW-5273,AY-722"
+            + "6,Ab-732,Ac-1269,Ad-1269,Ae-1269,Ao-1269,Ap-488,Aq-1269,At-2148,Au-2099,Av-4541,Aw-4248,Ay-4541,BA-1"
+            + "269,BT-732,BV-1367,BW-488,BX-1611,BY-2148,BZ-732,Bv-976,Bw-976,By-976,CC-1464,CG-1464,CO-1464,CQ-146"
+            + "4,CS-634,Cc-683,Cd-683,Ce-683,Co-683,Cq-683,Cu-732,Cv-1464,Cw-1171,Cy-1464,D\"-1464,D'-1464,D,-2441,D"
+            + ".-2441,DA-3710,DT-2343,DV-2392,DW-1367,DX-3271,DY-2832,DZ-1708,EA-732,EC-976,EG-976,EO-976,EQ-976,Ec"
+            + "-488,Ed-488,Ee-488,Eo-488,Eq-488,Et-488,Eu-683,Ev-1953,Ew-1562,Ey-1953,F,-10742,F--3906,F.-10742,F:-"
+            + "2929,F;-2929,FA-8496,FC-1953,FG-1953,FO-1953,FQ-1953,FZ-1123,Fa-4394,Fc-4882,Fd-4882,Fe-4882,Ff-976,"
+            + "Fg-3417,Fm-1953,Fn-1953,Fo-4882,Fp-1953,Fq-4882,Fr-1953,Fs-3662,Fu-1464,Fv-1464,Fw-732,Fx-1953,Fy-14"
+            + "64,Fz-2441,G\"-1464,G'-1464,GA-1074,GT-3369,GV-2929,GW-2148,GX-1025,GY-3417,GZ-1074,Gv-1464,Gw-488,Gy"
+            + "-1464,HU48,IU48,JA-3125,K--4101,KC-2929,KG-2929,KJ-732,KO-2929,KQ-2929,KT-488,KU-1464,Ka488,Kc-1708,"
+            + "Kd-1708,Ke-1708,Ko-1708,Kq-1708,Kt-1708,Ku-2197,Kv-6591,Kw-5371,Ky-6591,L\"-9277,L'-9277,L*-6347,LC-1"
+            + "562,LG-1562,LJ-1464,LO-1562,LQ-1562,LS-683,LT-11914,LU-2636,LV-9277,LW-7763,LY-10888,Lv-4248,Lw-2783"
+            + ",Ly-4248,MU48,N,-1464,N.-1464,NA-1904,NX-634,O\"-1464,O'-1464,O,-2441,O.-2441,OA-3710,OT-2343,OV-2392"
+            + ",OW-1367,OX-3271,OY-2832,OZ-1708,P,-13671,P--3906,P.-13671,PA-9228,PC-683,PG-683,PO-683,PQ-683,PX-78"
+            + "1,Pa-2441,Pc-2490,Pd-2490,Pe-2490,Pg-1562,Po-2490,Pq-2490,Ps-1123,Q\"-1464,Q'-1464,Q,-2441,Q.-2441,QA"
+            + "-3710,QT-2343,QV-2392,QW-1367,QX-3271,QY-2832,QZ-1708,R\"-2685,R'-2685,R*-1464,R--3906,RC-2246,RG-224"
+            + "6,RJ-1562,RO-2246,RQ-2246,RS-976,RT-4101,RU-2978,RV-4541,RW-3466,RY-4833,RZ-683,Rc-1806,Rd-1806,Re-1"
+            + "806,Ro-1806,Rq-1806,Rs-976,Rt-1562,Ru-1953,Rv-2441,Rw-1269,Ry-2441,Rz-976,SA-1513,ST-1220,SV-732,SX-"
+            + "1220,SY-732,SZ-732,Sa732,Sc732,Sd732,Se732,So732,Sq732,Sv-1953,Sw-1171,Sy-1953,T,-11718,T--10253,T.-"
+            + "11718,T:-2441,T;-2441,TA-11132,TC-2832,TG-2832,TO-2832,TQ-2832,TS-1269,TZ-927,Ta-7812,Tc-8789,Td-878"
+            + "9,Te-8789,Tf-1464,Tg-6835,Tm-3417,Tn-3417,To-8789,Tp-3173,Tq-8789,Tr-3417,Ts-6835,Tu-2441,Tv-2441,Tw"
+            + "-2929,Tx-3417,Ty-2441,Tz-2929,U,-3271,U.-3271,UA-5224,UX-1562,Ua-976,V,-11621,V--6835,V.-11621,V:-53"
+            + "71,V;-5371,VA-9375,VC-3417,VG-3417,VO-3417,VQ-3417,VS-2392,Va-6542,Vc-7568,Vd-7568,Ve-7568,Vf-1953,V"
+            + "g-6054,Vi-732,Vm-4150,Vn-4150,Vo-7568,Vp-3906,Vq-7568,Vr-4150,Vs-6494,Vt-1953,Vu-5859,Vv-4394,Vw-439"
+            + "4,Vx-4882,Vy-4394,Vz-5371,W,-10498,W--6103,W.-10498,W:-1953,W;-1953,WA-8691,WC-2734,WG-2734,WO-2734,"
+            + "WQ-2734,WS-1220,Wa-5078,Wc-6298,Wd-6298,We-6298,Wf-1367,Wg-5224,Wm-2734,Wn-2734,Wo-6298,Wp-2441,Wq-6"
+            + "298,Wr-2734,Ws-5566,Wt-976,Wu-3417,Wv-2929,Ww-2929,Wx-2929,Wy-2929,Wz-2929,X--4882,XC-3466,XG-3466,X"
+            + "O-3466,XQ-3466,XS-1513,XU-1562,Xc-1953,Xd-1953,Xe-1953,Xo-1953,Xp-976,Xq-1953,Xs-976,Xt-1464,Xu-1953"
+            + ",Xv-4394,Xw-3613,Xy-4394,Y,-10742,Y--11718,Y.-10742,Y:-5859,Y;-5859,YA-10253,YC-4443,YG-4443,YO-4443"
+            + ",YQ-4443,YS-1562,Ya-7324,Yc-8789,Yd-8789,Ye-8789,Yf-1953,Yg-8789,Ym-5859,Yn-5859,Yo-8789,Yp-5371,Yq-"
+            + "8789,Yr-5859,Ys-7812,Yt-1953,Yu-5859,Yv-6347,Yw-6347,Yx-6347,Yy-6347,Yz-6835,ZC-1513,ZG-1513,ZO-1513"
+            + ",ZQ-1513,Zu-976,Zv-1953,Zw-1464,Zy-1953,[J2929,[g1464,[j2929,[y2441,a\"-2929,a'-2929,a*-1953,av-3173,"
+            + "aw-3027,ay-3173,b\"-2929,b'-2929,b*-1464,b,-976,b.-976,bv-2148,bw-2099,bx-1660,by-2148,cc-634,cd-634,"
+            + "ce-634,co-634,cq-634,dv-2636,dw-2197,dy-2636,e\"-2929,e'-2929,e*-1464,e,-976,e.-976,ev-1708,ew-976,ex"
+            + "-1953,ey-1708,ez-830,f!8300,f\"8300,f%5371,f'8300,f)8300,f*8300,f78300,f?8300,f\\8300,f]8300,f^5371,f|"
+            + "5371,f}8300,g,1464,g.1464,ga-830,gb-585,gh-683,gj830,gk-683,gl-683,h\"-2929,h'-2929,h*-1953,hv-3173,h"
+            + "w-3027,hy-3173,iv-2636,iw-2197,iy-2636,jv-1708,jw-1220,jy-1708,k--3906,kb-927,kc-1708,kd-1708,ke-170"
+            + "8,kg-732,ko-1708,kp-732,kq-1708,ku-2197,kv-976,kw-976,ky-976,lv-2636,lw-2197,ly-2636,m\"-2929,m'-2929"
+            + ",m*-1953,mv-3173,mw-3027,my-3173,n\"-2929,n'-2929,n*-1953,nv-3173,nw-3027,ny-3173,o\"-2929,o'-2929,o*-"
+            + "1464,o,-976,o.-976,ov-2148,ow-2099,ox-1660,oy-2148,p\"-2929,p'-2929,p*-1464,p,-976,p.-976,pv-2148,pw-"
+            + "2099,px-1660,py-2148,qv-878,qw-683,qy-878,r*1464,r,-9765,r.-9765,ra-1708,rb-488,rc-1464,rd-1464,re-1"
+            + "464,rg-683,rh-488,rk-488,rl-488,ro-1464,rq-1464,sv-732,sw-488,sx-781,sy-732,t*1464,t,1464,t.1464,tb-"
+            + "732,tc-1367,td-1367,te-1367,tg-732,to-1367,tq-1367,uv-2636,uw-2197,uy-2636,v,-9277,v--1464,v.-9277,v"
+            + "a-2148,vb-781,vc-2832,vd-2832,ve-2832,vg-1708,vh-1220,vk-1220,vl-1220,vo-2832,vq-2832,vs-1562,w,-820"
+            + "3,w--1464,w.-8203,wa-1855,wb-830,wc-2441,wd-2441,we-2441,wg-732,wh-976,wk-976,wl-976,wo-2441,wq-2441"
+            + ",ws-1318,x--3906,xa-1367,xb-683,xc-2587,xd-2587,xe-2587,xg-1220,xo-2587,xq-2587,xs-976,xu-1464,y,-92"
+            + "77,y--1464,y.-9277,ya-2148,yb-781,yc-2832,yd-2832,ye-2832,yg-1708,yh-1220,yk-1220,yl-1220,yo-2832,yq"
+            + "-2832,ys-1562,z--976,{J2929,{g1464,{j2929,{y2441,";
+    }
+
+    private static String Cambria_1_6_kerning() {
+        return "\"A-11718,'A-11718,(J2929,,\"-6835,,'-6835,-A-878,-S-2929,-T-10253,-V-4394,-W-3515,-X-5029,-Y-9277,-Z-"
+            + "2441,-x-2929,.\"-6835,.'-6835,:\"-1953,:'-1953,;\"-1953,;'-1953,A\"-9277,A'-9277,A*-8789,A--3417,AC-3662"
+            + ",AG-3662,AJ-830,AO-3662,AQ-3662,AS-976,AT-8447,AU-5224,AV-7128,AW-6591,AY-8398,Aa-1220,Ab-1220,Ac-12"
+            + "20,Ad-1220,Ae-1220,Af-976,Ag-1220,Ah-1220,Ai-976,Aj-976,Ak-1220,Al-1220,Am-976,An-976,Ao-1220,Ap-976"
+            + ",Aq-1220,Ar-976,At-1855,Au-2929,Av-4150,Aw-4150,Ay-4150,BA488,BT-1464,BV-1708,BW-1171,BX-634,BY-2587"
+            + ",Bv976,Bw976,By976,C--1464,CC-1464,CG-1464,CO-1464,CQ-1464,CT-976,Ca-1464,Cc-1464,Cd-1464,Ce-1464,Cg"
+            + "-1464,Cm-976,Cn-976,Co-1464,Cp-976,Cq-1464,Cr-976,Cu-976,Cz-1464,D\"-1953,D'-1953,D,-2441,D.-2441,DA-"
+            + "1464,DT-3320,DV-3125,DW-3173,DX-3027,DY-4443,DZ-1220,Dv1464,Dw1464,Dy1464,E--1464,EC-976,EG-976,EO-9"
+            + "76,EQ-976,ES-830,ET-1464,EV-1220,EW-732,EY-1220,Ea-1464,Ec-1464,Ed-1464,Ee-1464,Eg-1464,Eo-1464,Eq-1"
+            + "464,Eu-976,F,-10253,F--2441,F.-10253,F:-2929,F;-2929,FA-5859,FC-488,FG-488,FO-488,FQ-488,FZ-976,Fa-3"
+            + "173,Fc-3173,Fd-3173,Fe-3173,Fg-3173,Fm-976,Fn-976,Fo-3173,Fp-976,Fq-3173,Fr-976,Fs-1953,Fu-976,Fx-97"
+            + "6,Fz-2441,G\"-1464,G'-1464,GA-732,GT-4052,GV-2832,GW-2587,GX-732,GY-3173,GZ-781,HU48,IU48,JA-2099,K--"
+            + "4882,KC-3613,KG-3613,KJ-732,KO-3613,KQ-3613,KT-488,KU-1464,Ka-2490,Kc-2490,Kd-2490,Ke-2490,Kg-2490,K"
+            + "i-976,Kj-976,Km-1953,Kn-1953,Ko-2490,Kp-1953,Kq-2490,Kr-1953,Kt-1953,Ku-3417,Kv-3906,Kw-3906,Ky-3906"
+            + ",L\"-10742,L'-10742,L*-8300,LC-1708,LG-1708,LJ-927,LO-1708,LQ-1708,LS-683,LT-12207,LU-4638,LV-10449,L"
+            + "W-9765,LY-10742,Lb-732,Lf-732,Lh-732,Li-488,Lj-488,Lk-732,Ll-732,Lm-488,Ln-488,Lp-488,Lr-488,Lt-1464"
+            + ",Lu-1464,Lv-4882,Lw-4882,Ly-4882,MU48,N,-1464,N.-1464,NA-1904,NX-634,O\"-1953,O'-1953,O,-2441,O.-2441"
+            + ",OA-1464,OT-3320,OV-3125,OW-3173,OX-3027,OY-4443,OZ-1220,Ov1464,Ow1464,Oy1464,P,-12695,P--3417,P.-12"
+            + "695,PA-5517,PC781,PG781,PO781,PQ781,PX-2197,PY-1464,Pa-1464,Pc-1464,Pd-1464,Pe-1464,Pg-1464,Po-1464,"
+            + "Pq-1464,Pt732,Pv2685,Pw2685,Py2685,Q\"-1953,Q'-1953,Q,-2441,Q.-2441,QA-1464,QT-3320,QV-3125,QW-3173,Q"
+            + "X-3027,QY-4443,QZ-1220,Qv1464,Qw1464,Qy1464,R\"-3564,R'-3564,R*-1464,R--2441,RC-1708,RG-1708,RO-1708,"
+            + "RQ-1708,RS-488,RT-3857,RU-3271,RV-4492,RW-3906,RY-5175,Ra-1708,Rb-1171,Rc-1708,Rd-1708,Re-1708,Rg-17"
+            + "08,Rh-1171,Ri-976,Rj-976,Rk-1171,Rl-1171,Rm-976,Rn-976,Ro-1708,Rp-976,Rq-1708,Rr-976,Rt-976,Ru-1708,"
+            + "Rv-976,Rw-976,Ry-976,SA-488,ST-1611,SV-1074,SW-683,SX-488,SY-1074,Si-976,Sj-976,Sm-976,Sn-976,Sp-976"
+            + ",Sr-976,St-732,Su-1220,Sv-1953,Sw-1953,Sy-1953,Sz-976,T,-11230,T--10253,T.-11230,T:-2441,T;-2441,TA-"
+            + "7763,TC-1367,TG-1367,TO-1367,TQ-1367,TX-488,Ta-6787,Tc-6787,Td-6787,Te-6787,Tg-6787,Tm-1953,Tn-1953,"
+            + "To-6787,Tp-1953,Tq-6787,Tr-1953,Ts-4394,Tt-976,Tu-1953,Tx-1464,Tz-3417,U,-2392,U.-2392,UA-2343,UX-15"
+            + "62,V,-10253,V--6347,V.-10253,V:-5371,V;-5371,VA-7470,VC-1611,VG-1611,VO-1611,VQ-1611,VS-488,Va-6152,"
+            + "Vc-6152,Vd-6152,Ve-6152,Vf-1953,Vg-6152,Vm-4882,Vn-4882,Vo-6152,Vp-4882,Vq-6152,Vr-4882,Vs-5371,Vt-1"
+            + "953,Vu-3906,Vv-2197,Vw-2197,Vx-4394,Vy-2197,Vz-4882,W,-9765,W--5371,W.-9765,W:-1953,W;-1953,WA-7470,"
+            + "WC-1464,WG-1464,WO-1464,WQ-1464,WS-488,Wa-5371,Wc-5371,Wd-5371,We-5371,Wf-1464,Wg-5371,Wm-3906,Wn-39"
+            + "06,Wo-5371,Wp-3906,Wq-5371,Wr-3906,Ws-4980,Wt-1855,Wu-3710,Wv-1708,Ww-1708,Wx-3662,Wy-1708,Wz-4638,X"
+            + "--5859,XC-3662,XG-3662,XO-3662,XQ-3662,XS-781,XT-488,XU-2050,Xa-2929,Xc-2929,Xd-2929,Xe-2929,Xg-2929"
+            + ",Xm-1708,Xn-1708,Xo-2929,Xp-1708,Xq-2929,Xr-1708,Xt-1953,Xu-3417,Xv-2685,Xw-2685,Xy-2685,Y,-10253,Y-"
+            + "-11230,Y.-10253,Y:-5859,Y;-5859,YA-7812,YC-2734,YG-2734,YO-2734,YQ-2734,YS-1074,Ya-8496,Yc-8496,Yd-8"
+            + "496,Ye-8496,Yf-2441,Yg-8496,Yi-1464,Yj-1464,Ym-6054,Yn-6054,Yo-8496,Yp-6054,Yq-8496,Yr-6054,Ys-8300,"
+            + "Yt-3906,Yu-5566,Yv-3906,Yw-3906,Yx-4394,Yy-3906,Yz-6347,ZC-1367,ZG-1367,ZO-1367,ZQ-1367,[J2929,av-48"
+            + "8,aw-488,ay-488,bv-1220,bw-1220,bx-1513,by-1220,bz-732,c--976,ca-488,cb-488,cc-488,cd-488,ce-488,cg-"
+            + "488,ch-488,ck-488,cl-488,co-488,cq-488,cv488,cw488,cy488,dv-488,dw-488,dy-488,eb-732,eh-732,ek-732,e"
+            + "l-732,es-585,ex-732,ez-732,f!8300,f\"8300,f%5371,f'8300,f)8300,f*8300,f78300,f?8300,f\\8300,f]8300,f^5"
+            + "371,fv1953,fw1953,fy1953,f|5371,f}8300,ga-732,gc-732,gd-732,ge-732,gg-732,go-732,gq-732,gv-683,gw-68"
+            + "3,gx-732,gy-683,gz-1220,hv-1367,hw-1367,hy-1367,iv-488,iw-488,iy-488,ja-732,jc-732,jd-732,je-732,jg-"
+            + "732,jo-732,jq-732,jv-683,jw-683,jx-732,jy-683,jz-1220,k--2929,ka-976,kc-976,kd-976,ke-976,kg-976,ko-"
+            + "976,kq-976,kt-830,ku-1220,lv-488,lw-488,ly-488,mv-1367,mw-1367,my-1367,nv-1367,nw-1367,ny-1367,ov-12"
+            + "20,ow-1220,ox-1513,oy-1220,oz-732,pv-1220,pw-1220,px-1513,py-1220,pz-732,qa-732,qc-732,qd-732,qe-732"
+            + ",qg-732,qo-732,qq-732,qv-683,qw-683,qx-732,qy-683,qz-1220,r,-4882,r--1464,r.-4882,ra-976,rb-683,rc-9"
+            + "76,rd-976,re-976,rg-976,rh-683,rk-683,rl-683,ro-976,rq-976,rv1464,rw1464,ry1464,sz-683,t,1953,t--195"
+            + "3,t.1953,ta-683,tc-683,td-683,te-683,tf-732,tg-683,to-683,tq-683,tv1464,tw1464,tx1123,ty1464,tz976,u"
+            + "v-488,uw-488,uy-488,v,-3906,v.-3906,va-488,vb-830,vc-488,vd-488,ve-488,vg-488,vh-830,vk-830,vl-830,v"
+            + "o-488,vq-488,vs-439,vx-537,w,-3906,w.-3906,wa-488,wb-830,wc-488,wd-488,we-488,wg-488,wh-830,wk-830,w"
+            + "l-830,wo-488,wq-488,ws-439,wx-537,x--2929,xa-976,xb-488,xc-976,xd-976,xe-976,xg-976,xh-488,xk-488,xl"
+            + "-488,xo-976,xq-976,xt-732,xu-927,xx-976,xz-634,y,-3906,y.-3906,ya-488,yb-830,yc-488,yd-488,ye-488,yg"
+            + "-488,yh-830,yk-830,yl-830,yo-488,yq-488,ys-439,yx-537,za-732,zb-488,zc-732,zd-732,ze-732,zg-732,zh-4"
+            + "88,zk-488,zl-488,zo-732,zq-732,zz-488,{J2929,";
+    }
+
+    private static String Cambria_Math_0_3_kerning() {
+        return "\"A-13671,'A-13671,,\"-6835,,'-6835,-A-1855,-S-2929,-T-10253,-V-4394,-W-2539,-X-5517,-Y-9277,-Z-2441,-"
+            + "x-2929,.\"-6835,.'-6835,:\"-1953,:'-1953,;\"-1953,;'-1953,A\"-9277,A'-9277,A*-7812,A--1953,AC-1611,AG-16"
+            + "11,AJ-830,AO-1611,AQ-1611,AS-1464,AT-5859,AU-2343,AV-5908,AW-4296,AY-7226,Ab-732,Ac-781,Ad-781,Ae-78"
+            + "1,Ao-781,Aq-781,At-1464,Au-1416,Av-4052,Aw-3271,Ay-4052,BA-1269,BT-732,BV-1367,BX-1123,BY-1757,BZ-73"
+            + "2,Bv-976,Bw-976,By-976,CC-585,CG-585,CO-585,CQ-585,CS-634,Cu-732,Cv-1464,Cw-1171,Cy-1464,D\"-1464,D'-"
+            + "1464,D,-2441,D.-2441,DA-2929,DT-1367,DV-1611,DW-488,DX-2148,DY-2343,DZ-1953,EA-732,Ec-488,Ed-488,Ee-"
+            + "488,Eo-488,Eq-488,Et-488,Eu-683,Ev-1953,Ew-1562,Ey-1953,F,-10253,F--2929,F.-10253,F:-2929,F;-2929,FA"
+            + "-6835,FC-732,FG-732,FO-732,FQ-732,Fa-3417,Fc-3906,Fd-3906,Fe-3906,Fg-3417,Fm-1953,Fn-1953,Fo-3906,Fp"
+            + "-1953,Fq-3906,Fr-1953,Fs-2929,Fu-1464,Fv-1464,Fw-732,Fx-1953,Fy-1464,Fz-2441,G\"-1464,G'-1464,GA-732,"
+            + "GT-1367,GV-1220,GW-488,GX-732,GY-2197,GZ-781,Gv-1464,Gw-488,Gy-1464,HU48,IU48,JA-2099,K--3417,KC-439"
+            + "4,KG-4394,KJ-732,KO-4394,KQ-4394,KS-1464,KT-488,KU-1464,Kc-2197,Kd-2197,Ke-2197,Ko-2197,Kq-2197,Kt-2"
+            + "197,Ku-2929,Kv-6591,Kw-5371,Ky-6591,L\"-9277,L'-9277,L*-5859,LC-732,LG-732,LO-732,LQ-732,LS-683,LT-10"
+            + "253,LU-2636,LV-8300,LW-5859,LY-10253,Lv-3906,Lw-2441,Ly-3906,MU48,N,-1464,N.-1464,NA-1904,NX-634,O\"-"
+            + "1464,O'-1464,O,-2441,O.-2441,OA-2929,OT-1367,OV-1611,OW-488,OX-2148,OY-2343,OZ-1953,P,-12695,P--3906"
+            + ",P.-12695,PA-6982,PX-781,Pa-1953,Pc-1855,Pd-1855,Pe-1855,Pg-1074,Po-1855,Pq-1855,Ps-732,Q\"-1464,Q'-1"
+            + "464,Q,-2441,Q.-2441,QA-2929,QT-1367,QV-1611,QW-488,QX-2148,QY-2343,QZ-1953,R\"-3564,R'-3564,R*-1464,R"
+            + "--2441,RC-2001,RG-2001,RJ-1123,RO-2001,RQ-2001,RS-1464,RT-3125,RU-2246,RV-4052,RW-2978,RY-4687,RZ-68"
+            + "3,Ra-781,Rc-1806,Rd-1806,Re-1806,Rg-976,Ro-1806,Rq-1806,Rs-976,Rt-1562,Ru-1953,Rv-2441,Rw-1269,Ry-24"
+            + "41,Rz-976,SA-878,ST-1220,SV-1074,SX-1220,SY-1074,Sv-1953,Sw-1171,Sy-1953,T,-11230,T--10253,T.-11230,"
+            + "T:-2441,T;-2441,TA-7910,TC-1367,TG-1367,TO-1367,TQ-1367,Ta-7812,Tc-8105,Td-8105,Te-8105,Tf-1464,Tg-6"
+            + "835,Tm-3417,Tn-3417,To-8105,Tp-3173,Tq-8105,Tr-3417,Ts-6347,Tu-2441,Tv-2441,Tw-2929,Tx-3417,Ty-2441,"
+            + "Tz-4882,U,-2392,U.-2392,UA-3808,UX-1562,Ua-976,V,-10253,V--6347,V.-10253,V:-5371,V;-5371,VA-8398,VC-"
+            + "2929,VG-2929,VO-2929,VQ-2929,VS-1416,Va-5859,Vc-6835,Vd-6835,Ve-6835,Vf-1953,Vg-5371,Vm-3417,Vn-3417"
+            + ",Vo-6835,Vp-3417,Vq-6835,Vr-3417,Vs-4882,Vt-1953,Vu-5859,Vv-4394,Vw-4394,Vx-4882,Vy-4394,Vz-5371,W,-"
+            + "9765,W--5371,W.-9765,W:-1953,W;-1953,WA-7470,WC-1953,WG-1953,WO-1953,WQ-1953,Wa-4394,Wc-5859,Wd-5859"
+            + ",We-5859,Wf-1367,Wg-4394,Wm-2441,Wn-2441,Wo-5859,Wp-1953,Wq-5859,Wr-2441,Ws-4150,Wt-976,Wu-3417,Wv-2"
+            + "929,Ww-2929,Wx-2929,Wy-2929,Wz-2929,X--4882,XC-2343,XG-2343,XO-2343,XQ-2343,XS-1269,XU-1562,Xc-1953,"
+            + "Xd-1953,Xe-1953,Xo-1953,Xp-976,Xq-1953,Xs-976,Xt-1464,Xu-1953,Xv-4394,Xw-3613,Xy-4394,Y,-10253,Y--12"
+            + "207,Y.-10253,Y:-5859,Y;-5859,YA-10253,YC-3955,YG-3955,YO-3955,YQ-3955,YS-1074,Ya-7324,Yc-8789,Yd-878"
+            + "9,Ye-8789,Yf-1953,Yg-8789,Ym-5859,Yn-5859,Yo-8789,Yp-5371,Yq-8789,Yr-5859,Ys-7812,Yt-1953,Yu-5859,Yv"
+            + "-6347,Yw-6347,Yx-6347,Yy-6347,Yz-6835,ZC-1611,ZG-1611,ZO-1611,ZQ-1611,Zu-976,Zv-3417,Zw-2929,Zy-3417"
+            + ",a\"-2929,a'-2929,a*-1953,av-1953,aw-1318,ay-1953,b\"-2929,b'-2929,b*-1464,bv-1464,bw-488,bx-1464,by-1"
+            + "464,dv-2001,dw-1708,dy-2001,e\"-2929,e'-2929,e*-1464,ev-976,ex-1171,ey-976,f!8300,f\"8300,f%5371,f'830"
+            + "0,f*8300,f78300,f?8300,f\\8300,f^5371,fa-1171,fc-1220,fd-1220,fe-1220,fg-976,fo-1220,fq-1220,fs-732,f"
+            + "|5371,ga-830,gb-585,gh-683,gk-683,gl-683,h\"-2929,h'-2929,h*-1953,hv-1953,hw-1318,hy-1953,iv-2001,iw-"
+            + "1708,iy-2001,jv-1220,jy-1220,k--3417,ka-732,kb-927,kc-1708,kd-1708,ke-1708,kg-732,ko-1708,kp-732,kq-"
+            + "1708,ks-732,ku-1220,lv-2001,lw-1708,ly-2001,m\"-2929,m'-2929,m*-1953,mv-1953,mw-1318,my-1953,n\"-2929,"
+            + "n'-2929,n*-1953,nv-1953,nw-1318,ny-1953,o\"-2929,o'-2929,o*-1464,ov-1464,ow-488,ox-1464,oy-1464,p\"-29"
+            + "29,p'-2929,p*-1464,pv-1464,pw-488,px-1464,py-1464,qv-878,qw-732,qy-878,r*1464,r,-9765,r.-9765,ra-170"
+            + "8,rb-488,rc-1464,rd-1464,re-1464,rg-683,rh-488,rk-488,rl-488,ro-1464,rq-1464,sv-732,sw-488,sx-781,sy"
+            + "-732,t*1464,t,1464,t.1464,tb-732,tc-878,td-878,te-878,tg-732,to-878,tq-878,uv-2001,uw-1708,uy-2001,v"
+            + ",-8300,v--1464,v.-8300,va-2148,vb-781,vc-1953,vd-1953,ve-1953,vg-1708,vh-1220,vk-1220,vl-1220,vo-195"
+            + "3,vq-1953,vs-1074,w,-7324,w--1464,w.-7324,wa-1855,wb-683,wc-1269,wd-1269,we-1269,wg-732,wh-976,wk-97"
+            + "6,wl-976,wo-1269,wq-1269,ws-830,x--3906,xa-1367,xb-683,xc-2197,xd-2197,xe-2197,xg-1220,xo-2197,xq-21"
+            + "97,xs-976,xu-1464,y,-8300,y--1464,y.-8300,ya-2148,yb-781,yc-1953,yd-1953,ye-1953,yg-1708,yh-1220,yk-"
+            + "1220,yl-1220,yo-1953,yq-1953,ys-1074,z--976,";
+    }
+
+    private static String Candara_0_3_kerning() {
+        return "!'-2880,!T-2880,!V-1513,!W-1513,!Y-2880,!\\-2880,''-2001,'\\-2001,((976,-'-2880,-T-2880,-V-1513,-W-151"
+            + "3,-Y-2880,-\\-2880,.'-2880,.T-2880,.V-1513,.W-1513,.Y-2880,.\\-2880,;'-2880,;T-2880,;V-1513,;W-1513,;Y"
+            + "-2880,;\\-2880,=>-976,>>-976,AT-2392,AU-976,AV-1513,AW-1513,AY-2392,Av-976,Aw-976,Ay-976,DC976,DG976,"
+            + "DO976,DQ976,FA-2001,FJ-2880,JA-976,LT-3417,LV-2880,LW-2880,LY-3417,Lv-2392,Lw-2392,Ly-2392,OC976,OG9"
+            + "76,OO976,OQ976,PA-2001,PJ-2880,QC976,QG976,QO976,QQ976,T:-2880,TA-2001,TJ-2880,Ta-3906,Tc-5908,Td-59"
+            + "08,Te-5908,Tg-5908,Tm-3906,Tn-3906,To-5908,Tp-3906,Tq-5908,Tr-3906,Ts-5908,Tu-3906,Tv-3906,Tw-3906,T"
+            + "x-3906,Ty-3906,Tz-3906,UA-976,V:-1513,VA-2001,VJ-2880,Va-1513,Vc-2880,Vd-2880,Ve-2880,Vg-2880,Vm-151"
+            + "3,Vn-1513,Vo-2880,Vp-1513,Vq-2880,Vr-1513,Vs-2880,Vu-1513,Vv-1513,Vw-1513,Vx-1513,Vy-1513,Vz-1513,W:"
+            + "-1513,WA-2001,WJ-2880,Wa-1513,Wc-2880,Wd-2880,We-2880,Wg-2880,Wm-1513,Wn-1513,Wo-2880,Wp-1513,Wq-288"
+            + "0,Wr-1513,Ws-2880,Wu-1513,Wv-1513,Ww-1513,Wx-1513,Wy-1513,Wz-1513,Y:-1513,YA-2001,YJ-2880,Ya-1513,Yc"
+            + "-2880,Yd-2880,Ye-2880,Yg-2880,Ym-1513,Yn-1513,Yo-2880,Yp-1513,Yq-2880,Yr-1513,Ys-2880,Yu-1513,Yv-151"
+            + "3,Yw-1513,Yx-1513,Yy-1513,Yz-1513,\\'-2001,\\\\-2001,fA-2001,fJ-2880,fb-1025,ff-5908,fh-976,fi-1513,fj-"
+            + "1513,fk-1171,fl-976,";
+    }
+
+    private static String Candara_0_6_kerning() {
+        return "\"A-5908,\"J-5908,'A-5908,'J-5908,-T-2880,-V-2001,-W-2001,-Y-2880,A\"-4882,A'-4882,AT-2392,AU-976,AV-15"
+            + "13,AW-1513,AY-2392,Av-976,Aw-976,Ay-976,DC976,DG976,DO976,DQ976,F,-5908,F.-5908,FA-2001,FJ-2880,JA-9"
+            + "76,L\"-4882,L'-4882,LT-3417,LV-2880,LW-2880,LY-3417,Lv-2392,Lw-2392,Ly-2392,OC976,OG976,OO976,OQ976,P"
+            + ",-5908,P.-5908,PA-2001,PJ-2880,QC976,QG976,QO976,QQ976,T,-5908,T--2880,T.-5908,T:-2392,T;-2392,TA-20"
+            + "01,TJ-2880,Ta-3906,Tc-5908,Td-5908,Te-5908,Tg-5908,Tm-3906,Tn-3906,To-5908,Tp-3906,Tq-5908,Tr-3906,T"
+            + "s-5908,Tu-3906,Tv-3906,Tw-3906,Tx-3906,Ty-3906,Tz-3906,UA-976,V,-5908,V--2001,V.-5908,V:-2001,V;-200"
+            + "1,VA-2001,VJ-2880,Va-1513,Vc-2880,Vd-2880,Ve-2880,Vg-2880,Vm-1513,Vn-1513,Vo-2880,Vp-1513,Vq-2880,Vr"
+            + "-1513,Vs-2880,Vu-1513,Vv-1513,Vw-1513,Vx-1513,Vy-1513,Vz-1513,W,-5908,W--2001,W.-5908,W:-2001,W;-200"
+            + "1,WA-2001,WJ-2880,Wa-1513,Wc-2880,Wd-2880,We-2880,Wg-2880,Wm-1513,Wn-1513,Wo-2880,Wp-1513,Wq-2880,Wr"
+            + "-1513,Ws-2880,Wu-1513,Wv-1513,Ww-1513,Wx-1513,Wy-1513,Wz-1513,Y,-5908,Y--2001,Y.-5908,Y:-2001,Y;-200"
+            + "1,YA-2001,YJ-2880,Ya-1513,Yc-2880,Yd-2880,Ye-2880,Yg-2880,Ym-1513,Yn-1513,Yo-2880,Yp-1513,Yq-2880,Yr"
+            + "-1513,Ys-2880,Yu-1513,Yv-1513,Yw-1513,Yx-1513,Yy-1513,Yz-1513,f,-5908,f.-5908,fA-2001,fJ-2880,fb-180"
+            + "6,ff-6640,fh-1611,fi-2734,fj-2685,fk-2099,fl-3466,r,-5908,r.-5908,v,-5908,v.-5908,w,-5908,w.-5908,y,"
+            + "-5908,y.-5908,";
+    }
+
+    private static String Candara_1_6_kerning() {
+        return "\"A-5908,\"J-5908,'A-5908,'J-5908,-T-2880,-V-2001,-W-2001,-Y-2880,A\"-4882,A'-4882,AT-2392,AU-976,AV-15"
+            + "13,AW-1513,AY-2392,Av-976,Aw-976,Ay-976,DC976,DG976,DO976,DQ976,F,-5908,F.-5908,FA-2001,FJ-2880,Fa-2"
+            + "880,Fe-1513,Fg-1513,Fo-1513,Fq-1513,Fs-1513,Fu-1513,JA-976,L\"-4882,L'-4882,LT-4882,LV-2880,LW-2880,L"
+            + "Y-4882,Lv-2392,Lw-2392,Ly-2392,OC976,OG976,OO976,OQ976,P,-5908,P.-5908,PA-2001,PJ-2880,QC976,QG976,Q"
+            + "O976,QQ976,T,-5908,T--2880,T.-5908,T:-2392,T;-2392,TA-2001,TJ-2880,Ta-2880,Tc-5908,Td-5908,Te-1513,T"
+            + "g-1513,Tm-3906,Tn-3906,To-1513,Tp-3906,Tq-1513,Tr-3906,Ts-1513,Tu-1513,Tv-3906,Tw-3906,Tx-3906,Ty-39"
+            + "06,Tz-3906,UA-976,V,-3906,V--2001,V.-3906,V:-2001,V;-2001,VA-2001,VJ-2392,Va-2880,Vc-2880,Vd-2880,Ve"
+            + "-2880,Vg-2880,Vm-1513,Vn-1513,Vo-2880,Vp-1513,Vq-2880,Vr-1513,Vs-2880,Vu-1513,Vv-1513,Vw-1513,Vx-151"
+            + "3,Vy-1513,Vz-1513,W,-3906,W--2001,W.-3906,W:-2001,W;-2001,WA-2001,WJ-2392,Wa-2880,Wc-2880,Wd-2880,We"
+            + "-2880,Wg-2880,Wm-1513,Wn-1513,Wo-2880,Wp-1513,Wq-2880,Wr-1513,Ws-2880,Wu-1513,Wv-1513,Ww-1513,Wx-151"
+            + "3,Wy-1513,Wz-1513,Y,-3906,Y--2001,Y.-3906,Y:-2001,Y;-2001,YA-2001,YJ-2392,Ya-2880,Yc-2880,Yd-2880,Ye"
+            + "-2880,Yg-2880,Ym-1513,Yn-1513,Yo-2880,Yp-1513,Yq-2880,Yr-1513,Ys-2880,Yu-1513,Yv-1513,Yw-1513,Yx-151"
+            + "3,Yy-1513,Yz-1513,f,-5908,f.-5908,fA-2001,fJ-2880,fa-2880,fb-2099,fe-1513,ff-7421,fg-1513,fh-2001,fi"
+            + "-2050,fj-2050,fk-2001,fl-3173,fo-1513,fq-1513,fs-1513,fu-1513,r,-5908,r.-5908,v,-5908,v.-5908,w,-590"
+            + "8,w.-5908,y,-5908,y.-5908,";
+    }
+
+    private static String Candara_1_3_kerning() {
+        return "\"A-5908,\"J-5908,'A-5908,'J-5908,-T-2880,-V-2001,-W-2001,-Y-2880,A\"-4882,A'-4882,AT-2392,AU-976,AV-15"
+            + "13,AW-1513,AY-2392,Av-976,Aw-976,Ay-976,DC976,DG976,DO976,DQ976,F,-5908,F.-5908,FA-2001,FJ-2880,Fa-2"
+            + "880,Fe-1513,Fg-1513,Fo-1513,Fq-1513,Fs-1513,Fu-1513,JA-976,L\"-4882,L'-4882,LT-4882,LV-2880,LW-2880,L"
+            + "Y-4882,Lv-2392,Lw-2392,Ly-2392,OC976,OG976,OO976,OQ976,P,-5908,P.-5908,PA-2001,PJ-2880,QC976,QG976,Q"
+            + "O976,QQ976,T,-5908,T--2880,T.-5908,T:-2392,T;-2392,TA-2001,TJ-2880,Ta-2880,Tc-5908,Td-5908,Te-1513,T"
+            + "g-1513,Tm-3906,Tn-3906,To-1513,Tp-3906,Tq-1513,Tr-3906,Ts-1513,Tu-1513,Tv-3906,Tw-3906,Tx-3906,Ty-39"
+            + "06,Tz-3906,UA-976,V,-3906,V--2001,V.-3906,V:-2001,V;-2001,VA-2001,VJ-2392,Va-2880,Vc-2880,Vd-2880,Ve"
+            + "-2880,Vg-2880,Vm-1513,Vn-1513,Vo-2880,Vp-1513,Vq-2880,Vr-1513,Vs-2880,Vu-1513,Vv-1513,Vw-1513,Vx-151"
+            + "3,Vy-1513,Vz-1513,W,-3906,W--2001,W.-3906,W:-2001,W;-2001,WA-2001,WJ-2392,Wa-2880,Wc-2880,Wd-2880,We"
+            + "-2880,Wg-2880,Wm-1513,Wn-1513,Wo-2880,Wp-1513,Wq-2880,Wr-1513,Ws-2880,Wu-1513,Wv-1513,Ww-1513,Wx-151"
+            + "3,Wy-1513,Wz-1513,Y,-3906,Y--2001,Y.-3906,Y:-2001,Y;-2001,YA-2001,YJ-2392,Ya-2880,Yc-2880,Yd-2880,Ye"
+            + "-2880,Yg-2880,Ym-1513,Yn-1513,Yo-2880,Yp-1513,Yq-2880,Yr-1513,Ys-2880,Yu-1513,Yv-1513,Yw-1513,Yx-151"
+            + "3,Yy-1513,Yz-1513,f,-5908,f.-5908,fA-2001,fJ-2880,fa-2880,fb-2929,fe-1513,ff-6250,fg-1513,fh-2783,fi"
+            + "-3125,fj-3466,fk-2783,fl-2978,fo-1513,fq-1513,fs-1513,fu-1513,r,-5908,r.-5908,v,-5908,v.-5908,w,-590"
+            + "8,w.-5908,y,-5908,y.-5908,";
+    }
+
+    private static String Constantia_0_3_kerning() {
+        return " A-1464, T-1953, V-2441, W-1464, X-1953, Y-2441, Z-488, a-2441, c-2441, d-2441, e-2441, f-488, g-244"
+            + "1, o-2441, p-1464, q-2441, r-1464, s-1953, t-976, u-1464, v-2929, w-2441, x-2441, y-2929, z-1464,(J4"
+            + "882,(g1464,(j3906,-A-976,-C1464,-G1464,-J-976,-O1464,-Q1464,-T-4882,-V-4882,-W-3906,-X-2441,-Y-4882,"
+            + "-Z-976,-c976,-d976,-e976,-g976,-o1464,-q1464,-s1464,-v-2441,-w-2441,-x-3906,-y-2441,-z-976,02-1464,0"
+            + "4-976,05-488,13-976,15-1464,17-1464,19-488,23-1464,25-1464,27-1464,29-976,31976,32488,33-732,35-1464"
+            + ",37-976,43-976,45-2441,47-2441,49-2197,511464,54488,55-732,56-488,62-1464,63-976,64-976,65-488,70-97"
+            + "6,711464,73488,74-7324,75-1464,77488,78-976,79-1464,82-1464,83-1953,85-976,87-488,91488,92-976,93-97"
+            + "6,95-488,A -1464,A*-8789,A--976,A?-4882,AC-2929,AG-2929,AO-2929,AQ-2929,AT-4882,AU-2929,AV-8789,AW-7"
+            + "324,AY-7324,Ac-976,Ad-732,Ae-976,Ao-976,Ap-976,Aq-732,Au-976,Av-4882,Aw-4882,Ay-4882,B,-2441,B-1464,"
+            + "B.-2441,BA-1220,BT-1220,BV-3906,BW-3417,BX-1220,BY-2441,C -976,C--2441,CC-3417,CG-3417,CO-3417,CQ-34"
+            + "17,Ce-1220,Co-1220,Ct-1464,Cu-1953,Cy-1220,D,-5859,D-1464,D.-5859,DA-3417,DT-1220,DV-3906,DW-3417,DX"
+            + "-4394,DY-3417,DZ-1953,Da-1220,EC-1953,EG-1953,EO-1953,EQ-1953,EV-1953,EW-1953,Et-732,Eu-976,Ev-2197,"
+            + "Ew-2441,Ey-2197,F,-7324,F--2441,F.-7324,FA-6347,FC-2441,FG-2441,FO-2441,FQ-2441,FY1953,Fa-4150,Fe-34"
+            + "17,Ff-1953,Fi-976,Fo-3417,Fr-2197,Fu-1464,G,-1953,G-2441,G.-1953,GT-1953,Gw-1464,Gy-1464,Ha-732,He-1"
+            + "953,Ho-2197,Hu-2441,Hw-1464,Hy-1464,Ia-732,Ic-1953,Id-1953,Ie-1953,Ig-976,Io-2197,Ip-1464,Iq-1953,Is"
+            + "-976,It-2441,Iv-1464,Iw-1464,Iy-1464,J,-2441,J.-2441,Ja-1464,Je-1464,Ji-976,Jo-1708,Jr-976,Ju-1464,K"
+            + " -976,K--4882,KC-5859,KG-5859,KO-5859,KQ-5859,Ke-1953,Ko-2197,Ku-1953,Kv-5859,Kw-5859,Ky-5859,L -146"
+            + "4,L*-5859,LA2441,LC-1220,LG-1220,LO-1220,LQ-1220,LT-6835,LU-2441,LV-7324,LW-7324,LY-7324,La1953,Le12"
+            + "20,Lo1220,Lv-3417,Lw-3417,Ly-3417,Ma-732,Mc-1953,Md-1953,Me-1953,Mg-976,Mo-1953,Mt-1953,Mu-2441,Mw-1"
+            + "464,My-1464,N,-2929,N.-2929,Na-1953,Ne-1464,Ng-1464,No-1464,Nu-1464,O,-5859,O-1464,O.-5859,OA-2929,O"
+            + "T-1220,OV-3906,OW-3417,OX-4394,OY-3906,OZ-1953,Oa-732,Og-488,Oz-732,P -976,P,-12207,P--1464,P.-12207"
+            + ",PA-7324,PB-1953,PD-1953,PE-1953,PF-1953,PH-1953,PI-1953,PJ-1953,PK-1953,PL-1953,PP-1953,PR-1953,PU-"
+            + "1220,PV-1953,PW-1220,PX-1220,PZ-1953,Pa-1220,Pd-2929,Pe-2929,Pg-1953,Po-2929,Ps-1220,Q,-5859,Q-1464,"
+            + "Q.-5859,QA-2929,QT-1220,QV-3906,QW-3417,QX-4394,QY-3906,QZ-1953,Qa-732,R*-1464,R--1464,RC-2929,RG-29"
+            + "29,RO-2929,RQ-2929,RT-2929,RU-2929,RV-4394,RW-4394,RY-3906,Rd-976,Re-1464,Ro-1464,Ru-1464,Rw-2441,Ry"
+            + "-2441,S-1464,ST-976,Sf-976,Sv-2441,Sw-2441,Sy-2197,Sz-976,T -1953,T*1464,T,-8789,T--4882,T.-8789,T:-"
+            + "2441,T;-2441,TA-5371,TC-1464,TG-1464,TO-1464,TQ-1464,TV2441,TW1464,TY3417,Ta-6835,Tc-8789,Te-8789,To"
+            + "-8789,Tr-5859,Ts-5859,Tu-8789,Tw-7812,Ty-7812,Tz-5859,U,-5371,U.-5371,UA-3417,Ua-1953,Uc-1953,Ud-195"
+            + "3,Ug-1953,Ui-976,Um-1953,Un-1953,Uo-1953,Up-1953,Ur-1953,Us-1953,Ut-1464,Uv-1953,Ux-1953,Uz-2929,V -"
+            + "1953,V*1464,V,-10742,V--4882,V.-10742,V:-4882,V;-4882,VA-9277,VC-4394,VG-4394,VO-4394,VQ-4394,VS-122"
+            + "0,VT3906,Va-6835,Vd-7324,Ve-7324,Vo-7324,Vr-3906,Vs-5859,Vt-2929,Vu-3906,Vw-1464,Vy-1464,Vz-4638,W -"
+            + "976,W*1464,W,-8789,W--3906,W.-8789,W:-4882,W;-4882,WA-7812,WC-4394,WG-4394,WO-4394,WQ-4394,WS-1220,W"
+            + "T2441,Wa-6347,We-7080,Wm-3906,Wn-3906,Wo-7080,Wr-3906,Wt-2929,Wu-3417,Wy-1464,X -1464,X--2441,XC-439"
+            + "4,XG-4394,XO-4394,XQ-4394,Xa976,Xe-1464,Xu-1464,Xy-5371,Y -2441,Y*1464,Y,-8300,Y--4882,Y.-8300,Y:-63"
+            + "47,Y;-6347,YA-7812,YC-4882,YG-4882,YO-4882,YQ-4882,YS-1220,YT2441,Ya-6835,Yc-7812,Yd-7812,Ye-7812,Yo"
+            + "-7812,Yp-5371,Yq-7812,Yr-5371,Ys-5859,Yt-4394,Yu-4882,Yv-2929,Z -488,ZC-1953,ZG-1953,ZO-1953,ZQ-1953"
+            + ",Za488,Zu-1464,Zw-3417,Zy-3417,[J4882,[g1464,[j3906,a -2441,av-2441,aw-1953,ay-1953,b -2441,b,-2441,"
+            + "b-976,b.-3417,bv-976,bw-1220,bx-2441,by-976,bz-1953,c -2441,cc-1953,cd-1953,ce-1953,co-1953,cq-1953,"
+            + "cv976,cw976,cy976,dv-976,dw-976,dy-976,e -2441,e-1464,f 2441,f!4882,f)9765,f*9765,f,-1464,f--976,f.-"
+            + "1953,f:1464,f;1464,f?6835,f]9765,fb585,fc-732,fd-732,fe-732,ff-878,fh-390,fi-878,fj-146,fk-390,fl-39"
+            + "0,fo-732,fq-732,fv3417,fw2929,fy3417,f}9765,g)1464,g,-1464,g.-2441,g:976,g;976,g]1464,gb-976,gc-2441"
+            + ",gd-2441,ge-2441,gh-976,gj1953,gk-976,gl-976,go-2441,gq-2441,gv976,gy1953,g}1464,h -1464,hv-1953,hw-"
+            + "1953,hy-1464,iv-976,iy-976,j,-2441,j.-3417,jb-1464,jg-976,k -976,k--3906,kc-1708,kd-1708,ke-2197,ko-"
+            + "1953,kq-1953,lv-976,lw-976,ly-976,m -1464,mv-1953,mw-1953,my-1464,n -1464,nv-1953,nw-1953,ny-1464,o "
+            + "-2441,o,-2441,o-1464,o.-3417,ov-1464,ow-1953,ox-2929,oy-1464,oz-1464,p -2441,p,-2441,p-1464,p.-3417,"
+            + "pv-976,pw-1220,px-2441,py-732,pz-1464,q -1464,q,-2441,q.-3417,qv-976,qw-976,r -3417,r,-7812,r--976,r"
+            + ".-8789,ra-1708,rb-976,rc-1464,rd-1464,re-1464,rg-1464,rh-976,rk-976,rl-976,ro-1464,rq-1464,rv1953,ry"
+            + "1464,s -1953,s,-976,s-1464,s.-1464,t -2441,t--2929,tb-976,tc-1464,td-1464,te-1464,to-1464,tq-1464,tt"
+            + "-1464,u -976,uv-976,uw-976,uy-976,v -2441,v,-8789,v--2929,v.-9765,va-976,vc-2441,vd-2441,ve-2441,vg-"
+            + "976,vh-976,vk-976,vl-976,vo-2441,vq-2441,vv3906,vw2929,vy3417,w -1953,w,-8789,w--2929,w.-9765,wa-976"
+            + ",wc-2441,wd-2441,we-2441,wg-976,wh-976,wk-976,wl-976,wo-2441,wq-2441,wv3417,ww1953,wy2929,x -1953,x-"
+            + "-3906,xa-732,xb-976,xc-2441,xd-2441,xe-2441,xo-2441,xp-976,xq-2441,y -2441,y,-8789,y--2929,y.-9765,y"
+            + "a-976,yc-2441,yd-2441,ye-2441,yg-976,yh-976,yk-976,yl-976,yo-2441,yq-2441,ys-976,yv2929,yw2929,yy341"
+            + "7,z -1464,z--976,zb-1953,zc-488,zd-488,ze-732,zg-976,zo-732,zq-488,zs-488,zz-732,{J4882,{g1953,{j390"
+            + "6,";
+    }
+
+    private static String Constantia_0_6_kerning() {
+        return " A-1513, T-2001, V-2392, W-1513, X-2001, Y-2392, Z-488, a-2392, c-2392, d-2392, e-2392, f-488, g-239"
+            + "2, o-2392, p-1513, q-2392, r-1513, s-2001, t-976, u-1513, v-2880, w-2392, x-2392, y-2880, z-1513,(J4"
+            + "882,(g1513,(j3906,-A-976,-C1513,-G1513,-J-976,-O1513,-Q1513,-T-4882,-V-4882,-W-3906,-X-2392,-Y-4882,"
+            + "-Z-976,-c976,-d976,-e976,-g976,-o1513,-q1513,-s1513,-v-2392,-w-2392,-x-3906,-y-2392,-z-976,02-1513,0"
+            + "4-976,05-488,13-976,15-1513,17-1513,19-488,23-1513,25-1513,27-1513,29-976,31976,32488,33-683,35-1513"
+            + ",37-976,43-976,45-2392,47-2392,49-2197,511513,54488,55-683,56-488,62-1513,63-976,64-976,65-488,70-97"
+            + "6,711513,73488,74-7324,75-1513,77488,78-976,79-1513,82-1513,83-2001,85-976,87-488,91488,92-976,93-97"
+            + "6,95-488,A -1513,A*-8789,A--976,A?-4882,AC-2880,AG-2880,AO-2880,AQ-2880,AT-4882,AU-2880,AV-8789,AW-7"
+            + "324,AY-7324,Ac-976,Ad-683,Ae-976,Ao-976,Ap-976,Aq-683,Au-976,Av-4882,Aw-4882,Ay-4882,B,-2392,B-1513,"
+            + "B.-2392,BA-1220,BT-1220,BV-3906,BW-3417,BX-1220,BY-2392,C -976,C--2392,CC-3417,CG-3417,CO-3417,CQ-34"
+            + "17,Ce-1220,Co-1220,Ct-1513,Cu-2001,Cy-1220,D,-5908,D-1513,D.-5908,DA-3417,DT-1220,DV-3906,DW-3417,DX"
+            + "-4394,DY-3417,DZ-2001,Da-1220,EC-2001,EG-2001,EO-2001,EQ-2001,EV-2001,EW-2001,Et-683,Eu-976,Ev-2197,"
+            + "Ew-2392,Ey-2197,F,-7324,F--2392,F.-7324,FA-6298,FC-2392,FG-2392,FO-2392,FQ-2392,FY2001,Fa-4199,Fe-34"
+            + "17,Ff-2001,Fi-976,Fo-3417,Fr-2197,Fu-1513,G,-2001,G-2392,G.-2001,GT-2001,Gw-1513,Gy-1513,Ha-683,He-2"
+            + "001,Ho-2197,Hu-2392,Hw-1513,Hy-1513,Ia-683,Ic-2001,Id-2001,Ie-2001,Ig-976,Io-2197,Ip-1513,Iq-2001,Is"
+            + "-976,It-2392,Iv-1513,Iw-1513,Iy-1513,J,-2392,J.-2392,Ja-1513,Je-1513,Ji-976,Jo-1708,Jr-976,Ju-1513,K"
+            + " -976,K--4882,KC-5908,KG-5908,KO-5908,KQ-5908,Ke-2001,Ko-2197,Ku-2001,Kv-5908,Kw-5908,Ky-5908,L -151"
+            + "3,L*-5908,LA2392,LC-1220,LG-1220,LO-1220,LQ-1220,LT-6787,LU-2392,LV-7324,LW-7324,LY-7324,La2001,Le12"
+            + "20,Lo1220,Lv-3417,Lw-3417,Ly-3417,Ma-683,Mc-2001,Md-2001,Me-2001,Mg-976,Mo-2001,Mt-2001,Mu-2392,Mw-1"
+            + "513,My-1513,N,-2880,N.-2880,Na-2001,Ne-1513,Ng-1513,No-1513,Nu-1513,O,-5908,O-1513,O.-5908,OA-2880,O"
+            + "T-1220,OV-3906,OW-3417,OX-4394,OY-3906,OZ-2001,Oa-683,Og-488,Oz-683,P -976,P,-12207,P--1513,P.-12207"
+            + ",PA-7324,PB-2001,PD-2001,PE-2001,PF-2001,PH-2001,PI-2001,PJ-2001,PK-2001,PL-2001,PP-2001,PR-2001,PU-"
+            + "1220,PV-2001,PW-1220,PX-1220,PZ-2001,Pa-1220,Pd-2880,Pe-2880,Pg-2001,Po-2880,Ps-1220,Q,-5908,Q-1513,"
+            + "Q.-5908,QA-2880,QT-1220,QV-3906,QW-3417,QX-4394,QY-3906,QZ-2001,Qa-683,R*-1513,R--1513,RC-2880,RG-28"
+            + "80,RO-2880,RQ-2880,RT-2880,RU-2880,RV-4394,RW-4394,RY-3906,Rd-976,Re-1513,Ro-1513,Ru-1513,Rw-2392,Ry"
+            + "-2392,S-1513,ST-976,Sf-976,Sv-2392,Sw-2392,Sy-2197,Sz-976,T -2001,T*1513,T,-8789,T--4882,T.-8789,T:-"
+            + "2392,T;-2392,TA-5419,TC-1513,TG-1513,TO-1513,TQ-1513,TV2392,TW1513,TY3417,Ta-6787,Tc-8789,Te-8789,To"
+            + "-8789,Tr-5908,Ts-5908,Tu-8789,Tw-7812,Ty-7812,Tz-5908,U,-5419,U.-5419,UA-3417,Ua-2001,Uc-2001,Ud-200"
+            + "1,Ug-2001,Ui-976,Um-2001,Un-2001,Uo-2001,Up-2001,Ur-2001,Us-2001,Ut-1513,Uv-2001,Ux-2001,Uz-2880,V -"
+            + "2001,V*1513,V,-10693,V--4882,V.-10693,V:-4882,V;-4882,VA-9277,VC-4394,VG-4394,VO-4394,VQ-4394,VS-122"
+            + "0,VT3906,Va-6787,Vd-7324,Ve-7324,Vo-7324,Vr-3906,Vs-5908,Vt-2880,Vu-3906,Vw-1513,Vy-1513,Vz-4638,W -"
+            + "976,W*1513,W,-8789,W--3906,W.-8789,W:-4882,W;-4882,WA-7812,WC-4394,WG-4394,WO-4394,WQ-4394,WS-1220,W"
+            + "T2392,Wa-6298,We-7080,Wm-3906,Wn-3906,Wo-7080,Wr-3906,Wt-2880,Wu-3417,Wy-1513,X -1513,X--2392,XC-439"
+            + "4,XG-4394,XO-4394,XQ-4394,Xa976,Xe-1513,Xu-1513,Xy-5419,Y -2392,Y*1513,Y,-8300,Y--4882,Y.-8300,Y:-62"
+            + "98,Y;-6298,YA-7812,YC-4882,YG-4882,YO-4882,YQ-4882,YS-1220,YT2392,Ya-6787,Yc-7812,Yd-7812,Ye-7812,Yo"
+            + "-7812,Yp-5419,Yq-7812,Yr-5419,Ys-5908,Yt-4394,Yu-4882,Yv-2880,Z -488,ZC-2001,ZG-2001,ZO-2001,ZQ-2001"
+            + ",Za488,Zu-1513,Zw-3417,Zy-3417,[J4882,[g1513,[j3906,a -2392,av-2392,aw-2001,ay-2001,b -2392,b,-2392,"
+            + "b-976,b.-3417,bv-976,bw-1220,bx-2392,by-976,bz-2001,c -2392,cc-2001,cd-2001,ce-2001,co-2001,cq-2001,"
+            + "cv976,cw976,cy976,dv-976,dw-976,dy-976,e -2392,e-1513,f 2392,f!4882,f)9814,f*9814,f,-1513,f--976,f.-"
+            + "2001,f:1513,f;1513,f?6787,f]9814,fb488,fc-683,fd-683,fe-683,ff-976,fh-488,fi-976,fj-244,fk-488,fl-48"
+            + "8,fo-683,fq-683,fv3417,fw2880,fy3417,f}9814,g)1513,g,-1513,g.-2392,g:976,g;976,g]1513,gb-976,gc-2392"
+            + ",gd-2392,ge-2392,gh-976,gj2001,gk-976,gl-976,go-2392,gq-2392,gv976,gy2001,g}1513,h -1513,hv-2001,hw-"
+            + "2001,hy-1513,iv-976,iy-976,j,-2392,j.-3417,jb-1513,jg-976,k -976,k--3906,kc-1708,kd-1708,ke-2197,ko-"
+            + "2001,kq-2001,lv-976,lw-976,ly-976,m -1513,mv-2001,mw-2001,my-1513,n -1513,nv-2001,nw-2001,ny-1513,o "
+            + "-2392,o,-2392,o-1513,o.-3417,ov-1513,ow-2001,ox-2880,oy-1513,oz-1513,p -2392,p,-2392,p-1513,p.-3417,"
+            + "pv-976,pw-1220,px-2392,py-683,pz-1513,q -1513,q,-2392,q.-3417,qv-976,qw-976,r -3417,r,-7812,r--976,r"
+            + ".-8789,ra-1708,rb-976,rc-1513,rd-1513,re-1513,rg-1513,rh-976,rk-976,rl-976,ro-1513,rq-1513,rv2001,ry"
+            + "1513,s -2001,s,-976,s-1513,s.-1513,t -2392,t--2880,tb-976,tc-1513,td-1513,te-1513,to-1513,tq-1513,tt"
+            + "-1513,u -976,uv-976,uw-976,uy-976,v -2392,v,-8789,v--2880,v.-9814,va-976,vc-2392,vd-2392,ve-2392,vg-"
+            + "976,vh-976,vk-976,vl-976,vo-2392,vq-2392,vv3906,vw2880,vy3417,w -2001,w,-8789,w--2880,w.-9814,wa-976"
+            + ",wc-2392,wd-2392,we-2392,wg-976,wh-976,wk-976,wl-976,wo-2392,wq-2392,wv3417,ww2001,wy2880,x -2001,x-"
+            + "-3906,xa-683,xb-976,xc-2392,xd-2392,xe-2392,xo-2392,xp-976,xq-2392,y -2392,y,-8789,y--2880,y.-9814,y"
+            + "a-976,yc-2392,yd-2392,ye-2392,yg-976,yh-976,yk-976,yl-976,yo-2392,yq-2392,ys-976,yv2880,yw2880,yy341"
+            + "7,z -1513,z--976,zb-2001,zc-488,zd-488,ze-683,zg-976,zo-683,zq-488,zs-488,zz-683,{J4882,{g2001,{j390"
+            + "6,";
+    }
+
+    private static String Constantia_1_6_kerning() {
+        return " A-1513, T-2001, V-2392, W-1513, X-2001, Y-2392, Z-488,(J4882,(f9814,(j3906,-A-976,-C1513,-G1513,-J-"
+            + "976,-O1513,-Q1513,-T-4882,-V-4882,-W-3906,-X-2392,-Y-4882,-Z-976,-v-976,-w-976,-x-976,-y-1513,-z-488"
+            + ",02-1513,04-976,05-488,13-976,15-1513,17-1513,19-488,23-1513,25-1513,27-1513,29-976,31976,32488,33-6"
+            + "83,35-1513,37-976,43-976,45-2392,47-2392,49-2197,511513,54488,55-683,56-488,62-1513,63-976,64-976,65"
+            + "-488,70-976,711513,73488,74-7324,75-1513,77488,78-976,79-1513,82-1513,83-2001,85-976,87-488,91488,92"
+            + "-976,93-976,95-488,A -1513,A*-9814,A--976,A?-4882,AC-3906,AG-3906,AO-3906,AQ-3906,AT-5908,AU-3906,AV"
+            + "-9814,AW-8300,AY-8300,Aa-683,Ac-976,Ad-683,Ae-976,Ag-683,Ao-1220,Ap-976,Aq-683,At-976,Au-1513,Av-488"
+            + "2,Aw-4882,Ay-4882,B,-2392,B-1513,B.-2392,BT-683,BV-3417,BW-3222,BX-976,BY-2197,C -976,C--2392,CC-341"
+            + "7,CG-3417,CO-3417,CQ-3417,Ca-1513,Ce-1708,Co-2001,Ct-1513,Cu-2001,Cy-1220,D,-5908,D-1513,D.-5908,DA-"
+            + "3417,DB-1513,DD-1513,DE-1513,DF-1513,DH-1513,DI-1513,DJ-976,DK-1513,DL-1513,DM-976,DN-976,DP-1513,DR"
+            + "-1513,DT-2880,DU-976,DV-5419,DW-4882,DX-4394,DY-4882,DZ-2001,EC-2001,EG-2001,EO-2001,EQ-2001,EV-2001"
+            + ",EW-2001,Et-683,Eu-976,Ev-1708,Ew-2001,Ey-1708,F,-7324,F--2392,F.-7324,FA-6298,FC-2392,FG-2392,FO-24"
+            + "90,FQ-2392,FT1513,FY2001,Fa-3222,Fe-3417,Ff-2001,Fo-3710,Fr-2197,Fu-1513,G,-2001,G-2392,G.-2001,GT-2"
+            + "001,Gw-976,Gy-976,Ha-1708,He-2001,Hi-976,Ho-2197,Hr-976,Hu-2001,Hw-1513,Hy-1513,Ia-1708,Ic-2001,Id-1"
+            + "708,Ie-2001,Ig-1708,Ii-976,Im-976,In-976,Io-2197,Ip-976,Iq-1708,Ir-976,Is-976,It-2001,Iu-2001,Iv-976"
+            + ",Iw-976,Ix-1513,Iy-976,Iz-1513,J,-2392,J.-2392,Ja-1220,Je-1513,Ji-976,Jo-1708,Jr-976,Ju-1513,K -976,"
+            + "K--4882,KC-5908,KG-5908,KO-5908,KQ-5908,Ka-2685,Ke-2880,Kg-2685,Ko-3222,Ku-2880,Kv-5908,Kw-5908,Ky-5"
+            + "908,L -1513,L*-5908,LA2392,LC-1220,LG-1220,LO-1220,LQ-1220,LT-6787,LU-2392,LV-7324,LW-7324,LY-7324,L"
+            + "a1220,Le976,Lo683,Lv-3417,Lw-3417,Ly-3417,Ma-1708,Mc-2001,Md-1708,Me-2001,Mg-1708,Mi-976,Mm-976,Mn-9"
+            + "76,Mo-2197,Mq-1708,Mr-976,Mt-2001,Mu-2001,Mw-1513,My-1513,N,-2880,N.-2880,Na-1513,Ne-1513,Ng-1513,No"
+            + "-1220,Nu-976,O,-5908,O-1513,O.-5908,OA-2880,OB-1513,OD-1513,OE-1513,OF-1513,OH-1513,OI-1513,OJ-976,O"
+            + "K-1513,OL-1513,OM-683,ON-683,OP-1513,OR-1513,OT-2880,OU-976,OV-5419,OW-4882,OX-4394,OY-5419,OZ-2001,"
+            + "Oz-976,P -976,P,-12207,P--1513,P.-12207,PA-6787,PB-2001,PD-2001,PE-2001,PF-2001,PH-2001,PI-2001,PJ-2"
+            + "001,PK-2001,PL-2001,PO976,PP-2001,PR-2001,PU-1220,PV-2001,PW-1220,PX-2197,PZ-2001,Pa-2392,Pd-2392,Pe"
+            + "-2685,Pg-2392,Po-2880,Pq-2392,Ps-1220,Pw2001,Py2392,Q,-5908,Q-1513,Q.-5908,QA-2880,QT-2392,QU-976,QV"
+            + "-5419,QW-4882,QX-4394,QY-5419,QZ-2001,R*-1513,R--1513,RC-2392,RG-2392,RO-2392,RQ-2392,RT-2880,RU-288"
+            + "0,RV-4394,RW-4394,RY-3906,Ra-1513,Rd-1513,Re-1708,Ro-2001,Rq-1513,Ru-1513,Rw-2392,Ry-2392,S-1513,ST-"
+            + "976,Sf-976,Sv-1513,Sw-1513,Sy-1220,Sz-976,T -2001,T*1513,T,-8789,T--4882,T.-8789,T:-2392,T;-2392,TA-"
+            + "5419,TV2392,TW1513,TY3417,Ta-7812,Tc-7812,Te-8105,To-8300,Tr-5908,Ts-5419,Tu-7812,Tv-4882,Tw-5419,Ty"
+            + "-4882,Tz-5908,U,-5419,U.-5419,UA-3417,Ua-2001,Uc-2001,Ud-2001,Ue-2197,Ug-2001,Ui-976,Um-1513,Un-1513"
+            + ",Uo-2392,Up-2001,Uq-2001,Ur-1513,Us-1513,Ut-2001,Ux-2880,Uz-2880,V -2001,V*1513,V,-10693,V--4882,V.-"
+            + "10693,V:-4882,V;-4882,VA-9277,VC-3417,VG-3417,VO-2880,VQ-3417,VT3417,Va-7080,Vd-7080,Ve-7324,Vo-7617"
+            + ",Vq-7080,Vr-3906,Vs-5908,Vt-2880,Vu-3906,Vw-1513,Vy-1513,Vz-3417,W -976,W*1513,W,-8789,W--3906,W.-87"
+            + "89,W:-4882,W;-4882,WA-7812,WC-3417,WG-3417,WO-3417,WQ-3417,WT1513,Wa-6787,We-7080,Wm-3906,Wn-3906,Wo"
+            + "-7324,Wr-3906,Wt-2880,Wu-3417,Wy-1513,X -1513,X--2392,XC-3906,XG-3906,XO-3906,XQ-3906,Xa-1220,Xe-151"
+            + "3,Xu-2001,Xy-5419,Y -2392,Y*1513,Y,-8300,Y--4882,Y.-8300,Y:-6298,Y;-6298,YA-7812,YC-4394,YG-4394,YO-"
+            + "3222,YQ-4394,YT2392,Ya-7812,Yc-7812,Yd-7812,Ye-8105,Yo-8300,Yp-5419,Yq-7812,Yr-5419,Ys-5908,Yt-4394,"
+            + "Yu-4882,Yv-2880,Z -488,ZC-2001,ZG-2001,ZO-2001,ZQ-2001,Zu-976,Zw-2880,Zy-2880,[J4882,[f9814,[j3906,b"
+            + ",-1513,b.-3417,bb-488,bf-488,bh-488,bj-488,bk-683,bl-195,bp-488,bx-1708,by-1220,bz-1220,c,-976,c.-97"
+            + "6,ca-683,cb-1513,cc-488,cd-195,ce-488,cg-195,ch-1220,ck-1513,cl-1220,co-488,cp-195,cq-195,cy1513,cz-"
+            + "683,eb-488,eh-488,ek-683,el-488,f!4882,f)9814,f,-976,f--976,f.-2001,f:1513,f;1513,f?7324,f]9814,fa-6"
+            + "83,fb-1904,fc-488,fd-683,fe-488,ff-2880,fg-683,fh-2050,fi-2929,fj-3125,fk-2294,fl-1855,fq-683,fv2880"
+            + ",fw2880,fy2880,f}9814,g,-2392,g.-3417,g:-976,g;-976,gb-683,gg-488,gh-683,gk-976,gl-683,gx-1220,gz-12"
+            + "20,hv-976,hw-976,hy-2001,j,-2001,j.-2392,j:-976,j;-976,k--3906,ka-2392,kb-488,kc-2392,kd-2392,ke-239"
+            + "2,kg-2392,ko-2392,kq-2392,kt-976,kv-2685,kw-2685,ky-2880,mv-976,mw-976,my-2001,nv-976,nw-976,ny-2001"
+            + ",o,-976,o.-2392,ov-976,ow-976,ox-1513,oy-1513,oz-976,p,-1513,p.-3417,pf-488,ph-488,pj-488,pk-683,pl-"
+            + "195,px-1708,py-1220,pz-1220,q,-1513,q.-3417,qu-488,r,-6298,r.-7812,ra-1220,rb-1513,rc-976,rd-1220,re"
+            + "-1220,rg-1220,rh-1513,rk-1708,rl-1220,ro-976,rq-1220,rs-488,rv2001,rw2001,rx-1513,ry2001,rz-1513,s,-"
+            + "488,s.-976,ss-488,sz-683,t--2880,ta-2001,tb-1513,tc-2001,td-2001,te-2001,tg-2001,th-1513,tk-1708,tl-"
+            + "1220,to-1220,tq-2001,tt-1513,v,-6298,v.-7324,v:-976,v;-976,va-1513,vb-1513,vc-1708,vd-1513,ve-1708,v"
+            + "g-1513,vh-1513,vk-1708,vl-1220,vo-1513,vq-1513,vx-976,vz-683,w,-6298,w.-7324,w:-976,w;-976,wa-1513,w"
+            + "b-1513,wc-1708,wd-1513,we-1708,wg-1513,wh-1513,wk-1708,wl-1220,wo-1513,wq-1513,wx-976,wz-683,xa-1220"
+            + ",xb-976,xc-1513,xd-976,xe-1220,xg-976,xh-976,xk-1220,xl-683,xo-1220,xq-976,xy976,y,-5908,y.-6298,y:-"
+            + "976,y;-976,ya-2001,yb-2001,yc-2001,yd-2001,ye-2197,yg-2001,yh-2001,yk-2197,yl-1708,yo-1708,yp-488,yq"
+            + "-2001,yx-1513,yz-1220,z--976,za-683,zc-1220,zd-683,ze-976,zg-683,zo-1220,zq-683,zz-976,{J4882,{f9814"
+            + ",{j3906,";
+    }
+
+    private static String Constantia_1_3_kerning() {
+        return " A-1513, T-2001, V-2392, W-1513, X-2001, Y-2392, Z-488,(J4882,(f9814,(j3906,-A-976,-C1513,-G1513,-J-"
+            + "976,-O1513,-Q1513,-T-4882,-V-4882,-W-3906,-X-2392,-Y-4882,-Z-976,-v-976,-w-976,-x-976,-y-1513,-z-488"
+            + ",02-1513,04-976,05-488,13-976,15-1513,17-1513,19-488,23-1513,25-1513,27-1513,29-976,31976,32488,33-6"
+            + "83,35-1513,37-976,43-976,45-2392,47-2392,49-2197,511513,54488,55-683,56-488,62-1513,63-976,64-976,65"
+            + "-488,70-976,711513,73488,74-7324,75-1513,77488,78-976,79-1513,82-1513,83-2001,85-976,87-488,91488,92"
+            + "-976,93-976,95-488,A -1513,A*-9814,A--976,A?-4882,AC-3906,AG-3906,AO-3906,AQ-3906,AT-5908,AU-3906,AV"
+            + "-9814,AW-8300,AY-8300,Aa-683,Ac-976,Ad-683,Ae-976,Ag-683,Ao-1220,Ap-976,Aq-683,At-976,Au-1513,Av-488"
+            + "2,Aw-4882,Ay-4882,B,-2392,B-1513,B.-2392,BT-683,BV-3417,BW-3222,BX-976,BY-2197,C -976,C--2392,CC-341"
+            + "7,CG-3417,CO-3417,CQ-3417,Ca-1513,Ce-1708,Co-2001,Ct-1513,Cu-2001,Cy-1220,D,-5908,D-1513,D.-5908,DA-"
+            + "3417,DB-1513,DD-1513,DE-1513,DF-1513,DH-1513,DI-1513,DJ-976,DK-1513,DL-1513,DM-976,DN-976,DP-1513,DR"
+            + "-1513,DT-2880,DU-976,DV-5419,DW-4882,DX-4394,DY-4882,DZ-2001,EC-2001,EG-2001,EO-2001,EQ-2001,EV-2001"
+            + ",EW-2001,Et-683,Eu-976,Ev-1708,Ew-2001,Ey-1708,F,-7324,F--2392,F.-7324,FA-6298,FC-2392,FG-2392,FO-24"
+            + "90,FQ-2392,FT1513,FY2001,Fa-3222,Fe-3417,Ff-2001,Fo-3710,Fr-2197,Fu-1513,G,-2001,G-2392,G.-2001,GT-2"
+            + "001,Gw-976,Gy-976,Ha-1708,He-2001,Hi-976,Ho-2197,Hr-976,Hu-2001,Hw-1513,Hy-1513,Ia-1708,Ic-2001,Id-1"
+            + "708,Ie-2001,Ig-1708,Ii-976,Im-976,In-976,Io-2197,Ip-976,Iq-1708,Ir-976,Is-976,It-2001,Iu-2001,Iv-976"
+            + ",Iw-976,Ix-1513,Iy-976,Iz-1513,J,-2392,J.-2392,Ja-1220,Je-1513,Ji-976,Jo-1708,Jr-976,Ju-1513,K -976,"
+            + "K--4882,KC-5908,KG-5908,KO-5908,KQ-5908,Ka-2685,Ke-2880,Kg-2685,Ko-3222,Ku-2880,Kv-5908,Kw-5908,Ky-5"
+            + "908,L -1513,L*-5908,LA2392,LC-1220,LG-1220,LO-1220,LQ-1220,LT-6787,LU-2392,LV-7324,LW-7324,LY-7324,L"
+            + "a1220,Le976,Lo683,Lv-3417,Lw-3417,Ly-3417,Ma-1708,Mc-2001,Md-1708,Me-2001,Mg-1708,Mi-976,Mm-976,Mn-9"
+            + "76,Mo-2197,Mq-1708,Mr-976,Mt-2001,Mu-2001,Mw-1513,My-1513,N,-2880,N.-2880,Na-1513,Ne-1513,Ng-1513,No"
+            + "-1220,Nu-976,O,-5908,O-1513,O.-5908,OA-2880,OB-1513,OD-1513,OE-1513,OF-1513,OH-1513,OI-1513,OJ-976,O"
+            + "K-1513,OL-1513,OM-683,ON-683,OP-1513,OR-1513,OT-2880,OU-976,OV-5419,OW-4882,OX-4394,OY-5419,OZ-2001,"
+            + "Oz-976,P -976,P,-12207,P--1513,P.-12207,PA-6787,PB-2001,PD-2001,PE-2001,PF-2001,PH-2001,PI-2001,PJ-2"
+            + "001,PK-2001,PL-2001,PO976,PP-2001,PR-2001,PU-1220,PV-2001,PW-1220,PX-2197,PZ-2001,Pa-2392,Pd-2392,Pe"
+            + "-2685,Pg-2392,Po-2880,Pq-2392,Ps-1220,Pw2001,Py2392,Q,-5908,Q-1513,Q.-5908,QA-2880,QT-2392,QU-976,QV"
+            + "-5419,QW-4882,QX-4394,QY-5419,QZ-2001,R*-1513,R--1513,RC-2392,RG-2392,RO-2392,RQ-2392,RT-2880,RU-288"
+            + "0,RV-4394,RW-4394,RY-3906,Ra-1513,Rd-1513,Re-1708,Ro-2001,Rq-1513,Ru-1513,Rw-2392,Ry-2392,S-1513,ST-"
+            + "976,Sf-976,Sv-1513,Sw-1513,Sy-1220,Sz-976,T -2001,T*1513,T,-8789,T--4882,T.-8789,T:-2392,T;-2392,TA-"
+            + "5419,TV2392,TW1513,TY3417,Ta-7812,Tc-7812,Te-8105,To-8300,Tr-5908,Ts-5419,Tu-7812,Tv-4882,Tw-5419,Ty"
+            + "-4882,Tz-5908,U,-5419,U.-5419,UA-3417,Ua-2001,Uc-2001,Ud-2001,Ue-2197,Ug-2001,Ui-976,Um-1513,Un-1513"
+            + ",Uo-2392,Up-2001,Uq-2001,Ur-1513,Us-1513,Ut-2001,Ux-2880,Uz-2880,V -2001,V*1513,V,-10693,V--4882,V.-"
+            + "10693,V:-4882,V;-4882,VA-9277,VC-3417,VG-3417,VO-2880,VQ-3417,VT3417,Va-7080,Vd-7080,Ve-7324,Vo-7617"
+            + ",Vq-7080,Vr-3906,Vs-5908,Vt-2880,Vu-3906,Vw-1513,Vy-1513,Vz-3906,W -976,W*1513,W,-8789,W--3906,W.-87"
+            + "89,W:-4882,W;-4882,WA-7812,WC-3417,WG-3417,WO-3417,WQ-3417,WT1513,Wa-6787,We-7080,Wm-3906,Wn-3906,Wo"
+            + "-7324,Wr-3906,Wt-2880,Wu-3417,Wy-1513,X -1513,X--2392,XC-3906,XG-3906,XO-3906,XQ-3906,Xa-1220,Xe-151"
+            + "3,Xu-2001,Xy-5419,Y -2392,Y*1513,Y,-8300,Y--4882,Y.-8300,Y:-6298,Y;-6298,YA-7812,YC-4394,YG-4394,YO-"
+            + "3222,YQ-4394,YT2392,Ya-7812,Yc-7812,Yd-7812,Ye-8105,Yo-8300,Yp-5419,Yq-7812,Yr-5419,Ys-5908,Yt-4394,"
+            + "Yu-4882,Yv-2880,Z -488,ZC-2001,ZG-2001,ZO-2001,ZQ-2001,Zu-976,Zw-2880,Zy-2880,[J4882,[f9814,[j3906,b"
+            + ",-1513,b.-3417,bb-488,bf-488,bh-488,bj-488,bk-683,bl-195,bp-488,bx-1708,by-1220,bz-1220,c,-976,c.-97"
+            + "6,ca-683,cb-1513,cc-488,cd-195,ce-488,cg-195,ch-1220,ck-1513,cl-1220,co-488,cp-195,cq-195,cy1513,cz-"
+            + "683,eb-488,eh-488,ek-683,el-488,f!4882,f)9814,f,-976,f--976,f.-2001,f:1513,f;1513,f?7324,f]9814,fa-6"
+            + "83,fb-830,fc-488,fd-683,fe-488,ff-1611,fg-683,fh-830,fi-1806,fj-2050,fk-1074,fl-634,fq-683,fv2880,fw"
+            + "2880,fy2880,f}9814,g,-2392,g.-3417,g:-976,g;-976,gb-683,gg-488,gh-683,gk-976,gl-683,gx-1220,gz-1220,"
+            + "hv-976,hw-976,hy-2001,j,-2001,j.-2392,j:-976,j;-976,k--3906,ka-2392,kb-488,kc-2392,kd-2392,ke-2392,k"
+            + "g-2392,ko-2392,kq-2392,kt-976,kv-2685,kw-2685,ky-2880,mv-976,mw-976,my-2001,nv-976,nw-976,ny-2001,o,"
+            + "-976,o.-2392,ov-976,ow-976,ox-1513,oy-1513,oz-976,p,-1513,p.-3417,pf-488,ph-488,pj-488,pk-683,pl-195"
+            + ",px-1708,py-1220,pz-1220,q,-1513,q.-3417,qu-488,r,-6298,r.-7812,ra-1220,rb-1513,rc-976,rd-1220,re-12"
+            + "20,rg-1220,rh-1513,rk-1708,rl-1220,ro-976,rq-1220,rs-488,rv2001,rw2001,rx-1513,ry2001,rz-1513,s,-488"
+            + ",s.-976,ss-488,sz-683,t--2880,ta-2001,tb-1513,tc-2001,td-2001,te-2001,tg-2001,th-1513,tk-1708,tl-122"
+            + "0,to-1220,tq-2001,tt-1513,v,-6298,v.-7324,v:-976,v;-976,va-1513,vb-1513,vc-1708,vd-1513,ve-1708,vg-1"
+            + "513,vh-1513,vk-1708,vl-1220,vo-1513,vq-1513,vx-976,vz-683,w,-6298,w.-7324,w:-976,w;-976,wa-1513,wb-1"
+            + "513,wc-1708,wd-1513,we-1708,wg-1513,wh-1513,wk-1708,wl-1220,wo-1513,wq-1513,wx-976,wz-683,xa-1220,xb"
+            + "-976,xc-1513,xd-976,xe-1220,xg-976,xh-976,xk-1220,xl-683,xo-1220,xq-976,xy976,y,-5908,y.-6298,y:-976"
+            + ",y;-976,ya-2001,yb-2001,yc-2001,yd-2001,ye-2197,yg-2001,yh-2001,yk-2197,yl-1708,yo-1708,yp-488,yq-20"
+            + "01,yx-1513,yz-1220,z--976,za-683,zc-1220,zd-683,ze-976,zg-683,zo-1220,zq-683,zz-976,{J4882,{f9814,{j"
+            + "3906,";
+    }
+
+    private static String Corbel_0_3_kerning() {
+        return " A-4394, C-3906, G-3906, J-1953, O-3906, Q-3906, S-2441, T-6835, U-2929, V-6835, W-5371, X-3417, Y-1"
+            + "0986, Z-3417,\".-4882,\"A-7080,\"J-7812,$2-2441,$3-1953,$5-2441,$6-1464,$7-1953,$9-2441,'.-4882,'A-7080"
+            + ",'J-7812,(C-3906,(G-3906,(O-3906,(Q-3906,(S-1464,(c-1953,(d-1953,(e-1953,(j4394,(m-976,(n-976,(o-195"
+            + "3,(q-1464,(v-1464,(w-976,,T-9033,,V-7812,,W-6347,,Y-7324,,v-2929,,y-3417,-J-6347,-S-1953,-T-6835,-V-"
+            + "3417,-W-1464,-X-2441,-Y-7324,-Z-2929,-x-2441,-z-3417,.O-2441,.T-7812,.V-6835,.W-3417,.Y-9521,.v-3417"
+            + ",.w-2929,.y-2441,02-1953,03-1953,13-2441,17-1953,20-1953,22-4394,23-2929,25-2929,27-1953,50-1953,62-"
+            + "1953,65-1464,67-3417,72-1953,74-2441,75-2441,82-2441,87-1464,:T-6835,:V-3417,:Y-5371,;T-6835,;V-3417"
+            + ",;Y-5371,A\"-7080,A'-7080,AC-976,AG-976,AO-976,AQ-976,AT-5371,AV-5371,AW-4150,AY-5859,Av-1953,Aw-1953"
+            + ",Ay-2441,CC-976,C]2441,Cv-3662,Cw-3662,Cy-3662,C}2441,D)-3906,D,-2441,D.-2441,DJ-2929,DT-2441,DV-976"
+            + ",DX-1953,DY-1953,D]-3906,F,-6835,F.-6835,FA-4882,FJ-4394,K--4394,KC-4882,KG-4882,KO-4882,KQ-4882,Kc-"
+            + "1953,Kd-1953,Ke-1953,Kg-1953,Ko-1953,Kq-1953,Kv-5371,Kw-5371,Ky-5371,L\"-10986,L'-10986,L--2929,L?-34"
+            + "17,LC-3906,LG-3906,LO-3906,LQ-3906,LT-12207,LV-9765,LW-6347,LY-13183,Lv-5371,Lw-5371,Ly-5371,O)-3906"
+            + ",O,-2441,O.-2441,OA-976,OJ-2685,OT-2441,OV-976,OX-1953,OY-1953,O]-3906,P,-11962,P--2441,P.-11962,PA-"
+            + "7812,PJ-7812,PX-1464,PZ-2685,Pc-4394,Pd-4394,Pe-4394,Pg-4394,Po-4394,Pq-4394,Q)-2441,Q]-2441,R)-1464"
+            + ",R--3906,Rc-1953,Rd-1953,Re-1953,Rg-1953,Ro-1953,Rq-1953,Ru-1464,S)-1464,T,-5859,T--6835,T.-7812,T:-"
+            + "6835,T;-6835,TA-5371,TC-2441,TG-2441,TJ-4394,TO-2441,TQ-2441,Ta-7324,Tc-6347,Td-6347,Te-6347,Tg-6347"
+            + ",Tm-6347,Tn-6347,To-6347,Tp-6347,Tq-6347,Tr-6347,Ts-6347,Tu-6347,Tv-6347,Tw-6347,Tx-6347,Ty-6347,Tz-"
+            + "6347,U,-2441,U.-2441,V,-6347,V--3417,V.-6835,V:-3417,V;-3417,VA-5371,VC-976,VG-976,VJ-5859,VO-976,VQ"
+            + "-976,Vc-3906,Vd-3906,Ve-3906,Vg-3906,Vm-3173,Vn-3173,Vo-3906,Vq-3906,Vr-3173,Vs-3662,W,-4394,W--1464"
+            + ",W.-3417,WA-4150,WJ-4882,Wc-3662,Wd-3662,We-3662,Wg-3662,Wo-3662,Wq-3662,Ws-2929,X--2441,XC-1953,XG-"
+            + "1953,XO-1953,XQ-1953,Y,-6347,Y--7324,Y.-9521,Y:-5371,Y;-5371,YA-5859,YC-1953,YG-1953,YJ-5859,YO-1953"
+            + ",YQ-1953,Ya-6835,Yc-7812,Yd-7812,Ye-7812,Yg-7812,Ym-5371,Yn-5371,Yo-7812,Yp-5371,Yq-7812,Yr-5371,Ys-"
+            + "6591,Yu-5371,Yv-3906,Yw-3906,Yx-3906,Yy-3906,Yz-3906,Z--2441,[C-3906,[G-3906,[O-3906,[Q-3906,[c-1953"
+            + ",[d-1953,[e-1953,[j5371,[m-976,[n-976,[o-1953,[q-1464,[v-1464,[w-976,b)-1953,b]-1953,c--2929,cc-1464"
+            + ",e)-1953,e]-1953,ev-488,ey-488,f\"3417,f'3417,f)1953,f,-2441,f--1953,f.-3906,f]3417,fb-1367,ff-3173,f"
+            + "h-1367,fi-1367,fj-2294,fk-1367,fl-1367,f}4394,gj732,h)-1953,h]-1953,jj732,k--5371,kc-1953,kd-1953,ke"
+            + "-1953,kg-1953,ko-1953,kq-1953,m)-1953,m]-1953,n)-1953,n]-1953,o)-1953,o]-1953,p)-1464,p]-1464,q,2441"
+            + ",q;2441,r,-4882,r--5371,r.-5371,t--1953,v)-1464,v,-3417,v.-4882,v?-2441,v]-1464,w)-976,w,-2929,w.-29"
+            + "29,w?-1953,w]-976,x--2441,x?-2441,y,-3417,y.-4882,y?-1953,z--2929,z?-1953,{j5371,";
+    }
+
+    private static String Corbel_0_6_kerning() {
+        return " A-4394, C-3906, G-3906, J-1953, O-3906, Q-3906, S-2441, T-6835, U-2929, V-6835, W-5371, X-3417, Y-1"
+            + "0986, Z-3417,\".-4882,\"A-7080,\"J-7812,$2-2441,$3-1953,$5-2441,$6-1464,$7-1953,$9-2441,'.-4882,'A-7080"
+            + ",'J-7812,(C-3906,(G-3906,(O-3906,(Q-3906,(S-1464,(c-1953,(d-1953,(e-1953,(j4394,(m-976,(n-976,(o-195"
+            + "3,(q-1464,(v-1464,(w-976,,T-9033,,V-7812,,W-6347,,Y-7324,,v-2929,,y-3417,-J-6347,-S-1953,-T-6835,-V-"
+            + "3417,-W-1464,-X-2441,-Y-7324,-Z-2929,-x-2441,-z-3417,.O-2441,.T-7812,.V-6835,.W-3417,.Y-9521,.v-3417"
+            + ",.w-2929,.y-2441,02-1953,03-1953,13-2441,17-1953,20-1953,22-1953,23-2929,25-2929,27-1953,50-1953,62-"
+            + "1953,65-1464,67-3417,72-1953,74-2441,75-2441,82-2441,87-1464,:T-6835,:V-3417,:Y-5371,;T-6835,;V-3417"
+            + ",;Y-5371,A\"-7080,A'-7080,AC-976,AG-976,AO-976,AQ-976,AT-5371,AV-5371,AW-4150,AY-5859,Av-1953,Aw-1953"
+            + ",Ay-3906,CC-976,C]2441,Cv-3662,Cw-3662,Cy-3662,C}2441,D)-3906,D,-2441,D.-2441,DJ-2929,DT-2441,DV-976"
+            + ",DX-2441,DY-1953,D]-3906,F,-6835,F.-6835,FA-4882,FJ-4394,K--4394,KC-4882,KG-4882,KO-4882,KQ-4882,Kc-"
+            + "1953,Kd-1953,Ke-1953,Kg-1953,Ko-1953,Kq-1953,Kv-5371,Kw-5371,Ky-5371,L\"-10986,L'-10986,L--2929,L?-34"
+            + "17,LC-3906,LG-3906,LO-3906,LQ-3906,LT-12207,LV-9765,LW-6347,LY-13183,Lv-5371,Lw-5371,Ly-5371,O)-3906"
+            + ",O,-2441,O.-2441,OA-976,OJ-2685,OT-2441,OV-976,OX-2441,OY-1953,O]-3906,P,-11962,P--2441,P.-11962,PA-"
+            + "7812,PJ-7812,PX-1464,PZ-2685,Pc-4394,Pd-4394,Pe-4394,Pg-4394,Po-4394,Pq-4394,Q)-2441,Q]-2441,R)-1464"
+            + ",R--3906,Rc-1953,Rd-1953,Re-1953,Rg-1953,Ro-1953,Rq-1953,Ru-1464,S)-1464,T,-5859,T--6835,T.-7812,T:-"
+            + "6835,T;-6835,TA-5371,TC-2441,TG-2441,TJ-4394,TO-2441,TQ-2441,Ta-7324,Tc-6347,Td-6347,Te-6347,Tg-6347"
+            + ",Tm-6347,Tn-6347,To-6347,Tp-6347,Tq-6347,Tr-6347,Ts-6347,Tu-6347,Tv-6347,Tw-6347,Tx-6347,Ty-6347,Tz-"
+            + "6347,U,-2441,U.-2441,V,-6347,V--3417,V.-6835,V:-3417,V;-3417,VA-5371,VC-976,VG-976,VJ-5859,VO-976,VQ"
+            + "-976,Vc-5859,Vd-5859,Ve-5859,Vg-5859,Vm-3173,Vn-3173,Vo-5859,Vq-5859,Vr-3173,Vs-3662,W,-4394,W--1464"
+            + ",W.-3417,WA-4150,WJ-4882,Wc-3662,Wd-3662,We-3662,Wg-3662,Wo-3662,Wq-3662,Ws-2929,X--2441,XC-2441,XG-"
+            + "2441,XO-2441,XQ-2441,Y,-6347,Y--7324,Y.-9521,Y:-5371,Y;-5371,YA-5859,YC-1953,YG-1953,YJ-5859,YO-1953"
+            + ",YQ-1953,Ya-6835,Yc-7812,Yd-7812,Ye-7812,Yg-7812,Ym-5371,Yn-5371,Yo-7812,Yp-5371,Yq-7812,Yr-5371,Ys-"
+            + "6591,Yu-5371,Yv-3906,Yw-3906,Yx-3906,Yy-3906,Yz-3906,Z--2441,[C-3906,[G-3906,[O-3906,[Q-3906,[c-1953"
+            + ",[d-1953,[e-1953,[j5371,[m-976,[n-976,[o-1953,[q-1464,[v-1464,[w-976,b)-1953,b]-1953,bx-1464,c--2929"
+            + ",cc-1464,e)-1953,e]-1953,ev-488,ey-488,f\"3417,f'3417,f)1953,f,-2441,f--1953,f.-3906,f]3417,fb-1464,f"
+            + "f-2880,fh-1220,fi-1025,fj-2441,fk-732,fl-1220,f}4394,gj732,h)-1953,h]-1953,jj732,k--5371,kc-1953,kd-"
+            + "1953,ke-1953,kg-1953,ko-1953,kq-1953,m)-1953,m]-1953,n)-1953,n]-1953,o)-1953,o]-1953,ox-1464,p)-1464"
+            + ",p]-1464,px-1464,q,2441,q;2441,r,-4882,r--5371,r.-5371,t--1953,v)-1464,v,-3417,v.-4882,v?-2441,v]-14"
+            + "64,w)-976,w,-2929,w.-2929,w?-1953,w]-976,x--2441,x?-2441,xc-1464,xd-1464,xe-1464,xg-1464,xo-1464,xq-"
+            + "1464,y,-3417,y.-4882,y?-1953,z--2929,z?-1953,{j5371,";
+    }
+
+    private static String Corbel_1_6_kerning() {
+        return " A-2929, C-4150, G-4150, J-4882, O-4150, Q-4150, S-3906, T-10742, U-4394, V-6103, W-6103, X-3906, Y-"
+            + "9765, Z-3417,\".-1953,\"A-4394,\"J-6347,$2-2441,$3-2441,$5-2441,$6-2441,$7-2441,$8-2441,$9-2441,'.-1953"
+            + ",'A-4394,'J-6347,(C-1953,(G-1953,(O-1464,(a-1953,(c-1953,(d-1953,(e-1953,(f4882,(g-1464,(j5615,(o-19"
+            + "53,(q-1953,(u-1464,,O-2441,,T-6835,,U-2929,,V-6103,,W-6103,,Y-4882,,v-3417,,w-3417,-J-5859,-S-2929,-"
+            + "T-2441,-V-4882,-W-4882,-Y-3906,-x-2441,-y-1464,.O-5859,.Q-4882,.T-6103,.U-2441,.V-8300,.W-8300,.Y-70"
+            + "80,.v-4638,.w-4638,.y-6591,02-2197,03-1708,13-1464,15-1464,17-1953,20-1708,22-976,23-1953,25-1708,27"
+            + "-1953,29-1464,50-2441,52-976,62-1220,67-976,72-976,74-1953,82-2197,:T-6103,:V-1953,:W-1953,:Y-4394,;"
+            + "T-5615,;V-1953,;W-1953,;Y-4394,?\"1953,?'1953,A\"-6835,A'-6835,A--2685,AC-2929,AG-2929,AO-2929,AQ-2929"
+            + ",AT-4882,AV-7812,AW-5859,AY-5859,Aa-1464,Ab-1464,Ac-1464,Ad-1464,Ae-1464,Ag-1464,Al-976,Ao-1464,Aq-1"
+            + "464,At-1953,Au-1220,Av-3906,Aw-3417,Ay-3906,B)-1464,BT-1464,BV-3417,BW-1953,BY-3906,C--2441,CC-1464,"
+            + "CO-1464,CQ-1464,Ca-1464,Cc-1464,Cd-1464,Ce-1464,Cg-1464,Co-1464,Cq-1464,Ct-976,Cu-976,Cv-3417,Cw-341"
+            + "7,Cy-3417,D)-1464,D,-1464,D.-1953,DJ-976,DT-1953,DV-1953,DX-1464,DY-2441,F,-6347,F.-4638,FA-2441,FJ-"
+            + "3906,GT-2441,GV-5859,GW-5615,GY-5859,Gv-1464,Gw-1464,Gy-1464,Gz-1464,K--4150,KC-2929,KG-2929,KO-2929"
+            + ",KQ-2929,Ka-1953,Kc-1953,Kd-1953,Ke-1953,Kg-1953,Ko-1953,Kq-1953,Ku-1464,Kv-3906,Kw-3906,Ky-2929,L\"-"
+            + "7812,L'-7812,L--6103,L?-3417,LC-2441,LG-2441,LO-2441,LQ-2441,LT-8300,LV-8300,LW-5859,LY-10498,Lt-976"
+            + ",Lv-3906,Lw-3417,Ly-3417,O)-1464,O,-1464,O.-1953,OJ-1953,OT-1953,OV-1953,OX-1464,OY-2929,P)-1953,P,-"
+            + "10009,P--3906,P.-9765,P?-2441,PA-5371,PJ-7324,PX-4882,PZ-2929,P]-1953,Pa-2441,Pc-2441,Pd-2441,Pe-244"
+            + "1,Pg-2441,Po-2441,Pq-2441,Pu-1464,R--2929,RY-1953,S)-2441,SV-1953,SW-1953,SY-1953,St-1464,Sv-2929,Sw"
+            + "-1953,Sy-2441,T,-5615,T--5371,T.-5859,T:-5859,T;-5615,TA-2929,TJ-3906,Ta-3906,Tc-3906,Td-3906,Te-390"
+            + "6,Tg-3906,Tm-3417,Tn-3417,To-3906,Tp-3417,Tq-3906,Tr-3417,Ts-2929,Tu-3417,Tv-3906,Tw-3906,Tx-2929,Ty"
+            + "-3906,Tz-3417,U,-1464,V,-3906,V--1953,V.-2929,VA-2441,VJ-1953,Va-2441,Vc-2441,Vd-2441,Ve-2441,Vg-244"
+            + "1,Vo-2441,Vq-2441,Vs-1464,W,-3906,W--1953,W.-2929,WA-2441,WJ-1464,Wa-2441,Wc-2441,Wd-2441,We-2441,Wg"
+            + "-2441,Wo-2441,Wq-2441,Ws-1464,X--2929,XC-1464,XG-1464,XO-1953,XQ-1464,Xa-1464,Xc-1464,Xd-1464,Xe-146"
+            + "4,Xg-1464,Xo-1464,Xq-1464,Y,-2441,Y--3417,Y.-3906,Y:-2441,Y;-1953,YA-2441,YJ-3417,Ya-4394,Yc-4394,Yd"
+            + "-4394,Ye-4394,Yg-4394,Ym-1953,Yn-1953,Yo-4394,Yp-1953,Yq-4394,Yr-1953,Ys-2929,Yu-2929,Yz-2441,Z--244"
+            + "1,[C-1953,[O-1464,[f4394,[j4882,a--2441,a.1464,a:1464,bx-976,c)2441,c--2441,c]1953,cc-976,c}2441,d--"
+            + "2441,d.1464,d:1464,f!2929,f\"4150,f'4150,f)5126,f,-2441,f--2929,f.-2929,f?2929,f]5615,fb-2490,ff-1494"
+            + "1,fh-3857,fi-3466,fj-4785,fk-3857,fl-2685,f}3906,gf1464,gj1464,i]976,i}976,jj1953,k--2929,ka-1464,kc"
+            + "-1464,kd-1464,ke-1464,kg-1464,ko-1464,kq-1464,ox-976,px-976,r,-2929,r--2929,r.-2929,t--1953,v,-3173,"
+            + "v.-2929,v?-2929,w,-3173,w.-2929,w?-2929,x--2929,x?-1953,xa-1464,xc-1464,xd-1464,xe-1464,xg-1464,xo-1"
+            + "464,xq-1464,y,-2929,y.-3906,y?-2441,z?-1953,{f3417,{j4882,";
+    }
+
+    private static String Corbel_1_3_kerning() {
+        return " A-2929, C-4150, G-4150, J-4882, O-4150, Q-4150, S-3906, T-10742, U-4394, V-6103, W-6103, X-3906, Y-"
+            + "9765, Z-3417,\".-1953,\"A-4394,\"J-6347,$2-2441,$3-2441,$5-2441,$6-2441,$7-2441,$8-2441,$9-2441,'.-1953"
+            + ",'A-4394,'J-6347,(C-1953,(G-1953,(O-1464,(a-1953,(c-1953,(d-1953,(e-1953,(f4882,(g-1464,(j5615,(o-19"
+            + "53,(q-1953,(u-1464,,O-2441,,T-6835,,U-2929,,V-6103,,W-6103,,Y-4882,,v-3417,,w-3417,-J-5859,-S-2929,-"
+            + "T-2441,-V-4882,-W-4882,-Y-3906,-x-2441,-y-1464,.O-5859,.Q-4882,.T-6103,.U-2441,.V-8300,.W-8300,.Y-70"
+            + "80,.v-4638,.w-4638,.y-6591,02-2197,03-1708,13-1464,15-1464,17-1953,20-1708,22-3906,23-1953,25-1708,2"
+            + "7-1953,29-1464,50-2441,52-976,62-1220,67-976,72-1953,74-1953,82-2197,:T-6103,:V-1953,:W-1953,:Y-4394"
+            + ",;T-5615,;V-1953,;W-1953,;Y-4394,?\"1953,?'1953,A\"-6835,A'-6835,A--2685,AC-2929,AG-2929,AO-2929,AQ-29"
+            + "29,AT-4882,AV-7812,AW-5859,AY-5859,Aa-1464,Ab-1464,Ac-1464,Ad-1464,Ae-1464,Ag-1464,Al-976,Ao-1464,Aq"
+            + "-1464,At-1953,Au-1220,Av-3906,Aw-3417,Ay-4394,B)-1464,BT-1464,BV-3417,BW-1953,BY-3906,C--2441,CC-146"
+            + "4,CO-1464,CQ-1464,Ca-1464,Cc-1464,Cd-1464,Ce-1464,Cg-1464,Co-1464,Cq-1464,Ct-976,Cu-976,Cv-3417,Cw-3"
+            + "417,Cy-3417,D)-1464,D,-1464,D.-1953,DJ-976,DT-1953,DV-1953,DX-1464,DY-2441,F,-6347,F.-4638,FA-2441,F"
+            + "J-3906,GT-2441,GV-5859,GW-5615,GY-5859,Gv-1464,Gw-1464,Gy-1464,Gz-1464,K--4150,KC-2929,KG-2929,KO-29"
+            + "29,KQ-2929,Ka-1953,Kc-1953,Kd-1953,Ke-1953,Kg-1953,Ko-1953,Kq-1953,Ku-1464,Kv-3906,Kw-3906,Ky-2929,L"
+            + "\"-7812,L'-7812,L--6103,L?-3417,LC-2441,LG-2441,LO-2441,LQ-2441,LT-8300,LV-8300,LW-5859,LY-10498,Lt-9"
+            + "76,Lv-3906,Lw-3417,Ly-3417,O)-1464,O,-1464,O.-1953,OJ-1953,OT-1953,OV-1953,OX-1464,OY-2929,P)-1953,P"
+            + ",-10009,P--3906,P.-9765,P?-2441,PA-5371,PJ-7324,PX-2929,PZ-2929,P]-1953,Pa-2441,Pc-2441,Pd-2441,Pe-2"
+            + "441,Pg-2441,Po-2441,Pq-2441,Pu-1464,R--2929,RY-1953,S)-2441,SV-1953,SW-1953,SY-1953,St-1464,Sv-2929,"
+            + "Sw-1953,Sy-2441,T,-5615,T--5371,T.-5859,T:-5859,T;-5615,TA-2929,TJ-3906,Ta-3906,Tc-3906,Td-3906,Te-3"
+            + "906,Tg-3906,Tm-3417,Tn-3417,To-3906,Tp-3417,Tq-3906,Tr-3417,Ts-2929,Tu-3417,Tv-3906,Tw-3906,Tx-2929,"
+            + "Ty-3906,Tz-3417,U,-1464,V,-3906,V--1953,V.-2929,VA-2441,VJ-1953,Va-2441,Vc-2441,Vd-2441,Ve-2441,Vg-2"
+            + "441,Vo-2441,Vq-2441,Vs-1464,W,-3906,W--1953,W.-2929,WA-2441,WJ-1464,Wa-2441,Wc-2441,Wd-2441,We-2441,"
+            + "Wg-2441,Wo-2441,Wq-2441,Ws-1464,X--2929,XC-1464,XG-1464,XO-1953,XQ-1464,Xa-1464,Xc-1464,Xd-1464,Xe-1"
+            + "464,Xg-1464,Xo-1464,Xq-1464,Y,-2441,Y--3417,Y.-3906,Y:-2441,Y;-1953,YA-2441,YJ-3417,Ya-4394,Yc-4394,"
+            + "Yd-4394,Ye-4394,Yg-4394,Ym-1953,Yn-1953,Yo-4394,Yp-1953,Yq-4394,Yr-1953,Ys-2929,Yu-2929,Yz-2441,Z--2"
+            + "441,[C-1953,[O-1464,[f4394,[j4882,a--2441,a.1464,a:1464,bx-976,c)2441,c--2441,c]1953,cc-976,c}2441,d"
+            + "--2441,d.1464,d:1464,f!2929,f\"4150,f'4150,f)5126,f,-2441,f--2929,f.-2929,f?2929,f]5615,fb292,ff-3808"
+            + ",fh-1025,fi-585,fj-1757,fk-1025,fl-781,f}3906,gf1464,gj1464,i]976,i}976,jj1953,k--2929,ka-976,kc-976"
+            + ",kd-976,ke-976,kg-976,ko-976,kq-976,ox-976,px-976,r,-2929,r--2929,r.-2929,t--1953,v,-3173,v.-2929,v?"
+            + "-2929,w,-3173,w.-2929,w?-2929,x--2929,x?-1953,xa-976,xc-976,xd-976,xe-976,xg-976,xo-976,xq-976,y,-29"
+            + "29,y.-3906,y?-2441,z?-1953,{f3417,{j4882,";
+    }
+
+    private static String Gabriola_0_3_kerning() {
+        return " O976, Q976, S1220, T-732, f976, j976, v-1464, w-1464, y-488,\"!-1464,\",-2929,\".-2929,\":-2929,\";-2929"
+            + ",\"A-6591,\"B1220,\"C-976,\"D1220,\"E1220,\"F1220,\"G-976,\"H1220,\"I1220,\"J1708,\"K1220,\"L1220,\"M1464,\"N1464,"
+            + "\"O-732,\"P1220,\"Q-732,\"R1220,\"S488,\"T1464,\"V1953,\"W2441,\"Y1953,\"a-3662,\"c-5126,\"d-6591,\"e-5126,\"g-439"
+            + "4,\"o-5126,\"q-6591,\"s-2929,\"x-2441,\"z-2929,'!-1464,',-2929,'.-2929,':-2929,';-2929,'A-6591,'B1220,'C-"
+            + "976,'D1220,'E1220,'F1220,'G-976,'H1220,'I1220,'J1708,'K1220,'L1220,'M1464,'N1464,'O-732,'P1220,'Q-73"
+            + "2,'R1220,'S488,'T1464,'V1953,'W2441,'Y1953,'a-3662,'c-5126,'d-6591,'e-5126,'g-4394,'o-5126,'q-6591,'"
+            + "s-2929,'x-2441,'z-2929,(J15869,(f1220,(g2929,(j1220,-C1953,-G1953,-O2441,-Q2441,-T-5126,-V-2929,-W-2"
+            + "929,-X-3417,-Y-4882,-Z-1953,-c1464,-d1220,-e1464,-o1464,-q1220,-x-3417,04-2441,13-732,14-488,15-488,"
+            + "17-488,25-488,41-976,44244,45-976,46-976,47-3173,49-1708,56-1464,62-1220,64-1708,70-2441,711220,72-7"
+            + "32,74-7080,75-488,76-488,78-976,79-1953,82-1220,83-1464,84-1220,89-244,93-732,A\"-6103,A'-6103,A*-439"
+            + "4,A--1464,A?-1953,AB-732,AC-1953,AD-732,AE-732,AF-732,AG-1953,AH-732,AI-732,AK-732,AL-732,AM-732,AN-"
+            + "732,AO-1464,AP-732,AQ-1464,AR-732,AT-5371,AU-1953,AV-6835,AW-6591,AX-2441,AY-5615,Ac-732,Ad-488,Ae-7"
+            + "32,Ag-732,Am-488,An-488,Ao-732,Aq-488,Ar-488,At-976,Au-732,Av-2197,Aw-2197,Ay-2197,Az-1953,B-2441,BT"
+            + "-732,BV-1220,BW-1220,BX-2441,BY-1220,BZ-1464,Bg-488,Bx-732,By-732,Bz-732,C--2685,CC-1464,CG-1464,CO-"
+            + "1464,CQ-1464,CX-976,CZ-1220,Cd-732,Cg-1464,Cq-732,Cu-488,Cv-976,Cw-976,Cy-976,Cz-1220,D,-3662,D-1464"
+            + ",D.-3662,DA-976,DT-488,DV-1220,DW-732,DX-4150,DY-1220,DZ-2685,Da-732,Dd-976,Dg-732,Dq-976,Dv976,Dw97"
+            + "6,Dy1220,Dz-976,EC-976,EG-976,EO-488,EQ-488,ET-488,EU-488,EX-488,EZ-488,Eu-488,Ev-488,Ew-488,Ey-488,"
+            + "Ez-732,F\"1464,F'1464,F*2441,F,-8544,F--2929,F.-8544,FA-5615,FC-976,FG-976,FO-488,FQ-488,FX-732,FZ-19"
+            + "53,Fa-3906,Fc-4150,Fd-5371,Fe-4150,Fg-3906,Fo-4150,Fq-5371,Fs-3173,Fu-488,Fx-2441,Fz-2929,G-1464,GA7"
+            + "32,GX-488,GZ-488,Gy-488,HV-488,HW-488,HY-488,I,-1220,I.-1220,IV-732,IX-1220,IZ-732,Ia-732,Ic-488,Id-"
+            + "732,Ie-488,Ig-976,Io-488,Iq-732,Is-732,Iz-1220,J,-1220,J.-1220,JV-732,JX-1220,JZ-732,Ja-732,Jc-488,J"
+            + "d-732,Je-488,Jg-976,Jo-488,Jq-732,Js-732,Jz-1220,K--4882,KA-2441,KC-2441,KG-2441,KO-1464,KQ-1464,KU-"
+            + "1464,KZ-976,Kc-732,Kd-732,Ke-732,Ko-732,Kq-732,Ks-976,Ku-732,Kv-1464,Kw-1464,Ky-1953,L\"-8300,L'-8300"
+            + ",L*-6591,LA976,LC-732,LG-732,LT-7324,LU-1220,LV-6347,LW-5615,LX-488,LY-7324,La732,Lv-1953,Lw-1953,Ly"
+            + "-2441,MV-488,MW-488,MY-488,N,-1220,N.-1220,NV-732,Na-732,Nc-488,Nd-732,Ne-488,Ng-976,No-488,Nq-732,N"
+            + "s-732,Nz-1220,O\"-488,O'-488,O,-2685,O-1464,O.-2685,OA-732,OV-976,OW-732,OX-3417,OY-976,OZ-1953,Oa-73"
+            + "2,Od-976,Og-732,Oq-976,Ov976,Ow976,Ox-488,Oy1220,Oz-976,P\"1953,P'1953,P*732,P,-10986,P--5126,P.-1098"
+            + "6,PA-6103,PC-488,PG-488,PU-488,PX-3417,PZ-1953,Pa-4150,Pc-5371,Pd-6591,Pe-5371,Pg-4882,Po-5371,Pq-65"
+            + "91,Ps-3417,Pu-488,Px-3662,Pz-2929,Q\"-488,Q'-488,Q,-2685,Q-1464,Q.-2685,QA-732,QV-976,QW-732,QX-3417,"
+            + "QY-976,QZ-1953,Qa-732,Qd-976,Qg-732,Qq-976,Qv976,Qw976,Qx-488,Qy1220,Qz-976,R\"-2929,R'-2929,R--4394,"
+            + "RA-2441,RB-1220,RC-2441,RD-1220,RE-1220,RF-1220,RG-2441,RH-1220,RI-1220,RJ-732,RK-1220,RL-1220,RO-21"
+            + "97,RP-1220,RQ-2197,RR-1220,RS-1220,RT-3662,RU-2441,RV-3662,RW-3417,RX-3906,RY-3662,RZ-2441,Rc-976,Rd"
+            + "-732,Re-976,Ro-976,Rq-732,Rs-732,Rt-732,Ru-732,Rv-1953,Rw-1953,Ry-2441,S\"976,S'976,S-2441,SV-488,SX-"
+            + "1953,SZ-2197,Sc244,Sd244,Se244,So244,Sq244,Sz-976,T -976,T\"1464,T'1464,T*2441,T,-7080,T--5126,T.-708"
+            + "0,T:-7080,T;-7080,TA-6591,TC-3662,TG-3662,TO-2929,TQ-2929,TS-1464,TU-2441,TV-2441,TW-2441,TX-2441,TZ"
+            + "-1708,Ta-7324,Tc-7324,Td-8300,Te-7324,Tf-1953,Tg-7324,Ti-1220,Tj-244,Tm-7324,Tn-7324,To-7324,Tp-7324"
+            + ",Tq-8300,Tr-7324,Ts-7568,Tt-2441,Tu-7324,Tv-6103,Tw-6103,Tx-7324,Ty-6103,Tz-9033,UV-488,UW-488,UY-48"
+            + "8,V\"2929,V'2929,V*2441,V,-7080,V--1953,V.-7080,V:-2441,V;-2441,VA-4150,VC-488,VG-488,VT1953,VX-1953,"
+            + "VZ-1220,Va-3906,Vc-4882,Vd-5859,Ve-4882,Vg-4882,Vi-976,Vj-732,Vm-1953,Vn-1953,Vo-4882,Vp-1953,Vq-585"
+            + "9,Vr-1953,Vs-3906,Vt-1220,Vu-1953,Vv-1220,Vw-1220,Vx-3662,Vy-732,Vz-4394,W\"2929,W'2929,W*2441,W,-708"
+            + "0,W--1953,W.-7080,W:-2441,W;-2441,WA-4150,WC-488,WG-488,WT1953,WX-1953,WZ-1220,Wa-3906,Wc-4882,Wd-58"
+            + "59,We-4882,Wg-4882,Wi-976,Wj-732,Wm-1953,Wn-1953,Wo-4882,Wp-1953,Wq-5859,Wr-1953,Ws-3906,Wt-1220,Wu-"
+            + "1953,Wv-1220,Ww-1220,Wx-3662,Wy-732,Wz-4394,X--3906,XA-1220,XC-3417,XG-3417,XO-2685,XQ-2685,XT-1464,"
+            + "XU-1708,XV-2441,XW-2441,XX-1708,XY-1953,XZ-732,Xa-976,Xc-1953,Xd-1953,Xe-1953,Xf-1953,Xg-1953,Xi-488"
+            + ",Xj-488,Xm-1464,Xn-1464,Xo-1953,Xp-1220,Xq-1953,Xr-1464,Xs-732,Xt-1708,Xu-2929,Xv-3662,Xw-3662,Xx-12"
+            + "20,Xy-4150,Xz-732,Y*1464,Y,-7080,Y--5126,Y.-7080,Y:-6103,Y;-6103,YA-6347,YC-4150,YG-4150,YO-3173,YQ-"
+            + "3173,YS-1464,YT1464,YU-976,YX-1953,YZ-1708,Ya-7080,Yb-1220,Yc-7568,Yd-7812,Ye-7568,Yf-2441,Yg-7324,Y"
+            + "h-1220,Yi-1464,Yj-1464,Yk-1220,Yl-1220,Ym-5615,Yn-5615,Yo-7568,Yp-5371,Yq-7812,Yr-5615,Ys-8056,Yt-34"
+            + "17,Yu-5615,Yv-4394,Yw-4394,Yx-6835,Yy-4394,Yz-6835,Z\"-488,Z'-488,ZC-1220,ZG-1220,ZO-976,ZQ-976,ZU-97"
+            + "6,ZX-732,ZZ-488,Zd-488,Zm-488,Zn-488,Zq-488,Zr-488,Zt-488,Zu-732,Zv-1708,Zw-1953,Zy-2197,[J12451,[f1"
+            + "2207,[g1464,[j12207,a\"-3906,a'-3906,av-1220,aw-1220,ax-854,ay-1464,az-488,b\"-3417,b'-3417,b,-1953,b-"
+            + "1953,b.-1953,ba-732,bd-488,bq-488,bs-244,bx-1708,bz-1708,c\"-732,c'-732,cx-732,cz-732,dv-732,dw-732,d"
+            + "y-732,e\"-488,e'-488,ed-488,eq-488,ev1220,ew1220,ey1464,f 976,f!6103,f\"9277,f'9277,f)13671,f*10498,f,"
+            + "-3906,f--1464,f.-3906,f?5859,f\\12207,f]10986,fa-732,fb-1000,fc-1464,fd-1953,fe-1464,ff-2905,fg-488,f"
+            + "h-976,fi-1928,fj-1782,fk-976,fl-952,fm-1904,fn-1904,fo-1464,fp-1928,fq-1953,fr-854,fs-488,ft-2368,fu"
+            + "-1000,fv-952,fw-659,fx-2929,fy-488,fz-732,f|4882,f}10986,g\"-732,g'-732,ga-1220,gc-1464,gd-2441,ge-14"
+            + "64,gf488,gj2172,gm-1904,gn-1904,go-1464,gp-1928,gq-2441,gr-1904,gs-488,gt-732,gu-1000,gv-952,gw-659,"
+            + "gx-1220,gy-488,gz-1708,h\"-4150,h'-4150,hv-1708,hw-1708,hx-732,hy-1953,hz-732,iv-732,iw-732,iy-732,j,"
+            + "-1464,j.-1464,j:-2441,j;-2441,jx-488,jz-732,k\"-2197,k'-2197,k--1464,kc-488,ke-488,kf-488,kg-732,ko-4"
+            + "88,kx-976,lv-732,lw-732,ly-732,m\"-4150,m'-4150,mv-1708,mw-1708,mx-732,my-1953,mz-732,n\"-4150,n'-4150"
+            + ",nv-1708,nw-1708,nx-732,ny-1953,nz-732,o\"-3417,o'-3417,o,-1953,o-1953,o.-1953,oa-732,od-488,oq-488,o"
+            + "s-244,ox-1708,oz-1708,p\"-3417,p'-3417,p,-1953,p-1953,p.-1953,pa-732,pd-488,pq-488,ps-244,px-1708,pz-"
+            + "1708,q\"-1220,q'-1220,q.-1464,q:-3417,qf488,qj2172,qz-732,r -1220,r\"1953,r'1953,r,-7080,r--2441,r.-70"
+            + "80,ra-1220,rc-976,rd-1953,re-976,rg-976,rm-1904,rn-1904,ro-976,rp-1928,rq-1953,rr-1904,rt-732,ru-100"
+            + "0,rv-952,rw-659,rx-2441,ry-488,s\"-1220,s'-1220,sg-488,sx-488,sz-732,t--2441,tc-488,te-488,tg-488,tm-"
+            + "1904,tn-1904,to-488,tp-1928,tr-1904,tt-3906,tu-1000,tv-952,tw-659,ty-488,u\"-2685,u'-2685,uv-732,uw-7"
+            + "32,uy-732,v,-4394,v.-4394,v:-1464,v;-1464,va-1220,vb-732,vc-732,vd-1708,ve-732,vf-1220,vg-1464,vh-73"
+            + "2,vi-1220,vj-1220,vk-732,vl-732,vm-1220,vn-1220,vo-732,vp-1220,vq-1708,vr-1220,vs-488,vt-1220,vu-976"
+            + ",vx-1098,vz-1464,w,-4394,w.-4394,w:-1464,w;-1464,wa-1220,wb-732,wc-732,wd-1708,we-732,wf-1220,wg-146"
+            + "4,wh-732,wi-1220,wj-1220,wk-732,wl-732,wm-1220,wn-1220,wo-732,wp-1220,wq-1708,wr-1220,ws-488,wt-1220"
+            + ",wu-976,wx-1098,wz-1464,x\"-1220,x'-1220,x--3906,xa-488,xb-732,xc-732,xd-854,xe-732,xg-1464,xh-732,xi"
+            + "-488,xj-488,xk-732,xl-732,xm-1904,xn-1904,xo-732,xp-1928,xq-854,xr-1904,xt-732,xu-1000,xv-952,xw-659"
+            + ",xx-1220,xy-488,y -488,y\"1220,y'1220,y,-4882,y.-4882,ya-1464,yc-1220,yd-1953,ye-1220,yg-1708,ym-1904"
+            + ",yn-1904,yo-1220,yp-1928,yq-1953,yr-1904,ys-732,yt-732,yu-1000,yv-952,yw-659,yx-976,yy-488,yz-1220,z"
+            + "z-488,{J12451,{f12207,{g1464,{j12207,";
+    }
+
+    private static String Impact_0_3_kerning() {
+        return "(A2490,24-2001,37-976,41-2197,47-1806,51-2978,52-2001,57-2978,62-976,67-1318,712197,731220,74-2001,7"
+            + "71806,A)2490,A,2490,A.2490,A/2490,AA2490,AJ2490,AT-5517,AV-2197,AW-1806,AX2490,AY-6005,AZ2490,A]2490"
+            + ",Ax2490,Az2490,A}2490,ET-1318,F,-5322,F.-5322,FA-2001,FV2197,FW2001,FY2197,K)1513,K,2197,K.2197,KA20"
+            + "01,KC-1806,KJ1318,KO-1806,KQ-1806,KS-1513,KZ1806,K]1513,K}1513,L,2685,L.2685,LA2490,LC-1513,LG-1318,"
+            + "LO-1513,LQ-1513,LS-683,LT-7177,LV-4199,LW-3515,LX1513,LY-6494,LZ1318,Ly-2490,P,-12695,P.-12695,P/-75"
+            + "19,PA-2490,PJ-3808,T,-8300,T--6689,T.-8300,T/-7519,TA-4003,TJ-4492,TV2490,TW2197,TY2490,TZ-683,Ta-41"
+            + "99,Tc-4199,Te-4199,Tv2001,Tw2001,Ty2001,V,-3808,V.-3808,V/-3515,VA-1318,VJ-2685,VY2490,Vy2001,W,-332"
+            + "0,W.-3320,W/-4199,WA-976,WJ-2685,WY1806,Wy1513,X,3515,X.3515,XA2490,XJ2001,Y,-8496,Y.-8496,Y/-8300,Y"
+            + "A-4980,YJ-4492,Ya-4492,Yc-4492,Yd-2978,Ye-4492,Yg-3320,Yo-4492,Yq-2978,Ys-3320,Z,2197,Z.2197,ZA2001,"
+            + "Zy2490,[A2490,fv2197,fw2001,fy2490,r,-6982,r.-6982,rf1806,rt1806,rv1806,rw1806,ry1806,t,2978,t.2978,"
+            + "tv1806,ty2001,tz2197,v,-1806,v.-1806,vf2685,vt2685,vy2978,vz976,wf2197,wy2490,wz683,x,2197,x.2197,xy"
+            + "1513,y,-1806,y.-1806,yf2001,yt2001,yv2001,yx2001,yz488,z,2197,z.2197,zf1513,zt1513,zv2490,zw2001,zy2"
+            + "197,zz1806,{A2490,";
+    }
+
+    private static String Javanese_Text_0_3_kerning() {
+        return "\",-11718,\".-11718,\"A-9765,\"C-1464,\"G-1464,\"J-6835,\"O-1464,\"Q-1464,\"a-3906,\"c-2441,\"d-2441,\"e-2441,\"g"
+            + "-2441,\"o-2441,\"q-2441,\"s-488,\"v976,\"w976,\"y976,',-11718,'.-11718,'A-9765,'C-1464,'G-1464,'J-6835,'O-"
+            + "1464,'Q-1464,'a-3906,'c-2441,'d-2441,'e-2441,'g-2441,'o-2441,'q-2441,'s-488,'v976,'w976,'y976,(j6347"
+            + ",(y1464,,\"-11718,,'-11718,,*-11718,-A-976,-T-5859,-U-976,-V-6835,-W-6835,-X-1464,-Y-7812,-Z-1464,-c9"
+            + "76,-d976,-e976,-o976,-q976,-s488,-v-976,-w-976,-x-1953,-y-976,.\"-11718,.'-11718,.*-11718,02-488,03-4"
+            + "88,04-488,07-488,09-292,17-976,22-732,27-488,33488,41732,47-976,52-488,56-488,60-244,62-732,63-488,6"
+            + "4-488,69-1464,70-1953,71488,72-976,73-488,74-5859,75-488,76-1464,82-488,84-488,89-976,92-244,93-488,"
+            + "A\"-9765,A'-9765,A*-9765,A,488,A--976,A.488,AC-2441,AG-2441,AJ488,AO-2441,AQ-2441,AT-4882,AU-1708,AV-"
+            + "9765,AW-9765,AX-976,AY-8789,Ac-488,Ad-488,Ae-488,Ao-488,Aq-488,At-488,Au-488,Av-2929,Aw-2929,Ax-488,"
+            + "Ay-2929,B\"-976,B'-976,B*-976,B,-1953,B-488,B.-1953,BA-976,BC-488,BG-488,BO-488,BQ-488,BT-1220,BV-122"
+            + "0,BW-1220,BX-732,BY-1953,BZ-488,CC-976,CG-976,CO-976,CQ-976,Cy-488,Cz-976,D\"-976,D'-976,D*-976,D,-39"
+            + "06,D.-3906,DA-2441,DT-976,DU-488,DV-3662,DW-3662,DX-2685,DY-4150,DZ-976,Da-732,Dv488,Dy488,ET-488,EV"
+            + "-488,EW-488,EX-488,EY-488,Ev-976,Ew-976,Ey-976,F,-7812,F--3906,F.-7812,F:-976,F;-976,FA-6347,FC-488,"
+            + "FG-488,FJ-3173,FO-488,FQ-488,FT-488,FZ-1220,Fa-5859,Fc-5859,Fd-5859,Fe-5859,Fm-3906,Fn-3906,Fo-5859,"
+            + "Fp-3906,Fq-5859,Fr-3906,Fs-4882,Fu-4394,Fw-2929,Fy-2441,Fz-4882,G\"-976,G'-976,G*-976,G,-1953,G-976,G"
+            + ".-1953,GT-1464,GV-1464,GW-1464,GY-1953,GZ-488,J,-4394,J--976,J.-4394,JA-976,JJ-976,Ja-1953,Jc-1464,J"
+            + "d-1464,Je-1464,Jo-1464,Jq-1464,Ju-976,K--1953,KA-1464,KC-3906,KG-3906,KO-3906,KQ-3906,KT-488,KU-488,"
+            + "KV-2441,KW-2441,KY-2441,Kc-1464,Kd-1464,Ke-1464,Ko-1464,Kq-1464,Ku-1464,Kv-4882,Kw-4882,Ky-4882,L\"-5"
+            + "859,L'-5859,L*-5859,L:976,L;976,LC-488,LG-488,LO-488,LQ-488,LT-5615,LU-976,LV-6347,LW-6347,LY-6347,L"
+            + "a488,Lc976,Ld976,Le976,Lo976,Lq976,N,-1953,N.-1953,NA-488,Na-976,Nc-488,Nd-488,Ne-488,Ng-488,No-488,"
+            + "Nq-488,Nu-488,O\"-976,O'-976,O*-976,O,-3906,O.-3906,OA-2441,OT-976,OU-488,OV-3662,OW-3662,OX-2685,OY-"
+            + "4150,OZ-976,Oa-732,Ov488,Oy488,P\"488,P'488,P*488,P,-6835,P--2441,P.-6835,P:-976,P;-976,PA-6103,PJ-43"
+            + "94,PV-488,PW-488,PX-488,PY-488,PZ-488,Pa-3417,Pc-3417,Pd-3417,Pe-3417,Pg-1953,Po-3417,Pq-3417,Ps-195"
+            + "3,Pu-488,Q\"-976,Q'-976,Q*-976,Q,-3906,Q.-3906,QA-2441,QT-976,QU-488,QV-3662,QW-3662,QX-2685,QY-4150,"
+            + "QZ-976,Qa-732,Qv488,Qy488,R\"-2441,R'-2441,R*-2441,R--488,R:488,R;488,RA-488,RC-976,RG-976,RO-976,RQ-"
+            + "976,RT-2441,RU-488,RV-4394,RW-4394,RX-488,RY-4882,Rc-488,Rd-488,Re-488,Ro-488,Rq-488,Rt-976,Ru-976,R"
+            + "v-1953,Rw-2441,Ry-1953,S\"-976,S'-976,S*-976,S,-976,S.-976,SC-488,SG-488,SO-488,SQ-488,ST-1464,SZ-976"
+            + ",Su-488,Sv-488,Sw-976,Sy-488,T,-7812,T--5859,T.-7812,T:-1464,T;-1464,TA-4882,TC-976,TG-976,TJ-1220,T"
+            + "O-976,TQ-976,TT-488,TZ-976,Ta-6835,Tc-7324,Td-7324,Te-7324,Tm-4882,Tn-4882,To-7324,Tp-4882,Tq-7324,T"
+            + "r-4882,Ts-5859,Tu-5859,Tw-3906,Ty-3417,Tz-5859,U,-3906,U--976,U.-3906,UA-1953,UC-488,UG-488,UJ-976,U"
+            + "O-488,UQ-488,UV-1464,UW-1464,UY-1464,Ua-976,Uc-976,Ud-976,Ue-976,Ug-1464,Uo-976,Uq-976,Us-976,Ut-488"
+            + ",Uv-976,Ux-488,Uz-976,V\"1464,V'1464,V*1464,V,-7812,V--6835,V.-7812,V:-1953,V;-1953,VA-9765,VC-3662,V"
+            + "G-3662,VJ-3906,VO-3662,VQ-3662,Va-8300,Vc-8300,Vd-8300,Ve-8300,Vm-5859,Vn-5859,Vo-8300,Vp-5859,Vq-83"
+            + "00,Vr-5859,Vs-6835,Vt-5371,Vu-6835,Vy-4882,W\"1464,W'1464,W*1464,W,-7812,W--6835,W.-7812,W:-1953,W;-1"
+            + "953,WA-9765,WC-3662,WG-3662,WJ-3906,WO-3662,WQ-3662,Wa-8300,Wc-8300,Wd-8300,We-8300,Wm-5859,Wn-5859,"
+            + "Wo-8300,Wp-5859,Wq-8300,Wr-5859,Ws-6835,Wt-5371,Wu-6835,Wy-4882,X--1464,XA-976,XC-2929,XG-2929,XO-29"
+            + "29,XQ-2929,XV-1464,XW-1464,XY-1953,Xc-488,Xd-488,Xe-488,Xo-488,Xq-488,Xu-1464,Xy-1953,Y\"1464,Y'1464,"
+            + "Y*1464,Y,-8789,Y--7812,Y.-8789,Y:-2929,Y;-2929,YA-8789,YC-4150,YG-4150,YJ-4394,YO-4150,YQ-4150,YU-48"
+            + "8,Ya-9277,Yc-9277,Yd-9277,Ye-9277,Ym-6835,Yn-6835,Yo-9277,Yp-6835,Yq-9277,Yr-6835,Ys-7812,Yt-6347,Yu"
+            + "-7812,Yv-7324,Z-488,ZC-488,ZG-488,ZO-488,ZQ-488,ZT-732,Zw-976,Zy-488,[j6347,[y1464,a\"-4882,a'-4882,a"
+            + "*-4882,ab-244,av-1220,aw-1220,ay-976,az-488,b\"-2929,b'-2929,b*-2929,b,-1708,b-976,b.-1708,bv-488,bw-"
+            + "488,bx-244,by-488,c\"-976,c'-976,c*-976,c,-976,c.-976,cb-488,ch-488,ck-488,cl-488,d\"-1464,d'-1464,d*-"
+            + "1464,e\"-2929,e'-2929,e*-2929,e,-2929,e-488,e.-2929,eb-488,eh-488,ek-488,el-488,ex-244,f!7324,f\"8300,"
+            + "f'8300,f)7324,f*8300,f,-976,f--488,f.-976,f:1953,f;1953,f?9765,f]7324,fi1464,fj1953,fv-976,fw-976,fy"
+            + "-976,f}7324,g,-2441,g--488,g.-2441,g:976,g;976,ga-488,gc-488,gd-488,ge-488,gj976,go-488,gq-488,gv-97"
+            + "6,gw-976,h\"-4882,h'-4882,h*-4882,hb-244,hv-1220,hw-1220,hy-976,hz-488,i\"-1464,i'-1464,i*-1464,j\"-976"
+            + ",j'-976,j*-976,j,-1953,j--488,j.-1953,k\"-976,k'-976,k*-976,k--3417,kc-976,kd-976,ke-976,ko-976,kq-97"
+            + "6,kt-488,ku-488,kv-488,kw-488,ky-488,l\"-1464,l'-1464,l*-1464,m\"-4882,m'-4882,m*-4882,mb-244,mv-1220,"
+            + "mw-1220,my-976,mz-488,n\"-4882,n'-4882,n*-4882,nb-244,nv-1220,nw-1220,ny-976,nz-488,o\"-2929,o'-2929,o"
+            + "*-2929,o,-1708,o-976,o.-1708,ov-488,ow-488,ox-244,oy-488,p\"-2929,p'-2929,p*-2929,p,-1708,p-976,p.-17"
+            + "08,pv-488,pw-488,px-244,py-488,q\"-2441,q'-2441,q*-2441,q,-1953,q.-1953,qj2929,qv-488,qw-488,r!976,r,"
+            + "-5859,r--976,r.-5859,r:976,r;976,r?976,ra-488,rb-488,rc-244,rd-244,re-244,rg-488,rh-488,rk-488,rl-48"
+            + "8,ro-244,rq-244,rs-488,rz-244,s\"-976,s'-976,s*-976,s,-976,s-488,s.-976,sb-488,t!1464,t\"-488,t'-488,t"
+            + "*-488,t--976,t:976,t;976,t?488,tb-976,tc-488,td-488,te-488,to-488,tq-488,tt-976,tu-488,u\"-2441,u'-24"
+            + "41,u*-2441,v\"976,v'976,v*976,v,-6835,v--976,v.-6835,v:976,v;976,vc-976,vd-976,ve-976,vg-732,vo-976,v"
+            + "q-976,vt-976,vu-976,w\"488,w'488,w*488,w,-5859,w--976,w.-5859,w:976,w;976,wa-488,wc-976,wd-976,we-976"
+            + ",wg-976,wo-976,wq-976,wt-976,wu-976,x--1953,xc-488,xd-488,xe-488,xo-488,xq-488,y\"976,y'976,y*976,y,-"
+            + "6835,y--976,y.-6835,y:976,y;976,yc-976,yd-976,ye-976,yg-732,yo-976,yq-976,yt-976,yu-976,z\"-976,z'-97"
+            + "6,z*-976,{j6347,{y1464,";
+    }
+
+    private static String Leelawadee_UI_0_3_kerning() {
+        return "\"r-2490,\"s-3222,'r-2490,'s-3222,(j11376,*A-8105,*J-7519,*c-4980,*d-4980,*e-4980,*g-4980,*o-4980,*q-4"
+            + "980,A*-6298,A,3320,A;3320,AC-1318,AG-1318,AJ4589,AO-1318,AT-7177,AU-1318,AV-5712,AW-3613,AY-7617,AZ2"
+            + "880,At-1318,Av-2099,Aw-1318,Ay-1806,BT-4492,BY-3222,C?97,CC-2685,CG-2685,CO-1318,CQ-2685,D,-6298,D.-"
+            + "6298,DA-1611,DT-4492,DX-2587,DZ-2392,EA488,EJ3320,ET195,EW1416,EX390,F,-7519,F.-7519,FA-6494,FJ-3222"
+            + ",FS-1318,FT683,Fa-3710,Ff488,GT-2392,GV-1318,Gy-1318,J,-4980,J.-4980,JA-1806,JJ-3222,Ja-1318,K,1904,"
+            + "K;1904,KC-4394,KG-4394,KJ4394,KO-4394,KQ-4394,KX1806,KZ1904,Kc-1318,Kd-1318,Ke-1318,Kg-1318,Ko-1318,"
+            + "Kq-1318,Kt-2294,Kv-3613,Kw-2587,Ky-4492,L*-10107,L?-4980,LA2880,LC-3222,LG-3222,LJ4882,LO-3417,LQ-34"
+            + "17,LT-5517,LU-1416,LV-5712,LW-2392,LY-6298,LZ2880,Lt-1318,Lv-4980,Lw-3222,Ly-3710,O,-4492,O.-4492,OA"
+            + "-1318,OJ-488,OT-4492,OX-1806,OY-1220,OZ-2392,P,-15917,P.-15917,PA-7714,PG-488,PJ-6298,PW1904,PX-2978"
+            + ",Pa-3222,Pc-3710,Pd-3710,Pe-3710,Pg-3710,Po-3710,Pq-3613,Q,-4492,Q.-6298,QA-1318,QT-4492,QX-1806,QY-"
+            + "488,QZ-2392,R;4003,RC-1416,RG-1416,RJ2783,RO-976,RQ-976,RT-2587,RY-1904,Rc-2587,Rd-2587,Re-2783,Rg-2"
+            + "783,Ro-2880,Rq-2587,St-3222,Sv-2392,Sw-1318,Sy-2294,T,-6298,T.-8789,T:-1123,T;-1123,TA-7519,TC-4492,"
+            + "TG-4492,TJ-5517,TO-4492,TQ-4492,TT1904,TV2099,TW1904,TX-292,TY1416,Ta-10595,Tc-10302,Td-10302,Te-103"
+            + "02,Tf-4687,Tg-10302,Tm-8691,Tn-8691,To-10302,Tp-8691,Tq-10302,Tr-8691,Ts-7519,Tu-8691,Tv-4980,Tw-551"
+            + "7,Tx-8789,Ty-5517,Tz-6298,UA-2001,V,-10009,V.-11181,VA-5712,VC-2099,VG-2099,VJ-3417,VO-585,VQ-2099,V"
+            + "S-1318,VT1904,Va-7177,Vc-6298,Vd-6298,Ve-6298,Vg-6298,Vm-3710,Vn-3710,Vo-6298,Vp-3710,Vq-6298,Vr-371"
+            + "0,Vs-3222,Vu-3710,W,-5712,W.-6298,WA-3613,WT1904,Wa-3710,Wc-2392,Wd-2392,We-2392,Wg-2392,Wo-2392,Wq-"
+            + "2392,X,3320,X.2783,X;4003,XC-1123,XG-1123,XJ4687,XO-1123,XQ-1123,XT1611,Y,-8593,Y.-9521,YA-7714,YC-2"
+            + "197,YG-2197,YJ-3222,YO-2197,YQ-2197,YS-1318,YT1904,Ya-9716,Yc-8789,Yd-8789,Ye-8789,Yf-1318,Yg-8789,Y"
+            + "m-6884,Yn-6884,Yo-8789,Yp-6884,Yq-8789,Yr-6884,Ys-6494,Yu-6884,ZJ4003,ZT1904,Zy-2587,[j11376,ba-1318"
+            + ",bf-488,bx-1220,cJ3417,cT-4980,cY-3710,e\"-5078,e'-5078,f)6884,f,-6298,f--4980,f.-6298,f:4003,f;4003,"
+            + "f?3222,f]6884,fb878,fh878,ft1806,fv1904,fw1904,fx878,fy1611,f}4003,gj2294,jj1708,k,4003,k--6787,k.40"
+            + "03,k:4003,k;4003,kc-2001,kd-1318,ke-2001,kg-2001,ko-2001,kq-1318,kt-781,n\"-5078,n'-5078,o\"-7080,o'-7"
+            + "080,oa-1318,of-1806,ox-1220,pa-1318,pf-1806,px-1220,qj4980,r,-7714,r--6298,r.-8300,r:4003,r;4003,rc-"
+            + "1318,rd-1318,re-1318,rf1904,rg-1318,rm-195,rn-195,ro-1318,rq-1318,rs683,rt2880,rv4003,rw4003,rx2880,"
+            + "ry4003,rz1904,t--5517,t?-2587,tc-1318,td-1318,te-781,tg-781,to-781,tq-781,tx1416,u\"-3222,u'-3222,v,-"
+            + "5712,v.-6298,va-1806,vc-585,vd-781,ve-585,vg-585,vo-585,vq-781,w,-4394,w.-4980,wc-292,wd-488,we-488,"
+            + "wg-292,wo-292,wq-488,xc-781,xd-781,xe-781,xg-781,xo-781,xq-781,y\"1416,y'1416,y,-4980,y.-6201,y?-3710"
+            + ",yc-488,yd-488,ye-488,yf195,yg-488,yo-488,yq-488,yt292,{j9912,";
+    }
+
+    private static String Malgun_Gothic_0_3_kerning() {
+        return "\"r-2685,\"s-3466,'r-2685,'s-3466,(j12304,*A-8740,*J-8105,*c-5371,*d-5371,*e-5371,*g-5371,*o-5371,*q-5"
+            + "371,A*-6787,A,3564,A;3564,AC-1416,AG-1416,AJ4980,AO-1416,AT-7763,AU-1416,AV-6152,AW-3906,AY-8203,AZ3"
+            + "125,At-1416,Av-2246,Aw-1416,Ay-1953,BT-4833,BY-3466,C?97,CC-2880,CG-2880,CO-1416,CQ-2880,D,-6787,D.-"
+            + "6787,DA-1757,DT-4833,DX-2783,DZ-2587,EA537,EJ3564,ET195,EW1513,EX439,F,-8105,F.-8105,FA-7031,FJ-3466"
+            + ",FS-1416,FT732,Fa-4003,Ff537,GT-2587,GV-1416,Gy-1416,J,-5371,J.-5371,JA-1953,JJ-3466,Ja-1416,K,2050,"
+            + "K;2050,KC-4736,KG-4736,KJ4736,KO-4736,KQ-4736,KX1953,KZ2050,Kc-1416,Kd-1416,Ke-1416,Kg-1416,Ko-1416,"
+            + "Kq-1416,Kt-2490,Kv-3906,Kw-2783,Ky-4833,L*-10937,L?-5371,LA3125,LC-3466,LG-3466,LJ5273,LO-3710,LQ-37"
+            + "10,LT-5957,LU-1513,LV-6152,LW-2587,LY-6787,LZ3125,Lt-1416,Lv-5371,Lw-3466,Ly-4003,O,-4833,O.-4833,OA"
+            + "-1416,OJ-537,OT-4833,OX-1953,OY-1318,OZ-2587,P,-17187,P.-17187,PA-8349,PG-537,PJ-6787,PW2050,PX-3222"
+            + ",Pa-3466,Pc-4003,Pd-4003,Pe-4003,Pg-4003,Po-4003,Pq-3906,Q,-4833,Q.-6787,QA-1416,QT-4833,QX-1953,QY-"
+            + "537,QZ-2587,R;4345,RC-1513,RG-1513,RJ3027,RO-1074,RQ-1074,RT-2783,RY-2050,Rc-2783,Rd-2783,Re-3027,Rg"
+            + "-3027,Ro-3125,Rq-2783,St-3466,Sv-2587,Sw-1416,Sy-2490,T,-6787,T.-9472,T:-1220,T;-1220,TA-8105,TC-483"
+            + "3,TG-4833,TJ-5957,TO-4833,TQ-4833,TT2050,TV2246,TW2050,TX-292,TY1513,Ta-11425,Tc-11132,Td-11132,Te-1"
+            + "1132,Tf-5078,Tg-11132,Tm-9375,Tn-9375,To-11132,Tp-9375,Tq-11132,Tr-9375,Ts-8105,Tu-9375,Tv-5371,Tw-5"
+            + "957,Tx-9472,Ty-5957,Tz-6787,UA-2148,V,-10791,V.-12060,VA-6152,VC-2246,VG-2246,VJ-3710,VO-634,VQ-2246"
+            + ",VS-1416,VT2050,Va-7763,Vc-6787,Vd-6787,Ve-6787,Vg-6787,Vm-4003,Vn-4003,Vo-6787,Vp-4003,Vq-6787,Vr-4"
+            + "003,Vs-3466,Vu-4003,W,-6152,W.-6787,WA-3906,WT2050,Wa-4003,Wc-2587,Wd-2587,We-2587,Wg-2587,Wo-2587,W"
+            + "q-2587,X,3564,X.3027,X;4345,XC-1220,XG-1220,XJ5078,XO-1220,XQ-1220,XT1757,Y,-9277,Y.-10302,YA-8349,Y"
+            + "C-2392,YG-2392,YJ-3466,YO-2392,YQ-2392,YS-1416,YT2050,Ya-10498,Yc-9472,Yd-9472,Ye-9472,Yf-1416,Yg-94"
+            + "72,Ym-7421,Yn-7421,Yo-9472,Yp-7421,Yq-9472,Yr-7421,Ys-7031,Yu-7421,ZJ4345,ZT2050,Zy-2783,[j12304,ba-"
+            + "1416,bf-537,bx-1318,cJ3710,cT-5371,cY-4003,e\"-5468,e'-5468,f)7421,f,-6787,f--5371,f.-6787,f:4345,f;4"
+            + "345,f?3466,f]7421,fb927,fh927,ft1953,fv2050,fw2050,fx927,fy1757,f}4345,gj2490,jj1855,k,4345,k--7324,"
+            + "k.4345,k:4345,k;4345,kc-2148,kd-1416,ke-2148,kg-2148,ko-2148,kq-1416,kt-830,n\"-5468,n'-5468,o\"-7666,"
+            + "o'-7666,oa-1416,of-1953,ox-1318,pa-1416,pf-1953,px-1318,qj5371,r,-8349,r--6787,r.-8984,r:4345,r;4345"
+            + ",rc-1416,rd-1416,re-1416,rf2050,rg-1416,rm-195,rn-195,ro-1416,rq-1416,rs732,rt3125,rv4345,rw4345,rx3"
+            + "125,ry4345,rz2050,t--5957,t?-2783,tc-1416,td-1416,te-830,tg-830,to-830,tq-830,tx1513,u\"-3466,u'-3466"
+            + ",v,-6152,v.-6787,va-1953,vc-634,vd-830,ve-634,vg-634,vo-634,vq-830,w,-4736,w.-5371,wc-292,wd-537,we-"
+            + "537,wg-292,wo-292,wq-537,xc-830,xd-830,xe-830,xg-830,xo-830,xq-830,y\"1513,y'1513,y,-5371,y.-6689,y?-"
+            + "4003,yc-537,yd-537,ye-537,yf195,yg-537,yo-537,yq-537,yt292,{j10693,";
+    }
+
+    private static String Malgun_Gothic_0_6_kerning() {
+        return "\"r-2148,\"s-2783,'r-3173,'s-5224,(j10253,*A-7177,*J-6689,*c-4443,*d-4443,*e-4443,*g-4443,*o-4443,*q-4"
+            + "443,A*-6542,A,3125,A;3125,AC-1611,AG-1171,AJ4199,AO-1611,AT-7568,AU-1855,AV-6005,AW-3564,AY-8105,AZ1"
+            + "416,At-2001,Av-2392,Aw-1611,Ay-2099,BT-2832,BY-2783,C?1074,CC-3173,CG-3173,CO-1318,CQ-2441,D,-5566,D"
+            + ".-5566,DA-1611,DT-3906,DX-3173,DZ-2148,EA1416,EJ2685,ET781,EV439,EW2050,EX1904,F,-7568,F.-7568,FA-60"
+            + "05,FJ-2783,FS-1171,FT1269,Fa-3320,Ff830,GT-2148,GV-1171,Gy-1171,J,-4443,J.-4443,JA-3076,JJ-2783,Ja-1"
+            + "171,K,3076,K;3076,K?1074,KC-3271,KG-3271,KJ3271,KO-3271,KQ-3271,KT439,KX2099,KZ2099,Kc-1171,Kd-1171,"
+            + "Ke-1171,Kg-1171,Ko-1171,Kq-1171,Kt-2685,Kv-3808,Kw-2685,Ky-4541,L*-10791,L?-4443,LA2490,LC-2783,LG-2"
+            + "783,LJ3222,LO-2783,LQ-2783,LT-6982,LU-2050,LV-6201,LW-3662,LY-7617,LZ3076,Lt-1171,Lv-4833,Lw-3271,Ly"
+            + "-3808,O,-5371,O.-4248,OA-1611,OJ-1074,OT-4345,OX-2587,OY-2001,OZ-2148,P,-18359,P.-16308,PA-6591,PG39"
+            + "0,PJ-7031,PW1904,PX-2490,Pa-2783,Pc-3320,Pd-3320,Pe-3320,Pg-3320,Po-3320,Pq-3320,Q,-4248,Q.-4492,QA-"
+            + "1171,QT-4345,QX-2099,QY-1464,QZ-2148,R;4296,RC-1171,RG-1171,RJ2636,RO-1123,RQ-1123,RT-2197,RY-1220,R"
+            + "c-2685,Rd-2685,Re-2734,Rg-2734,Ro-2734,Rq-2685,St-2783,Sv-2148,Sw-1171,Sy-2685,T,-7617,T.-9765,T:-92"
+            + "7,T;-927,TA-7568,TC-3906,TG-3906,TJ-6982,TO-4101,TQ-4101,TT2099,TV2978,TW2099,TX-195,TY2050,Ta-9423,"
+            + "Tc-9863,Td-9863,Te-9863,Tf-4394,Tg-9863,Tm-7666,Tn-7666,To-9863,Tp-7177,Tq-9863,Tr-8251,Ts-8105,Tu-7"
+            + "666,Tv-4443,Tw-4931,Tx-7763,Ty-4931,Tz-4492,UA-2343,UJ-1757,V,-10791,V.-10937,V:-1855,V;-1855,V?683,"
+            + "VA-5664,VC-2099,VG-2099,VJ-5810,VO-244,VQ-1416,VS-1171,VT2099,Va-8056,Vc-6982,Vd-6982,Ve-6982,Vg-654"
+            + "2,Vm-3808,Vn-3320,Vo-6982,Vp-3808,Vq-6982,Vr-3808,Vs-4052,Vu-3027,W,-6445,W.-6542,W:-976,W;-976,WA-3"
+            + "808,WT1562,Wa-4248,Wc-2832,Wd-2832,We-2832,Wg-2832,Wo-2832,Wq-2148,X,3125,X.3076,X;3222,XC-1562,XG-1"
+            + "562,XJ3759,XO-1562,XQ-1562,XT2050,Y,-11718,Y.-11816,YA-8105,YC-2636,YG-2636,YJ-5810,YO-2636,YQ-2636,"
+            + "YS-1171,YT2099,Ya-9814,Yc-9716,Yd-9716,Ye-9716,Yf-1611,Yg-9716,Ym-7031,Yn-7031,Yo-9716,Yp-7226,Yq-97"
+            + "16,Yr-7031,Ys-6103,Yu-7031,ZJ2783,ZT2099,Zy-2685,[j9375,ba-1171,bf-488,bx-2001,cJ3710,cT-4443,cY-332"
+            + "0,e\"-4443,e'-7275,f)4492,f*1953,f,-5566,f--4443,f.-5566,f:4296,f;4296,f?3271,f]4492,fb1513,fh878,fk4"
+            + "39,fl439,ft2099,fv2099,fw2099,fx878,fy2050,f}3222,gj1074,jj1562,k,4296,k--6152,k.4296,k:4296,k;4296,"
+            + "kc-1562,kd-1171,ke-1562,kg-1562,ko-1562,kq-1171,kt-585,kz683,n\"-4443,n'-6396,o\"-6298,o'-8496,oa-1171"
+            + ",of-1660,oj-195,ox-2001,pa-1171,pf-1660,px-2001,qj4785,r,-8544,r--5566,r.-8642,r:4296,r;4296,rc-488,"
+            + "rd-488,re-488,rf2636,rg-488,rh244,ri341,rm244,rn244,ro-488,rq-1171,rs585,rt3076,ru244,rv4296,rw3759,"
+            + "rx2880,ry4296,rz2099,t--4931,t?-4101,tc-488,td-488,te-439,tg-439,to-439,tq-439,tx1513,u\"-2783,u'-419"
+            + "9,v,-6445,v.-6542,va-1660,vc-683,vd-683,ve-1074,vg-1074,vo-1074,vq-1074,w,-4345,w.-4443,wc-488,wd-48"
+            + "8,we-488,wg-488,wo-488,wq-488,xc-1757,xd-1757,xe-1757,xg-1757,xo-1757,xq-1757,y\"1269,y'2050,y,-5957,"
+            + "y.-6103,y?-390,yc-1074,yd-1074,ye-1074,yf732,yg-1074,yo-1074,yq-1074,yt195,{j8642,";
+    }
+
+    private static String Microsoft_Himalaya_0_3_kerning() {
+        return " A-3710, T-1220, V-1220, W-1220, Y-2490,11-2490,A -3710,AT-7421,AV-8642,AW-5371,AY-6152,Av-4980,Aw-6"
+            + "152,F,-5371,F.-5371,FA-4980,L -2490,LT-6152,LV-6152,LW-4980,LY-6689,P -2490,P,-7421,P.-7421,PA-6152,"
+            + "RT-4003,RV-5371,RW-3710,RY-3710,T -1220,T,-4980,T--6152,T.-4980,T:-3320,T;-3710,TA-5371,TO-1220,Ta-4"
+            + "687,Tc-4687,Te-4687,Ti-2343,To-4687,Tr-2343,Ts-4687,Tu-2343,Tw-4687,V -1220,V,-8642,V--6152,V.-8642,"
+            + "V:-4980,V;-4980,VA-8642,Va-7421,Ve-7421,Vi-4003,Vo-8642,Vr-4003,Vu-4003,W -1220,W,-6152,W--3710,W.-6"
+            + "152,W:-2490,W;-2490,WA-7421,Wa-5371,We-5371,Wi-2685,Wo-5371,Wr-2685,Wu-2685,Y -2490,Y,-8642,Y--7421,"
+            + "Y.-8642,Y:-6152,Y;-6152,YA-7421,Ya-6689,Ye-6689,Yi-3710,Yo-6689,Yp-6152,Yq-7421,Yu-7421,Yv-6689,ff-1"
+            + "220,r,-2685,r--1318,r.-3710,rg-1220,v,-4345,v.-4345,w,-4345,w.-4345,y,-4345,y.-4345,";
+    }
+
+    private static String Mongolian_Baiti_0_3_kerning() {
+        return " A-5517, T-1806, V-1806, W-1806, Y-3710,11-3710,A -5517,AT-11083,AV-12890,AW-8007,AY-9179,F,-8007,F."
+            + "-8007,FA-7421,L -3710,LT-9179,LV-9179,LW-7421,LY-10009,P -3710,P,-11083,P.-11083,PA-9179,RT-6005,RV-"
+            + "8007,RW-5517,RY-5517,T -1806,T,-7421,T--9179,T.-7421,T:-4980,T;-5517,TA-8007,TO-1806,V -1806,V,-1289"
+            + "0,V--9179,V.-12890,V:-7421,V;-7421,VA-12890,W -1806,W,-9179,W--5517,W.-9179,W:-3710,W;-3710,WA-11083"
+            + ",Y -3710,Y,-12890,Y--11083,Y.-12890,Y:-9179,Y;-9179,YA-11083,ff-1806,r,-4003,r--2001,r.-5517,rg-1806"
+            + ",v,-6494,v.-6494,w,-6494,w.-6494,y,-6494,y.-6494,";
+    }
+
+    private static String Palatino_Linotype_0_3_kerning() {
+        return " A-3613,(J5126,A)-7080,AT-7421,AV-9521,AW-7421,AY-10986,At-7080,Au-7080,Av-6347,FA-6103,L)-7373,LT-4"
+            + "882,LV-9033,LW-7421,LY-9082,Lv-3662,PA-6640,Pa-3173,Pe-3173,Pl-3173,RV-3906,RW-1953,RY-1953,Rv-1708,"
+            + "T,-3662,T.-3662,TA-6396,Ta-8056,Tc-7080,Td-7080,Te-7080,Tk-3173,Tl-7080,Tp-7080,Tq-7080,Ts-7080,Tt-6"
+            + "445,Tu-6445,Tv-6445,Tw-6445,V,-5517,V.-5517,VA-9521,Va-8056,Ve-7080,Vi-2441,Vl-7080,Vp-7226,Vs-6591,"
+            + "Vv-6591,W,-1806,W.-1806,WA-10009,Wa-7080,Wd-6591,We-6591,Wi-2441,Wl-6591,Wp-7324,Ws-4882,Wv-4882,Y,-"
+            + "4882,Y.-4882,YA-9082,Ya-9082,Yd-9082,Ye-8203,Yi-3173,Yl-8203,Ym-8593,Yo-8203,Yp-8593,Yq-8056,Ys-8398"
+            + ",Yt-8398,[J5126,f!5126,f)5957,f:3417,f?3417,f]5957,fb732,ff-1513,fh48,fi-1904,fj585,fk-1123,fl-1611,"
+            + "r)6347,r]6347,tt-3076,tz-6298,va-2685,ve-1708,vl-1708,wa-2685,we-1708,wl-1708,ya-2685,ye-1708,yl-170"
+            + "8,";
+    }
+
+    private static String Palatino_Linotype_0_6_kerning() {
+        return " A-3613,(J5126,A)-7080,AT-7421,AV-9521,AW-7421,AY-10986,At-7080,Au-7080,Av-6347,FA-6103,L)-7373,LT-4"
+            + "882,LV-9033,LW-7421,LY-9082,Lv-3662,PA-6640,Pa-3173,Pe-3173,Pl-3173,RV-3906,RW-1953,RY-1953,Rv-1708,"
+            + "T,-3662,T.-3662,TA-6396,Ta-8056,Tc-7080,Td-7080,Te-7080,Tk-3173,Tl-7080,Tp-7080,Tq-7080,Ts-7080,Tt-6"
+            + "445,Tu-6445,Tv-6445,Tw-6445,V,-5517,V.-5517,VA-9521,Va-8056,Ve-7080,Vi-2441,Vl-7080,Vp-7226,Vs-6591,"
+            + "Vv-6591,W,-1806,W.-1806,WA-10009,Wa-7080,Wd-6591,We-6591,Wi-2441,Wl-6591,Wp-7324,Ws-4882,Wv-4882,Y,-"
+            + "4882,Y.-4882,YA-9082,Ya-9082,Yd-9082,Ye-8203,Yi-3173,Yl-8203,Ym-8593,Yo-8203,Yp-8593,Yq-8056,Ys-8398"
+            + ",Yt-8398,[J5126,f!5126,f)5957,f:3417,f?3417,f]5957,fb-7714,ff-10302,fh-9375,fi-10791,fj-7958,fk-9082"
+            + ",fl-10791,r)6347,r]6347,tt-3173,tz-6005,va-2685,ve-1708,vl-1708,wa-2685,we-1708,wl-1708,ya-2685,ye-1"
+            + "708,yl-1708,";
+    }
+
+    private static String Palatino_Linotype_1_6_kerning() {
+        return " A-3613,(J5126,A)-7080,AT-7421,AV-9521,AW-7421,AY-10986,At-7080,Au-7080,Av-6347,FA-6103,L)-7373,LT-4"
+            + "882,LV-9033,LW-7421,LY-9082,Lv-3662,PA-6640,Pa-3173,Pe-3173,Pl-3173,RV-3906,RW-1953,RY-1953,Rv-1708,"
+            + "T,-3662,T.-3662,TA-6396,Ta-8056,Tc-7080,Td-7080,Te-7080,Tk-3173,Tl-7080,Tp-7080,Tq-7080,Ts-7080,Tt-6"
+            + "445,Tu-6445,Tv-6445,Tw-6445,V,-5517,V.-5517,VA-9521,Va-8056,Ve-7080,Vi-2441,Vl-7080,Vp-7226,Vs-6591,"
+            + "Vv-6591,W,-1806,W.-1806,WA-10009,Wa-7080,Wd-6591,We-6591,Wi-2441,Wl-6591,Wp-7324,Ws-4882,Wv-4882,Y,-"
+            + "4882,Y.-4882,YA-9082,Ya-9082,Yd-9082,Ye-8203,Yi-3173,Yl-8203,Ym-8593,Yo-8203,Yp-8593,Yq-8056,Ys-8398"
+            + ",Yt-8398,[J5126,f!5126,f)5957,f:3417,f?3417,f]5957,fb3417,ff-2539,fh3466,fi-5517,fj-3710,fk488,fl-55"
+            + "17,r)6347,r]6347,tt-8007,tz-9179,va-2685,ve-1708,vl-1708,wa-2685,we-1708,wl-1708,ya-2685,ye-1708,yl-"
+            + "1708,";
+    }
+
+    private static String Palatino_Linotype_1_3_kerning() {
+        return " A-3613,(J5126,A)-7080,AT-7421,AV-9521,AW-7421,AY-10986,At-7080,Au-7080,Av-6347,FA-6103,L)-7373,LT-4"
+            + "882,LV-9033,LW-7421,LY-9082,Lv-3662,PA-6640,Pa-3173,Pe-3173,Pl-3173,RV-3906,RW-1953,RY-1953,Rv-1708,"
+            + "T,-3662,T.-3662,TA-6396,Ta-8056,Tc-7080,Td-7080,Te-7080,Tk-3173,Tl-7080,Tp-7080,Tq-7080,Ts-7080,Tt-6"
+            + "445,Tu-6445,Tv-6445,Tw-6445,V,-5517,V.-5517,VA-9521,Va-8056,Ve-7080,Vi-2441,Vl-7080,Vp-7226,Vs-6591,"
+            + "Vv-6591,W,-1806,W.-1806,WA-10009,Wa-7080,Wd-6591,We-6591,Wi-2441,Wl-6591,Wp-7324,Ws-4882,Wv-4882,Y,-"
+            + "4882,Y.-4882,YA-9082,Ya-9082,Yd-9082,Ye-8203,Yi-3173,Yl-8203,Ym-8593,Yo-8203,Yp-8593,Yq-8056,Ys-8398"
+            + ",Yt-8398,[J5126,f!5126,f)5957,f:3417,f?3417,f]5957,fb1318,ff-1123,fh1269,fi-2783,fj-2929,fk1074,fl-1"
+            + "074,r)6347,r]6347,tt-6152,tz-8056,va-2685,ve-1708,vl-1708,wa-2685,we-1708,wl-1708,ya-2685,ye-1708,yl"
+            + "-1708,";
+    }
+
+    private static String Sans_Serif_Collection_0_3_kerning() {
+        return " A-12799, B-12799, C-12799, D-12799, E-12799, F-12799, G-12799, H-12799, I-12799, J-12799, K-12799, "
+            + "L-12799, M-12799, N-12799, O-12799, P-12799, Q-12799, R-12799, S-12799, T-12799, U-12799, V-12799, W"
+            + "-12799, X-12799, Y-12799, Z-12799, a-12799, b-12799, c-12799, d-12799, e-12799, f-12799, g-12799, h-"
+            + "12799, i-12799, j-12799, k-12799, l-12799, m-12799, n-12799, o-12799, p-12799, q-12799, r-12799, s-1"
+            + "2799, t-12799, u-12799, v-12799, w-12799, x-12799, y-12799, z-12799,\"A-6999,\"T1999,\"V1999,\"W1999,\"Y1"
+            + "000,\"a-3999,\"c-6000,\"d-6000,\"e-6000,\"g-3000,\"m-3000,\"n-3000,\"o-6000,\"p-3000,\"q-6000,\"r-3000,\"s-3000,"
+            + "\"u-3000,&T-6000,&V-1999,&W-1999,&Y-3000,'A-6999,'T1999,'V1999,'W1999,'Y1000,'a-3999,'c-6000,'d-6000,"
+            + "'e-6000,'g-3000,'m-3000,'n-3000,'o-6000,'p-3000,'q-6000,'r-3000,'s-3000,'u-3000,(J8999,(j3999,,C-500"
+            + "0,,G-5000,,O-5000,,Q-5000,,T-6999,,U-1999,,V-6000,,W-6000,,Y-6000,-T-3999,.C-5000,.G-5000,.O-5000,.Q"
+            + "-5000,.T-6999,.U-1999,.V-6000,.W-6000,.Y-6000,A -12799,A\"-6999,A'-6999,AC-1999,AG-1999,AJ5000,AO-199"
+            + "9,AQ-1999,AT-6999,AV-3999,AW-3999,AY-6000,B -12799,B,-1000,B.-1000,C -12799,CC-1999,CG-1999,CO-1999,"
+            + "CQ-1999,D -12799,D,-3999,D.-3999,DA-1999,DT-3000,DV-1000,DW-1000,DX-1999,DY-1000,DZ-1000,E -12799,EJ"
+            + "6000,F -12799,F)1999,F,-6000,F.-6000,F?1999,FA-1999,F]1999,F}1999,G -12799,H -12799,I -12799,J -1279"
+            + "9,K -12799,KC-1999,KG-1999,KO-1999,KQ-1999,L -12799,L\"-8000,L'-8000,LC-1999,LG-1999,LO-1999,LQ-1999,"
+            + "LT-1999,LU-1000,LV-1999,LW-1999,LY-3000,M -12799,N -12799,O -12799,O,-3999,O.-3999,OA-1999,OT-3000,O"
+            + "V-1000,OW-1000,OX-1999,OY-1000,OZ-1000,P -12799,P&-1000,P,-13000,P.-13000,PA-5000,PX-1999,PZ-1000,Q "
+            + "-12799,Q,-3999,Q.-3999,QA-1999,QT-3000,QV-1000,QW-1000,QX-1999,QY-1000,QZ-1000,R -12799,S -12799,T -"
+            + "12799,T&-1999,T,-6000,T--3999,T.-6000,T?1999,TA-6999,TC-1999,TG-1999,TO-1999,TQ-1999,TT1999,Ta-8000,"
+            + "Tc-6999,Td-6999,Te-6999,Tg-6999,Tm-5000,Tn-5000,To-6999,Tp-5000,Tq-6999,Tr-5000,Ts-6000,Tu-5000,Tv-1"
+            + "999,Tw-1999,Tx-1999,Ty-1999,Tz-3999,U -12799,U,-1999,U.-1999,UA-1000,V -12799,V,-5000,V.-5000,V?1999"
+            + ",VA-3999,VC-1000,VG-1000,VO-1000,VQ-1000,Va-1999,Vc-1999,Vd-1999,Ve-1999,Vg-1000,Vm-1000,Vn-1000,Vo-"
+            + "1999,Vp-1000,Vq-1999,Vr-1000,Vs-1000,Vu-1000,W -12799,W,-5000,W.-5000,W?1999,WA-3999,WC-1000,WG-1000"
+            + ",WO-1000,WQ-1000,Wa-1999,Wc-1999,Wd-1999,We-1999,Wg-1000,Wm-1000,Wn-1000,Wo-1999,Wp-1000,Wq-1999,Wr-"
+            + "1000,Ws-1000,Wu-1000,X -12799,XC-1999,XG-1999,XO-1999,XQ-1999,Y -12799,Y&-3000,Y,-6000,Y.-6000,Y?199"
+            + "9,YA-6000,YC-1999,YG-1999,YO-1999,YQ-1999,Ya-5000,Yc-5000,Yd-5000,Ye-5000,Yg-5000,Ym-3000,Yn-3000,Yo"
+            + "-5000,Yp-3000,Yq-5000,Yr-3000,Ys-3999,Yu-3000,Yz-1999,Z -12799,ZC-1000,ZG-1000,ZO-1000,ZQ-1000,[J899"
+            + "9,[j3999,_J9499,a -12799,a\"-1000,a'-1000,b -12799,b\"-1000,b'-1000,bv-1999,bw-1999,bx-1999,by-1999,bz"
+            + "-1000,c -12799,c\"1999,c'1999,d -12799,e -12799,e\"-1000,e'-1000,ev-1999,ew-1999,ex-1999,ey-1999,ez-10"
+            + "00,f -12799,f\"6000,f'6000,f)3999,f,-1999,f.-1999,f]3999,f}3999,g -12799,h -12799,h\"-1000,h'-1000,i -"
+            + "12799,j -12799,k -12799,l -12799,m -12799,m\"-1000,m'-1000,n -12799,n\"-1000,n'-1000,o -12799,o\"-1000,"
+            + "o'-1000,ov-1999,ow-1999,ox-1999,oy-1999,oz-1000,p -12799,p\"-1000,p'-1000,pv-1999,pw-1999,px-1999,py-"
+            + "1999,pz-1000,q -12799,r -12799,r\"3999,r'3999,r,-16000,r.-16000,ra-1999,rc-1999,rd-1999,re-1999,rg-10"
+            + "00,ro-1999,rq-1999,s -12799,t -12799,t\"1999,t'1999,u -12799,v -12799,v\"3999,v'3999,v,-3999,v.-3999,v"
+            + "?1999,w -12799,w\"3999,w'3999,w,-3999,w.-3999,w?1999,x -12799,xc-1999,xd-1999,xe-1999,xo-1999,xq-1999"
+            + ",y -12799,y\"3999,y'3999,y,-3999,y.-3999,y?1999,z -12799,{J8999,{j3999,";
+    }
+
+    private static String Segoe_Print_0_3_kerning() {
+        return "(j6835,*A-6347,*J-6835,,04882,,24882,,7-7324,,9-5859,.04882,.24882,.7-9765,.9-12695,0,-7324,0.-2929,"
+            + "1,-4882,1.976,2,-4882,2.1953,3,-7324,3.-2929,4,-5859,5,-7324,6,-7324,7,-12207,7.-8789,8,-9765,8.-390"
+            + "6,9,-9765,9.-5859,A*-1953,A,2197,A.2197,A:2929,A;2929,AC-976,AO-976,AT-5859,AU-1953,AV-3417,AW-732,A"
+            + "Y-3906,AZ1953,Aa976,Ac976,Ad976,Ae976,Ag976,Ah976,Aj1953,An976,As976,At1953,Av-488,Aw-976,Ax1464,Az3"
+            + "906,C)4882,C?4882,CA-976,C]4882,Ca-1953,Cc-976,Cd-976,Ce-976,Cg-976,Ci-976,Co-1953,Cp-976,Cw-976,C}4"
+            + "882,D,-7812,D.-7812,DA-3906,DJ-976,Dd-1953,Dm-976,Dt1953,Dv976,Dx-1953,Dy-976,EJ976,EV2929,EW976,EY1"
+            + "953,Et976,Ew-976,Ez2929,F,-4638,F.-4638,FA-1953,FJ-1464,FS1708,FV5371,Ft3906,Fv976,GT1953,GV1953,Iv-"
+            + "976,Iw-976,J,-2441,J.-2441,JA-1464,Ja-976,Jc-976,Jd-976,Je-976,Jg-976,Ji-1464,Jj-1464,Jm-976,Jo-976,"
+            + "Js-976,Jt1953,Ju-976,Jw-976,Jx-976,KJ3906,KY-1953,Kd1953,Kg1953,Kt976,Kv-976,Kw-1953,Kx976,Kz3662,LA"
+            + "3906,LJ3906,LQ976,LT-3906,LU1953,LV-1953,LY-2929,La1953,Lb1953,Lc1953,Ld1953,Le1953,Lg1953,Lh1953,Li"
+            + "976,Lj1953,Lk976,Ln1953,Lo1953,Lp976,Lq1953,Lr976,Ls1953,Lu976,Lv488,Lx2197,Ly976,Lz3906,Mt-976,Nl-9"
+            + "76,Nm-976,No-1464,Np-976,Nq-1464,Nr-1464,Nu-1464,Nv-976,Nw-1220,Ny-976,O,-5859,O.-5859,OA-3417,OJ-97"
+            + "6,OT244,Oa-1953,Oc-1464,Od-1464,Og-1464,Oi-1708,Oj-1708,Ok-976,Ol-488,Om-976,Oo-976,Op-976,Oq-1220,O"
+            + "r-976,Ot976,Ou-1220,Ov976,Ox-1953,Oy-1464,Oz-976,P,-9765,P.-9765,PA-3417,PG-732,PJ-7324,PW3173,PY488"
+            + "2,Pa-2197,Pc-1708,Pd-1708,Pe-1464,Pg-2929,Pi-976,Pj-976,Pl-976,Pm-1953,Pn-976,Po-2441,Pp-1464,Pq-292"
+            + "9,Pr-2929,Ps-2929,Pt2441,Pu-2929,Pv976,Pw-976,Px-1953,Py-3906,Pz976,QA-976,Qa-1464,Qb-1220,Qc-976,Qd"
+            + "-976,Qe-976,Qf-488,Qi-1220,Qk-488,Ql-488,Qm-976,Qo-1464,Qp-976,Qq-976,Qr-732,Qv976,Qz976,R,4394,R.43"
+            + "94,R:3906,R;3906,RJ3906,Ra1953,Rc976,Rh976,Rj976,Rn976,Rq976,Rs1953,Rv-488,Rw-1953,Rx1953,Rz3906,Sa-"
+            + "976,Sm-488,Sn488,So-488,St1953,Sw-1464,T,-4882,T.-4882,TA-3906,TJ-5371,TQ-1464,TT4882,TW5859,TY8789,"
+            + "Ta-4882,Tc-3906,Td-5859,Te-5859,Tg-6835,Tj2929,Tm-1953,Tn-2929,To-6835,Tp-1953,Tq-3906,Tr-976,Ts-341"
+            + "7,Tu-2929,Tv-1953,Tw-1953,Tx-1953,Ty-3906,UA-732,Ua-976,Ud-976,Ue-488,Ug-1464,Um-488,Up-488,Uv488,Uw"
+            + "-488,Ux-488,VA-4882,VC-1708,VG-1220,VJ-3173,VO-976,VQ-976,VS1953,VV3906,VW1953,Va-3906,Vb488,Vc-3906"
+            + ",Vd-3906,Ve-1953,Vg-2929,Vk488,Vm-1953,Vn-1953,Vo-3417,Vp-2929,Vq-3906,Vr-732,Vs-1953,Vu-976,Vw-1220"
+            + ",Vx-488,Vy-1953,WA-2929,Wa-1953,Wc-1953,Wd-1953,We-1953,Wg-3906,Wi-976,Wm-1953,Wo-1953,Wp-1464,Wq-14"
+            + "64,Ws-976,Wu-1953,Ww-1953,Wx-1953,Wy-1953,Wz-976,Xd976,Xm-1464,Xp-732,Xr-488,Xt-976,Xu-976,Xv-976,Xw"
+            + "-976,Xx976,Xz732,YA-4394,YB1464,YC-2929,YG-3417,YJ-4882,YO-1708,YQ-1708,YV2929,YW1953,Ya-4882,Yc-585"
+            + "9,Yd-4882,Ye-4882,Yf-1953,Yg-5859,Ym-2929,Yn-2929,Yo-5859,Yp-1953,Yq-3906,Yr-1953,Ys-2929,Yu-3906,Yv"
+            + "-2929,Yw-3906,Yx-3906,Yy-5859,Yz-1953,Za976,Zb-2929,Zc488,Zd976,Zf-1953,Zg976,Zh-1953,Zi-2441,Zj-292"
+            + "9,Zk-1953,Zl-1953,Zm-1708,Zn-976,Zo-2929,Zp-1953,Zq-1953,Zr-2929,Zt976,Zu-1953,Zv-1953,Zw-2929,Zy-97"
+            + "6,Zz2929,[j6835,f)9765,f*7812,f?1953,f]9765,f}9765,rb2929,re488,rf2929,rg-976,rh1953,ri976,rj488,rk1"
+            + "464,rl1464,rm976,rn1953,rp1953,rq-976,rr976,rs1953,rt4394,ru976,rv4394,rw2929,rx976,rz3417,{j6835,";
+    }
+
+    private static String Segoe_Script_0_3_kerning() {
+        return "(j24023,*A-12988,*J-14013,,06982,,210009,,7-20019,,9-25976,.06982,.210009,.7-20019,.9-25976,0,-18017"
+            + ",0.-6005,3,-10009,3.-10009,7,-20019,7.-20019,8,-8007,8.-8007,9,-12011,9.-12011,A*-4003,A,4492,A.4492"
+            + ",A:4980,A;4980,AC2001,AD3125,AG3125,AJ3125,AK3125,AL3125,AN3125,AO2001,AP3125,AS3125,AT-4003,AU4003,"
+            + "AV-2978,AW2490,AX3125,AY-878,AZ1513,At4003,Av-4003,Aw-2001,Ay976,BA-1074,BB-1074,BD3515,BG3515,BI-10"
+            + "74,BJ3515,BK3515,BL3515,BM-1074,BN3515,BO-1074,BP3515,BQ-1074,BS3515,BU-1074,BW-1074,BX3515,BY3515,C"
+            + ")10009,C?10009,CA-6445,CB-3076,CC-7519,CD-3076,CE-3076,CF-3076,CG-7031,CH-3076,CI-3076,CJ-4443,CK-30"
+            + "76,CL-3076,CM-4443,CN-3076,CP-3076,CQ-5517,CR-3076,CS-3076,CU488,CV11181,CW5175,CX-3076,CY6005,CZ-44"
+            + "43,C]10009,C}10009,D,-16015,D.-16015,DA-12207,DB-2197,DD1025,DG1025,DI-2197,DJ-14990,DK1025,DL1025,D"
+            + "M-2197,DN1025,DO-2197,DP1025,DQ-2197,DS1025,DU-2197,DW-2197,DX1025,DY1025,Dd-4003,Df-4003,Dm-4003,Dn"
+            + "-4003,Ds-4003,Dt14013,Dv-4003,Dw-6005,Dx-8007,Dy-8007,E)6005,EA-5908,EB-5908,ED-2587,EE-5908,EG-2587"
+            + ",EI-5908,EJ-585,EK-2587,EL-2587,EM-5908,EN-2587,EO-5908,EP-2587,EQ-5908,ES-2587,EU-5908,EV8007,EW-39"
+            + "06,EX1416,EY1416,E]6005,Et8007,Ez6005,E}6005,F)12011,F,-7519,F.-7519,FA-2392,FB5615,FD1416,FF5615,FG"
+            + "1416,FI5615,FJ-2587,FK1416,FL1416,FM5615,FN1416,FO5615,FP1416,FQ5615,FS7910,FT8007,FU5615,FV8007,FW1"
+            + "0595,FX1416,FY9423,F]12011,Ft8007,F}12011,G)6005,GD2392,GG2392,GJ2392,GK2392,GL2392,GN2392,GP2392,GS"
+            + "2392,GT6005,GV8007,GX2392,GY2392,G]6005,G}6005,HA1953,HB1953,HD-5419,HG-5419,HH1953,HI1953,HJ-5419,H"
+            + "K-5419,HL-5419,HM1953,HN-5419,HO1953,HP-5419,HQ1953,HS-5419,HU1953,HW1953,HX-5419,HY-5419,ID-537,IG-"
+            + "537,IJ-537,IK-537,IL-537,IN-537,IP-537,IS-537,IX-537,IY-537,Iv-8007,Iw-6005,Iz-4003,J)14990,J,-4980,"
+            + "J.-4980,JA-3417,JB2587,JI2587,JM2587,JO2587,JQ2587,JU2587,JV4003,JW2587,J]14990,Jm-2001,Jo2001,Js-20"
+            + "01,Jt4003,Jv-4003,Jw-4003,J}14990,KD-3857,KG-3857,KJ8154,KK-3857,KL-3857,KN-3857,KP-3857,KS-3857,KT-"
+            + "6005,KX4150,KY-7861,Kd4003,Kg4003,Kt4003,Kv-6005,Kx-4003,LA-1513,LB-3515,LD-4199,LG-4199,LI-3515,LJ3"
+            + "808,LK-4199,LL-4199,LM-3515,LN-4199,LO-3515,LP-4199,LQ-1513,LS-4199,LT-8007,LU488,LV-4003,LW-3515,LX"
+            + "-4199,LY-10205,Lc4003,Ld4003,Ll-4003,Ls2001,Lv-2978,MA-5029,MB-5029,MD-3125,MG-3125,MI-5029,MJ-3125,"
+            + "MK-3125,ML-3125,MM-5029,MN-3125,MO-5029,MP-3125,MQ-5029,MS-3125,MU-5029,MW-5029,MX-3125,MY-3125,Mt40"
+            + "03,NA1513,NB1513,ND2197,NG2197,NI1513,NJ2197,NK2197,NL2197,NM1513,NN2197,NO1513,NP2197,NQ1513,NS2197"
+            + ",NU1513,NW1513,NX2197,NY2197,O,-12011,O.-12011,OA-8007,OD4785,OG4785,OJ-1220,OK4785,OL4785,ON4785,OP"
+            + "4785,OS4785,OX4785,OY4785,P,-18017,P.-18017,PA-12744,PB-1757,PD-2978,PG-4492,PI-1757,PJ-17968,PK-297"
+            + "8,PL-2978,PM-1757,PN-2978,PO-1757,PP-2978,PQ-1757,PS-2978,PU-1757,PV8007,PW4736,PX-2978,PY7031,Pa-24"
+            + "90,Pc-6005,Pd-1513,Pe976,Pg-6005,Po-4980,Pq-6005,Pt4980,QA-4003,QD1416,QG1416,QJ1416,QK1416,QL1416,Q"
+            + "N1416,QP1416,QS1416,QX1416,QY1416,R,24023,R.24023,R:24023,R;24023,RD-8740,RG-8740,RJ-732,RK-8740,RL-"
+            + "8740,RN-8740,RP-8740,RS-8740,RX-8740,RY-8740,Rv-4003,Rw-4003,Rz4003,SA4150,SB4150,SD3125,SG3125,SI41"
+            + "50,SJ3125,SK3125,SL3125,SM4150,SN3125,SO4150,SP3125,SQ4150,SS3125,SU4150,SW4150,SX3125,SY3125,St8007"
+            + ",T)10009,T,-12011,T.-12011,TA-15087,TB2929,TD-292,TG-292,TI2929,TJ-18310,TK-292,TL-292,TM2929,TN-292"
+            + ",TO2929,TP-292,TQ-48,TS-292,TT2929,TU2929,TV10009,TW14941,TX-292,TY17724,T]10009,Te-6005,T}10009,UA-"
+            + "4541,UB976,UD1318,UG1318,UI976,UJ1318,UK1318,UL1318,UM976,UN1318,UO976,UP1318,UQ976,US1318,UU976,UW9"
+            + "76,UX1318,UY1318,V)8007,VA-15869,VB-878,VC-3515,VD2343,VG-146,VI-878,VJ-12158,VK2343,VL2343,VM-878,V"
+            + "N2343,VO-2880,VP2343,VQ-2880,VS2343,VU-878,VV7128,VW3125,VX2343,VY2343,V]8007,Va-6005,Vc-6005,Vd-600"
+            + "5,Ve-6005,Vi-4003,Vm-8007,Vn-8007,Vo-4003,Vp-6005,Vq-8007,Vr-8007,Vs-4003,Vu-10009,Vy-8007,V}8007,WA"
+            + "-6103,WB-97,WD1220,WG1220,WI-97,WJ1220,WK1220,WL1220,WM-97,WN1220,WO-97,WP1220,WQ-97,WS1220,WU-97,WW"
+            + "-97,WX1220,WY1220,Wa-6005,Wc-6005,We-8007,Wg-8007,Wi-8007,Wm-8007,Wn-4003,Wt4003,Wu-6005,Wv-10009,Ww"
+            + "-12011,Wx-10009,Wy-8007,Wz-10009,XA-2099,XB-2099,XD-6982,XG-6982,XI-2099,XJ-2001,XK-6982,XL-6982,XM-"
+            + "2099,XN-6982,XO-2099,XP-6982,XQ-2099,XS-6982,XU-2099,XW-2099,XX-6982,XY-6982,Y)8007,YA-14013,YB-4980"
+            + ",YC-8984,YD4980,YG-4003,YJ-9033,YK4980,YL4980,YN4980,YO-5517,YP4980,YQ-5517,YS4980,YV6005,YW4003,YX4"
+            + "980,YY4980,Y]8007,Ya-10009,Yc-18017,Yd-18017,Ye-18017,Yf-12011,Yg-12011,Ym-10009,Yn-16015,Yo-12011,Y"
+            + "p-8007,Yq-8007,Yr-16015,Ys-12011,Yu-16015,Yv-20019,Yw-12011,Yx-12011,Yy-16015,Yz-16015,Y}8007,ZA-703"
+            + "1,ZB-7031,ZD-6298,ZG-6298,ZI-7031,ZJ-6298,ZK-6298,ZL-6298,ZM-7031,ZN-6298,ZO-7031,ZP-6298,ZQ-7031,ZS"
+            + "-6298,ZU-7031,ZW-7031,ZX-6298,ZY-6298,ZZ-7031,[j24023,a,10009,a.10009,aa4199,ab-4492,ac4199,ad4199,a"
+            + "e488,af4199,ag4199,ah-4492,ai-292,aj-292,ak-4492,al-4492,am-292,an-292,ao4199,ap-292,aq4199,ar-292,a"
+            + "s4199,at4199,au-292,av-292,aw-292,ax-292,ay-292,b,6005,b.6005,ba14208,bb2929,bc14208,bd14208,be10449"
+            + ",bf14208,bg14208,bh2929,bi14208,bj14208,bk2929,bl2929,bm14208,bn14208,bo14208,bp14208,bq14208,br1420"
+            + "8,bs14208,bt14208,bu14208,bv14208,bw14208,bx14208,by14208,c,4003,c.4003,ca-2343,cb-4003,cc-2343,cd-2"
+            + "343,ce-6494,cf-2343,cg-2343,ch-4003,ci488,cj488,ck-4003,cl-4003,cm488,cn488,co-2343,cp488,cq-2343,cr"
+            + "488,cs-2343,ct-2343,cu488,cv488,cw488,cx488,cy488,d,12011,d.12011,db-1025,de1367,dh-1025,dk-1025,dl-"
+            + "1025,e,12011,e.12011,ea585,eb-439,ec585,ed585,ee-5126,ef585,eg585,eh-439,ek-439,el-439,eo585,eq585,e"
+            + "s585,et585,f)25976,f*31982,f?8007,f]25976,fa1123,fb2343,fc1123,fd1123,fe292,ff1025,fg1123,fh2343,fi-"
+            + "2685,fj390,fk2343,fl2734,fm390,fn390,fo1123,fp390,fq1123,fr390,fs1123,ft1123,fu390,fv390,fw390,fx390"
+            + ",fy390,f}25976,ga-4296,gb2734,gc-4296,gd-4296,ge-878,gf-4296,gg-4296,gh2734,gi-4296,gj-4296,gk2734,g"
+            + "l2734,gm-4296,gn-4296,go-4296,gp-4296,gq-4296,gr-4296,gs-4296,gt-4296,gu-4296,gv-4296,gw-4296,gx-429"
+            + "6,gy-4296,h,16015,h.16015,h:16015,h;16015,ha15087,hb8007,hc15087,hd15087,he3906,hf15087,hg15087,hh80"
+            + "07,hi13623,hj13623,hk8007,hl8007,hm13623,hn13623,ho15087,hp13623,hq15087,hr13623,hs15087,ht15087,hu1"
+            + "3623,hv13623,hw13623,hx13623,hy13623,i,14013,i.14013,ia8300,ib8837,ic8300,id8300,ie7666,if8300,ig830"
+            + "0,ih8837,ii8300,ij8300,ik8837,il8837,im8300,in8300,io8300,ip8300,iq8300,ir8300,is8300,it8300,iu8300,"
+            + "iv8300,iw8300,ix8300,iy8300,k,12011,k.12011,k:8007,k;8007,ka3857,kb-3906,kc3857,kd3857,ke830,kf3857,"
+            + "kg3857,kh-3906,ki-3906,kj-3906,kk-3906,kl-3906,km-3906,kn-3906,ko3857,kp-3906,kq3857,kr-3906,ks3857,"
+            + "kt3857,ku-3906,kv-3906,kw-3906,kx-3906,ky-3906,l,22021,l.22021,l:16015,l;16015,la4394,lb-488,lc4394,"
+            + "ld4394,le-537,lf4394,lg4394,lh-488,li-1464,lj-1464,lk-488,ll-488,lm-1464,ln-1464,lo4394,lp-1464,lq43"
+            + "94,lr-1464,ls4394,lt-488,lu-1464,lv-1464,lw-1464,lx-1464,ly-1464,ma-9472,mb-12402,mc-9472,md-9472,me"
+            + "-8886,mf-9472,mg-9472,mh-12402,mi-8007,mj-8007,mk-12402,ml-12402,mm-8007,mn-8007,mo-9472,mp-8007,mq-"
+            + "9472,mr-8007,ms-9472,mt-9472,mu-8007,mv-8007,mw-8007,mx-8007,my-8007,n,22021,n.22021,na2929,nb2978,n"
+            + "c2929,nd2929,ne3222,nf2929,ng2929,nh2978,ni3564,nj3564,nk2978,nl2978,nm3564,nn3564,no2929,np3564,nq2"
+            + "929,nr3564,ns2929,nt2929,nu3564,nv3564,nw3564,nx3564,ny3564,oa5712,ob976,oc5712,od5712,oe2636,of5712"
+            + ",og5712,oh976,oi6787,oj6787,ok976,ol976,om6787,on6787,oo5712,op6787,oq5712,or6787,os5712,ot-830,ou67"
+            + "87,ov6787,ow6787,ox6787,oy6787,pa4785,pb1123,pc4785,pd4785,pe2880,pf4785,pg4785,ph1123,pi4785,pj4785"
+            + ",pk1123,pl1123,pm4785,pn4785,po4785,pp4785,pq4785,pr4785,ps4785,pt4785,pu4785,pv4785,pw4785,px4785,p"
+            + "y4785,qa9423,qb8691,qc9423,qd9423,qe-2685,qf9423,qg9423,qh8691,qi8007,qj8007,qk8691,ql8691,qm8007,qn"
+            + "8007,qo9423,qp8007,qq9423,qr8007,qs9423,qt9423,qu8007,qv8007,qw8007,qx8007,qy8007,ra-3222,rb-4980,rc"
+            + "-3222,rd-3222,re-7373,rf-3222,rg-3222,rh-4980,ri-1757,rj-1757,rk-4980,rl-4980,rm-1757,rn-1757,ro-322"
+            + "2,rp-1757,rq-3222,rr-1757,rs-3222,rt-3222,ru-1757,rv-1757,rw-1757,rx-1757,ry-1757,sa2880,sb7031,sc28"
+            + "80,sd2880,se1757,sf2880,sg2880,sh7031,si5761,sj5761,sk7031,sl7031,sm5761,sn5761,so2880,sp5761,sq2880"
+            + ",sr5761,ss2880,st2880,su5761,sv5761,sw5761,sx5761,sy5761,ta-8056,tb-3662,tc-8056,td-8056,te-3076,tf-"
+            + "8056,tg-8056,th-3662,ti-2441,tj-2441,tk-3662,tl-3662,tm-2441,tn-2441,to-8056,tp-2441,tq-8056,tr-2441"
+            + ",ts-8056,tt-8056,tu-2441,tv-2441,tw-2441,tx-2441,ty-2441,ua6591,ub2734,uc6591,ud6591,ue1464,uf6591,u"
+            + "g6591,uh2734,ui4003,uj4003,uk2734,ul2734,um4003,un4003,uo6591,up4003,uq6591,ur4003,us6591,ut6591,uu4"
+            + "003,uv4003,uw4003,ux4003,uy4003,va-1220,vb4736,vc-1220,vd-1220,ve6982,vf-1220,vg-1220,vh4736,vi3710,"
+            + "vj3710,vk4736,vl4736,vm3710,vn3710,vo-1220,vp3710,vq-1220,vr3710,vs-1220,vt-1220,vu3710,vv3710,vw371"
+            + "0,vx3710,vy3710,wa7177,wb13476,wc7177,wd7177,we3564,wf7177,wg7177,wh13476,wi8935,wj8935,wk13476,wl13"
+            + "476,wm8935,wn8935,wo7177,wp8935,wq7177,wr8935,ws7177,wt7177,wu8935,wv8935,ww8935,wx8935,wy8935,xa-38"
+            + "08,xb-3662,xc-3808,xd-3808,xe-8007,xf-3808,xg-3808,xh-3662,xi-3808,xj-3808,xk-3662,xl-3662,xm-3808,x"
+            + "n-3808,xo-3808,xp-3808,xq-3808,xr-3808,xs-3808,xt-3808,xu-3808,xv-3808,xw-3808,xx-3808,xy-3808,ya224"
+            + "6,yb-3515,yc2246,yd2246,ye5126,yf2246,yg2246,yh-3515,yi341,yj341,yk-3515,yl-3515,ym341,yn341,yo2246,"
+            + "yp341,yq2246,yr341,ys2246,yt2246,yu341,yv341,yw341,yx341,yy341,za-8935,zb-5761,zc-8935,zd-8935,ze-95"
+            + "70,zf-8935,zg-8935,zh-5761,zi-3173,zj-3173,zk-5761,zl-5761,zm-3173,zn-3173,zo-8935,zp-3173,zq-8935,z"
+            + "r-3173,zs-8935,zt-8935,zu-3173,zv-3173,zw-3173,zx-3173,zy-3173,{j24023,";
+    }
+
+    private static String Segoe_Script_0_6_kerning() {
+        return "(j24023,*A-12988,*J-14013,,06982,,210009,,7-20019,,9-25976,.06982,.210009,.7-20019,.9-25976,0,-18017"
+            + ",0.-6005,3,-10009,3.-10009,7,-20019,7.-20019,8,-8007,8.-8007,9,-12011,9.-12011,A*-4003,A,4492,A.4492"
+            + ",A:4980,A;4980,AC2001,AD3125,AG3125,AJ3125,AK3125,AL3125,AN3125,AO2001,AP3125,AS3125,AT-4003,AU4003,"
+            + "AV-2978,AW2490,AX3125,AY-878,AZ1513,At4003,Av-4003,Aw-2001,Ay976,BA-1074,BB-1074,BD3515,BG3515,BI-10"
+            + "74,BJ3515,BK3515,BL3515,BM-1074,BN3515,BO-1074,BP3515,BQ-1074,BS3515,BU-1074,BW-1074,BX3515,BY3515,C"
+            + ")10009,C?10009,CA-6445,CB-3076,CC-7519,CD-3076,CE-3076,CF-3076,CG-7031,CH-3076,CI-3076,CJ-4443,CK-30"
+            + "76,CL-3076,CM-4443,CN-3076,CP-3076,CQ-5517,CR-3076,CS-3076,CU488,CV11181,CW5175,CX-3076,CY6005,CZ-44"
+            + "43,C]10009,C}10009,D,-16015,D.-16015,DA-12207,DB-2197,DD1025,DG1025,DI-2197,DJ-14990,DK1025,DL1025,D"
+            + "M-2197,DN1025,DO-2197,DP1025,DQ-2197,DS1025,DU-2197,DW-2197,DX1025,DY1025,Dd-4003,Df-4003,Dm-4003,Dn"
+            + "-4003,Ds-4003,Dt14013,Dv-4003,Dw-6005,Dx-8007,Dy-8007,E)6005,EA-5908,EB-5908,ED-2587,EE-5908,EG-2587"
+            + ",EI-5908,EJ-585,EK-2587,EL-2587,EM-5908,EN-2587,EO-5908,EP-2587,EQ-5908,ES-2587,EU-5908,EV8007,EW-39"
+            + "06,EX1416,EY1416,E]6005,Et8007,Ez6005,E}6005,F)12011,F,-7519,F.-7519,FA-2392,FB5615,FD1416,FF5615,FG"
+            + "1416,FI5615,FJ-2587,FK1416,FL1416,FM5615,FN1416,FO5615,FP1416,FQ5615,FS7910,FT8007,FU5615,FV8007,FW1"
+            + "0595,FX1416,FY9423,F]12011,Ft8007,F}12011,G)6005,GD2392,GG2392,GJ2392,GK2392,GL2392,GN2392,GP2392,GS"
+            + "2392,GT6005,GV8007,GX2392,GY2392,G]6005,G}6005,HA1953,HB1953,HD-5419,HG-5419,HH1953,HI1953,HJ-5419,H"
+            + "K-5419,HL-5419,HM1953,HN-5419,HO1953,HP-5419,HQ1953,HS-5419,HU1953,HW1953,HX-5419,HY-5419,ID-537,IG-"
+            + "537,IJ-537,IK-537,IL-537,IN-537,IP-537,IS-537,IX-537,IY-537,Iv-8007,Iw-6005,Iz-4003,J)14990,J,-4980,"
+            + "J.-4980,JA-3417,JB2587,JI2587,JM2587,JO2587,JQ2587,JU2587,JV4003,JW2587,J]14990,Jm-2001,Jo2001,Js-20"
+            + "01,Jt4003,Jv-4003,Jw-4003,J}14990,KD-3857,KG-3857,KJ8154,KK-3857,KL-3857,KN-3857,KP-3857,KS-3857,KT-"
+            + "6005,KX4150,KY-7861,Kd4003,Kg4003,Kt4003,Kv-6005,Kx-4003,LA-1513,LB-3515,LD-4199,LG-4199,LI-3515,LJ3"
+            + "808,LK-4199,LL-4199,LM-3515,LN-4199,LO-3515,LP-4199,LQ-1513,LS-4199,LT-8007,LU488,LV-4003,LW-3515,LX"
+            + "-4199,LY-10205,Lc4003,Ld4003,Ll-4003,Ls2001,Lv-2978,MA-5029,MB-5029,MD-3125,MG-3125,MI-5029,MJ-3125,"
+            + "MK-3125,ML-3125,MM-5029,MN-3125,MO-5029,MP-3125,MQ-5029,MS-3125,MU-5029,MW-5029,MX-3125,MY-3125,Mt40"
+            + "03,NA1513,NB1513,ND2197,NG2197,NI1513,NJ2197,NK2197,NL2197,NM1513,NN2197,NO1513,NP2197,NQ1513,NS2197"
+            + ",NU1513,NW1513,NX2197,NY2197,O,-12011,O.-12011,OA-8007,OD4785,OG4785,OJ-1220,OK4785,OL4785,ON4785,OP"
+            + "4785,OS4785,OX4785,OY4785,P,-18017,P.-18017,PA-12744,PB-1757,PD-2978,PG-4492,PI-1757,PJ-17968,PK-297"
+            + "8,PL-2978,PM-1757,PN-2978,PO-1757,PP-2978,PQ-1757,PS-2978,PU-1757,PV8007,PW4736,PX-2978,PY7031,Pa-24"
+            + "90,Pc-6005,Pd-1513,Pe976,Pg-6005,Po-4980,Pq-6005,Pt4980,QA-4003,QD1416,QG1416,QJ1416,QK1416,QL1416,Q"
+            + "N1416,QP1416,QS1416,QX1416,QY1416,R,24023,R.24023,R:24023,R;24023,RD-8740,RG-8740,RJ-732,RK-8740,RL-"
+            + "8740,RN-8740,RP-8740,RS-8740,RX-8740,RY-8740,Rv-4003,Rw-4003,Rz4003,SA4150,SB4150,SD3125,SG3125,SI41"
+            + "50,SJ3125,SK3125,SL3125,SM4150,SN3125,SO4150,SP3125,SQ4150,SS3125,SU4150,SW4150,SX3125,SY3125,St8007"
+            + ",T)10009,T,-12011,T.-12011,TA-15087,TB2929,TD-292,TG-292,TI2929,TJ-18310,TK-292,TL-292,TM2929,TN-292"
+            + ",TO2929,TP-292,TQ-48,TS-292,TT2929,TU2929,TV10009,TW14941,TX-292,TY17724,T]10009,Te-6005,T}10009,UA-"
+            + "4541,UB976,UD1318,UG1318,UI976,UJ1318,UK1318,UL1318,UM976,UN1318,UO976,UP1318,UQ976,US1318,UU976,UW9"
+            + "76,UX1318,UY1318,V)8007,VA-15869,VB-878,VC-3515,VD2343,VG-146,VI-878,VJ-12158,VK2343,VL2343,VM-878,V"
+            + "N2343,VO-2880,VP2343,VQ-2880,VS2343,VU-878,VV7128,VW3125,VX2343,VY2343,V]8007,Va-6005,Vc-6005,Vd-600"
+            + "5,Ve-6005,Vi-4003,Vm-8007,Vn-8007,Vo-4003,Vp-6005,Vq-8007,Vr-8007,Vs-4003,Vu-10009,Vy-8007,V}8007,WA"
+            + "-6103,WB-97,WD1220,WG1220,WI-97,WJ1220,WK1220,WL1220,WM-97,WN1220,WO-97,WP1220,WQ-97,WS1220,WU-97,WW"
+            + "-97,WX1220,WY1220,Wa-6005,Wc-6005,We-8007,Wg-8007,Wi-8007,Wm-8007,Wn-4003,Wt4003,Wu-6005,Wv-10009,Ww"
+            + "-12011,Wx-10009,Wy-8007,Wz-10009,XA-2099,XB-2099,XD-6982,XG-6982,XI-2099,XJ-2001,XK-6982,XL-6982,XM-"
+            + "2099,XN-6982,XO-2099,XP-6982,XQ-2099,XS-6982,XU-2099,XW-2099,XX-6982,XY-6982,Y)8007,YA-14013,YB-4980"
+            + ",YC-8984,YD4980,YG-4003,YJ-9033,YK4980,YL4980,YN4980,YO-5517,YP4980,YQ-5517,YS4980,YV6005,YW4003,YX4"
+            + "980,YY4980,Y]8007,Ya-10009,Yc-18017,Yd-18017,Ye-18017,Yf-12011,Yg-12011,Ym-10009,Yn-16015,Yo-12011,Y"
+            + "p-8007,Yq-8007,Yr-16015,Ys-12011,Yu-16015,Yv-20019,Yw-12011,Yx-12011,Yy-16015,Yz-16015,Y}8007,ZA-703"
+            + "1,ZB-7031,ZD-6298,ZG-6298,ZI-7031,ZJ-6298,ZK-6298,ZL-6298,ZM-7031,ZN-6298,ZO-7031,ZP-6298,ZQ-7031,ZS"
+            + "-6298,ZU-7031,ZW-7031,ZX-6298,ZY-6298,ZZ-7031,[j24023,a,10009,a.10009,aa4199,ab-3466,ac4199,ad4199,a"
+            + "e488,af4199,ag4199,ah-3466,ai-292,aj-292,ak-3466,al-3466,am-292,an-292,ao4199,ap-292,aq4199,ar-292,a"
+            + "s4199,at4199,au-292,av-292,aw-292,ax-292,ay-292,b,6005,b.6005,ba14208,bb1904,bc14208,bd14208,be10449"
+            + ",bf14208,bg14208,bh1904,bi14208,bj14208,bk1904,bl1904,bm14208,bn14208,bo14208,bp14208,bq14208,br1420"
+            + "8,bs14208,bt14208,bu14208,bv14208,bw14208,bx14208,by14208,c,4003,c.4003,ca-2343,cb-4003,cc-2343,cd-2"
+            + "343,ce-6494,cf-2343,cg-2343,ch-4003,ci488,cj488,ck-4003,cl-4003,cm488,cn488,co-2343,cp488,cq-2343,cr"
+            + "488,cs-2343,ct-2343,cu488,cv488,cw488,cx488,cy488,d,12011,d.12011,db-1025,de1367,dh-1025,dk-1025,dl-"
+            + "1025,e,12011,e.12011,ea585,eb-439,ec585,ed585,ee-5126,ef585,eg585,eh-439,ek-439,el-439,eo585,eq585,e"
+            + "s585,et585,f)25976,f*31982,f?8007,f]25976,fa1123,fb2343,fc1123,fd1123,fe292,ff1025,fg1123,fh2343,fi-"
+            + "2685,fj390,fk2343,fl2734,fm390,fn390,fo1123,fp390,fq1123,fr390,fs1123,ft1123,fu390,fv390,fw390,fx390"
+            + ",fy390,f}25976,ga-4296,gb2734,gc-4296,gd-4296,ge-878,gf-4296,gg-4296,gh2734,gi-4296,gj-4296,gk2734,g"
+            + "l2734,gm-4296,gn-4296,go-4296,gp-4296,gq-4296,gr-4296,gs-4296,gt-4296,gu-4296,gv-4296,gw-4296,gx-429"
+            + "6,gy-4296,h,16015,h.16015,h:16015,h;16015,ha15087,hb8496,hc15087,hd15087,he3906,hf15087,hg15087,hh84"
+            + "96,hi13623,hj13623,hk8496,hl8496,hm13623,hn13623,ho15087,hp13623,hq15087,hr13623,hs15087,ht15087,hu1"
+            + "3623,hv13623,hw13623,hx13623,hy13623,i,14013,i.14013,ia8300,ib8837,ic8300,id8300,ie7666,if8300,ig830"
+            + "0,ih8837,ii8300,ij8300,ik8837,il8837,im8300,in8300,io8300,ip8300,iq8300,ir8300,is8300,it8300,iu8300,"
+            + "iv8300,iw8300,ix8300,iy8300,k,12011,k.12011,k:8007,k;8007,ka3906,kb-3906,kc3906,kd3906,ke830,kf3906,"
+            + "kg3906,kh-3906,ki-3906,kj-3906,kk-3906,kl-3906,km-3906,kn-3906,ko3906,kp-3906,kq3906,kr-3906,ks3906,"
+            + "kt3906,ku-3906,kv-3906,kw-3906,kx-3906,ky-3906,l,22021,l.22021,l:16015,l;16015,la4394,lb-488,lc4394,"
+            + "ld4394,le-537,lf4394,lg4394,lh-488,li-1464,lj-1464,lk-488,ll-488,lm-1464,ln-1464,lo4394,lp-1464,lq43"
+            + "94,lr-1464,ls4394,lt-488,lu-1464,lv-1464,lw-1464,lx-1464,ly-1464,ma-9472,mb-12402,mc-9472,md-9472,me"
+            + "-8886,mf-9472,mg-9472,mh-12402,mi-8007,mj-8007,mk-12402,ml-12402,mm-8007,mn-8007,mo-9472,mp-8007,mq-"
+            + "9472,mr-8007,ms-9472,mt-9472,mu-8007,mv-8007,mw-8007,mx-8007,my-8007,n,22021,n.22021,na2929,nb2978,n"
+            + "c2929,nd2929,ne3222,nf2929,ng2929,nh2978,ni3564,nj3564,nk2978,nl2978,nm3564,nn3564,no2929,np3564,nq2"
+            + "929,nr3564,ns2929,nt2929,nu3564,nv3564,nw3564,nx3564,ny3564,oa5712,ob976,oc5712,od5712,oe2636,of5712"
+            + ",og5712,oh976,oi6787,oj6787,ok976,ol976,om6787,on6787,oo5712,op6787,oq5712,or6787,os5712,ot-830,ou67"
+            + "87,ov6787,ow6787,ox6787,oy6787,pa4785,pb1123,pc4785,pd4785,pe2880,pf4785,pg4785,ph1123,pi4785,pj4785"
+            + ",pk1123,pl1123,pm4785,pn4785,po4785,pp4785,pq4785,pr4785,ps4785,pt4785,pu4785,pv4785,pw4785,px4785,p"
+            + "y4785,qa9423,qb8691,qc9423,qd9423,qe-2685,qf9423,qg9423,qh8691,qi8007,qj8007,qk8691,ql8691,qm8007,qn"
+            + "8007,qo9423,qp8007,qq9423,qr8007,qs9423,qt9423,qu8007,qv8007,qw8007,qx8007,qy8007,ra-3222,rb-4980,rc"
+            + "-3222,rd-3222,re-7373,rf-3222,rg-3222,rh-4980,ri-1757,rj-1757,rk-4980,rl-4980,rm-1757,rn-1757,ro-322"
+            + "2,rp-1757,rq-3222,rr-1757,rs-3222,rt-3222,ru-1757,rv-1757,rw-1757,rx-1757,ry-1757,sa2880,sb7031,sc28"
+            + "80,sd2880,se1757,sf2880,sg2880,sh7031,si5761,sj5761,sk7031,sl7031,sm5761,sn5761,so2880,sp5761,sq2880"
+            + ",sr5761,ss2880,st2880,su5761,sv5761,sw5761,sx5761,sy5761,ta-8056,tb-3662,tc-8056,td-8056,te-3076,tf-"
+            + "8056,tg-8056,th-3662,ti-2441,tj-2441,tk-3662,tl-3662,tm-2441,tn-2441,to-8056,tp-2441,tq-8056,tr-2441"
+            + ",ts-8056,tt-8056,tu-2441,tv-2441,tw-2441,tx-2441,ty-2441,ua6591,ub2734,uc6591,ud6591,ue1464,uf6591,u"
+            + "g6591,uh2734,ui4003,uj4003,uk2734,ul2734,um4003,un4003,uo6591,up4003,uq6591,ur4003,us6591,ut6591,uu4"
+            + "003,uv4003,uw4003,ux4003,uy4003,va-1220,vb4736,vc-1220,vd-1220,ve6982,vf-1220,vg-1220,vh4736,vi3710,"
+            + "vj3710,vk4736,vl4736,vm3710,vn3710,vo-1220,vp3710,vq-1220,vr3710,vs-1220,vt-1220,vu3710,vv3710,vw371"
+            + "0,vx3710,vy3710,wa7177,wb13476,wc7177,wd7177,we3564,wf7177,wg7177,wh13476,wi8935,wj8935,wk13476,wl13"
+            + "476,wm8935,wn8935,wo7177,wp8935,wq7177,wr8935,ws7177,wt7177,wu8935,wv8935,ww8935,wx8935,wy8935,xa-38"
+            + "08,xb-3662,xc-3808,xd-3808,xe-8007,xf-3808,xg-3808,xh-3662,xi-3808,xj-3808,xk-3662,xl-3662,xm-3808,x"
+            + "n-3808,xo-3808,xp-3808,xq-3808,xr-3808,xs-3808,xt-3808,xu-3808,xv-3808,xw-3808,xx-3808,xy-3808,ya224"
+            + "6,yb-3515,yc2246,yd2246,ye5126,yf2246,yg2246,yh-3515,yi341,yj341,yk-3515,yl-3515,ym341,yn341,yo2246,"
+            + "yp341,yq2246,yr341,ys2246,yt2246,yu341,yv341,yw341,yx341,yy341,za-8935,zb-5761,zc-8935,zd-8935,ze-95"
+            + "70,zf-8935,zg-8935,zh-5761,zi-3173,zj-3173,zk-5761,zl-5761,zm-3173,zn-3173,zo-8935,zp-3173,zq-8935,z"
+            + "r-3173,zs-8935,zt-8935,zu-3173,zv-3173,zw-3173,zx-3173,zy-3173,{j24023,";
+    }
+
+    private static String Segoe_UI_Variable_Small_0_3_kerning() {
+        return "AC-1953,AG-1953,AJ4589,AO-1953,AT-6245,AU-1953,AV-6835,AW-6835,AY-5326,AZ3551,Av-1953,Aw-1953,Ay-195"
+            + "3,BT-4492,BY-3222,CC-2685,CG-2685,CO-2685,DA-2441,DT-4492,DV-2441,DW-2441,DX-2929,DZ-2441,EV1154,FA-"
+            + "5859,FJ-3222,Fa-3417,GT-2392,GV-1953,GW-1953,GX-1953,Gy-1953,Gz-1953,JA-2441,JJ-3906,KC-4394,KG-4394"
+            + ",KJ4394,KO-4394,KT1154,KV1953,KW1953,KX2441,KY1953,KZ2530,Kc-1318,Kd-1318,Ke-1318,Kg-1318,Ko-2441,Kq"
+            + "-2441,Kt-2294,Kv-3417,Kw-3417,Kx1464,Ky-4394,LA2929,LC-3417,LG-3222,LJ4882,LO-3417,LT-6835,LU-1953,L"
+            + "V-5859,LW-5859,LY-5859,LZ3346,Lt-1318,Lv-4882,Lw-4771,Ly-4882,OA-2441,OJ-488,OT-4492,OV-2441,OW-2441"
+            + ",OX-2441,OY-2441,OZ-2441,PA-5326,PJ-5300,PX-2441,Pa-3417,Pc-3710,Pd-3710,Pe-3710,Pg-3710,Po-3710,Pq-"
+            + "3710,Q,754,QA-2441,QT-4714,QV-2441,QW-2441,QX-2441,QY-2441,QZ-2441,RC-1416,RG-1416,RJ2916,RO133,RT-4"
+            + "492,RY-1904,Rc-2929,Rd-2929,Re-2929,Rg-2929,Ro-2929,Rq-2587,St-3222,Sv-2441,Sw-1464,Sx-1464,Sy-2929,"
+            + "Sz-2929,TA-6835,TC-4638,TG-4638,TJ-4518,TO-4638,TS-1953,TT2530,TV2099,TW2099,TY1953,Ta-11230,Tc-9765"
+            + ",Td-9765,Te-9765,Tf-4354,Tg-9765,Tm-8114,Tn-8114,To-9765,Tp-7648,Tq-9765,Tr-8114,Ts-7053,Tv-4625,Tw-"
+            + "5140,Tx-8345,Ty-5140,Tz-5517,UA-2441,UJ776,V:821,V;821,V?1154,VA-5859,VC-2441,VG-2441,VJ-3417,VO-244"
+            + "1,VT1904,Va-7324,Vc-6347,Vd-6347,Ve-6347,Vg-6347,Vm-3906,Vn-3906,Vo-6347,Vp-3710,Vq-6347,Vr-3710,Vs-"
+            + "3222,Vu-932,W:1509,W;1509,WA-3906,WT1904,Wa-3906,Wc-3906,Wd-3906,We-3906,Wg-3906,Wo-3906,Wq-3906,XC-"
+            + "1123,XG-1123,XJ4687,XO-1123,XT1611,YA-7812,YC-3906,YG-3906,YJ-3222,YO-3906,YT1904,Ya-8789,Yc-8789,Yd"
+            + "-8789,Ye-8789,Yf-1318,Yg-8789,Ym-5375,Yn-5375,Yo-8789,Yp-6835,Yq-8789,Yr-5375,Ys-5561,ZJ4003,ZT1904,"
+            + "Zy-2587,cY1464,f*1198,fk1154,fl1154,i`-585,j`-585,kz1154,oj399,rh532,ri1198,ru532,y?1708,";
+    }
+
+    private static String Segoe_UI_Variable_Small_0_6_kerning() {
+        return "A*488,AC-1953,AG-1953,AJ4589,AO-1953,AT-5579,AU-1953,AV-6835,AW-6835,AY-4443,AZ3551,Av-1953,Aw-1953,"
+            + "Ay-1953,BT-4492,BY-3222,CC-2685,CG-2685,CO-2685,CQ1464,D,6835,D.6835,DA-2441,DT-4492,DV-2441,DW-2441"
+            + ",DX-2929,DZ-2441,EV2623,FA-5859,FJ-3222,Fa-3417,GT-2392,GV-1953,GW-1953,GX-1953,Gy-1953,Gz-1953,JA-2"
+            + "441,JJ-3906,K?-9423,KC-4394,KG-4394,KJ4394,KO-4394,KT2623,KV1953,KW1953,KX2441,KY1953,KZ3080,Kc-1318"
+            + ",Kd-1318,Ke-1318,Kg-1318,Ko-2441,Kq-2441,Kt-2294,Kv-3417,Kw-3417,Kx1464,Ky-4394,LA2929,LC-3417,LG-32"
+            + "22,LJ4882,LO-3417,LT-6835,LU-1953,LV-5859,LW-5859,LY-5859,LZ3453,Lt-1318,Lv-4882,Lw-3653,Ly-4882,OA-"
+            + "2441,OJ-488,OT-4492,OV-2441,OW-2441,OX-2441,OY-2441,OZ-2441,PA-4443,PJ-4008,PX-2441,Pa-3417,Pc-3710,"
+            + "Pd-3710,Pe-3710,Pg-3710,Po-3710,Pq-3710,Q,3045,Q.7812,QA-2441,QT-6729,QV-2441,QW-2441,QX-2441,QY-244"
+            + "1,QZ-2441,RC-1416,RG-1416,RJ4061,RO2183,RT-4492,RY-1904,Rc-2929,Rd-2929,Re-2929,Rg-2929,Ro-2929,Rq-2"
+            + "587,St-3222,Sv-2441,Sw-1464,Sx-1464,Sy-2929,Sz-2929,TA-6835,TC-4638,TG-4638,TJ-3275,TO-4638,TS-1953,"
+            + "TT3080,TV2099,TW2099,TY1953,Ta-11230,Tc-9765,Td-9765,Te-9765,Tf-5744,Tg-9765,Tm-7537,Tn-7537,To-9765"
+            + ",Tp-3329,Tq-9765,Tr-7537,Ts-6946,Tv-6014,Tw-2601,Tx-7768,Ty-2601,Tz-5517,UA-2441,UJ3391,V:3413,V;341"
+            + "3,V?2623,VA-5859,VC-2441,VG-2441,VJ-3417,VO-2441,VT1904,Va-7324,Vc-6347,Vd-6347,Ve-6347,Vg-6347,Vm-3"
+            + "906,Vn-3906,Vo-6347,Vp-3710,Vq-6347,Vr-3710,Vs-3222,Vu-48,W,48,W.488,W:2392,W;2392,WA-3906,WT1904,Wa"
+            + "-3906,Wc-3906,Wd-3906,We-3906,Wg-3906,Wo-3906,Wq-3906,XC-1123,XG-1123,XJ4687,XO-1123,XT1611,YA-7812,"
+            + "YC-3906,YG-3906,YJ-3222,YO-3906,YT1904,Ya-9321,Yc-8789,Yd-8789,Ye-8789,Yf-1318,Yg-8789,Ym-4492,Yn-44"
+            + "92,Yo-8789,Yp-6835,Yq-8789,Yr-4492,Ys-4896,ZJ4003,ZT1904,Zy-2587,ba-292,cY10511,e'-390,f)8789,f*1597"
+            + ",f,6835,f.6835,f]8789,fk2623,fl2623,i`-683,j`-683,k--1904,kz2623,oa-4003,oj-421,qj-390,r-6835,rh1207"
+            + ",ri1597,rm976,rn976,ru1207,v,48,v.488,y?12140,";
+    }
+
+    private static String Segoe_UI_Variable_Text_0_6_kerning() {
+        return "A*488,AC-1953,AG-1953,AJ4589,AO-1953,AT-6445,AU-1953,AV-6835,AW-6835,AY-5664,AZ2929,Av-1953,Aw-1953,"
+            + "Ay-1953,BT-4492,BY-3222,CC-2685,CG-2685,CO-2685,CQ1464,D,6835,D.6835,DA-2441,DT-4492,DV-2441,DW-2441"
+            + ",DX-2929,DZ-2441,EV1757,FA-5859,FJ-3222,Fa-3417,GT-2392,GV-1953,GW-1953,GX-1953,Gy-1953,Gz-1953,JA-2"
+            + "441,JJ-3906,K?-9423,KC-4394,KG-4394,KJ4394,KO-4394,KT1757,KV1953,KW1953,KX2441,KY1953,KZ2636,Kc-1318"
+            + ",Kd-1318,Ke-1318,Kg-1318,Ko-2441,Kq-2441,Kt-2294,Kv-3417,Kw-3417,Kx1464,Ky-4394,LA2929,LC-3417,LG-32"
+            + "22,LJ4882,LO-3417,LT-6835,LU-1953,LV-5859,LW-5859,LY-5859,LZ3076,Lt-1318,Lv-4882,Lw-3564,Ly-4882,OA-"
+            + "2441,OJ-488,OT-4492,OV-2441,OW-2441,OX-2441,OY-2441,OZ-2441,PA-5664,PJ-4785,PX-2441,Pa-3417,Pc-3710,"
+            + "Pd-3710,Pe-3710,Pg-3710,Po-3710,Pq-3710,Q,2734,Q.7812,QA-2441,QT-6884,QV-2441,QW-2441,QX-2441,QY-244"
+            + "1,QZ-2441,RC-1416,RG-1416,RJ4150,RO1806,RT-4492,RY-1904,Rc-2929,Rd-2929,Re-2929,Rg-2929,Ro-2929,Rq-2"
+            + "587,St-3222,Sv-2441,Sw-1464,Sx-1464,Sy-2929,Sz-2929,TA-6835,TC-4638,TG-4638,TJ-4052,TO-4638,TS-1953,"
+            + "TT2636,TV2099,TW2099,TY1953,Ta-11230,Tc-9765,Td-9765,Te-9765,Tf-6787,Tg-9765,Tm-7958,Tn-7958,To-9765"
+            + ",Tp-3417,Tq-9765,Tr-7958,Ts-7324,Tv-7080,Tw-2490,Tx-8056,Ty-2490,Tz-5517,UA-2441,UJ3125,V:3125,V;312"
+            + "5,V?1757,VA-5859,VC-2441,VG-2441,VJ-3417,VO-2441,VT1904,Va-7324,Vc-6347,Vd-6347,Ve-6347,Vg-6347,Vm-3"
+            + "906,Vn-3906,Vo-6347,Vp-3710,Vq-6347,Vr-3710,Vs-3222,Vu-1269,W,48,W.488,W:1171,W;1171,WA-3906,WT1904,"
+            + "Wa-3906,Wc-3906,Wd-3906,We-3906,Wg-3906,Wo-3906,Wq-3906,XC-1123,XG-1123,XJ4687,XO-1123,XT1611,YA-781"
+            + "2,YC-3906,YG-3906,YJ-3222,YO-3906,YT1904,Ya-9765,Yc-8789,Yd-8789,Ye-8789,Yf-1318,Yg-8789,Ym-5712,Yn-"
+            + "5712,Yo-8789,Yp-6835,Yq-8789,Yr-5712,Ys-5761,ZJ4003,ZT1904,Zy-2587,ba-292,cY10644,e'-390,f)8789,f*48"
+            + "8,f,6835,f.6835,f]8789,fk1757,fl1757,k--1904,kz1757,oa-4003,oj-976,qj-390,r-6835,rh830,ri488,rm732,r"
+            + "n732,ru830,v,48,v.488,y?12451,";
+    }
+
+    private static String Segoe_UI_Variable_Display_0_3_kerning() {
+        return "A*-244,AC-1953,AG-1953,AJ4589,AO-1953,AT-9912,AU-1953,AV-6835,AW-6835,AY-7324,AZ2929,Av-1953,Aw-1953"
+            + ",Ay-1953,BT-4492,BY-3222,CC-2685,CG-2685,CO-2685,CQ-244,D,-244,D.-244,DA-2441,DT-4492,DV-2441,DW-244"
+            + "1,DX-2929,DZ-2441,EV-97,FA-5859,FJ-3222,Fa-3417,GT-2392,GV-1953,GW-1953,GX-1953,Gy-1953,Gz-1953,JA-2"
+            + "441,JJ-3906,KC-4394,KG-4394,KJ4394,KO-4394,KT-97,KV1953,KW1953,KX2441,KY1953,KZ1757,Kc-1318,Kd-1318,"
+            + "Ke-1318,Kg-1318,Ko-2441,Kq-2441,Kt-2294,Kv-3417,Kw-3417,Kx1464,Ky-4394,LA2929,LC-3417,LG-3222,LJ4882"
+            + ",LO-3417,LT-6835,LU-1953,LV-5859,LW-5859,LY-5859,LZ2587,Lt-1318,Lv-4882,Lw-4931,Ly-4882,OA-2441,OJ-4"
+            + "88,OT-4492,OV-2441,OW-2441,OX-2441,OY-2441,OZ-2441,PA-7324,PJ-6494,PX-2441,Pa-3417,Pc-3710,Pd-3710,P"
+            + "e-3710,Pg-3710,Po-3710,Pq-3710,Q,48,Q.-244,QA-2441,QT-4492,QV-2441,QW-2441,QX-2441,QY-2441,QZ-2441,R"
+            + "C-1416,RG-1416,RJ2783,RO-439,RT-4492,RY-1904,Rc-2929,Rd-2929,Re-2929,Rg-2929,Ro-2929,Rq-2587,St-3222"
+            + ",Sv-2441,Sw-1464,Sx-1464,Sy-2929,Sz-2929,TA-6835,TC-4638,TG-4638,TJ-5957,TO-4638,TS-1953,TT1757,TV20"
+            + "99,TW2099,TY1953,Ta-11230,Tc-9765,Td-9765,Te-9765,Tf-4003,Tg-9765,Tm-8886,Tn-8886,To-9765,Tp-7714,Tq"
+            + "-9765,Tr-8837,Ts-7812,Tv-4296,Tw-6494,Tx-10009,Ty-6494,Tz-5517,UA-2441,UJ-1074,V:-683,V;-683,V?-97,V"
+            + "A-5859,VC-2441,VG-2441,VJ-3417,VO-2441,VT1904,Va-7324,Vc-6347,Vd-6347,Ve-6347,Vg-6347,Vm-3906,Vn-390"
+            + "6,Vo-6347,Vp-3710,Vq-6347,Vr-3710,Vs-3222,Vu-2929,W.-244,W:-488,W;-488,WA-3906,WT1904,Wa-3906,Wc-390"
+            + "6,Wd-3906,We-3906,Wg-3906,Wo-3906,Wq-3906,XC-1123,XG-1123,XJ4687,XO-1123,XT1611,YA-7812,YC-3906,YG-3"
+            + "906,YJ-3222,YO-3906,YT1904,Ya-8789,Yc-8789,Yd-8789,Ye-8789,Yf-1318,Yg-8789,Ym-7324,Yn-7324,Yo-8789,Y"
+            + "p-6835,Yq-8789,Yr-7324,Ys-9228,ZJ4003,ZT1904,Zy-2587,ba-244,cY2490,f)-244,f*-488,f,-244,f.-244,f]-24"
+            + "4,fk-97,fl-97,k--244,kz-97,oj-439,r--244,rh-2880,ri-488,rm-244,rn-244,ru-2880,v.-244,y?3466,";
+    }
+
+    private static String Segoe_UI_Variable_Display_0_6_kerning() {
+        return "A*488,AC-1953,AG-1953,AJ4589,AO-1953,AT-7421,AU-1953,AV-6835,AW-6835,AY-5761,AZ2929,Av-1953,Aw-1953,"
+            + "Ay-1953,BT-4492,BY-3222,CC-2685,CG-2685,CO-2685,CQ976,D,6835,D.6835,DA-2441,DT-4492,DV-2441,DW-2441,"
+            + "DX-2929,DZ-2441,EV1660,FA-5859,FJ-3222,Fa-3417,GT-2392,GV-1953,GW-1953,GX-1953,Gy-1953,Gz-1953,JA-24"
+            + "41,JJ-3906,K?-9912,KC-4394,KG-4394,KJ4394,KO-4394,KT1660,KV1953,KW1953,KX2441,KY1953,KZ2246,Kc-1318,"
+            + "Kd-1318,Ke-1318,Kg-1318,Ko-2441,Kq-2441,Kt-2294,Kv-3417,Kw-3417,Kx1464,Ky-4394,LA2929,LC-3417,LG-322"
+            + "2,LJ4882,LO-3417,LT-6835,LU-1953,LV-5859,LW-5859,LY-5859,LZ3173,Lt-1318,Lv-4882,Lw-3564,Ly-4882,OA-2"
+            + "441,OJ-488,OT-4492,OV-2441,OW-2441,OX-2441,OY-2441,OZ-2441,PA-2978,PJ-5273,PX-2441,Pa-3417,Pc-3710,P"
+            + "d-3710,Pe-3710,Pg-3710,Po-3710,Pq-3710,Q,3515,Q.7812,QA-2441,QT-6884,QV-2441,QW-2441,QX-2441,QY-2441"
+            + ",QZ-2441,RC-1416,RG-1416,RJ4150,RO2832,RT-4492,RY-1904,Rc-2929,Rd-2929,Re-2929,Rg-2929,Ro-2929,Rq-25"
+            + "87,St-3222,Sv-2441,Sw-1464,Sx-1464,Sy-2929,Sz-2929,TA-6835,TC-4638,TG-4638,TJ-5371,TO-4638,TS-1953,T"
+            + "T2246,TV2099,TW2099,TY1953,Ta-11230,Tc-9765,Td-9765,Te-9765,Tf-4687,Tg-9765,Tm-8691,Tn-8691,To-9765,"
+            + "Tp-7714,Tq-9765,Tr-8691,Ts-7226,Tv-4980,Tw-3369,Tx-9521,Ty-3369,Tz-5517,UA-2441,UJ2050,V:2441,V;2441"
+            + ",V?1660,VA-5859,VC-2441,VG-2441,VJ-3417,VO-2441,VT1904,Va-7324,Vc-6347,Vd-6347,Ve-6347,Vg-6347,Vm-39"
+            + "06,Vn-3906,Vo-6347,Vp-3710,Vq-6347,Vr-3710,Vs-3222,Vu-3076,W,48,W.488,W:683,W;683,WA-3906,WT1904,Wa-"
+            + "3906,Wc-3906,Wd-3906,We-3906,Wg-3906,Wo-3906,Wq-3906,XC-1123,XG-1123,XJ4687,XO-1123,XT1611,YA-7812,Y"
+            + "C-3906,YG-3906,YJ-3222,YO-3906,YT1904,Ya-9277,Yc-8789,Yd-8789,Ye-8789,Yf-1318,Yg-8789,Ym-5078,Yn-507"
+            + "8,Yo-8789,Yp-6835,Yq-8789,Yr-5078,Ys-6738,ZJ4003,ZT1904,Zy-2587,ba-781,cY13281,e'-878,f)8789,f,6835,"
+            + "f.6835,f]8789,fk1660,fl1660,k--1904,kz1660,oa-4492,oj-1416,qj-878,r-6835,rh-2050,rm781,rn781,ru-2050"
+            + ",v,48,v.488,y?13574,";
+    }
+
+    private static String Sitka_Small_0_3_kerning() {
+        return "\".-13333,\"A-8000,\"C-1333,\"G-1333,\"J-444,\"O-1333,\"Q-1333,\"S-888,\"V888,\"W888,\"Y888,\"a-1777,\"c-1777,\"d-"
+            + "1777,\"e-1777,\"g-2222,\"o-1777,\"q-1777,\"s-1777,\"z-1333,'.-13333,'A-8000,'C-1333,'G-1333,'J-444,'O-1333"
+            + ",'Q-1333,'S-888,'V888,'W888,'Y888,'a-1777,'c-1777,'d-1777,'e-1777,'g-2222,'o-1777,'q-1777,'s-1777,'z"
+            + "-1333,(J7111,(j7555,,\"-9333,,'-9333,-C1333,-G1333,-O1333,-Q1333,-T-888,-V-1333,-W-1333,-X-888,-Y-177"
+            + "7,-c888,-d888,-e888,-j-888,-o888,-q888,-v-888,-w-444,-x-888,-y-888,.\"-9333,.'-9333,03-444,37-444,47-"
+            + "888,62-444,63-888,70-888,74-3999,75-444,78-888,87-444,93-888,A\"-6666,A'-6666,AC-444,AG-444,AO-444,AQ"
+            + "-444,AT-4444,AU-1777,AV-3555,AW-3555,AY-5333,Av-2666,Aw-2222,Ay-1777,B,-1777,B.-2222,BA-888,BT-444,B"
+            + "V-444,BW-444,BY-1777,Ba-444,Bw-888,By-888,C\"444,C'444,D,-3555,D-1333,D.-3999,DA-444,DX-1333,DY-1777,"
+            + "ET-888,F\"888,F'888,F,-7555,F.-8000,FA-3111,Fa-3111,Fc-3111,Fd-3111,Fe-3111,Fo-3111,Fq-3111,Fu-888,G,"
+            + "-2222,G-888,G.-2666,GV-444,GW-444,GY-888,Hv-1333,Hw-888,Hx-888,Hy-888,Iv-1333,Iw-888,Ix-888,Iy-888,J"
+            + ",-4888,J.-5333,JA-2222,Ja-3555,Jc-2222,Jd-2222,Je-2222,Jo-2222,Jq-2222,Ju-1777,K--1777,KC-888,KG-888"
+            + ",KO-888,KQ-888,Kc-1777,Kd-1777,Ke-1777,Ko-1777,Kq-1777,Ku-2222,Kv-2666,Kw-2222,Ky-2222,L\"-2222,L'-22"
+            + "22,LT-4888,LU-3111,LV-3555,LW-3555,LY-3999,Ly-3111,Mv-1333,Mw-888,Mx-888,My-888,N,-3999,N.-4444,NA-1"
+            + "333,Na-2222,Nc-1777,Nd-1777,Ne-1777,Ng-444,No-1777,Nq-1777,Ns-1777,Ny-888,O,-3555,O-1333,O.-3999,OA-"
+            + "444,OX-1333,OY-1777,P\"888,P'888,P,-10222,P.-10666,PA-3999,Pa-2222,Pc-1777,Pd-1777,Pe-1777,Po-1777,Pq"
+            + "-1777,Ps-888,Q,-3555,Q-1333,Q.-3999,QA-444,QX-1333,QY-1777,R\"-1777,R'-1777,R--888,RC-888,RG-888,RO-8"
+            + "88,RQ-888,RT-1333,RU-888,RV-2666,RW-2666,RY-3111,Rc-444,Rd-444,Re-444,Ro-444,Rq-444,Rw-1777,Ry-1777,"
+            + "S,-888,S.-1333,ST-444,T,-7555,T--888,T.-8000,TA-5777,TZ-888,Ta-5777,Tc-6666,Td-6666,Te-6666,Tm-3111,"
+            + "Tn-3111,To-6666,Tp-3111,Tq-6666,Tr-3111,Ts-5777,Tu-2222,Tw-2222,Ty-2222,Tz-1333,U,-4888,U.-5333,UA-3"
+            + "111,Uc-1777,Ud-1777,Ue-1777,Ug-444,Uo-1777,Uq-1777,Us-1777,Uv-1777,Uw-1333,Ux-1333,Uz-888,V\"888,V'88"
+            + "8,V,-8000,V--1333,V.-8888,V:-888,V;-888,VA-3999,VC-444,VG-444,VO-444,VQ-444,VS-444,Va-3999,Vc-3999,V"
+            + "d-3999,Ve-3999,Vm-3555,Vn-3555,Vo-3999,Vp-3555,Vq-3999,Vr-3555,Vs-2666,Vu-3555,Vy-3111,W\"888,W'888,W"
+            + ",-8000,W--1333,W.-8888,W:-888,W;-888,WA-3999,WC-444,WG-444,WO-444,WQ-444,WS-444,Wa-3999,Wc-3999,Wd-3"
+            + "999,We-3999,Wm-3555,Wn-3555,Wo-3999,Wp-3555,Wq-3999,Wr-3555,Ws-2666,Wu-3555,Wy-3111,X--888,XC-1333,X"
+            + "G-1333,XO-1333,XQ-1333,Xy-1333,Y\"888,Y'888,Y,-8444,Y--1777,Y.-8888,Y:-1777,Y;-1777,YA-4888,YC-2222,Y"
+            + "G-2222,YO-2222,YQ-2222,YS-888,Ya-5333,Yc-5333,Yd-5333,Ye-5333,Yg-5333,Ym-2666,Yn-2666,Yo-5333,Yp-266"
+            + "6,Yq-5333,Yr-2666,Ys-3999,Yu-3111,Yv-3111,Yw-2666,Yz-3555,[J7111,[j7555,a\"-1777,a'-1777,av-1333,aw-8"
+            + "88,ay-888,b,-1777,b-888,b.-1777,bj-888,bv-444,bw-444,bx-888,by-444,cb1333,cf888,cg444,ch888,cj444,ck"
+            + "888,cl888,ct888,cu444,cv444,cw444,cx888,cy444,db888,df444,dh888,dk888,dl888,dt444,dy-444,e-888,ev-44"
+            + "4,ex-444,ey-444,f!6222,f\"6222,f'6222,f)6666,f,-2222,f.-2222,f?7111,f]6666,fb2400,fc-444,fd-444,fe-44"
+            + "4,ff44,fh2977,fi1377,fk2977,fl1688,fm888,fn888,fo-444,fp888,fq-444,fr888,ft1777,fu1333,fv888,fw888,f"
+            + "x888,fy888,fz444,f}6666,g.-1333,gf1333,gg444,gj2666,gt1333,gy888,h\"-2666,h'-2666,hv-1333,hw-888,hy-8"
+            + "88,ij-666,iv-444,iy-444,j,-888,j.-1333,jb888,jg888,jh888,jj-444,jk888,jl888,jt888,k--1333,ka-444,kc-"
+            + "888,kd-888,ke-888,kf888,kg888,kj444,ko-888,kq-888,kt888,lb888,lt444,lv-888,lw-444,ly-444,m\"-2666,m'-"
+            + "2666,mv-1333,mw-888,my-888,n\"-2666,n'-2666,nv-1333,nw-888,ny-888,o,-1777,o-888,o.-1777,oj-888,ov-444"
+            + ",ow-444,ox-888,oy-444,p,-1777,p-888,p.-1777,pj-888,pv-444,pw-444,px-888,py-444,q.-888,qj5777,qy444,r"
+            + "\"1333,r'1333,r,-6666,r.-6666,r:444,r;444,ra-1777,rc-1333,rd-1333,re-1333,rf444,ri444,rm444,rn444,ro-"
+            + "1333,rp444,rq-1333,rr444,rs-888,rt888,ru444,rv1333,rw1333,rx888,ry1333,s,-888,s.-888,t\"888,t'888,t:4"
+            + "44,t;444,tb888,tf888,tg444,tj444,tu444,tv888,tw888,tx888,ty888,tz444,u\"-888,u'-888,uv-444,uy-444,v\"1"
+            + "777,v'1777,v,-6666,v--888,v.-6666,va-888,vc-888,vd-888,ve-888,vg-888,vh-888,vk-888,vl-888,vo-888,vq-"
+            + "888,vs-444,vv888,vw888,vx444,vy888,w\"1333,w'1333,w,-6222,w--444,w.-6222,wa-444,wc-444,wd-444,we-444,"
+            + "wg-444,wh-444,wk-444,wl-444,wo-444,wq-444,wv888,ww888,wx444,wy888,x--888,xa-444,xc-888,xd-888,xe-888"
+            + ",xf444,xo-888,xq-888,xt444,xv888,xw888,xy888,y\"1777,y'1777,y,-6666,y--888,y.-6666,ya-888,yc-888,yd-8"
+            + "88,ye-888,yg-888,yh-888,yk-888,yl-888,yo-888,yq-888,ys-444,yv888,yw888,yx444,yy888,{J7111,{j7555,";
+    }
+
+    private static String Sitka_Small_0_6_kerning() {
+        return "\".-13333,\"A-8000,\"C-1333,\"G-1333,\"J-444,\"O-1333,\"Q-1333,\"S-888,\"V888,\"W888,\"Y888,\"a-1777,\"c-1777,\"d-"
+            + "1777,\"e-1777,\"g-2222,\"o-1777,\"q-1777,\"s-1777,\"z-1333,'.-13333,'A-8000,'C-1333,'G-1333,'J-444,'O-1333"
+            + ",'Q-1333,'S-888,'V888,'W888,'Y888,'a-1777,'c-1777,'d-1777,'e-1777,'g-2222,'o-1777,'q-1777,'s-1777,'z"
+            + "-1333,(J7111,(j7555,,\"-9333,,'-9333,-C1333,-G1333,-O1333,-Q1333,-T-888,-V-1333,-W-1333,-X-888,-Y-177"
+            + "7,-c888,-d888,-e888,-j-888,-o888,-q888,-v-888,-w-444,-x-888,-y-888,.\"-9333,.'-9333,03-444,37-444,47-"
+            + "888,62-444,63-888,70-888,74-3999,75-444,78-888,87-444,93-888,A\"-6666,A'-6666,AC-444,AG-444,AO-444,AQ"
+            + "-444,AT-4444,AU-1777,AV-3555,AW-3555,AY-5333,Av-2666,Aw-2222,Ay-1777,B,-1777,B.-2222,BA-888,BT-444,B"
+            + "V-444,BW-444,BY-1777,Ba-444,Bw-888,By-888,C\"444,C'444,D,-3555,D-1333,D.-3999,DA-444,DX-1333,DY-1777,"
+            + "ET-888,F\"888,F'888,F,-7555,F.-8000,FA-3111,Fa-3111,Fc-3111,Fd-3111,Fe-3111,Fo-3111,Fq-3111,Fu-888,G,"
+            + "-2222,G-888,G.-2666,GV-444,GW-444,GY-888,Hv-1333,Hw-888,Hx-888,Hy-888,Iv-1333,Iw-888,Ix-888,Iy-888,J"
+            + ",-4888,J.-5333,JA-2222,Ja-3555,Jc-2222,Jd-2222,Je-2222,Jo-2222,Jq-2222,Ju-1777,K--1777,KC-888,KG-888"
+            + ",KO-888,KQ-888,Kc-1777,Kd-1777,Ke-1777,Ko-1777,Kq-1777,Ku-2222,Kv-2666,Kw-2222,Ky-2222,L\"-2222,L'-22"
+            + "22,LT-4888,LU-3111,LV-3555,LW-3555,LY-3999,Ly-3111,Mv-1333,Mw-888,Mx-888,My-888,N,-3999,N.-4444,NA-1"
+            + "333,Na-2222,Nc-1777,Nd-1777,Ne-1777,Ng-444,No-1777,Nq-1777,Ns-1777,Ny-888,O,-3555,O-1333,O.-3999,OA-"
+            + "444,OX-1333,OY-1777,P\"888,P'888,P,-10222,P.-10666,PA-3999,Pa-2222,Pc-1777,Pd-1777,Pe-1777,Po-1777,Pq"
+            + "-1777,Ps-888,Q,-3555,Q-1333,Q.-3999,QA-444,QX-1333,QY-1777,R\"-1777,R'-1777,R--888,RC-888,RG-888,RO-8"
+            + "88,RQ-888,RT-1333,RU-888,RV-2666,RW-2666,RY-3111,Rc-444,Rd-444,Re-444,Ro-444,Rq-444,Rw-1777,Ry-1777,"
+            + "S,-888,S.-1333,ST-444,T,-7555,T--888,T.-8000,TA-5777,TZ-888,Ta-5777,Tc-6666,Td-6666,Te-6666,Tm-3111,"
+            + "Tn-3111,To-6666,Tp-3111,Tq-6666,Tr-3111,Ts-5777,Tu-2222,Tw-2222,Ty-2222,Tz-1333,U,-4888,U.-5333,UA-3"
+            + "111,Uc-1777,Ud-1777,Ue-1777,Ug-444,Uo-1777,Uq-1777,Us-1777,Uv-1777,Uw-1333,Ux-1333,Uz-888,V\"888,V'88"
+            + "8,V,-8000,V--1333,V.-8888,V:-888,V;-888,VA-3999,VC-444,VG-444,VO-444,VQ-444,VS-444,Va-3999,Vc-3999,V"
+            + "d-3999,Ve-3999,Vm-3555,Vn-3555,Vo-3999,Vp-3555,Vq-3999,Vr-3555,Vs-2666,Vu-3555,Vy-3111,W\"888,W'888,W"
+            + ",-8000,W--1333,W.-8888,W:-888,W;-888,WA-3999,WC-444,WG-444,WO-444,WQ-444,WS-444,Wa-3999,Wc-3999,Wd-3"
+            + "999,We-3999,Wm-3555,Wn-3555,Wo-3999,Wp-3555,Wq-3999,Wr-3555,Ws-2666,Wu-3555,Wy-3111,X--888,XC-1333,X"
+            + "G-1333,XO-1333,XQ-1333,Xy-1333,Y\"888,Y'888,Y,-8444,Y--1777,Y.-8888,Y:-1777,Y;-1777,YA-4888,YC-2222,Y"
+            + "G-2222,YO-2222,YQ-2222,YS-888,Ya-5333,Yc-5333,Yd-5333,Ye-5333,Yg-5333,Ym-2666,Yn-2666,Yo-5333,Yp-266"
+            + "6,Yq-5333,Yr-2666,Ys-3999,Yu-3111,Yv-3111,Yw-2666,Yz-3555,[J7111,[j7555,a\"-1777,a'-1777,av-1333,aw-8"
+            + "88,ay-888,b,-1777,b-888,b.-1777,bj-888,bv-444,bw-444,bx-888,by-444,cb1333,cf888,cg444,ch888,cj444,ck"
+            + "888,cl888,ct888,cu444,cv444,cw444,cx888,cy444,db888,df444,dh888,dk888,dl888,dt444,dy-444,e-888,ev-44"
+            + "4,ex-444,ey-444,f!6222,f\"6222,f'6222,f)6666,f,-2222,f.-2222,f?7111,f]6666,fc-444,fd-444,fe-444,fi133"
+            + "3,fk44,fl1644,fm888,fn888,fo-444,fp888,fq-444,fr888,ft1777,fu1333,fv888,fw888,fx888,fy888,fz444,f}66"
+            + "66,g.-1333,gf1333,gg444,gj2666,gt1333,gy888,h\"-2666,h'-2666,hv-1333,hw-888,hy-888,ij-666,iv-444,iy-4"
+            + "44,j,-888,j.-1333,jb888,jg888,jh888,jj-444,jk888,jl888,jt888,k--1333,ka-444,kc-888,kd-888,ke-888,kf8"
+            + "88,kg888,kj444,ko-888,kq-888,kt888,lb888,lt444,lv-888,lw-444,ly-444,m\"-2666,m'-2666,mv-1333,mw-888,m"
+            + "y-888,n\"-2666,n'-2666,nv-1333,nw-888,ny-888,o,-1777,o-888,o.-1777,oj-888,ov-444,ow-444,ox-888,oy-444"
+            + ",p,-1777,p-888,p.-1777,pj-888,pv-444,pw-444,px-888,py-444,q.-888,qj5777,qy444,r\"1333,r'1333,r,-6666,"
+            + "r.-6666,r:444,r;444,ra-1777,rc-1333,rd-1333,re-1333,rf444,ri444,rm444,rn444,ro-1333,rp444,rq-1333,rr"
+            + "444,rs-888,rt888,ru444,rv1333,rw1333,rx888,ry1333,s,-888,s.-888,t\"888,t'888,t:444,t;444,tb888,tf888,"
+            + "tg444,tj444,tu444,tv888,tw888,tx888,ty888,tz444,u\"-888,u'-888,uv-444,uy-444,v\"1777,v'1777,v,-6666,v-"
+            + "-888,v.-6666,va-888,vc-888,vd-888,ve-888,vg-888,vh-888,vk-888,vl-888,vo-888,vq-888,vs-444,vv888,vw88"
+            + "8,vx444,vy888,w\"1333,w'1333,w,-6222,w--444,w.-6222,wa-444,wc-444,wd-444,we-444,wg-444,wh-444,wk-444,"
+            + "wl-444,wo-444,wq-444,wv888,ww888,wx444,wy888,x--888,xa-444,xc-888,xd-888,xe-888,xf444,xo-888,xq-888,"
+            + "xt444,xv888,xw888,xy888,y\"1777,y'1777,y,-6666,y--888,y.-6666,ya-888,yc-888,yd-888,ye-888,yg-888,yh-8"
+            + "88,yk-888,yl-888,yo-888,yq-888,ys-444,yv888,yw888,yx444,yy888,{J7111,{j7555,";
+    }
+
+    private static String Sitka_Small_1_3_kerning() {
+        return "\",-12444,\".-13333,\"A-8000,\"J-1333,\"S-888,\"c-1777,\"d-1777,\"e-1777,\"g-1777,\"o-1777,\"q-1777,\"s-1777,\"v8"
+            + "88,\"x-1333,\"z-1333,',-12444,'.-13333,'A-8000,'J-1333,'S-888,'c-1777,'d-1777,'e-1777,'g-1777,'o-1777,"
+            + "'q-1777,'s-1777,'v888,'x-1333,'z-1333,(J7111,(f7111,(j5333,,\"-9333,,'-9333,,*-9333,-T-2666,-V-1333,-"
+            + "W-1333,-X-2222,-Y-2666,-c1333,-d1333,-e1333,-g1333,-j-888,-o1333,-q1333,-v-888,-x-1333,.\"-9333,.'-93"
+            + "33,.*-9333,03-444,37-888,47-888,62-444,63-888,70-888,74-3999,75-444,78-888,87-444,93-888,A\"-6666,A'-"
+            + "6666,AC-1777,AG-1777,AO-1777,AQ-1777,AT-5333,AU-2666,AV-4888,AW-4888,AY-5777,Ab-1333,Ac-888,Ad-888,A"
+            + "e-888,Ag-444,Ah-1333,Ai-444,Ak-1333,Al-1333,Am-888,An-888,Ao-888,Ap-888,Aq-888,Ar-888,At-888,Au-888,"
+            + "Av-2222,Aw-1777,Ay-888,B,-1333,B.-1333,BA-444,BT-2666,BV-1333,BW-1333,BY-3999,Bw-888,CT-888,CZ444,D,"
+            + "-3111,D-1333,D.-3111,DA-444,DT-888,DV-888,DW-888,DX-1333,DY-2222,ET-2666,EY-444,F\"1333,F'1333,F,-755"
+            + "5,F.-7555,FA-2666,Fa-2666,Fc-2666,Fd-2666,Fe-2666,Fo-2666,Fq-2666,Fu-888,Fy-888,G,-2666,G-1333,G.-26"
+            + "66,GT-2666,GV-1333,GW-1333,GY-1333,Hv-1333,Hw-888,Hx-888,Hy-444,Iv-1333,Iw-888,Ix-888,Iy-444,J,-4888"
+            + ",J.-4888,JA-1777,Ja-3111,Jc-2222,Jd-2222,Je-2222,Ji-444,Jo-2222,Jq-2222,Ju-1777,K\"888,K'888,K--1777,"
+            + "KC-1111,KG-1111,KO-1111,KQ-1111,Ka-888,Kc-2666,Kd-2666,Ke-2666,Ko-2666,Kq-2666,Ku-888,Kv-2666,Kw-222"
+            + "2,Ky-888,L\"-2222,L'-2222,LC-888,LG-888,LO-888,LQ-888,LS-888,LT-5333,LU-3555,LV-4444,LW-4444,LY-4444,"
+            + "Lu-888,Lv-2666,Lw-2222,Ly-888,Mv-1333,Mw-888,Mx-888,My-444,N,-4444,N.-4444,NA-1111,Na-2222,Nc-1777,N"
+            + "d-1777,Ne-1777,Ng-1777,No-1777,Nq-1777,Nu-888,Ny-888,O,-3111,O-1333,O.-3111,OA-444,OT-888,OV-888,OW-"
+            + "888,OX-1333,OY-2222,P\"1777,P'1777,P,-8888,P.-8888,PA-2666,PV-444,PW-444,PX-1777,PY-888,Pa-1333,Pc-13"
+            + "33,Pd-1333,Pe-1333,Pg-1333,Pi1333,Pm1333,Pn1333,Po-1333,Pp1333,Pq-1333,Pr1333,Pu888,Py888,Q,-3111,Q-"
+            + "1333,Q.-3111,QA-444,QT-888,QV-888,QW-888,QX-1333,QY-2222,R\"-1777,R'-1777,R--888,RC-888,RG-888,RO-888"
+            + ",RQ-888,RT-2222,RU-1333,RV-3555,RW-3555,RY-3999,Rc-888,Rd-888,Re-888,Ri-444,Ro-888,Rq-888,Rt-444,Ru-"
+            + "444,Rw-2222,Ry-444,S,-888,S.-888,ST-888,T\"1777,T'1777,T,-7111,T--2222,T.-7111,TA-4888,Ta-3555,Tc-311"
+            + "1,Td-3111,Te-3111,Tm-888,Tn-888,To-3111,Tp-888,Tq-3111,Tr-888,Ts-4444,Tu-1333,Ty-1333,Tz-1333,U,-488"
+            + "8,U.-4888,UA-3111,Uc-1333,Ud-1333,Ue-1333,Ug-1333,Uo-1333,Uq-1333,Us-1333,Uv-1333,Ux-1333,Uz-888,V\"8"
+            + "88,V'888,V,-8000,V--1333,V.-8000,V:-1777,V;-1777,VA-4444,Va-3555,Vc-3555,Vd-3555,Ve-3555,Vm-1777,Vn-"
+            + "1777,Vo-3555,Vp-1777,Vq-3555,Vr-1777,Vs-2222,Vu-1777,Vx-2222,Vy-1777,W\"888,W'888,W,-8000,W--1333,W.-"
+            + "8000,W:-1777,W;-1777,WA-4444,Wa-3555,Wc-3555,Wd-3555,We-3555,Wm-1777,Wn-1777,Wo-3555,Wp-1777,Wq-3555"
+            + ",Wr-1777,Ws-2222,Wu-1777,Wx-2222,Wy-1777,X--1333,XC-1333,XG-1333,XO-1333,XQ-1333,Xa-888,Xc-2222,Xd-2"
+            + "222,Xe-2222,Xo-2222,Xq-2222,Xu-888,Xy-888,Y\"888,Y'888,Y,-8000,Y--2666,Y.-8000,Y:-1777,Y;-1777,YA-533"
+            + "3,YC-1333,YG-1333,YO-1333,YQ-1333,Ya-4888,Yc-4888,Yd-4888,Ye-4888,Yg-4888,Ym-2222,Yn-2222,Yo-4888,Yp"
+            + "-2222,Yq-4888,Yr-2222,Ys-3555,Yu-2666,Yv-1777,Yz-2666,ZC-444,ZG-444,ZO-444,ZQ-444,[J7111,[f7111,[j53"
+            + "33,a\"-2666,a'-2666,aj-2222,av-2222,aw-1777,b\"-888,b'-888,b,-1777,b-888,b.-1777,ba-444,bj-1333,bv-177"
+            + "7,bw-1333,bx-1777,bz-1333,cb444,cf888,cg444,ch444,cj444,ck444,cl444,ct444,cu444,cv444,cw444,cx444,cy"
+            + "444,df444,dt444,dv-444,dw-444,ea444,f!5333,f\"7111,f'7111,f)6222,f,-2666,f.-2666,f?4444,f]6222,fb2755"
+            + ",fc-444,fd-444,fe-444,ff489,fg-444,fh1644,fi1288,fj1200,fk1644,fl1733,fm1333,fn1333,fo-444,fp1333,fq"
+            + "-444,fr1333,ft888,fu888,fv888,fw888,fx888,fy888,f}6222,g,-1777,g.-2222,gf1333,gj1777,gt888,gx-444,gy"
+            + "888,h\"-2666,h'-2666,hj-2222,hv-2222,hw-1777,j,-1777,j.-2222,jb444,jg444,jh444,jk444,jl444,k--888,kc-"
+            + "444,kd-444,ke-444,kf888,kg444,kj444,ko-444,kq-444,kt444,kv444,kw444,kx888,ky444,lt444,lv-444,m\"-2666"
+            + ",m'-2666,mj-2222,mv-2222,mw-1777,n\"-2666,n'-2666,nj-2222,nv-2222,nw-1777,o\"-888,o'-888,o,-1777,o-888"
+            + ",o.-1777,oa-444,oj-1333,ov-1777,ow-1333,ox-1777,oz-1333,p\"-888,p'-888,p,-1777,p-888,p.-1777,pa-444,p"
+            + "j-1333,pv-1777,pw-1333,px-1777,pz-1333,q,-1333,q.-2222,qf3111,qj4888,r\"1333,r'1333,r,-7111,r.-7111,r"
+            + ":-888,r;-888,ra-1333,rc-1777,rd-1777,re-1777,rf444,rg-888,ri444,rj444,rm444,rn444,ro-1777,rp444,rq-1"
+            + "777,rr444,rs-1333,rt444,ru444,rv1333,rw1333,rx-444,ry444,s,-888,s.-888,t,-888,t--888,t.-888,ta-444,t"
+            + "c-444,td-444,te-444,tf888,to-444,tq-444,tu444,tv888,tw888,tx888,ty444,tz444,u\"-888,u'-888,v\"888,v'88"
+            + "8,v,-6666,v--888,v.-6666,va-888,vc-1333,vd-1333,ve-1333,vg-888,vo-1333,vq-1333,vs-444,vv888,vw888,vy"
+            + "444,w\"888,w'888,w,-6666,w--888,w.-6666,wa-888,wc-1333,wd-1333,we-1333,wg-888,wo-1333,wq-1333,ws-444,"
+            + "wv888,ww888,wy444,x--888,xf444,xt444,xv888,xw888,xy888,y,-1333,y.-2222,yf1333,yx-444,yy888,zc-888,zd"
+            + "-888,ze-888,zg-888,zo-888,zq-888,zs-444,{J7111,{f7111,{j5333,";
+    }
+
+    private static String Sitka_Small_1_6_kerning() {
+        return "\",-12444,\".-13333,\"A-8000,\"J-1333,\"S-888,\"c-1777,\"d-1777,\"e-1777,\"g-1777,\"o-1777,\"q-1777,\"s-1777,\"v8"
+            + "88,\"x-1333,\"z-1333,',-12444,'.-13333,'A-8000,'J-1333,'S-888,'c-1777,'d-1777,'e-1777,'g-1777,'o-1777,"
+            + "'q-1777,'s-1777,'v888,'x-1333,'z-1333,(J7111,(f7111,(j5333,,\"-9333,,'-9333,,*-9333,-T-2666,-V-1333,-"
+            + "W-1333,-X-2222,-Y-2666,-c1333,-d1333,-e1333,-g1333,-j-888,-o1333,-q1333,-v-888,-x-1333,.\"-9333,.'-93"
+            + "33,.*-9333,03-444,37-888,47-888,62-444,63-888,70-888,74-3999,75-444,78-888,87-444,93-888,A\"-6666,A'-"
+            + "6666,AC-1777,AG-1777,AO-1777,AQ-1777,AT-5333,AU-2666,AV-4888,AW-4888,AY-5777,Ab-1333,Ac-888,Ad-888,A"
+            + "e-888,Ag-444,Ah-1333,Ai-444,Ak-1333,Al-1333,Am-888,An-888,Ao-888,Ap-888,Aq-888,Ar-888,At-888,Au-888,"
+            + "Av-2222,Aw-1777,Ay-888,B,-1333,B.-1333,BA-444,BT-2666,BV-1333,BW-1333,BY-3999,Bw-888,CT-888,CZ444,D,"
+            + "-3111,D-1333,D.-3111,DA-444,DT-888,DV-888,DW-888,DX-1333,DY-2222,ET-2666,EY-444,F\"1333,F'1333,F,-755"
+            + "5,F.-7555,FA-2666,Fa-2666,Fc-2666,Fd-2666,Fe-2666,Fo-2666,Fq-2666,Fu-888,Fy-888,G,-2666,G-1333,G.-26"
+            + "66,GT-2666,GV-1333,GW-1333,GY-1333,Hv-1333,Hw-888,Hx-888,Hy-444,Iv-1333,Iw-888,Ix-888,Iy-444,J,-4888"
+            + ",J.-4888,JA-1777,Ja-3111,Jc-2222,Jd-2222,Je-2222,Ji-444,Jo-2222,Jq-2222,Ju-1777,K\"888,K'888,K--1777,"
+            + "KC-1111,KG-1111,KO-1111,KQ-1111,Ka-888,Kc-2666,Kd-2666,Ke-2666,Ko-2666,Kq-2666,Ku-888,Kv-2666,Kw-222"
+            + "2,Ky-888,L\"-2222,L'-2222,LC-888,LG-888,LO-888,LQ-888,LS-888,LT-5333,LU-3555,LV-4444,LW-4444,LY-4444,"
+            + "Lu-888,Lv-2666,Lw-2222,Ly-888,Mv-1333,Mw-888,Mx-888,My-444,N,-4444,N.-4444,NA-1111,Na-2222,Nc-1777,N"
+            + "d-1777,Ne-1777,Ng-1777,No-1777,Nq-1777,Nu-888,Ny-888,O,-3111,O-1333,O.-3111,OA-444,OT-888,OV-888,OW-"
+            + "888,OX-1333,OY-2222,P\"1777,P'1777,P,-8888,P.-8888,PA-2666,PV-444,PW-444,PX-1777,PY-888,Pa-1333,Pc-13"
+            + "33,Pd-1333,Pe-1333,Pg-1333,Pi1333,Pm1333,Pn1333,Po-1333,Pp1333,Pq-1333,Pr1333,Pu888,Py888,Q,-3111,Q-"
+            + "1333,Q.-3111,QA-444,QT-888,QV-888,QW-888,QX-1333,QY-2222,R\"-1777,R'-1777,R--888,RC-888,RG-888,RO-888"
+            + ",RQ-888,RT-2222,RU-1333,RV-3555,RW-3555,RY-3999,Rc-888,Rd-888,Re-888,Ri-444,Ro-888,Rq-888,Rt-444,Ru-"
+            + "444,Rw-2222,Ry-444,S,-888,S.-888,ST-888,T\"1777,T'1777,T,-7111,T--2222,T.-7111,TA-4888,Ta-3555,Tc-311"
+            + "1,Td-3111,Te-3111,Tm-888,Tn-888,To-3111,Tp-888,Tq-3111,Tr-888,Ts-4444,Tu-1333,Ty-1333,Tz-1333,U,-488"
+            + "8,U.-4888,UA-3111,Uc-1333,Ud-1333,Ue-1333,Ug-1333,Uo-1333,Uq-1333,Us-1333,Uv-1333,Ux-1333,Uz-888,V\"8"
+            + "88,V'888,V,-8000,V--1333,V.-8000,V:-1777,V;-1777,VA-4444,Va-3555,Vc-3555,Vd-3555,Ve-3555,Vm-1777,Vn-"
+            + "1777,Vo-3555,Vp-1777,Vq-3555,Vr-1777,Vs-2222,Vu-1777,Vx-2222,Vy-1777,W\"888,W'888,W,-8000,W--1333,W.-"
+            + "8000,W:-1777,W;-1777,WA-4444,Wa-3555,Wc-3555,Wd-3555,We-3555,Wm-1777,Wn-1777,Wo-3555,Wp-1777,Wq-3555"
+            + ",Wr-1777,Ws-2222,Wu-1777,Wx-2222,Wy-1777,X--1333,XC-1333,XG-1333,XO-1333,XQ-1333,Xa-888,Xc-2222,Xd-2"
+            + "222,Xe-2222,Xo-2222,Xq-2222,Xu-888,Xy-888,Y\"888,Y'888,Y,-8000,Y--2666,Y.-8000,Y:-1777,Y;-1777,YA-533"
+            + "3,YC-1333,YG-1333,YO-1333,YQ-1333,Ya-4888,Yc-4888,Yd-4888,Ye-4888,Yg-4888,Ym-2222,Yn-2222,Yo-4888,Yp"
+            + "-2222,Yq-4888,Yr-2222,Ys-3555,Yu-2666,Yv-1777,Yz-2666,ZC-444,ZG-444,ZO-444,ZQ-444,[J7111,[f7111,[j53"
+            + "33,a\"-2666,a'-2666,aj-2222,av-2222,aw-1777,b\"-888,b'-888,b,-1777,b-888,b.-1777,ba-444,bj-1333,bv-177"
+            + "7,bw-1333,bx-1777,bz-1333,cb444,cf888,cg444,ch444,cj444,ck444,cl444,ct444,cu444,cv444,cw444,cx444,cy"
+            + "444,df444,dt444,dv-444,dw-444,ea444,f!5333,f\"7111,f'7111,f)6222,f,-2666,f.-2666,f?4444,f]6222,fb444,"
+            + "fc-444,fd-444,fe-444,ff444,fg-444,fh1377,fi888,fj-311,fk1377,fl1422,fm1333,fn1333,fo-444,fp1333,fq-4"
+            + "44,fr1333,ft888,fu888,fv888,fw888,fx888,fy888,f}6222,g,-1777,g.-2222,gf1333,gj1777,gt888,gx-444,gy88"
+            + "8,h\"-2666,h'-2666,hj-2222,hv-2222,hw-1777,j,-1777,j.-2222,jb444,jg444,jh444,jk444,jl444,k--888,kc-44"
+            + "4,kd-444,ke-444,kf888,kg444,kj444,ko-444,kq-444,kt444,kv444,kw444,kx888,ky444,lt444,lv-444,m\"-2666,m"
+            + "'-2666,mj-2222,mv-2222,mw-1777,n\"-2666,n'-2666,nj-2222,nv-2222,nw-1777,o\"-888,o'-888,o,-1777,o-888,o"
+            + ".-1777,oa-444,oj-1333,ov-1777,ow-1333,ox-1777,oz-1333,p\"-888,p'-888,p,-1777,p-888,p.-1777,pa-444,pj-"
+            + "1333,pv-1777,pw-1333,px-1777,pz-1333,q,-1333,q.-2222,qf3111,qj4888,r\"1333,r'1333,r,-7111,r.-7111,r:-"
+            + "888,r;-888,ra-1333,rc-1777,rd-1777,re-1777,rf444,rg-888,ri444,rj444,rm444,rn444,ro-1777,rp444,rq-177"
+            + "7,rr444,rs-1333,rt444,ru444,rv1333,rw1333,rx-444,ry444,s,-888,s.-888,t,-888,t--888,t.-888,ta-444,tc-"
+            + "444,td-444,te-444,tf888,to-444,tq-444,tu444,tv888,tw888,tx888,ty444,tz444,u\"-888,u'-888,v\"888,v'888,"
+            + "v,-6666,v--888,v.-6666,va-888,vc-1333,vd-1333,ve-1333,vg-888,vo-1333,vq-1333,vs-444,vv888,vw888,vy44"
+            + "4,w\"888,w'888,w,-6666,w--888,w.-6666,wa-888,wc-1333,wd-1333,we-1333,wg-888,wo-1333,wq-1333,ws-444,wv"
+            + "888,ww888,wy444,x--888,xf444,xt444,xv888,xw888,xy888,y,-1333,y.-2222,yf1333,yx-444,yy888,zc-888,zd-8"
+            + "88,ze-888,zg-888,zo-888,zq-888,zs-444,{J7111,{f7111,{j5333,";
+    }
+
+    private static String Sitka_Text_0_3_kerning() {
+        return "\".-13333,\"A-8000,\"C-1333,\"G-1333,\"J-444,\"O-1333,\"Q-1333,\"S-888,\"V888,\"W888,\"Y888,\"a-1777,\"c-1777,\"d-"
+            + "1777,\"e-1777,\"g-2222,\"o-1777,\"q-1777,\"s-1777,\"z-1333,'.-13333,'A-8000,'C-1333,'G-1333,'J-444,'O-1333"
+            + ",'Q-1333,'S-888,'V888,'W888,'Y888,'a-1777,'c-1777,'d-1777,'e-1777,'g-2222,'o-1777,'q-1777,'s-1777,'z"
+            + "-1333,(J7111,(j7555,,\"-9333,,'-9333,-C1333,-G1333,-O1333,-Q1333,-T-888,-V-1333,-W-1333,-X-888,-Y-177"
+            + "7,-c888,-d888,-e888,-j-888,-o888,-q888,-v-888,-w-444,-x-888,-y-888,.\"-9333,.'-9333,03-444,37-444,47-"
+            + "888,62-444,63-888,70-888,74-3999,75-444,78-888,87-444,93-888,A\"-6666,A'-6666,AC-444,AG-444,AO-444,AQ"
+            + "-444,AT-4444,AU-1777,AV-3555,AW-3555,AY-5333,Av-2666,Aw-2222,Ay-1777,B,-1777,B.-2222,BA-888,BT-444,B"
+            + "V-444,BW-444,BY-1777,Ba-444,Bw-888,By-888,C\"444,C'444,D,-3555,D-1333,D.-3999,DA-444,DX-1333,DY-1777,"
+            + "ET-888,F\"888,F'888,F,-7555,F.-8000,FA-3111,Fa-3111,Fc-3111,Fd-3111,Fe-3111,Fo-3111,Fq-3111,Fu-888,G,"
+            + "-2222,G-888,G.-2666,GV-444,GW-444,GY-888,Hv-1333,Hw-888,Hx-888,Hy-888,Iv-1333,Iw-888,Ix-888,Iy-888,J"
+            + ",-4888,J.-5333,JA-2222,Ja-3555,Jc-2222,Jd-2222,Je-2222,Jo-2222,Jq-2222,Ju-1777,K--1777,KC-888,KG-888"
+            + ",KO-888,KQ-888,Kc-1777,Kd-1777,Ke-1777,Ko-1777,Kq-1777,Ku-2222,Kv-2666,Kw-2222,Ky-2222,L\"-2222,L'-22"
+            + "22,LT-4888,LU-3111,LV-3555,LW-3555,LY-3999,Ly-3111,Mv-1333,Mw-888,Mx-888,My-888,N,-3999,N.-4444,NA-1"
+            + "333,Na-2222,Nc-1777,Nd-1777,Ne-1777,Ng-444,No-1777,Nq-1777,Ns-1777,Ny-888,O,-3555,O-1333,O.-3999,OA-"
+            + "444,OX-1333,OY-1777,P\"888,P'888,P,-10222,P.-10666,PA-3999,Pa-2222,Pc-1777,Pd-1777,Pe-1777,Po-1777,Pq"
+            + "-1777,Ps-888,Q,-3555,Q-1333,Q.-3999,QA-444,QX-1333,QY-1777,R\"-1777,R'-1777,R--888,RC-888,RG-888,RO-8"
+            + "88,RQ-888,RT-1333,RU-888,RV-2666,RW-2666,RY-3111,Rc-444,Rd-444,Re-444,Ro-444,Rq-444,Rw-1777,Ry-1777,"
+            + "S,-888,S.-1333,ST-444,T,-7555,T--888,T.-8000,TA-5777,TZ-888,Ta-5777,Tc-6666,Td-6666,Te-6666,Tm-3111,"
+            + "Tn-3111,To-6666,Tp-3111,Tq-6666,Tr-3111,Ts-5777,Tu-2222,Tw-2222,Ty-2222,Tz-1333,U,-4888,U.-5333,UA-3"
+            + "111,Uc-1777,Ud-1777,Ue-1777,Ug-444,Uo-1777,Uq-1777,Us-1777,Uv-1777,Uw-1333,Ux-1333,Uz-888,V\"888,V'88"
+            + "8,V,-8000,V--1333,V.-8888,V:-888,V;-888,VA-3999,VC-444,VG-444,VO-444,VQ-444,VS-444,Va-3999,Vc-3999,V"
+            + "d-3999,Ve-3999,Vm-3555,Vn-3555,Vo-3999,Vp-3555,Vq-3999,Vr-3555,Vs-2666,Vu-3555,Vy-3111,W\"888,W'888,W"
+            + ",-8000,W--1333,W.-8888,W:-888,W;-888,WA-3999,WC-444,WG-444,WO-444,WQ-444,WS-444,Wa-3999,Wc-3999,Wd-3"
+            + "999,We-3999,Wm-3555,Wn-3555,Wo-3999,Wp-3555,Wq-3999,Wr-3555,Ws-2666,Wu-3555,Wy-3111,X--888,XC-1333,X"
+            + "G-1333,XO-1333,XQ-1333,Xy-1333,Y\"888,Y'888,Y,-8444,Y--1777,Y.-8888,Y:-1777,Y;-1777,YA-4888,YC-2222,Y"
+            + "G-2222,YO-2222,YQ-2222,YS-888,Ya-5333,Yc-5333,Yd-5333,Ye-5333,Yg-5333,Ym-2666,Yn-2666,Yo-5333,Yp-266"
+            + "6,Yq-5333,Yr-2666,Ys-3999,Yu-3111,Yv-3111,Yw-2666,Yz-3555,[J7111,[j7555,a\"-1777,a'-1777,av-1333,aw-8"
+            + "88,ay-888,b,-1777,b-888,b.-1777,bj-888,bv-444,bw-444,bx-888,by-444,cb1333,cf888,cg444,ch888,cj444,ck"
+            + "888,cl888,ct888,cu444,cv444,cw444,cx888,cy444,db888,df444,dh888,dk888,dl888,dt444,dy-444,e-888,ev-44"
+            + "4,ex-444,ey-444,f!6222,f\"6222,f'6222,f)6666,f,-2222,f.-2222,f?7111,f]6666,fb2311,fc-444,fd-444,fe-44"
+            + "4,ff44,fh2489,fi1199,fk2533,fl1511,fm888,fn888,fo-444,fp888,fq-444,fr888,ft1777,fu1333,fv888,fw888,f"
+            + "x888,fy888,fz444,f}6666,g.-1333,gf1333,gg444,gj2666,gt1333,gy888,h\"-2666,h'-2666,hv-1333,hw-888,hy-8"
+            + "88,ij-666,iv-444,iy-444,j,-888,j.-1333,jb888,jg888,jh888,jj-444,jk888,jl888,jt888,k--1333,ka-444,kc-"
+            + "888,kd-888,ke-888,kf888,kg888,kj444,ko-888,kq-888,kt888,lb888,lt444,lv-888,lw-444,ly-444,m\"-2666,m'-"
+            + "2666,mv-1333,mw-888,my-888,n\"-2666,n'-2666,nv-1333,nw-888,ny-888,o,-1777,o-888,o.-1777,oj-888,ov-444"
+            + ",ow-444,ox-888,oy-444,p,-1777,p-888,p.-1777,pj-888,pv-444,pw-444,px-888,py-444,q.-888,qj5777,qy444,r"
+            + "\"1333,r'1333,r,-6666,r.-6666,r:444,r;444,ra-1777,rc-1333,rd-1333,re-1333,rf444,ri444,rm444,rn444,ro-"
+            + "1333,rp444,rq-1333,rr444,rs-888,rt888,ru444,rv1333,rw1333,rx888,ry1333,s,-888,s.-888,t\"888,t'888,t:4"
+            + "44,t;444,tb888,tf888,tg444,tj444,tu444,tv888,tw888,tx888,ty888,tz444,u\"-888,u'-888,uv-444,uy-444,v\"1"
+            + "777,v'1777,v,-6666,v--888,v.-6666,va-888,vc-888,vd-888,ve-888,vg-888,vh-888,vk-888,vl-888,vo-888,vq-"
+            + "888,vs-444,vv888,vw888,vx444,vy888,w\"1333,w'1333,w,-6222,w--444,w.-6222,wa-444,wc-444,wd-444,we-444,"
+            + "wg-444,wh-444,wk-444,wl-444,wo-444,wq-444,wv888,ww888,wx444,wy888,x--888,xa-444,xc-888,xd-888,xe-888"
+            + ",xf444,xo-888,xq-888,xt444,xv888,xw888,xy888,y\"1777,y'1777,y,-6666,y--888,y.-6666,ya-888,yc-888,yd-8"
+            + "88,ye-888,yg-888,yh-888,yk-888,yl-888,yo-888,yq-888,ys-444,yv888,yw888,yx444,yy888,{J7111,{j7555,";
+    }
+
+    private static String Sitka_Text_0_6_kerning() {
+        return "\".-13333,\"A-8000,\"C-1333,\"G-1333,\"J-444,\"O-1333,\"Q-1333,\"S-888,\"V888,\"W888,\"Y888,\"a-1777,\"c-1777,\"d-"
+            + "1777,\"e-1777,\"g-2222,\"o-1777,\"q-1777,\"s-1777,\"z-1333,'.-13333,'A-8000,'C-1333,'G-1333,'J-444,'O-1333"
+            + ",'Q-1333,'S-888,'V888,'W888,'Y888,'a-1777,'c-1777,'d-1777,'e-1777,'g-2222,'o-1777,'q-1777,'s-1777,'z"
+            + "-1333,(J7111,(j7555,,\"-9333,,'-9333,-C1333,-G1333,-O1333,-Q1333,-T-888,-V-1333,-W-1333,-X-888,-Y-177"
+            + "7,-c888,-d888,-e888,-j-888,-o888,-q888,-v-888,-w-444,-x-888,-y-888,.\"-9333,.'-9333,03-444,37-444,47-"
+            + "888,62-444,63-888,70-888,74-3999,75-444,78-888,87-444,93-888,A\"-6666,A'-6666,AC-444,AG-444,AO-444,AQ"
+            + "-444,AT-4444,AU-1777,AV-3555,AW-3555,AY-5333,Av-2666,Aw-2222,Ay-1777,B,-1777,B.-2222,BA-888,BT-444,B"
+            + "V-444,BW-444,BY-1777,Ba-444,Bw-888,By-888,C\"444,C'444,D,-3555,D-1333,D.-3999,DA-444,DX-1333,DY-1777,"
+            + "ET-888,F\"888,F'888,F,-7555,F.-8000,FA-3111,Fa-3111,Fc-3111,Fd-3111,Fe-3111,Fo-3111,Fq-3111,Fu-888,G,"
+            + "-2222,G-888,G.-2666,GV-444,GW-444,GY-888,Hv-1333,Hw-888,Hx-888,Hy-888,Iv-1333,Iw-888,Ix-888,Iy-888,J"
+            + ",-4888,J.-5333,JA-2222,Ja-3555,Jc-2222,Jd-2222,Je-2222,Jo-2222,Jq-2222,Ju-1777,K--1777,KC-888,KG-888"
+            + ",KO-888,KQ-888,Kc-1777,Kd-1777,Ke-1777,Ko-1777,Kq-1777,Ku-2222,Kv-2666,Kw-2222,Ky-2222,L\"-2222,L'-22"
+            + "22,LT-4888,LU-3111,LV-3555,LW-3555,LY-3999,Ly-3111,Mv-1333,Mw-888,Mx-888,My-888,N,-3999,N.-4444,NA-1"
+            + "333,Na-2222,Nc-1777,Nd-1777,Ne-1777,Ng-444,No-1777,Nq-1777,Ns-1777,Ny-888,O,-3555,O-1333,O.-3999,OA-"
+            + "444,OX-1333,OY-1777,P\"888,P'888,P,-10222,P.-10666,PA-3999,Pa-2222,Pc-1777,Pd-1777,Pe-1777,Po-1777,Pq"
+            + "-1777,Ps-888,Q,-3555,Q-1333,Q.-3999,QA-444,QX-1333,QY-1777,R\"-1777,R'-1777,R--888,RC-888,RG-888,RO-8"
+            + "88,RQ-888,RT-1333,RU-888,RV-2666,RW-2666,RY-3111,Rc-444,Rd-444,Re-444,Ro-444,Rq-444,Rw-1777,Ry-1777,"
+            + "S,-888,S.-1333,ST-444,T,-7555,T--888,T.-8000,TA-5777,TZ-888,Ta-5777,Tc-6666,Td-6666,Te-6666,Tm-3111,"
+            + "Tn-3111,To-6666,Tp-3111,Tq-6666,Tr-3111,Ts-5777,Tu-2222,Tw-2222,Ty-2222,Tz-1333,U,-4888,U.-5333,UA-3"
+            + "111,Uc-1777,Ud-1777,Ue-1777,Ug-444,Uo-1777,Uq-1777,Us-1777,Uv-1777,Uw-1333,Ux-1333,Uz-888,V\"888,V'88"
+            + "8,V,-8000,V--1333,V.-8888,V:-888,V;-888,VA-3999,VC-444,VG-444,VO-444,VQ-444,VS-444,Va-3999,Vc-3999,V"
+            + "d-3999,Ve-3999,Vm-3555,Vn-3555,Vo-3999,Vp-3555,Vq-3999,Vr-3555,Vs-2666,Vu-3555,Vy-3111,W\"888,W'888,W"
+            + ",-8000,W--1333,W.-8888,W:-888,W;-888,WA-3999,WC-444,WG-444,WO-444,WQ-444,WS-444,Wa-3999,Wc-3999,Wd-3"
+            + "999,We-3999,Wm-3555,Wn-3555,Wo-3999,Wp-3555,Wq-3999,Wr-3555,Ws-2666,Wu-3555,Wy-3111,X--888,XC-1333,X"
+            + "G-1333,XO-1333,XQ-1333,Xy-1333,Y\"888,Y'888,Y,-8444,Y--1777,Y.-8888,Y:-1777,Y;-1777,YA-4888,YC-2222,Y"
+            + "G-2222,YO-2222,YQ-2222,YS-888,Ya-5333,Yc-5333,Yd-5333,Ye-5333,Yg-5333,Ym-2666,Yn-2666,Yo-5333,Yp-266"
+            + "6,Yq-5333,Yr-2666,Ys-3999,Yu-3111,Yv-3111,Yw-2666,Yz-3555,[J7111,[j7555,a\"-1777,a'-1777,av-1333,aw-8"
+            + "88,ay-888,b,-1777,b-888,b.-1777,bj-888,bv-444,bw-444,bx-888,by-444,cb1333,cf888,cg444,ch888,cj444,ck"
+            + "888,cl888,ct888,cu444,cv444,cw444,cx888,cy444,db888,df444,dh888,dk888,dl888,dt444,dy-444,e-888,ev-44"
+            + "4,ex-444,ey-444,f!6222,f\"6222,f'6222,f)6666,f,-2222,f.-2222,f?7111,f]6666,fc-444,fd-444,fe-444,fh-44"
+            + ",fi1022,fl1422,fm888,fn888,fo-444,fp888,fq-444,fr888,ft1777,fu1333,fv888,fw888,fx888,fy888,fz444,f}6"
+            + "666,g.-1333,gf1333,gg444,gj2666,gt1333,gy888,h\"-2666,h'-2666,hv-1333,hw-888,hy-888,ij-666,iv-444,iy-"
+            + "444,j,-888,j.-1333,jb888,jg888,jh888,jj-444,jk888,jl888,jt888,k--1333,ka-444,kc-888,kd-888,ke-888,kf"
+            + "888,kg888,kj444,ko-888,kq-888,kt888,lb888,lt444,lv-888,lw-444,ly-444,m\"-2666,m'-2666,mv-1333,mw-888,"
+            + "my-888,n\"-2666,n'-2666,nv-1333,nw-888,ny-888,o,-1777,o-888,o.-1777,oj-888,ov-444,ow-444,ox-888,oy-44"
+            + "4,p,-1777,p-888,p.-1777,pj-888,pv-444,pw-444,px-888,py-444,q.-888,qj5777,qy444,r\"1333,r'1333,r,-6666"
+            + ",r.-6666,r:444,r;444,ra-1777,rc-1333,rd-1333,re-1333,rf444,ri444,rm444,rn444,ro-1333,rp444,rq-1333,r"
+            + "r444,rs-888,rt888,ru444,rv1333,rw1333,rx888,ry1333,s,-888,s.-888,t\"888,t'888,t:444,t;444,tb888,tf888"
+            + ",tg444,tj444,tu444,tv888,tw888,tx888,ty888,tz444,u\"-888,u'-888,uv-444,uy-444,v\"1777,v'1777,v,-6666,v"
+            + "--888,v.-6666,va-888,vc-888,vd-888,ve-888,vg-888,vh-888,vk-888,vl-888,vo-888,vq-888,vs-444,vv888,vw8"
+            + "88,vx444,vy888,w\"1333,w'1333,w,-6222,w--444,w.-6222,wa-444,wc-444,wd-444,we-444,wg-444,wh-444,wk-444"
+            + ",wl-444,wo-444,wq-444,wv888,ww888,wx444,wy888,x--888,xa-444,xc-888,xd-888,xe-888,xf444,xo-888,xq-888"
+            + ",xt444,xv888,xw888,xy888,y\"1777,y'1777,y,-6666,y--888,y.-6666,ya-888,yc-888,yd-888,ye-888,yg-888,yh-"
+            + "888,yk-888,yl-888,yo-888,yq-888,ys-444,yv888,yw888,yx444,yy888,{J7111,{j7555,";
+    }
+
+    private static String Sitka_Text_1_3_kerning() {
+        return "\",-12444,\".-13333,\"A-8000,\"J-1333,\"S-888,\"c-1777,\"d-1777,\"e-1777,\"g-1777,\"o-1777,\"q-1777,\"s-1777,\"v8"
+            + "88,\"x-1333,\"z-1333,',-12444,'.-13333,'A-8000,'J-1333,'S-888,'c-1777,'d-1777,'e-1777,'g-1777,'o-1777,"
+            + "'q-1777,'s-1777,'v888,'x-1333,'z-1333,(J7111,(f7111,(j5333,,\"-9333,,'-9333,,*-9333,-T-2666,-V-1333,-"
+            + "W-1333,-X-2222,-Y-2666,-c1333,-d1333,-e1333,-g1333,-j-888,-o1333,-q1333,-v-888,-x-1333,.\"-9333,.'-93"
+            + "33,.*-9333,03-444,37-888,47-888,62-444,63-888,70-888,74-3999,75-444,78-888,87-444,93-888,A\"-6666,A'-"
+            + "6666,AC-1777,AG-1777,AO-1777,AQ-1777,AT-5333,AU-2666,AV-4888,AW-4888,AY-5777,Ab-1333,Ac-888,Ad-888,A"
+            + "e-888,Ag-444,Ah-1333,Ai-444,Ak-1333,Al-1333,Am-888,An-888,Ao-888,Ap-888,Aq-888,Ar-888,At-888,Au-888,"
+            + "Av-2222,Aw-1777,Ay-888,B,-1333,B.-1333,BA-444,BT-2666,BV-1333,BW-1333,BY-3999,Bw-888,CT-888,CZ444,D,"
+            + "-3111,D-1333,D.-3111,DA-444,DT-888,DV-888,DW-888,DX-1333,DY-2222,ET-2666,EY-444,F\"1333,F'1333,F,-755"
+            + "5,F.-7555,FA-2666,Fa-2666,Fc-2666,Fd-2666,Fe-2666,Fo-2666,Fq-2666,Fu-888,Fy-888,G,-2666,G-1333,G.-26"
+            + "66,GT-2666,GV-1333,GW-1333,GY-1333,Hv-1333,Hw-888,Hx-888,Hy-444,Iv-1333,Iw-888,Ix-888,Iy-444,J,-4888"
+            + ",J.-4888,JA-1777,Ja-3111,Jc-2222,Jd-2222,Je-2222,Ji-444,Jo-2222,Jq-2222,Ju-1777,K\"888,K'888,K--1777,"
+            + "KC-1111,KG-1111,KO-1111,KQ-1111,Ka-888,Kc-2666,Kd-2666,Ke-2666,Ko-2666,Kq-2666,Ku-888,Kv-2666,Kw-222"
+            + "2,Ky-888,L\"-2222,L'-2222,LC-888,LG-888,LO-888,LQ-888,LS-888,LT-5333,LU-3555,LV-4444,LW-4444,LY-4444,"
+            + "Lu-888,Lv-2666,Lw-2222,Ly-888,Mv-1333,Mw-888,Mx-888,My-444,N,-4444,N.-4444,NA-1111,Na-2222,Nc-1777,N"
+            + "d-1777,Ne-1777,Ng-1777,No-1777,Nq-1777,Nu-888,Ny-888,O,-3111,O-1333,O.-3111,OA-444,OT-888,OV-888,OW-"
+            + "888,OX-1333,OY-2222,P\"1777,P'1777,P,-8888,P.-8888,PA-2666,PV-444,PW-444,PX-1777,PY-888,Pa-1333,Pc-13"
+            + "33,Pd-1333,Pe-1333,Pg-1333,Pi1333,Pm1333,Pn1333,Po-1333,Pp1333,Pq-1333,Pr1333,Pu888,Py888,Q,-3111,Q-"
+            + "1333,Q.-3111,QA-444,QT-888,QV-888,QW-888,QX-1333,QY-2222,R\"-1777,R'-1777,R--888,RC-888,RG-888,RO-888"
+            + ",RQ-888,RT-2222,RU-1333,RV-3555,RW-3555,RY-3999,Rc-888,Rd-888,Re-888,Ri-444,Ro-888,Rq-888,Rt-444,Ru-"
+            + "444,Rw-2222,Ry-444,S,-888,S.-888,ST-888,T\"1777,T'1777,T,-7111,T--2222,T.-7111,TA-4888,Ta-3555,Tc-311"
+            + "1,Td-3111,Te-3111,Tm-888,Tn-888,To-3111,Tp-888,Tq-3111,Tr-888,Ts-4444,Tu-1333,Ty-1333,Tz-1333,U,-488"
+            + "8,U.-4888,UA-3111,Uc-1333,Ud-1333,Ue-1333,Ug-1333,Uo-1333,Uq-1333,Us-1333,Uv-1333,Ux-1333,Uz-888,V\"8"
+            + "88,V'888,V,-8000,V--1333,V.-8000,V:-1777,V;-1777,VA-4444,Va-3555,Vc-3555,Vd-3555,Ve-3555,Vm-1777,Vn-"
+            + "1777,Vo-3555,Vp-1777,Vq-3555,Vr-1777,Vs-2222,Vu-1777,Vx-2222,Vy-1777,W\"888,W'888,W,-8000,W--1333,W.-"
+            + "8000,W:-1777,W;-1777,WA-4444,Wa-3555,Wc-3555,Wd-3555,We-3555,Wm-1777,Wn-1777,Wo-3555,Wp-1777,Wq-3555"
+            + ",Wr-1777,Ws-2222,Wu-1777,Wx-2222,Wy-1777,X--1333,XC-1333,XG-1333,XO-1333,XQ-1333,Xa-888,Xc-2222,Xd-2"
+            + "222,Xe-2222,Xo-2222,Xq-2222,Xu-888,Xy-888,Y\"888,Y'888,Y,-8000,Y--2666,Y.-8000,Y:-1777,Y;-1777,YA-533"
+            + "3,YC-1333,YG-1333,YO-1333,YQ-1333,Ya-4888,Yc-4888,Yd-4888,Ye-4888,Yg-4888,Ym-2222,Yn-2222,Yo-4888,Yp"
+            + "-2222,Yq-4888,Yr-2222,Ys-3555,Yu-2666,Yv-1777,Yz-2666,ZC-444,ZG-444,ZO-444,ZQ-444,[J7111,[f7111,[j53"
+            + "33,a\"-2666,a'-2666,aj-2222,av-2222,aw-1777,b\"-888,b'-888,b,-1777,b-888,b.-1777,ba-444,bj-1333,bv-177"
+            + "7,bw-1333,bx-1777,bz-1333,cb444,cf888,cg444,ch444,cj444,ck444,cl444,ct444,cu444,cv444,cw444,cx444,cy"
+            + "444,df444,dt444,dv-444,dw-444,ea444,f!5333,f\"7111,f'7111,f)6222,f,-2666,f.-2666,f?4444,f]6222,fb2666"
+            + ",fc-444,fd-444,fe-444,ff488,fg-444,fh1644,fi1288,fj1199,fk1600,fl1688,fm1333,fn1333,fo-444,fp1333,fq"
+            + "-444,fr1333,ft888,fu888,fv888,fw888,fx888,fy888,f}6222,g,-1777,g.-2222,gf1333,gj1777,gt888,gx-444,gy"
+            + "888,h\"-2666,h'-2666,hj-2222,hv-2222,hw-1777,j,-1777,j.-2222,jb444,jg444,jh444,jk444,jl444,k--888,kc-"
+            + "444,kd-444,ke-444,kf888,kg444,kj444,ko-444,kq-444,kt444,kv444,kw444,kx888,ky444,lt444,lv-444,m\"-2666"
+            + ",m'-2666,mj-2222,mv-2222,mw-1777,n\"-2666,n'-2666,nj-2222,nv-2222,nw-1777,o\"-888,o'-888,o,-1777,o-888"
+            + ",o.-1777,oa-444,oj-1333,ov-1777,ow-1333,ox-1777,oz-1333,p\"-888,p'-888,p,-1777,p-888,p.-1777,pa-444,p"
+            + "j-1333,pv-1777,pw-1333,px-1777,pz-1333,q,-1333,q.-2222,qf3111,qj4888,r\"1333,r'1333,r,-7111,r.-7111,r"
+            + ":-888,r;-888,ra-1333,rc-1777,rd-1777,re-1777,rf444,rg-888,ri444,rj444,rm444,rn444,ro-1777,rp444,rq-1"
+            + "777,rr444,rs-1333,rt444,ru444,rv1333,rw1333,rx-444,ry444,s,-888,s.-888,t,-888,t--888,t.-888,ta-444,t"
+            + "c-444,td-444,te-444,tf888,to-444,tq-444,tu444,tv888,tw888,tx888,ty444,tz444,u\"-888,u'-888,v\"888,v'88"
+            + "8,v,-6666,v--888,v.-6666,va-888,vc-1333,vd-1333,ve-1333,vg-888,vo-1333,vq-1333,vs-444,vv888,vw888,vy"
+            + "444,w\"888,w'888,w,-6666,w--888,w.-6666,wa-888,wc-1333,wd-1333,we-1333,wg-888,wo-1333,wq-1333,ws-444,"
+            + "wv888,ww888,wy444,x--888,xf444,xt444,xv888,xw888,xy888,y,-1333,y.-2222,yf1333,yx-444,yy888,zc-888,zd"
+            + "-888,ze-888,zg-888,zo-888,zq-888,zs-444,{J7111,{f7111,{j5333,";
+    }
+
+    private static String Sitka_Text_1_6_kerning() {
+        return "\",-12444,\".-13333,\"A-8000,\"J-1333,\"S-888,\"c-1777,\"d-1777,\"e-1777,\"g-1777,\"o-1777,\"q-1777,\"s-1777,\"v8"
+            + "88,\"x-1333,\"z-1333,',-12444,'.-13333,'A-8000,'J-1333,'S-888,'c-1777,'d-1777,'e-1777,'g-1777,'o-1777,"
+            + "'q-1777,'s-1777,'v888,'x-1333,'z-1333,(J7111,(f7111,(j5333,,\"-9333,,'-9333,,*-9333,-T-2666,-V-1333,-"
+            + "W-1333,-X-2222,-Y-2666,-c1333,-d1333,-e1333,-g1333,-j-888,-o1333,-q1333,-v-888,-x-1333,.\"-9333,.'-93"
+            + "33,.*-9333,03-444,37-888,47-888,62-444,63-888,70-888,74-3999,75-444,78-888,87-444,93-888,A\"-6666,A'-"
+            + "6666,AC-1777,AG-1777,AO-1777,AQ-1777,AT-5333,AU-2666,AV-4888,AW-4888,AY-5777,Ab-1333,Ac-888,Ad-888,A"
+            + "e-888,Ag-444,Ah-1333,Ai-444,Ak-1333,Al-1333,Am-888,An-888,Ao-888,Ap-888,Aq-888,Ar-888,At-888,Au-888,"
+            + "Av-2222,Aw-1777,Ay-888,B,-1333,B.-1333,BA-444,BT-2666,BV-1333,BW-1333,BY-3999,Bw-888,CT-888,CZ444,D,"
+            + "-3111,D-1333,D.-3111,DA-444,DT-888,DV-888,DW-888,DX-1333,DY-2222,ET-2666,EY-444,F\"1333,F'1333,F,-755"
+            + "5,F.-7555,FA-2666,Fa-2666,Fc-2666,Fd-2666,Fe-2666,Fo-2666,Fq-2666,Fu-888,Fy-888,G,-2666,G-1333,G.-26"
+            + "66,GT-2666,GV-1333,GW-1333,GY-1333,Hv-1333,Hw-888,Hx-888,Hy-444,Iv-1333,Iw-888,Ix-888,Iy-444,J,-4888"
+            + ",J.-4888,JA-1777,Ja-3111,Jc-2222,Jd-2222,Je-2222,Ji-444,Jo-2222,Jq-2222,Ju-1777,K\"888,K'888,K--1777,"
+            + "KC-1111,KG-1111,KO-1111,KQ-1111,Ka-888,Kc-2666,Kd-2666,Ke-2666,Ko-2666,Kq-2666,Ku-888,Kv-2666,Kw-222"
+            + "2,Ky-888,L\"-2222,L'-2222,LC-888,LG-888,LO-888,LQ-888,LS-888,LT-5333,LU-3555,LV-4444,LW-4444,LY-4444,"
+            + "Lu-888,Lv-2666,Lw-2222,Ly-888,Mv-1333,Mw-888,Mx-888,My-444,N,-4444,N.-4444,NA-1111,Na-2222,Nc-1777,N"
+            + "d-1777,Ne-1777,Ng-1777,No-1777,Nq-1777,Nu-888,Ny-888,O,-3111,O-1333,O.-3111,OA-444,OT-888,OV-888,OW-"
+            + "888,OX-1333,OY-2222,P\"1777,P'1777,P,-8888,P.-8888,PA-2666,PV-444,PW-444,PX-1777,PY-888,Pa-1333,Pc-13"
+            + "33,Pd-1333,Pe-1333,Pg-1333,Pi1333,Pm1333,Pn1333,Po-1333,Pp1333,Pq-1333,Pr1333,Pu888,Py888,Q,-3111,Q-"
+            + "1333,Q.-3111,QA-444,QT-888,QV-888,QW-888,QX-1333,QY-2222,R\"-1777,R'-1777,R--888,RC-888,RG-888,RO-888"
+            + ",RQ-888,RT-2222,RU-1333,RV-3555,RW-3555,RY-3999,Rc-888,Rd-888,Re-888,Ri-444,Ro-888,Rq-888,Rt-444,Ru-"
+            + "444,Rw-2222,Ry-444,S,-888,S.-888,ST-888,T\"1777,T'1777,T,-7111,T--2222,T.-7111,TA-4888,Ta-3555,Tc-311"
+            + "1,Td-3111,Te-3111,Tm-888,Tn-888,To-3111,Tp-888,Tq-3111,Tr-888,Ts-4444,Tu-1333,Ty-1333,Tz-1333,U,-488"
+            + "8,U.-4888,UA-3111,Uc-1333,Ud-1333,Ue-1333,Ug-1333,Uo-1333,Uq-1333,Us-1333,Uv-1333,Ux-1333,Uz-888,V\"8"
+            + "88,V'888,V,-8000,V--1333,V.-8000,V:-1777,V;-1777,VA-4444,Va-3555,Vc-3555,Vd-3555,Ve-3555,Vm-1777,Vn-"
+            + "1777,Vo-3555,Vp-1777,Vq-3555,Vr-1777,Vs-2222,Vu-1777,Vx-2222,Vy-1777,W\"888,W'888,W,-8000,W--1333,W.-"
+            + "8000,W:-1777,W;-1777,WA-4444,Wa-3555,Wc-3555,Wd-3555,We-3555,Wm-1777,Wn-1777,Wo-3555,Wp-1777,Wq-3555"
+            + ",Wr-1777,Ws-2222,Wu-1777,Wx-2222,Wy-1777,X--1333,XC-1333,XG-1333,XO-1333,XQ-1333,Xa-888,Xc-2222,Xd-2"
+            + "222,Xe-2222,Xo-2222,Xq-2222,Xu-888,Xy-888,Y\"888,Y'888,Y,-8000,Y--2666,Y.-8000,Y:-1777,Y;-1777,YA-533"
+            + "3,YC-1333,YG-1333,YO-1333,YQ-1333,Ya-4888,Yc-4888,Yd-4888,Ye-4888,Yg-4888,Ym-2222,Yn-2222,Yo-4888,Yp"
+            + "-2222,Yq-4888,Yr-2222,Ys-3555,Yu-2666,Yv-1777,Yz-2666,ZC-444,ZG-444,ZO-444,ZQ-444,[J7111,[f7111,[j53"
+            + "33,a\"-2666,a'-2666,aj-2222,av-2222,aw-1777,b\"-888,b'-888,b,-1777,b-888,b.-1777,ba-444,bj-1333,bv-177"
+            + "7,bw-1333,bx-1777,bz-1333,cb444,cf888,cg444,ch444,cj444,ck444,cl444,ct444,cu444,cv444,cw444,cx444,cy"
+            + "444,df444,dt444,dv-444,dw-444,ea444,f!5333,f\"7111,f'7111,f)6222,f,-2666,f.-2666,f?4444,f]6222,fb977,"
+            + "fc-444,fd-444,fe-444,ff444,fg-444,fh1377,fi888,fj-44,fk1422,fl1333,fm1333,fn1333,fo-444,fp1333,fq-44"
+            + "4,fr1333,ft888,fu888,fv888,fw888,fx888,fy888,f}6222,g,-1777,g.-2222,gf1333,gj1777,gt888,gx-444,gy888"
+            + ",h\"-2666,h'-2666,hj-2222,hv-2222,hw-1777,j,-1777,j.-2222,jb444,jg444,jh444,jk444,jl444,k--888,kc-444"
+            + ",kd-444,ke-444,kf888,kg444,kj444,ko-444,kq-444,kt444,kv444,kw444,kx888,ky444,lt444,lv-444,m\"-2666,m'"
+            + "-2666,mj-2222,mv-2222,mw-1777,n\"-2666,n'-2666,nj-2222,nv-2222,nw-1777,o\"-888,o'-888,o,-1777,o-888,o."
+            + "-1777,oa-444,oj-1333,ov-1777,ow-1333,ox-1777,oz-1333,p\"-888,p'-888,p,-1777,p-888,p.-1777,pa-444,pj-1"
+            + "333,pv-1777,pw-1333,px-1777,pz-1333,q,-1333,q.-2222,qf3111,qj4888,r\"1333,r'1333,r,-7111,r.-7111,r:-8"
+            + "88,r;-888,ra-1333,rc-1777,rd-1777,re-1777,rf444,rg-888,ri444,rj444,rm444,rn444,ro-1777,rp444,rq-1777"
+            + ",rr444,rs-1333,rt444,ru444,rv1333,rw1333,rx-444,ry444,s,-888,s.-888,t,-888,t--888,t.-888,ta-444,tc-4"
+            + "44,td-444,te-444,tf888,to-444,tq-444,tu444,tv888,tw888,tx888,ty444,tz444,u\"-888,u'-888,v\"888,v'888,v"
+            + ",-6666,v--888,v.-6666,va-888,vc-1333,vd-1333,ve-1333,vg-888,vo-1333,vq-1333,vs-444,vv888,vw888,vy444"
+            + ",w\"888,w'888,w,-6666,w--888,w.-6666,wa-888,wc-1333,wd-1333,we-1333,wg-888,wo-1333,wq-1333,ws-444,wv8"
+            + "88,ww888,wy444,x--888,xf444,xt444,xv888,xw888,xy888,y,-1333,y.-2222,yf1333,yx-444,yy888,zc-888,zd-88"
+            + "8,ze-888,zg-888,zo-888,zq-888,zs-444,{J7111,{f7111,{j5333,";
+    }
+
+    private static String Sitka_Subheading_0_3_kerning() {
+        return "\".-13333,\"A-8000,\"C-1333,\"G-1333,\"J-444,\"O-1333,\"Q-1333,\"S-888,\"V888,\"W888,\"Y888,\"a-1777,\"c-1777,\"d-"
+            + "1777,\"e-1777,\"g-2222,\"o-1777,\"q-1777,\"s-1777,\"z-1333,'.-13333,'A-8000,'C-1333,'G-1333,'J-444,'O-1333"
+            + ",'Q-1333,'S-888,'V888,'W888,'Y888,'a-1777,'c-1777,'d-1777,'e-1777,'g-2222,'o-1777,'q-1777,'s-1777,'z"
+            + "-1333,(J7111,(j7555,,\"-9333,,'-9333,-C1333,-G1333,-O1333,-Q1333,-T-888,-V-1333,-W-1333,-X-888,-Y-177"
+            + "7,-c888,-d888,-e888,-j-888,-o888,-q888,-v-888,-w-444,-x-888,-y-888,.\"-9333,.'-9333,03-444,37-444,47-"
+            + "888,62-444,63-888,70-888,74-3999,75-444,78-888,87-444,93-888,A\"-6666,A'-6666,AC-444,AG-444,AO-444,AQ"
+            + "-444,AT-4444,AU-1777,AV-3555,AW-3555,AY-5333,Av-2666,Aw-2222,Ay-1777,B,-1777,B.-2222,BA-888,BT-444,B"
+            + "V-444,BW-444,BY-1777,Ba-444,Bw-888,By-888,C\"444,C'444,D,-3555,D-1333,D.-3999,DA-444,DX-1333,DY-1777,"
+            + "ET-888,F\"888,F'888,F,-7555,F.-8000,FA-3111,Fa-3111,Fc-3111,Fd-3111,Fe-3111,Fo-3111,Fq-3111,Fu-888,G,"
+            + "-2222,G-888,G.-2666,GV-444,GW-444,GY-888,Hv-1333,Hw-888,Hx-888,Hy-888,Iv-1333,Iw-888,Ix-888,Iy-888,J"
+            + ",-4888,J.-5333,JA-2222,Ja-3555,Jc-2222,Jd-2222,Je-2222,Jo-2222,Jq-2222,Ju-1777,K--1777,KC-888,KG-888"
+            + ",KO-888,KQ-888,Kc-1777,Kd-1777,Ke-1777,Ko-1777,Kq-1777,Ku-2222,Kv-2666,Kw-2222,Ky-2222,L\"-2222,L'-22"
+            + "22,LT-4888,LU-3111,LV-3555,LW-3555,LY-3999,Ly-3111,Mv-1333,Mw-888,Mx-888,My-888,N,-3999,N.-4444,NA-1"
+            + "333,Na-2222,Nc-1777,Nd-1777,Ne-1777,Ng-444,No-1777,Nq-1777,Ns-1777,Ny-888,O,-3555,O-1333,O.-3999,OA-"
+            + "444,OX-1333,OY-1777,P\"888,P'888,P,-10222,P.-10666,PA-3999,Pa-2222,Pc-1777,Pd-1777,Pe-1777,Po-1777,Pq"
+            + "-1777,Ps-888,Q,-3555,Q-1333,Q.-3999,QA-444,QX-1333,QY-1777,R\"-1777,R'-1777,R--888,RC-888,RG-888,RO-8"
+            + "88,RQ-888,RT-1333,RU-888,RV-2666,RW-2666,RY-3111,Rc-444,Rd-444,Re-444,Ro-444,Rq-444,Rw-1777,Ry-1777,"
+            + "S,-888,S.-1333,ST-444,T,-7555,T--888,T.-8000,TA-5777,TZ-888,Ta-5777,Tc-6666,Td-6666,Te-6666,Tm-3111,"
+            + "Tn-3111,To-6666,Tp-3111,Tq-6666,Tr-3111,Ts-5777,Tu-2222,Tw-2222,Ty-2222,Tz-1333,U,-4888,U.-5333,UA-3"
+            + "111,Uc-1777,Ud-1777,Ue-1777,Ug-444,Uo-1777,Uq-1777,Us-1777,Uv-1777,Uw-1333,Ux-1333,Uz-888,V\"888,V'88"
+            + "8,V,-8000,V--1333,V.-8888,V:-888,V;-888,VA-3999,VC-444,VG-444,VO-444,VQ-444,VS-444,Va-3999,Vc-3999,V"
+            + "d-3999,Ve-3999,Vm-3555,Vn-3555,Vo-3999,Vp-3555,Vq-3999,Vr-3555,Vs-2666,Vu-3555,Vy-3111,W\"888,W'888,W"
+            + ",-8000,W--1333,W.-8888,W:-888,W;-888,WA-3999,WC-444,WG-444,WO-444,WQ-444,WS-444,Wa-3999,Wc-3999,Wd-3"
+            + "999,We-3999,Wm-3555,Wn-3555,Wo-3999,Wp-3555,Wq-3999,Wr-3555,Ws-2666,Wu-3555,Wy-3111,X--888,XC-1333,X"
+            + "G-1333,XO-1333,XQ-1333,Xy-1333,Y\"888,Y'888,Y,-8444,Y--1777,Y.-8888,Y:-1777,Y;-1777,YA-4888,YC-2222,Y"
+            + "G-2222,YO-2222,YQ-2222,YS-888,Ya-5333,Yc-5333,Yd-5333,Ye-5333,Yg-5333,Ym-2666,Yn-2666,Yo-5333,Yp-266"
+            + "6,Yq-5333,Yr-2666,Ys-3999,Yu-3111,Yv-3111,Yw-2666,Yz-3555,[J7111,[j7555,a\"-1777,a'-1777,av-1333,aw-8"
+            + "88,ay-888,b,-1777,b-888,b.-1777,bj-888,bv-444,bw-444,bx-888,by-444,cb1333,cf888,cg444,ch888,cj444,ck"
+            + "888,cl888,ct888,cu444,cv444,cw444,cx888,cy444,db888,df444,dh888,dk888,dl888,dt444,dy-444,e-888,ev-44"
+            + "4,ex-444,ey-444,f!6222,f\"6222,f'6222,f)6666,f,-2222,f.-2222,f?7111,f]6666,fb2266,fc-444,fd-444,fe-44"
+            + "4,ff44,fh2088,fi1022,fk2088,fl1422,fm888,fn888,fo-444,fp888,fq-444,fr888,ft1777,fu1333,fv888,fw888,f"
+            + "x888,fy888,fz444,f}6666,g.-1333,gf1333,gg444,gj2666,gt1333,gy888,h\"-2666,h'-2666,hv-1333,hw-888,hy-8"
+            + "88,ij-666,iv-444,iy-444,j,-888,j.-1333,jb888,jg888,jh888,jj-444,jk888,jl888,jt888,k--1333,ka-444,kc-"
+            + "888,kd-888,ke-888,kf888,kg888,kj444,ko-888,kq-888,kt888,lb888,lt444,lv-888,lw-444,ly-444,m\"-2666,m'-"
+            + "2666,mv-1333,mw-888,my-888,n\"-2666,n'-2666,nv-1333,nw-888,ny-888,o,-1777,o-888,o.-1777,oj-888,ov-444"
+            + ",ow-444,ox-888,oy-444,p,-1777,p-888,p.-1777,pj-888,pv-444,pw-444,px-888,py-444,q.-888,qj5777,qy444,r"
+            + "\"1333,r'1333,r,-6666,r.-6666,r:444,r;444,ra-1777,rc-1333,rd-1333,re-1333,rf444,ri444,rm444,rn444,ro-"
+            + "1333,rp444,rq-1333,rr444,rs-888,rt888,ru444,rv1333,rw1333,rx888,ry1333,s,-888,s.-888,t\"888,t'888,t:4"
+            + "44,t;444,tb888,tf888,tg444,tj444,tu444,tv888,tw888,tx888,ty888,tz444,u\"-888,u'-888,uv-444,uy-444,v\"1"
+            + "777,v'1777,v,-6666,v--888,v.-6666,va-888,vc-888,vd-888,ve-888,vg-888,vh-888,vk-888,vl-888,vo-888,vq-"
+            + "888,vs-444,vv888,vw888,vx444,vy888,w\"1333,w'1333,w,-6222,w--444,w.-6222,wa-444,wc-444,wd-444,we-444,"
+            + "wg-444,wh-444,wk-444,wl-444,wo-444,wq-444,wv888,ww888,wx444,wy888,x--888,xa-444,xc-888,xd-888,xe-888"
+            + ",xf444,xo-888,xq-888,xt444,xv888,xw888,xy888,y\"1777,y'1777,y,-6666,y--888,y.-6666,ya-888,yc-888,yd-8"
+            + "88,ye-888,yg-888,yh-888,yk-888,yl-888,yo-888,yq-888,ys-444,yv888,yw888,yx444,yy888,{J7111,{j7555,";
+    }
+
+    private static String Sitka_Subheading_0_6_kerning() {
+        return "\".-13333,\"A-8000,\"C-1333,\"G-1333,\"J-444,\"O-1333,\"Q-1333,\"S-888,\"V888,\"W888,\"Y888,\"a-1777,\"c-1777,\"d-"
+            + "1777,\"e-1777,\"g-2222,\"o-1777,\"q-1777,\"s-1777,\"z-1333,'.-13333,'A-8000,'C-1333,'G-1333,'J-444,'O-1333"
+            + ",'Q-1333,'S-888,'V888,'W888,'Y888,'a-1777,'c-1777,'d-1777,'e-1777,'g-2222,'o-1777,'q-1777,'s-1777,'z"
+            + "-1333,(J7111,(j7555,,\"-9333,,'-9333,-C1333,-G1333,-O1333,-Q1333,-T-888,-V-1333,-W-1333,-X-888,-Y-177"
+            + "7,-c888,-d888,-e888,-j-888,-o888,-q888,-v-888,-w-444,-x-888,-y-888,.\"-9333,.'-9333,03-444,37-444,47-"
+            + "888,62-444,63-888,70-888,74-3999,75-444,78-888,87-444,93-888,A\"-6666,A'-6666,AC-444,AG-444,AO-444,AQ"
+            + "-444,AT-4444,AU-1777,AV-3555,AW-3555,AY-5333,Av-2666,Aw-2222,Ay-1777,B,-1777,B.-2222,BA-888,BT-444,B"
+            + "V-444,BW-444,BY-1777,Ba-444,Bw-888,By-888,C\"444,C'444,D,-3555,D-1333,D.-3999,DA-444,DX-1333,DY-1777,"
+            + "ET-888,F\"888,F'888,F,-7555,F.-8000,FA-3111,Fa-3111,Fc-3111,Fd-3111,Fe-3111,Fo-3111,Fq-3111,Fu-888,G,"
+            + "-2222,G-888,G.-2666,GV-444,GW-444,GY-888,Hv-1333,Hw-888,Hx-888,Hy-888,Iv-1333,Iw-888,Ix-888,Iy-888,J"
+            + ",-4888,J.-5333,JA-2222,Ja-3555,Jc-2222,Jd-2222,Je-2222,Jo-2222,Jq-2222,Ju-1777,K--1777,KC-888,KG-888"
+            + ",KO-888,KQ-888,Kc-1777,Kd-1777,Ke-1777,Ko-1777,Kq-1777,Ku-2222,Kv-2666,Kw-2222,Ky-2222,L\"-2222,L'-22"
+            + "22,LT-4888,LU-3111,LV-3555,LW-3555,LY-3999,Ly-3111,Mv-1333,Mw-888,Mx-888,My-888,N,-3999,N.-4444,NA-1"
+            + "333,Na-2222,Nc-1777,Nd-1777,Ne-1777,Ng-444,No-1777,Nq-1777,Ns-1777,Ny-888,O,-3555,O-1333,O.-3999,OA-"
+            + "444,OX-1333,OY-1777,P\"888,P'888,P,-10222,P.-10666,PA-3999,Pa-2222,Pc-1777,Pd-1777,Pe-1777,Po-1777,Pq"
+            + "-1777,Ps-888,Q,-3555,Q-1333,Q.-3999,QA-444,QX-1333,QY-1777,R\"-1777,R'-1777,R--888,RC-888,RG-888,RO-8"
+            + "88,RQ-888,RT-1333,RU-888,RV-2666,RW-2666,RY-3111,Rc-444,Rd-444,Re-444,Ro-444,Rq-444,Rw-1777,Ry-1777,"
+            + "S,-888,S.-1333,ST-444,T,-7555,T--888,T.-8000,TA-5777,TZ-888,Ta-5777,Tc-6666,Td-6666,Te-6666,Tm-3111,"
+            + "Tn-3111,To-6666,Tp-3111,Tq-6666,Tr-3111,Ts-5777,Tu-2222,Tw-2222,Ty-2222,Tz-1333,U,-4888,U.-5333,UA-3"
+            + "111,Uc-1777,Ud-1777,Ue-1777,Ug-444,Uo-1777,Uq-1777,Us-1777,Uv-1777,Uw-1333,Ux-1333,Uz-888,V\"888,V'88"
+            + "8,V,-8000,V--1333,V.-8888,V:-888,V;-888,VA-3999,VC-444,VG-444,VO-444,VQ-444,VS-444,Va-3999,Vc-3999,V"
+            + "d-3999,Ve-3999,Vm-3555,Vn-3555,Vo-3999,Vp-3555,Vq-3999,Vr-3555,Vs-2666,Vu-3555,Vy-3111,W\"888,W'888,W"
+            + ",-8000,W--1333,W.-8888,W:-888,W;-888,WA-3999,WC-444,WG-444,WO-444,WQ-444,WS-444,Wa-3999,Wc-3999,Wd-3"
+            + "999,We-3999,Wm-3555,Wn-3555,Wo-3999,Wp-3555,Wq-3999,Wr-3555,Ws-2666,Wu-3555,Wy-3111,X--888,XC-1333,X"
+            + "G-1333,XO-1333,XQ-1333,Xy-1333,Y\"888,Y'888,Y,-8444,Y--1777,Y.-8888,Y:-1777,Y;-1777,YA-4888,YC-2222,Y"
+            + "G-2222,YO-2222,YQ-2222,YS-888,Ya-5333,Yc-5333,Yd-5333,Ye-5333,Yg-5333,Ym-2666,Yn-2666,Yo-5333,Yp-266"
+            + "6,Yq-5333,Yr-2666,Ys-3999,Yu-3111,Yv-3111,Yw-2666,Yz-3555,[J7111,[j7555,a\"-1777,a'-1777,av-1333,aw-8"
+            + "88,ay-888,b,-1777,b-888,b.-1777,bj-888,bv-444,bw-444,bx-888,by-444,cb1333,cf888,cg444,ch888,cj444,ck"
+            + "888,cl888,ct888,cu444,cv444,cw444,cx888,cy444,db888,df444,dh888,dk888,dl888,dt444,dy-444,e-888,ev-44"
+            + "4,ex-444,ey-444,f!6222,f\"6222,f'6222,f)6666,f,-2222,f.-2222,f?7111,f]6666,fc-444,fd-444,fe-444,ff-44"
+            + ",fh-44,fi666,fl1200,fm888,fn888,fo-444,fp888,fq-444,fr888,ft1777,fu1333,fv888,fw888,fx888,fy888,fz44"
+            + "4,f}6666,g.-1333,gf1333,gg444,gj2666,gt1333,gy888,h\"-2666,h'-2666,hv-1333,hw-888,hy-888,ij-666,iv-44"
+            + "4,iy-444,j,-888,j.-1333,jb888,jg888,jh888,jj-444,jk888,jl888,jt888,k--1333,ka-444,kc-888,kd-888,ke-8"
+            + "88,kf888,kg888,kj444,ko-888,kq-888,kt888,lb888,lt444,lv-888,lw-444,ly-444,m\"-2666,m'-2666,mv-1333,mw"
+            + "-888,my-888,n\"-2666,n'-2666,nv-1333,nw-888,ny-888,o,-1777,o-888,o.-1777,oj-888,ov-444,ow-444,ox-888,"
+            + "oy-444,p,-1777,p-888,p.-1777,pj-888,pv-444,pw-444,px-888,py-444,q.-888,qj5777,qy444,r\"1333,r'1333,r,"
+            + "-6666,r.-6666,r:444,r;444,ra-1777,rc-1333,rd-1333,re-1333,rf444,ri444,rm444,rn444,ro-1333,rp444,rq-1"
+            + "333,rr444,rs-888,rt888,ru444,rv1333,rw1333,rx888,ry1333,s,-888,s.-888,t\"888,t'888,t:444,t;444,tb888,"
+            + "tf888,tg444,tj444,tu444,tv888,tw888,tx888,ty888,tz444,u\"-888,u'-888,uv-444,uy-444,v\"1777,v'1777,v,-6"
+            + "666,v--888,v.-6666,va-888,vc-888,vd-888,ve-888,vg-888,vh-888,vk-888,vl-888,vo-888,vq-888,vs-444,vv88"
+            + "8,vw888,vx444,vy888,w\"1333,w'1333,w,-6222,w--444,w.-6222,wa-444,wc-444,wd-444,we-444,wg-444,wh-444,w"
+            + "k-444,wl-444,wo-444,wq-444,wv888,ww888,wx444,wy888,x--888,xa-444,xc-888,xd-888,xe-888,xf444,xo-888,x"
+            + "q-888,xt444,xv888,xw888,xy888,y\"1777,y'1777,y,-6666,y--888,y.-6666,ya-888,yc-888,yd-888,ye-888,yg-88"
+            + "8,yh-888,yk-888,yl-888,yo-888,yq-888,ys-444,yv888,yw888,yx444,yy888,{J7111,{j7555,";
+    }
+
+    private static String Sitka_Subheading_1_3_kerning() {
+        return "\",-12444,\".-13333,\"A-8000,\"J-1333,\"S-888,\"c-1777,\"d-1777,\"e-1777,\"g-1777,\"o-1777,\"q-1777,\"s-1777,\"v8"
+            + "88,\"x-1333,\"z-1333,',-12444,'.-13333,'A-8000,'J-1333,'S-888,'c-1777,'d-1777,'e-1777,'g-1777,'o-1777,"
+            + "'q-1777,'s-1777,'v888,'x-1333,'z-1333,(J7111,(f7111,(j5333,,\"-9333,,'-9333,,*-9333,-T-2666,-V-1333,-"
+            + "W-1333,-X-2222,-Y-2666,-c1333,-d1333,-e1333,-g1333,-j-888,-o1333,-q1333,-v-888,-x-1333,.\"-9333,.'-93"
+            + "33,.*-9333,03-444,37-888,47-888,62-444,63-888,70-888,74-3999,75-444,78-888,87-444,93-888,A\"-6666,A'-"
+            + "6666,AC-1777,AG-1777,AO-1777,AQ-1777,AT-5333,AU-2666,AV-4888,AW-4888,AY-5777,Ab-1333,Ac-888,Ad-888,A"
+            + "e-888,Ag-444,Ah-1333,Ai-444,Ak-1333,Al-1333,Am-888,An-888,Ao-888,Ap-888,Aq-888,Ar-888,At-888,Au-888,"
+            + "Av-2222,Aw-1777,Ay-888,B,-1333,B.-1333,BA-444,BT-2666,BV-1333,BW-1333,BY-3999,Bw-888,CT-888,CZ444,D,"
+            + "-3111,D-1333,D.-3111,DA-444,DT-888,DV-888,DW-888,DX-1333,DY-2222,ET-2666,EY-444,F\"1333,F'1333,F,-755"
+            + "5,F.-7555,FA-2666,Fa-2666,Fc-2666,Fd-2666,Fe-2666,Fo-2666,Fq-2666,Fu-888,Fy-888,G,-2666,G-1333,G.-26"
+            + "66,GT-2666,GV-1333,GW-1333,GY-1333,Hv-1333,Hw-888,Hx-888,Hy-444,Iv-1333,Iw-888,Ix-888,Iy-444,J,-4888"
+            + ",J.-4888,JA-1777,Ja-3111,Jc-2222,Jd-2222,Je-2222,Ji-444,Jo-2222,Jq-2222,Ju-1777,K\"888,K'888,K--1777,"
+            + "KC-1111,KG-1111,KO-1111,KQ-1111,Ka-888,Kc-2666,Kd-2666,Ke-2666,Ko-2666,Kq-2666,Ku-888,Kv-2666,Kw-222"
+            + "2,Ky-888,L\"-2222,L'-2222,LC-888,LG-888,LO-888,LQ-888,LS-888,LT-5333,LU-3555,LV-4444,LW-4444,LY-4444,"
+            + "Lu-888,Lv-2666,Lw-2222,Ly-888,Mv-1333,Mw-888,Mx-888,My-444,N,-4444,N.-4444,NA-1111,Na-2222,Nc-1777,N"
+            + "d-1777,Ne-1777,Ng-1777,No-1777,Nq-1777,Nu-888,Ny-888,O,-3111,O-1333,O.-3111,OA-444,OT-888,OV-888,OW-"
+            + "888,OX-1333,OY-2222,P\"1777,P'1777,P,-8888,P.-8888,PA-2666,PV-444,PW-444,PX-1777,PY-888,Pa-1333,Pc-13"
+            + "33,Pd-1333,Pe-1333,Pg-1333,Pi1333,Pm1333,Pn1333,Po-1333,Pp1333,Pq-1333,Pr1333,Pu888,Py888,Q,-3111,Q-"
+            + "1333,Q.-3111,QA-444,QT-888,QV-888,QW-888,QX-1333,QY-2222,R\"-1777,R'-1777,R--888,RC-888,RG-888,RO-888"
+            + ",RQ-888,RT-2222,RU-1333,RV-3555,RW-3555,RY-3999,Rc-888,Rd-888,Re-888,Ri-444,Ro-888,Rq-888,Rt-444,Ru-"
+            + "444,Rw-2222,Ry-444,S,-888,S.-888,ST-888,T\"1777,T'1777,T,-7111,T--2222,T.-7111,TA-4888,Ta-3555,Tc-311"
+            + "1,Td-3111,Te-3111,Tm-888,Tn-888,To-3111,Tp-888,Tq-3111,Tr-888,Ts-4444,Tu-1333,Ty-1333,Tz-1333,U,-488"
+            + "8,U.-4888,UA-3111,Uc-1333,Ud-1333,Ue-1333,Ug-1333,Uo-1333,Uq-1333,Us-1333,Uv-1333,Ux-1333,Uz-888,V\"8"
+            + "88,V'888,V,-8000,V--1333,V.-8000,V:-1777,V;-1777,VA-4444,Va-3555,Vc-3555,Vd-3555,Ve-3555,Vm-1777,Vn-"
+            + "1777,Vo-3555,Vp-1777,Vq-3555,Vr-1777,Vs-2222,Vu-1777,Vx-2222,Vy-1777,W\"888,W'888,W,-8000,W--1333,W.-"
+            + "8000,W:-1777,W;-1777,WA-4444,Wa-3555,Wc-3555,Wd-3555,We-3555,Wm-1777,Wn-1777,Wo-3555,Wp-1777,Wq-3555"
+            + ",Wr-1777,Ws-2222,Wu-1777,Wx-2222,Wy-1777,X--1333,XC-1333,XG-1333,XO-1333,XQ-1333,Xa-888,Xc-2222,Xd-2"
+            + "222,Xe-2222,Xo-2222,Xq-2222,Xu-888,Xy-888,Y\"888,Y'888,Y,-8000,Y--2666,Y.-8000,Y:-1777,Y;-1777,YA-533"
+            + "3,YC-1333,YG-1333,YO-1333,YQ-1333,Ya-4888,Yc-4888,Yd-4888,Ye-4888,Yg-4888,Ym-2222,Yn-2222,Yo-4888,Yp"
+            + "-2222,Yq-4888,Yr-2222,Ys-3555,Yu-2666,Yv-1777,Yz-2666,ZC-444,ZG-444,ZO-444,ZQ-444,[J7111,[f7111,[j53"
+            + "33,a\"-2666,a'-2666,aj-2222,av-2222,aw-1777,b\"-888,b'-888,b,-1777,b-888,b.-1777,ba-444,bj-1333,bv-177"
+            + "7,bw-1333,bx-1777,bz-1333,cb444,cf888,cg444,ch444,cj444,ck444,cl444,ct444,cu444,cv444,cw444,cx444,cy"
+            + "444,df444,dt444,dv-444,dw-444,ea444,f!5333,f\"7111,f'7111,f)6222,f,-2666,f.-2666,f?4444,f]6222,fb2711"
+            + ",fc-444,fd-444,fe-444,ff488,fg-444,fh1644,fi1288,fj1199,fk1600,fl1688,fm1333,fn1333,fo-444,fp1333,fq"
+            + "-444,fr1333,ft888,fu888,fv888,fw888,fx888,fy888,f}6222,g,-1777,g.-2222,gf1333,gj1777,gt888,gx-444,gy"
+            + "888,h\"-2666,h'-2666,hj-2222,hv-2222,hw-1777,j,-1777,j.-2222,jb444,jg444,jh444,jk444,jl444,k--888,kc-"
+            + "444,kd-444,ke-444,kf888,kg444,kj444,ko-444,kq-444,kt444,kv444,kw444,kx888,ky444,lt444,lv-444,m\"-2666"
+            + ",m'-2666,mj-2222,mv-2222,mw-1777,n\"-2666,n'-2666,nj-2222,nv-2222,nw-1777,o\"-888,o'-888,o,-1777,o-888"
+            + ",o.-1777,oa-444,oj-1333,ov-1777,ow-1333,ox-1777,oz-1333,p\"-888,p'-888,p,-1777,p-888,p.-1777,pa-444,p"
+            + "j-1333,pv-1777,pw-1333,px-1777,pz-1333,q,-1333,q.-2222,qf3111,qj4888,r\"1333,r'1333,r,-7111,r.-7111,r"
+            + ":-888,r;-888,ra-1333,rc-1777,rd-1777,re-1777,rf444,rg-888,ri444,rj444,rm444,rn444,ro-1777,rp444,rq-1"
+            + "777,rr444,rs-1333,rt444,ru444,rv1333,rw1333,rx-444,ry444,s,-888,s.-888,t,-888,t--888,t.-888,ta-444,t"
+            + "c-444,td-444,te-444,tf888,to-444,tq-444,tu444,tv888,tw888,tx888,ty444,tz444,u\"-888,u'-888,v\"888,v'88"
+            + "8,v,-6666,v--888,v.-6666,va-888,vc-1333,vd-1333,ve-1333,vg-888,vo-1333,vq-1333,vs-444,vv888,vw888,vy"
+            + "444,w\"888,w'888,w,-6666,w--888,w.-6666,wa-888,wc-1333,wd-1333,we-1333,wg-888,wo-1333,wq-1333,ws-444,"
+            + "wv888,ww888,wy444,x--888,xf444,xt444,xv888,xw888,xy888,y,-1333,y.-2222,yf1333,yx-444,yy888,zc-888,zd"
+            + "-888,ze-888,zg-888,zo-888,zq-888,zs-444,{J7111,{f7111,{j5333,";
+    }
+
+    private static String Sitka_Subheading_1_6_kerning() {
+        return "\",-12444,\".-13333,\"A-8000,\"J-1333,\"S-888,\"c-1777,\"d-1777,\"e-1777,\"g-1777,\"o-1777,\"q-1777,\"s-1777,\"v8"
+            + "88,\"x-1333,\"z-1333,',-12444,'.-13333,'A-8000,'J-1333,'S-888,'c-1777,'d-1777,'e-1777,'g-1777,'o-1777,"
+            + "'q-1777,'s-1777,'v888,'x-1333,'z-1333,(J7111,(f7111,(j5333,,\"-9333,,'-9333,,*-9333,-T-2666,-V-1333,-"
+            + "W-1333,-X-2222,-Y-2666,-c1333,-d1333,-e1333,-g1333,-j-888,-o1333,-q1333,-v-888,-x-1333,.\"-9333,.'-93"
+            + "33,.*-9333,03-444,37-888,47-888,62-444,63-888,70-888,74-3999,75-444,78-888,87-444,93-888,A\"-6666,A'-"
+            + "6666,AC-1777,AG-1777,AO-1777,AQ-1777,AT-5333,AU-2666,AV-4888,AW-4888,AY-5777,Ab-1333,Ac-888,Ad-888,A"
+            + "e-888,Ag-444,Ah-1333,Ai-444,Ak-1333,Al-1333,Am-888,An-888,Ao-888,Ap-888,Aq-888,Ar-888,At-888,Au-888,"
+            + "Av-2222,Aw-1777,Ay-888,B,-1333,B.-1333,BA-444,BT-2666,BV-1333,BW-1333,BY-3999,Bw-888,CT-888,CZ444,D,"
+            + "-3111,D-1333,D.-3111,DA-444,DT-888,DV-888,DW-888,DX-1333,DY-2222,ET-2666,EY-444,F\"1333,F'1333,F,-755"
+            + "5,F.-7555,FA-2666,Fa-2666,Fc-2666,Fd-2666,Fe-2666,Fo-2666,Fq-2666,Fu-888,Fy-888,G,-2666,G-1333,G.-26"
+            + "66,GT-2666,GV-1333,GW-1333,GY-1333,Hv-1333,Hw-888,Hx-888,Hy-444,Iv-1333,Iw-888,Ix-888,Iy-444,J,-4888"
+            + ",J.-4888,JA-1777,Ja-3111,Jc-2222,Jd-2222,Je-2222,Ji-444,Jo-2222,Jq-2222,Ju-1777,K\"888,K'888,K--1777,"
+            + "KC-1111,KG-1111,KO-1111,KQ-1111,Ka-888,Kc-2666,Kd-2666,Ke-2666,Ko-2666,Kq-2666,Ku-888,Kv-2666,Kw-222"
+            + "2,Ky-888,L\"-2222,L'-2222,LC-888,LG-888,LO-888,LQ-888,LS-888,LT-5333,LU-3555,LV-4444,LW-4444,LY-4444,"
+            + "Lu-888,Lv-2666,Lw-2222,Ly-888,Mv-1333,Mw-888,Mx-888,My-444,N,-4444,N.-4444,NA-1111,Na-2222,Nc-1777,N"
+            + "d-1777,Ne-1777,Ng-1777,No-1777,Nq-1777,Nu-888,Ny-888,O,-3111,O-1333,O.-3111,OA-444,OT-888,OV-888,OW-"
+            + "888,OX-1333,OY-2222,P\"1777,P'1777,P,-8888,P.-8888,PA-2666,PV-444,PW-444,PX-1777,PY-888,Pa-1333,Pc-13"
+            + "33,Pd-1333,Pe-1333,Pg-1333,Pi1333,Pm1333,Pn1333,Po-1333,Pp1333,Pq-1333,Pr1333,Pu888,Py888,Q,-3111,Q-"
+            + "1333,Q.-3111,QA-444,QT-888,QV-888,QW-888,QX-1333,QY-2222,R\"-1777,R'-1777,R--888,RC-888,RG-888,RO-888"
+            + ",RQ-888,RT-2222,RU-1333,RV-3555,RW-3555,RY-3999,Rc-888,Rd-888,Re-888,Ri-444,Ro-888,Rq-888,Rt-444,Ru-"
+            + "444,Rw-2222,Ry-444,S,-888,S.-888,ST-888,T\"1777,T'1777,T,-7111,T--2222,T.-7111,TA-4888,Ta-3555,Tc-311"
+            + "1,Td-3111,Te-3111,Tm-888,Tn-888,To-3111,Tp-888,Tq-3111,Tr-888,Ts-4444,Tu-1333,Ty-1333,Tz-1333,U,-488"
+            + "8,U.-4888,UA-3111,Uc-1333,Ud-1333,Ue-1333,Ug-1333,Uo-1333,Uq-1333,Us-1333,Uv-1333,Ux-1333,Uz-888,V\"8"
+            + "88,V'888,V,-8000,V--1333,V.-8000,V:-1777,V;-1777,VA-4444,Va-3555,Vc-3555,Vd-3555,Ve-3555,Vm-1777,Vn-"
+            + "1777,Vo-3555,Vp-1777,Vq-3555,Vr-1777,Vs-2222,Vu-1777,Vx-2222,Vy-1777,W\"888,W'888,W,-8000,W--1333,W.-"
+            + "8000,W:-1777,W;-1777,WA-4444,Wa-3555,Wc-3555,Wd-3555,We-3555,Wm-1777,Wn-1777,Wo-3555,Wp-1777,Wq-3555"
+            + ",Wr-1777,Ws-2222,Wu-1777,Wx-2222,Wy-1777,X--1333,XC-1333,XG-1333,XO-1333,XQ-1333,Xa-888,Xc-2222,Xd-2"
+            + "222,Xe-2222,Xo-2222,Xq-2222,Xu-888,Xy-888,Y\"888,Y'888,Y,-8000,Y--2666,Y.-8000,Y:-1777,Y;-1777,YA-533"
+            + "3,YC-1333,YG-1333,YO-1333,YQ-1333,Ya-4888,Yc-4888,Yd-4888,Ye-4888,Yg-4888,Ym-2222,Yn-2222,Yo-4888,Yp"
+            + "-2222,Yq-4888,Yr-2222,Ys-3555,Yu-2666,Yv-1777,Yz-2666,ZC-444,ZG-444,ZO-444,ZQ-444,[J7111,[f7111,[j53"
+            + "33,a\"-2666,a'-2666,aj-2222,av-2222,aw-1777,b\"-888,b'-888,b,-1777,b-888,b.-1777,ba-444,bj-1333,bv-177"
+            + "7,bw-1333,bx-1777,bz-1333,cb444,cf888,cg444,ch444,cj444,ck444,cl444,ct444,cu444,cv444,cw444,cx444,cy"
+            + "444,df444,dt444,dv-444,dw-444,ea444,f!5333,f\"7111,f'7111,f)6222,f,-2666,f.-2666,f?4444,f]6222,fb1555"
+            + ",fc-444,fd-444,fe-444,ff444,fg-444,fh1422,fi844,fj177,fk1511,fl1199,fm1333,fn1333,fo-444,fp1333,fq-4"
+            + "44,fr1333,ft888,fu888,fv888,fw888,fx888,fy888,f}6222,g,-1777,g.-2222,gf1333,gj1777,gt888,gx-444,gy88"
+            + "8,h\"-2666,h'-2666,hj-2222,hv-2222,hw-1777,j,-1777,j.-2222,jb444,jg444,jh444,jk444,jl444,k--888,kc-44"
+            + "4,kd-444,ke-444,kf888,kg444,kj444,ko-444,kq-444,kt444,kv444,kw444,kx888,ky444,lt444,lv-444,m\"-2666,m"
+            + "'-2666,mj-2222,mv-2222,mw-1777,n\"-2666,n'-2666,nj-2222,nv-2222,nw-1777,o\"-888,o'-888,o,-1777,o-888,o"
+            + ".-1777,oa-444,oj-1333,ov-1777,ow-1333,ox-1777,oz-1333,p\"-888,p'-888,p,-1777,p-888,p.-1777,pa-444,pj-"
+            + "1333,pv-1777,pw-1333,px-1777,pz-1333,q,-1333,q.-2222,qf3111,qj4888,r\"1333,r'1333,r,-7111,r.-7111,r:-"
+            + "888,r;-888,ra-1333,rc-1777,rd-1777,re-1777,rf444,rg-888,ri444,rj444,rm444,rn444,ro-1777,rp444,rq-177"
+            + "7,rr444,rs-1333,rt444,ru444,rv1333,rw1333,rx-444,ry444,s,-888,s.-888,t,-888,t--888,t.-888,ta-444,tc-"
+            + "444,td-444,te-444,tf888,to-444,tq-444,tu444,tv888,tw888,tx888,ty444,tz444,u\"-888,u'-888,v\"888,v'888,"
+            + "v,-6666,v--888,v.-6666,va-888,vc-1333,vd-1333,ve-1333,vg-888,vo-1333,vq-1333,vs-444,vv888,vw888,vy44"
+            + "4,w\"888,w'888,w,-6666,w--888,w.-6666,wa-888,wc-1333,wd-1333,we-1333,wg-888,wo-1333,wq-1333,ws-444,wv"
+            + "888,ww888,wy444,x--888,xf444,xt444,xv888,xw888,xy888,y,-1333,y.-2222,yf1333,yx-444,yy888,zc-888,zd-8"
+            + "88,ze-888,zg-888,zo-888,zq-888,zs-444,{J7111,{f7111,{j5333,";
+    }
+
+    private static String Sitka_Heading_0_3_kerning() {
+        return "\".-13333,\"A-8000,\"C-1333,\"G-1333,\"J-444,\"O-1333,\"Q-1333,\"S-888,\"V888,\"W888,\"Y888,\"a-1777,\"c-1777,\"d-"
+            + "1777,\"e-1777,\"g-2222,\"o-1777,\"q-1777,\"s-1777,\"z-1333,'.-13333,'A-8000,'C-1333,'G-1333,'J-444,'O-1333"
+            + ",'Q-1333,'S-888,'V888,'W888,'Y888,'a-1777,'c-1777,'d-1777,'e-1777,'g-2222,'o-1777,'q-1777,'s-1777,'z"
+            + "-1333,(J7111,(j7555,,\"-9333,,'-9333,-C1333,-G1333,-O1333,-Q1333,-T-888,-V-1333,-W-1333,-X-888,-Y-177"
+            + "7,-c888,-d888,-e888,-j-888,-o888,-q888,-v-888,-w-444,-x-888,-y-888,.\"-9333,.'-9333,03-444,37-444,47-"
+            + "888,62-444,63-888,70-888,74-3999,75-444,78-888,87-444,93-888,A\"-6666,A'-6666,AC-444,AG-444,AO-444,AQ"
+            + "-444,AT-4444,AU-1777,AV-3555,AW-3555,AY-5333,Av-2666,Aw-2222,Ay-1777,B,-1777,B.-2222,BA-888,BT-444,B"
+            + "V-444,BW-444,BY-1777,Ba-444,Bw-888,By-888,C\"444,C'444,D,-3555,D-1333,D.-3999,DA-444,DX-1333,DY-1777,"
+            + "ET-888,F\"888,F'888,F,-7555,F.-8000,FA-3111,Fa-3111,Fc-3111,Fd-3111,Fe-3111,Fo-3111,Fq-3111,Fu-888,G,"
+            + "-2222,G-888,G.-2666,GV-444,GW-444,GY-888,Hv-1333,Hw-888,Hx-888,Hy-888,Iv-1333,Iw-888,Ix-888,Iy-888,J"
+            + ",-4888,J.-5333,JA-2222,Ja-3555,Jc-2222,Jd-2222,Je-2222,Jo-2222,Jq-2222,Ju-1777,K--1777,KC-888,KG-888"
+            + ",KO-888,KQ-888,Kc-1777,Kd-1777,Ke-1777,Ko-1777,Kq-1777,Ku-2222,Kv-2666,Kw-2222,Ky-2222,L\"-2222,L'-22"
+            + "22,LT-4888,LU-3111,LV-3555,LW-3555,LY-3999,Ly-3111,Mv-1333,Mw-888,Mx-888,My-888,N,-3999,N.-4444,NA-1"
+            + "333,Na-2222,Nc-1777,Nd-1777,Ne-1777,Ng-444,No-1777,Nq-1777,Ns-1777,Ny-888,O,-3555,O-1333,O.-3999,OA-"
+            + "444,OX-1333,OY-1777,P\"888,P'888,P,-10222,P.-10666,PA-3999,Pa-2222,Pc-1777,Pd-1777,Pe-1777,Po-1777,Pq"
+            + "-1777,Ps-888,Q,-3555,Q-1333,Q.-3999,QA-444,QX-1333,QY-1777,R\"-1777,R'-1777,R--888,RC-888,RG-888,RO-8"
+            + "88,RQ-888,RT-1333,RU-888,RV-2666,RW-2666,RY-3111,Rc-444,Rd-444,Re-444,Ro-444,Rq-444,Rw-1777,Ry-1777,"
+            + "S,-888,S.-1333,ST-444,T,-7555,T--888,T.-8000,TA-5777,TZ-888,Ta-5777,Tc-6666,Td-6666,Te-6666,Tm-3111,"
+            + "Tn-3111,To-6666,Tp-3111,Tq-6666,Tr-3111,Ts-5777,Tu-2222,Tw-2222,Ty-2222,Tz-1333,U,-4888,U.-5333,UA-3"
+            + "111,Uc-1777,Ud-1777,Ue-1777,Ug-444,Uo-1777,Uq-1777,Us-1777,Uv-1777,Uw-1333,Ux-1333,Uz-888,V\"888,V'88"
+            + "8,V,-8000,V--1333,V.-8888,V:-888,V;-888,VA-3999,VC-444,VG-444,VO-444,VQ-444,VS-444,Va-3999,Vc-3999,V"
+            + "d-3999,Ve-3999,Vm-3555,Vn-3555,Vo-3999,Vp-3555,Vq-3999,Vr-3555,Vs-2666,Vu-3555,Vy-3111,W\"888,W'888,W"
+            + ",-8000,W--1333,W.-8888,W:-888,W;-888,WA-3999,WC-444,WG-444,WO-444,WQ-444,WS-444,Wa-3999,Wc-3999,Wd-3"
+            + "999,We-3999,Wm-3555,Wn-3555,Wo-3999,Wp-3555,Wq-3999,Wr-3555,Ws-2666,Wu-3555,Wy-3111,X--888,XC-1333,X"
+            + "G-1333,XO-1333,XQ-1333,Xy-1333,Y\"888,Y'888,Y,-8444,Y--1777,Y.-8888,Y:-1777,Y;-1777,YA-4888,YC-2222,Y"
+            + "G-2222,YO-2222,YQ-2222,YS-888,Ya-5333,Yc-5333,Yd-5333,Ye-5333,Yg-5333,Ym-2666,Yn-2666,Yo-5333,Yp-266"
+            + "6,Yq-5333,Yr-2666,Ys-3999,Yu-3111,Yv-3111,Yw-2666,Yz-3555,[J7111,[j7555,a\"-1777,a'-1777,av-1333,aw-8"
+            + "88,ay-888,b,-1777,b-888,b.-1777,bj-888,bv-444,bw-444,bx-888,by-444,cb1333,cf888,cg444,ch888,cj444,ck"
+            + "888,cl888,ct888,cu444,cv444,cw444,cx888,cy444,db888,df444,dh888,dk888,dl888,dt444,dy-444,e-888,ev-44"
+            + "4,ex-444,ey-444,f!6222,f\"6222,f'6222,f)6666,f,-2222,f.-2222,f?7111,f]6666,fb2266,fc-444,fd-444,fe-44"
+            + "4,fh1733,fi888,fk1733,fl1288,fm888,fn888,fo-444,fp888,fq-444,fr888,ft1777,fu1333,fv888,fw888,fx888,f"
+            + "y888,fz444,f}6666,g.-1333,gf1333,gg444,gj2666,gt1333,gy888,h\"-2666,h'-2666,hv-1333,hw-888,hy-888,ij-"
+            + "666,iv-444,iy-444,j,-888,j.-1333,jb888,jg888,jh888,jj-444,jk888,jl888,jt888,k--1333,ka-444,kc-888,kd"
+            + "-888,ke-888,kf888,kg888,kj444,ko-888,kq-888,kt888,lb888,lt444,lv-888,lw-444,ly-444,m\"-2666,m'-2666,m"
+            + "v-1333,mw-888,my-888,n\"-2666,n'-2666,nv-1333,nw-888,ny-888,o,-1777,o-888,o.-1777,oj-888,ov-444,ow-44"
+            + "4,ox-888,oy-444,p,-1777,p-888,p.-1777,pj-888,pv-444,pw-444,px-888,py-444,q.-888,qj5777,qy444,r\"1333,"
+            + "r'1333,r,-6666,r.-6666,r:444,r;444,ra-1777,rc-1333,rd-1333,re-1333,rf444,ri444,rm444,rn444,ro-1333,r"
+            + "p444,rq-1333,rr444,rs-888,rt888,ru444,rv1333,rw1333,rx888,ry1333,s,-888,s.-888,t\"888,t'888,t:444,t;4"
+            + "44,tb888,tf888,tg444,tj444,tu444,tv888,tw888,tx888,ty888,tz444,u\"-888,u'-888,uv-444,uy-444,v\"1777,v'"
+            + "1777,v,-6666,v--888,v.-6666,va-888,vc-888,vd-888,ve-888,vg-888,vh-888,vk-888,vl-888,vo-888,vq-888,vs"
+            + "-444,vv888,vw888,vx444,vy888,w\"1333,w'1333,w,-6222,w--444,w.-6222,wa-444,wc-444,wd-444,we-444,wg-444"
+            + ",wh-444,wk-444,wl-444,wo-444,wq-444,wv888,ww888,wx444,wy888,x--888,xa-444,xc-888,xd-888,xe-888,xf444"
+            + ",xo-888,xq-888,xt444,xv888,xw888,xy888,y\"1777,y'1777,y,-6666,y--888,y.-6666,ya-888,yc-888,yd-888,ye-"
+            + "888,yg-888,yh-888,yk-888,yl-888,yo-888,yq-888,ys-444,yv888,yw888,yx444,yy888,{J7111,{j7555,";
+    }
+
+    private static String Sitka_Heading_0_6_kerning() {
+        return "\".-13333,\"A-8000,\"C-1333,\"G-1333,\"J-444,\"O-1333,\"Q-1333,\"S-888,\"V888,\"W888,\"Y888,\"a-1777,\"c-1777,\"d-"
+            + "1777,\"e-1777,\"g-2222,\"o-1777,\"q-1777,\"s-1777,\"z-1333,'.-13333,'A-8000,'C-1333,'G-1333,'J-444,'O-1333"
+            + ",'Q-1333,'S-888,'V888,'W888,'Y888,'a-1777,'c-1777,'d-1777,'e-1777,'g-2222,'o-1777,'q-1777,'s-1777,'z"
+            + "-1333,(J7111,(j7555,,\"-9333,,'-9333,-C1333,-G1333,-O1333,-Q1333,-T-888,-V-1333,-W-1333,-X-888,-Y-177"
+            + "7,-c888,-d888,-e888,-j-888,-o888,-q888,-v-888,-w-444,-x-888,-y-888,.\"-9333,.'-9333,03-444,37-444,47-"
+            + "888,62-444,63-888,70-888,74-3999,75-444,78-888,87-444,93-888,A\"-6666,A'-6666,AC-444,AG-444,AO-444,AQ"
+            + "-444,AT-4444,AU-1777,AV-3555,AW-3555,AY-5333,Av-2666,Aw-2222,Ay-1777,B,-1777,B.-2222,BA-888,BT-444,B"
+            + "V-444,BW-444,BY-1777,Ba-444,Bw-888,By-888,C\"444,C'444,D,-3555,D-1333,D.-3999,DA-444,DX-1333,DY-1777,"
+            + "ET-888,F\"888,F'888,F,-7555,F.-8000,FA-3111,Fa-3111,Fc-3111,Fd-3111,Fe-3111,Fo-3111,Fq-3111,Fu-888,G,"
+            + "-2222,G-888,G.-2666,GV-444,GW-444,GY-888,Hv-1333,Hw-888,Hx-888,Hy-888,Iv-1333,Iw-888,Ix-888,Iy-888,J"
+            + ",-4888,J.-5333,JA-2222,Ja-3555,Jc-2222,Jd-2222,Je-2222,Jo-2222,Jq-2222,Ju-1777,K--1777,KC-888,KG-888"
+            + ",KO-888,KQ-888,Kc-1777,Kd-1777,Ke-1777,Ko-1777,Kq-1777,Ku-2222,Kv-2666,Kw-2222,Ky-2222,L\"-2222,L'-22"
+            + "22,LT-4888,LU-3111,LV-3555,LW-3555,LY-3999,Ly-3111,Mv-1333,Mw-888,Mx-888,My-888,N,-3999,N.-4444,NA-1"
+            + "333,Na-2222,Nc-1777,Nd-1777,Ne-1777,Ng-444,No-1777,Nq-1777,Ns-1777,Ny-888,O,-3555,O-1333,O.-3999,OA-"
+            + "444,OX-1333,OY-1777,P\"888,P'888,P,-10222,P.-10666,PA-3999,Pa-2222,Pc-1777,Pd-1777,Pe-1777,Po-1777,Pq"
+            + "-1777,Ps-888,Q,-3555,Q-1333,Q.-3999,QA-444,QX-1333,QY-1777,R\"-1777,R'-1777,R--888,RC-888,RG-888,RO-8"
+            + "88,RQ-888,RT-1333,RU-888,RV-2666,RW-2666,RY-3111,Rc-444,Rd-444,Re-444,Ro-444,Rq-444,Rw-1777,Ry-1777,"
+            + "S,-888,S.-1333,ST-444,T,-7555,T--888,T.-8000,TA-5777,TZ-888,Ta-5777,Tc-6666,Td-6666,Te-6666,Tm-3111,"
+            + "Tn-3111,To-6666,Tp-3111,Tq-6666,Tr-3111,Ts-5777,Tu-2222,Tw-2222,Ty-2222,Tz-1333,U,-4888,U.-5333,UA-3"
+            + "111,Uc-1777,Ud-1777,Ue-1777,Ug-444,Uo-1777,Uq-1777,Us-1777,Uv-1777,Uw-1333,Ux-1333,Uz-888,V\"888,V'88"
+            + "8,V,-8000,V--1333,V.-8888,V:-888,V;-888,VA-3999,VC-444,VG-444,VO-444,VQ-444,VS-444,Va-3999,Vc-3999,V"
+            + "d-3999,Ve-3999,Vm-3555,Vn-3555,Vo-3999,Vp-3555,Vq-3999,Vr-3555,Vs-2666,Vu-3555,Vy-3111,W\"888,W'888,W"
+            + ",-8000,W--1333,W.-8888,W:-888,W;-888,WA-3999,WC-444,WG-444,WO-444,WQ-444,WS-444,Wa-3999,Wc-3999,Wd-3"
+            + "999,We-3999,Wm-3555,Wn-3555,Wo-3999,Wp-3555,Wq-3999,Wr-3555,Ws-2666,Wu-3555,Wy-3111,X--888,XC-1333,X"
+            + "G-1333,XO-1333,XQ-1333,Xy-1333,Y\"888,Y'888,Y,-8444,Y--1777,Y.-8888,Y:-1777,Y;-1777,YA-4888,YC-2222,Y"
+            + "G-2222,YO-2222,YQ-2222,YS-888,Ya-5333,Yc-5333,Yd-5333,Ye-5333,Yg-5333,Ym-2666,Yn-2666,Yo-5333,Yp-266"
+            + "6,Yq-5333,Yr-2666,Ys-3999,Yu-3111,Yv-3111,Yw-2666,Yz-3555,[J7111,[j7555,a\"-1777,a'-1777,av-1333,aw-8"
+            + "88,ay-888,b,-1777,b-888,b.-1777,bj-888,bv-444,bw-444,bx-888,by-444,cb1333,cf888,cg444,ch888,cj444,ck"
+            + "888,cl888,ct888,cu444,cv444,cw444,cx888,cy444,db888,df444,dh888,dk888,dl888,dt444,dy-444,e-888,ev-44"
+            + "4,ex-444,ey-444,f!6222,f\"6222,f'6222,f)6666,f,-2222,f.-2222,f?7111,f]6666,fc-444,fd-444,fe-444,ff44,"
+            + "fi399,fk44,fl1066,fm888,fn888,fo-444,fp888,fq-444,fr888,ft1777,fu1333,fv888,fw888,fx888,fy888,fz444,"
+            + "f}6666,g.-1333,gf1333,gg444,gj2666,gt1333,gy888,h\"-2666,h'-2666,hv-1333,hw-888,hy-888,ij-666,iv-444,"
+            + "iy-444,j,-888,j.-1333,jb888,jg888,jh888,jj-444,jk888,jl888,jt888,k--1333,ka-444,kc-888,kd-888,ke-888"
+            + ",kf888,kg888,kj444,ko-888,kq-888,kt888,lb888,lt444,lv-888,lw-444,ly-444,m\"-2666,m'-2666,mv-1333,mw-8"
+            + "88,my-888,n\"-2666,n'-2666,nv-1333,nw-888,ny-888,o,-1777,o-888,o.-1777,oj-888,ov-444,ow-444,ox-888,oy"
+            + "-444,p,-1777,p-888,p.-1777,pj-888,pv-444,pw-444,px-888,py-444,q.-888,qj5777,qy444,r\"1333,r'1333,r,-6"
+            + "666,r.-6666,r:444,r;444,ra-1777,rc-1333,rd-1333,re-1333,rf444,ri444,rm444,rn444,ro-1333,rp444,rq-133"
+            + "3,rr444,rs-888,rt888,ru444,rv1333,rw1333,rx888,ry1333,s,-888,s.-888,t\"888,t'888,t:444,t;444,tb888,tf"
+            + "888,tg444,tj444,tu444,tv888,tw888,tx888,ty888,tz444,u\"-888,u'-888,uv-444,uy-444,v\"1777,v'1777,v,-666"
+            + "6,v--888,v.-6666,va-888,vc-888,vd-888,ve-888,vg-888,vh-888,vk-888,vl-888,vo-888,vq-888,vs-444,vv888,"
+            + "vw888,vx444,vy888,w\"1333,w'1333,w,-6222,w--444,w.-6222,wa-444,wc-444,wd-444,we-444,wg-444,wh-444,wk-"
+            + "444,wl-444,wo-444,wq-444,wv888,ww888,wx444,wy888,x--888,xa-444,xc-888,xd-888,xe-888,xf444,xo-888,xq-"
+            + "888,xt444,xv888,xw888,xy888,y\"1777,y'1777,y,-6666,y--888,y.-6666,ya-888,yc-888,yd-888,ye-888,yg-888,"
+            + "yh-888,yk-888,yl-888,yo-888,yq-888,ys-444,yv888,yw888,yx444,yy888,{J7111,{j7555,";
+    }
+
+    private static String Sitka_Heading_1_3_kerning() {
+        return "\",-12444,\".-13333,\"A-8000,\"J-1333,\"S-888,\"c-1777,\"d-1777,\"e-1777,\"g-1777,\"o-1777,\"q-1777,\"s-1777,\"v8"
+            + "88,\"x-1333,\"z-1333,',-12444,'.-13333,'A-8000,'J-1333,'S-888,'c-1777,'d-1777,'e-1777,'g-1777,'o-1777,"
+            + "'q-1777,'s-1777,'v888,'x-1333,'z-1333,(J7111,(f7111,(j5333,,\"-9333,,'-9333,,*-9333,-T-2666,-V-1333,-"
+            + "W-1333,-X-2222,-Y-2666,-c1333,-d1333,-e1333,-g1333,-j-888,-o1333,-q1333,-v-888,-x-1333,.\"-9333,.'-93"
+            + "33,.*-9333,03-444,37-888,47-888,62-444,63-888,70-888,74-3999,75-444,78-888,87-444,93-888,A\"-6666,A'-"
+            + "6666,AC-1777,AG-1777,AO-1777,AQ-1777,AT-5333,AU-2666,AV-4888,AW-4888,AY-5777,Ab-1333,Ac-888,Ad-888,A"
+            + "e-888,Ag-444,Ah-1333,Ai-444,Ak-1333,Al-1333,Am-888,An-888,Ao-888,Ap-888,Aq-888,Ar-888,At-888,Au-888,"
+            + "Av-2222,Aw-1777,Ay-888,B,-1333,B.-1333,BA-444,BT-2666,BV-1333,BW-1333,BY-3999,Bw-888,CT-888,CZ444,D,"
+            + "-3111,D-1333,D.-3111,DA-444,DT-888,DV-888,DW-888,DX-1333,DY-2222,ET-2666,EY-444,F\"1333,F'1333,F,-755"
+            + "5,F.-7555,FA-2666,Fa-2666,Fc-2666,Fd-2666,Fe-2666,Fo-2666,Fq-2666,Fu-888,Fy-888,G,-2666,G-1333,G.-26"
+            + "66,GT-2666,GV-1333,GW-1333,GY-1333,Hv-1333,Hw-888,Hx-888,Hy-444,Iv-1333,Iw-888,Ix-888,Iy-444,J,-4888"
+            + ",J.-4888,JA-1777,Ja-3111,Jc-2222,Jd-2222,Je-2222,Ji-444,Jo-2222,Jq-2222,Ju-1777,K\"888,K'888,K--1777,"
+            + "KC-1111,KG-1111,KO-1111,KQ-1111,Ka-888,Kc-2666,Kd-2666,Ke-2666,Ko-2666,Kq-2666,Ku-888,Kv-2666,Kw-222"
+            + "2,Ky-888,L\"-2222,L'-2222,LC-888,LG-888,LO-888,LQ-888,LS-888,LT-5333,LU-3555,LV-4444,LW-4444,LY-4444,"
+            + "Lu-888,Lv-2666,Lw-2222,Ly-888,Mv-1333,Mw-888,Mx-888,My-444,N,-4444,N.-4444,NA-1111,Na-2222,Nc-1777,N"
+            + "d-1777,Ne-1777,Ng-1777,No-1777,Nq-1777,Nu-888,Ny-888,O,-3111,O-1333,O.-3111,OA-444,OT-888,OV-888,OW-"
+            + "888,OX-1333,OY-2222,P\"1777,P'1777,P,-8888,P.-8888,PA-2666,PV-444,PW-444,PX-1777,PY-888,Pa-1333,Pc-13"
+            + "33,Pd-1333,Pe-1333,Pg-1333,Pi1333,Pm1333,Pn1333,Po-1333,Pp1333,Pq-1333,Pr1333,Pu888,Py888,Q,-3111,Q-"
+            + "1333,Q.-3111,QA-444,QT-888,QV-888,QW-888,QX-1333,QY-2222,R\"-1777,R'-1777,R--888,RC-888,RG-888,RO-888"
+            + ",RQ-888,RT-2222,RU-1333,RV-3555,RW-3555,RY-3999,Rc-888,Rd-888,Re-888,Ri-444,Ro-888,Rq-888,Rt-444,Ru-"
+            + "444,Rw-2222,Ry-444,S,-888,S.-888,ST-888,T\"1777,T'1777,T,-7111,T--2222,T.-7111,TA-4888,Ta-3555,Tc-311"
+            + "1,Td-3111,Te-3111,Tm-888,Tn-888,To-3111,Tp-888,Tq-3111,Tr-888,Ts-4444,Tu-1333,Ty-1333,Tz-1333,U,-488"
+            + "8,U.-4888,UA-3111,Uc-1333,Ud-1333,Ue-1333,Ug-1333,Uo-1333,Uq-1333,Us-1333,Uv-1333,Ux-1333,Uz-888,V\"8"
+            + "88,V'888,V,-8000,V--1333,V.-8000,V:-1777,V;-1777,VA-4444,Va-3555,Vc-3555,Vd-3555,Ve-3555,Vm-1777,Vn-"
+            + "1777,Vo-3555,Vp-1777,Vq-3555,Vr-1777,Vs-2222,Vu-1777,Vx-2222,Vy-1777,W\"888,W'888,W,-8000,W--1333,W.-"
+            + "8000,W:-1777,W;-1777,WA-4444,Wa-3555,Wc-3555,Wd-3555,We-3555,Wm-1777,Wn-1777,Wo-3555,Wp-1777,Wq-3555"
+            + ",Wr-1777,Ws-2222,Wu-1777,Wx-2222,Wy-1777,X--1333,XC-1333,XG-1333,XO-1333,XQ-1333,Xa-888,Xc-2222,Xd-2"
+            + "222,Xe-2222,Xo-2222,Xq-2222,Xu-888,Xy-888,Y\"888,Y'888,Y,-8000,Y--2666,Y.-8000,Y:-1777,Y;-1777,YA-533"
+            + "3,YC-1333,YG-1333,YO-1333,YQ-1333,Ya-4888,Yc-4888,Yd-4888,Ye-4888,Yg-4888,Ym-2222,Yn-2222,Yo-4888,Yp"
+            + "-2222,Yq-4888,Yr-2222,Ys-3555,Yu-2666,Yv-1777,Yz-2666,ZC-444,ZG-444,ZO-444,ZQ-444,[J7111,[f7111,[j53"
+            + "33,a\"-2666,a'-2666,aj-2222,av-2222,aw-1777,b\"-888,b'-888,b,-1777,b-888,b.-1777,ba-444,bj-1333,bv-177"
+            + "7,bw-1333,bx-1777,bz-1333,cb444,cf888,cg444,ch444,cj444,ck444,cl444,ct444,cu444,cv444,cw444,cx444,cy"
+            + "444,df444,dt444,dv-444,dw-444,ea444,f!5333,f\"7111,f'7111,f)6222,f,-2666,f.-2666,f?4444,f]6222,fb2666"
+            + ",fc-444,fd-444,fe-444,ff489,fg-444,fh1644,fi1333,fj1155,fk1600,fl1644,fm1333,fn1333,fo-444,fp1333,fq"
+            + "-444,fr1333,ft888,fu888,fv888,fw888,fx888,fy888,f}6222,g,-1777,g.-2222,gf1333,gj1777,gt888,gx-444,gy"
+            + "888,h\"-2666,h'-2666,hj-2222,hv-2222,hw-1777,j,-1777,j.-2222,jb444,jg444,jh444,jk444,jl444,k--888,kc-"
+            + "444,kd-444,ke-444,kf888,kg444,kj444,ko-444,kq-444,kt444,kv444,kw444,kx888,ky444,lt444,lv-444,m\"-2666"
+            + ",m'-2666,mj-2222,mv-2222,mw-1777,n\"-2666,n'-2666,nj-2222,nv-2222,nw-1777,o\"-888,o'-888,o,-1777,o-888"
+            + ",o.-1777,oa-444,oj-1333,ov-1777,ow-1333,ox-1777,oz-1333,p\"-888,p'-888,p,-1777,p-888,p.-1777,pa-444,p"
+            + "j-1333,pv-1777,pw-1333,px-1777,pz-1333,q,-1333,q.-2222,qf3111,qj4888,r\"1333,r'1333,r,-7111,r.-7111,r"
+            + ":-888,r;-888,ra-1333,rc-1777,rd-1777,re-1777,rf444,rg-888,ri444,rj444,rm444,rn444,ro-1777,rp444,rq-1"
+            + "777,rr444,rs-1333,rt444,ru444,rv1333,rw1333,rx-444,ry444,s,-888,s.-888,t,-888,t--888,t.-888,ta-444,t"
+            + "c-444,td-444,te-444,tf888,to-444,tq-444,tu444,tv888,tw888,tx888,ty444,tz444,u\"-888,u'-888,v\"888,v'88"
+            + "8,v,-6666,v--888,v.-6666,va-888,vc-1333,vd-1333,ve-1333,vg-888,vo-1333,vq-1333,vs-444,vv888,vw888,vy"
+            + "444,w\"888,w'888,w,-6666,w--888,w.-6666,wa-888,wc-1333,wd-1333,we-1333,wg-888,wo-1333,wq-1333,ws-444,"
+            + "wv888,ww888,wy444,x--888,xf444,xt444,xv888,xw888,xy888,y,-1333,y.-2222,yf1333,yx-444,yy888,zc-888,zd"
+            + "-888,ze-888,zg-888,zo-888,zq-888,zs-444,{J7111,{f7111,{j5333,";
+    }
+
+    private static String Sitka_Heading_1_6_kerning() {
+        return "\",-12444,\".-13333,\"A-8000,\"J-1333,\"S-888,\"c-1777,\"d-1777,\"e-1777,\"g-1777,\"o-1777,\"q-1777,\"s-1777,\"v8"
+            + "88,\"x-1333,\"z-1333,',-12444,'.-13333,'A-8000,'J-1333,'S-888,'c-1777,'d-1777,'e-1777,'g-1777,'o-1777,"
+            + "'q-1777,'s-1777,'v888,'x-1333,'z-1333,(J7111,(f7111,(j5333,,\"-9333,,'-9333,,*-9333,-T-2666,-V-1333,-"
+            + "W-1333,-X-2222,-Y-2666,-c1333,-d1333,-e1333,-g1333,-j-888,-o1333,-q1333,-v-888,-x-1333,.\"-9333,.'-93"
+            + "33,.*-9333,03-444,37-888,47-888,62-444,63-888,70-888,74-3999,75-444,78-888,87-444,93-888,A\"-6666,A'-"
+            + "6666,AC-1777,AG-1777,AO-1777,AQ-1777,AT-5333,AU-2666,AV-4888,AW-4888,AY-5777,Ab-1333,Ac-888,Ad-888,A"
+            + "e-888,Ag-444,Ah-1333,Ai-444,Ak-1333,Al-1333,Am-888,An-888,Ao-888,Ap-888,Aq-888,Ar-888,At-888,Au-888,"
+            + "Av-2222,Aw-1777,Ay-888,B,-1333,B.-1333,BA-444,BT-2666,BV-1333,BW-1333,BY-3999,Bw-888,CT-888,CZ444,D,"
+            + "-3111,D-1333,D.-3111,DA-444,DT-888,DV-888,DW-888,DX-1333,DY-2222,ET-2666,EY-444,F\"1333,F'1333,F,-755"
+            + "5,F.-7555,FA-2666,Fa-2666,Fc-2666,Fd-2666,Fe-2666,Fo-2666,Fq-2666,Fu-888,Fy-888,G,-2666,G-1333,G.-26"
+            + "66,GT-2666,GV-1333,GW-1333,GY-1333,Hv-1333,Hw-888,Hx-888,Hy-444,Iv-1333,Iw-888,Ix-888,Iy-444,J,-4888"
+            + ",J.-4888,JA-1777,Ja-3111,Jc-2222,Jd-2222,Je-2222,Ji-444,Jo-2222,Jq-2222,Ju-1777,K\"888,K'888,K--1777,"
+            + "KC-1111,KG-1111,KO-1111,KQ-1111,Ka-888,Kc-2666,Kd-2666,Ke-2666,Ko-2666,Kq-2666,Ku-888,Kv-2666,Kw-222"
+            + "2,Ky-888,L\"-2222,L'-2222,LC-888,LG-888,LO-888,LQ-888,LS-888,LT-5333,LU-3555,LV-4444,LW-4444,LY-4444,"
+            + "Lu-888,Lv-2666,Lw-2222,Ly-888,Mv-1333,Mw-888,Mx-888,My-444,N,-4444,N.-4444,NA-1111,Na-2222,Nc-1777,N"
+            + "d-1777,Ne-1777,Ng-1777,No-1777,Nq-1777,Nu-888,Ny-888,O,-3111,O-1333,O.-3111,OA-444,OT-888,OV-888,OW-"
+            + "888,OX-1333,OY-2222,P\"1777,P'1777,P,-8888,P.-8888,PA-2666,PV-444,PW-444,PX-1777,PY-888,Pa-1333,Pc-13"
+            + "33,Pd-1333,Pe-1333,Pg-1333,Pi1333,Pm1333,Pn1333,Po-1333,Pp1333,Pq-1333,Pr1333,Pu888,Py888,Q,-3111,Q-"
+            + "1333,Q.-3111,QA-444,QT-888,QV-888,QW-888,QX-1333,QY-2222,R\"-1777,R'-1777,R--888,RC-888,RG-888,RO-888"
+            + ",RQ-888,RT-2222,RU-1333,RV-3555,RW-3555,RY-3999,Rc-888,Rd-888,Re-888,Ri-444,Ro-888,Rq-888,Rt-444,Ru-"
+            + "444,Rw-2222,Ry-444,S,-888,S.-888,ST-888,T\"1777,T'1777,T,-7111,T--2222,T.-7111,TA-4888,Ta-3555,Tc-311"
+            + "1,Td-3111,Te-3111,Tm-888,Tn-888,To-3111,Tp-888,Tq-3111,Tr-888,Ts-4444,Tu-1333,Ty-1333,Tz-1333,U,-488"
+            + "8,U.-4888,UA-3111,Uc-1333,Ud-1333,Ue-1333,Ug-1333,Uo-1333,Uq-1333,Us-1333,Uv-1333,Ux-1333,Uz-888,V\"8"
+            + "88,V'888,V,-8000,V--1333,V.-8000,V:-1777,V;-1777,VA-4444,Va-3555,Vc-3555,Vd-3555,Ve-3555,Vm-1777,Vn-"
+            + "1777,Vo-3555,Vp-1777,Vq-3555,Vr-1777,Vs-2222,Vu-1777,Vx-2222,Vy-1777,W\"888,W'888,W,-8000,W--1333,W.-"
+            + "8000,W:-1777,W;-1777,WA-4444,Wa-3555,Wc-3555,Wd-3555,We-3555,Wm-1777,Wn-1777,Wo-3555,Wp-1777,Wq-3555"
+            + ",Wr-1777,Ws-2222,Wu-1777,Wx-2222,Wy-1777,X--1333,XC-1333,XG-1333,XO-1333,XQ-1333,Xa-888,Xc-2222,Xd-2"
+            + "222,Xe-2222,Xo-2222,Xq-2222,Xu-888,Xy-888,Y\"888,Y'888,Y,-8000,Y--2666,Y.-8000,Y:-1777,Y;-1777,YA-533"
+            + "3,YC-1333,YG-1333,YO-1333,YQ-1333,Ya-4888,Yc-4888,Yd-4888,Ye-4888,Yg-4888,Ym-2222,Yn-2222,Yo-4888,Yp"
+            + "-2222,Yq-4888,Yr-2222,Ys-3555,Yu-2666,Yv-1777,Yz-2666,ZC-444,ZG-444,ZO-444,ZQ-444,[J7111,[f7111,[j53"
+            + "33,a\"-2666,a'-2666,aj-2222,av-2222,aw-1777,b\"-888,b'-888,b,-1777,b-888,b.-1777,ba-444,bj-1333,bv-177"
+            + "7,bw-1333,bx-1777,bz-1333,cb444,cf888,cg444,ch444,cj444,ck444,cl444,ct444,cu444,cv444,cw444,cx444,cy"
+            + "444,df444,dt444,dv-444,dw-444,ea444,f!5333,f\"7111,f'7111,f)6222,f,-2666,f.-2666,f?4444,f]6222,fb1999"
+            + ",fc-444,fd-444,fe-444,ff399,fg-444,fh1511,fi800,fj355,fk1511,fl1066,fm1333,fn1333,fo-444,fp1333,fq-4"
+            + "44,fr1333,ft888,fu888,fv888,fw888,fx888,fy888,f}6222,g,-1777,g.-2222,gf1333,gj1777,gt888,gx-444,gy88"
+            + "8,h\"-2666,h'-2666,hj-2222,hv-2222,hw-1777,j,-1777,j.-2222,jb444,jg444,jh444,jk444,jl444,k--888,kc-44"
+            + "4,kd-444,ke-444,kf888,kg444,kj444,ko-444,kq-444,kt444,kv444,kw444,kx888,ky444,lt444,lv-444,m\"-2666,m"
+            + "'-2666,mj-2222,mv-2222,mw-1777,n\"-2666,n'-2666,nj-2222,nv-2222,nw-1777,o\"-888,o'-888,o,-1777,o-888,o"
+            + ".-1777,oa-444,oj-1333,ov-1777,ow-1333,ox-1777,oz-1333,p\"-888,p'-888,p,-1777,p-888,p.-1777,pa-444,pj-"
+            + "1333,pv-1777,pw-1333,px-1777,pz-1333,q,-1333,q.-2222,qf3111,qj4888,r\"1333,r'1333,r,-7111,r.-7111,r:-"
+            + "888,r;-888,ra-1333,rc-1777,rd-1777,re-1777,rf444,rg-888,ri444,rj444,rm444,rn444,ro-1777,rp444,rq-177"
+            + "7,rr444,rs-1333,rt444,ru444,rv1333,rw1333,rx-444,ry444,s,-888,s.-888,t,-888,t--888,t.-888,ta-444,tc-"
+            + "444,td-444,te-444,tf888,to-444,tq-444,tu444,tv888,tw888,tx888,ty444,tz444,u\"-888,u'-888,v\"888,v'888,"
+            + "v,-6666,v--888,v.-6666,va-888,vc-1333,vd-1333,ve-1333,vg-888,vo-1333,vq-1333,vs-444,vv888,vw888,vy44"
+            + "4,w\"888,w'888,w,-6666,w--888,w.-6666,wa-888,wc-1333,wd-1333,we-1333,wg-888,wo-1333,wq-1333,ws-444,wv"
+            + "888,ww888,wy444,x--888,xf444,xt444,xv888,xw888,xy888,y,-1333,y.-2222,yf1333,yx-444,yy888,zc-888,zd-8"
+            + "88,ze-888,zg-888,zo-888,zq-888,zs-444,{J7111,{f7111,{j5333,";
+    }
+
+    private static String Sitka_Display_0_3_kerning() {
+        return "\".-13333,\"A-8000,\"C-1333,\"G-1333,\"J-444,\"O-1333,\"Q-1333,\"S-888,\"V888,\"W888,\"Y888,\"a-1777,\"c-1777,\"d-"
+            + "1777,\"e-1777,\"g-2222,\"o-1777,\"q-1777,\"s-1777,\"z-1333,'.-13333,'A-8000,'C-1333,'G-1333,'J-444,'O-1333"
+            + ",'Q-1333,'S-888,'V888,'W888,'Y888,'a-1777,'c-1777,'d-1777,'e-1777,'g-2222,'o-1777,'q-1777,'s-1777,'z"
+            + "-1333,(J7111,(j7555,,\"-9333,,'-9333,-C1333,-G1333,-O1333,-Q1333,-T-888,-V-1333,-W-1333,-X-888,-Y-177"
+            + "7,-c888,-d888,-e888,-j-888,-o888,-q888,-v-888,-w-444,-x-888,-y-888,.\"-9333,.'-9333,03-444,37-444,47-"
+            + "888,62-444,63-888,70-888,74-3999,75-444,78-888,87-444,93-888,A\"-6666,A'-6666,AC-444,AG-444,AO-444,AQ"
+            + "-444,AT-4444,AU-1777,AV-3555,AW-3555,AY-5333,Av-2666,Aw-2222,Ay-1777,B,-1777,B.-2222,BA-888,BT-444,B"
+            + "V-444,BW-444,BY-1777,Ba-444,Bw-888,By-888,C\"444,C'444,D,-3555,D-1333,D.-3999,DA-444,DX-1333,DY-1777,"
+            + "ET-888,F\"888,F'888,F,-7555,F.-8000,FA-3111,Fa-3111,Fc-3111,Fd-3111,Fe-3111,Fo-3111,Fq-3111,Fu-888,G,"
+            + "-2222,G-888,G.-2666,GV-444,GW-444,GY-888,Hv-1333,Hw-888,Hx-888,Hy-888,Iv-1333,Iw-888,Ix-888,Iy-888,J"
+            + ",-4888,J.-5333,JA-2222,Ja-3555,Jc-2222,Jd-2222,Je-2222,Jo-2222,Jq-2222,Ju-1777,K--1777,KC-888,KG-888"
+            + ",KO-888,KQ-888,Kc-1777,Kd-1777,Ke-1777,Ko-1777,Kq-1777,Ku-2222,Kv-2666,Kw-2222,Ky-2222,L\"-2222,L'-22"
+            + "22,LT-4888,LU-3111,LV-3555,LW-3555,LY-3999,Ly-3111,Mv-1333,Mw-888,Mx-888,My-888,N,-3999,N.-4444,NA-1"
+            + "333,Na-2222,Nc-1777,Nd-1777,Ne-1777,Ng-444,No-1777,Nq-1777,Ns-1777,Ny-888,O,-3555,O-1333,O.-3999,OA-"
+            + "444,OX-1333,OY-1777,P\"888,P'888,P,-10222,P.-10666,PA-3999,Pa-2222,Pc-1777,Pd-1777,Pe-1777,Po-1777,Pq"
+            + "-1777,Ps-888,Q,-3555,Q-1333,Q.-3999,QA-444,QX-1333,QY-1777,R\"-1777,R'-1777,R--888,RC-888,RG-888,RO-8"
+            + "88,RQ-888,RT-1333,RU-888,RV-2666,RW-2666,RY-3111,Rc-444,Rd-444,Re-444,Ro-444,Rq-444,Rw-1777,Ry-1777,"
+            + "S,-888,S.-1333,ST-444,T,-7555,T--888,T.-8000,TA-5777,TZ-888,Ta-5777,Tc-6666,Td-6666,Te-6666,Tm-3111,"
+            + "Tn-3111,To-6666,Tp-3111,Tq-6666,Tr-3111,Ts-5777,Tu-2222,Tw-2222,Ty-2222,Tz-1333,U,-4888,U.-5333,UA-3"
+            + "111,Uc-1777,Ud-1777,Ue-1777,Ug-444,Uo-1777,Uq-1777,Us-1777,Uv-1777,Uw-1333,Ux-1333,Uz-888,V\"888,V'88"
+            + "8,V,-8000,V--1333,V.-8888,V:-888,V;-888,VA-3999,VC-444,VG-444,VO-444,VQ-444,VS-444,Va-3999,Vc-3999,V"
+            + "d-3999,Ve-3999,Vm-3555,Vn-3555,Vo-3999,Vp-3555,Vq-3999,Vr-3555,Vs-2666,Vu-3555,Vy-3111,W\"888,W'888,W"
+            + ",-8000,W--1333,W.-8888,W:-888,W;-888,WA-3999,WC-444,WG-444,WO-444,WQ-444,WS-444,Wa-3999,Wc-3999,Wd-3"
+            + "999,We-3999,Wm-3555,Wn-3555,Wo-3999,Wp-3555,Wq-3999,Wr-3555,Ws-2666,Wu-3555,Wy-3111,X--888,XC-1333,X"
+            + "G-1333,XO-1333,XQ-1333,Xy-1333,Y\"888,Y'888,Y,-8444,Y--1777,Y.-8888,Y:-1777,Y;-1777,YA-4888,YC-2222,Y"
+            + "G-2222,YO-2222,YQ-2222,YS-888,Ya-5333,Yc-5333,Yd-5333,Ye-5333,Yg-5333,Ym-2666,Yn-2666,Yo-5333,Yp-266"
+            + "6,Yq-5333,Yr-2666,Ys-3999,Yu-3111,Yv-3111,Yw-2666,Yz-3555,[J7111,[j7555,a\"-1777,a'-1777,av-1333,aw-8"
+            + "88,ay-888,b,-1777,b-888,b.-1777,bj-888,bv-444,bw-444,bx-888,by-444,cb1333,cf888,cg444,ch888,cj444,ck"
+            + "888,cl888,ct888,cu444,cv444,cw444,cx888,cy444,db888,df444,dh888,dk888,dl888,dt444,dy-444,e-888,ev-44"
+            + "4,ex-444,ey-444,f!6222,f\"6222,f'6222,f)6666,f,-2222,f.-2222,f?7111,f]6666,fb2222,fc-444,fd-444,fe-44"
+            + "4,fh1466,fi755,fk1466,fl1199,fm888,fn888,fo-444,fp888,fq-444,fr888,ft1777,fu1333,fv888,fw888,fx888,f"
+            + "y888,fz444,f}6666,g.-1333,gf1333,gg444,gj2666,gt1333,gy888,h\"-2666,h'-2666,hv-1333,hw-888,hy-888,ij-"
+            + "666,iv-444,iy-444,j,-888,j.-1333,jb888,jg888,jh888,jj-444,jk888,jl888,jt888,k--1333,ka-444,kc-888,kd"
+            + "-888,ke-888,kf888,kg888,kj444,ko-888,kq-888,kt888,lb888,lt444,lv-888,lw-444,ly-444,m\"-2666,m'-2666,m"
+            + "v-1333,mw-888,my-888,n\"-2666,n'-2666,nv-1333,nw-888,ny-888,o,-1777,o-888,o.-1777,oj-888,ov-444,ow-44"
+            + "4,ox-888,oy-444,p,-1777,p-888,p.-1777,pj-888,pv-444,pw-444,px-888,py-444,q.-888,qj5777,qy444,r\"1333,"
+            + "r'1333,r,-6666,r.-6666,r:444,r;444,ra-1777,rc-1333,rd-1333,re-1333,rf444,ri444,rm444,rn444,ro-1333,r"
+            + "p444,rq-1333,rr444,rs-888,rt888,ru444,rv1333,rw1333,rx888,ry1333,s,-888,s.-888,t\"888,t'888,t:444,t;4"
+            + "44,tb888,tf888,tg444,tj444,tu444,tv888,tw888,tx888,ty888,tz444,u\"-888,u'-888,uv-444,uy-444,v\"1777,v'"
+            + "1777,v,-6666,v--888,v.-6666,va-888,vc-888,vd-888,ve-888,vg-888,vh-888,vk-888,vl-888,vo-888,vq-888,vs"
+            + "-444,vv888,vw888,vx444,vy888,w\"1333,w'1333,w,-6222,w--444,w.-6222,wa-444,wc-444,wd-444,we-444,wg-444"
+            + ",wh-444,wk-444,wl-444,wo-444,wq-444,wv888,ww888,wx444,wy888,x--888,xa-444,xc-888,xd-888,xe-888,xf444"
+            + ",xo-888,xq-888,xt444,xv888,xw888,xy888,y\"1777,y'1777,y,-6666,y--888,y.-6666,ya-888,yc-888,yd-888,ye-"
+            + "888,yg-888,yh-888,yk-888,yl-888,yo-888,yq-888,ys-444,yv888,yw888,yx444,yy888,{J7111,{j7555,";
+    }
+
+    private static String Sitka_Display_0_6_kerning() {
+        return "\".-13333,\"A-8000,\"C-1333,\"G-1333,\"J-444,\"O-1333,\"Q-1333,\"S-888,\"V888,\"W888,\"Y888,\"a-1777,\"c-1777,\"d-"
+            + "1777,\"e-1777,\"g-2222,\"o-1777,\"q-1777,\"s-1777,\"z-1333,'.-13333,'A-8000,'C-1333,'G-1333,'J-444,'O-1333"
+            + ",'Q-1333,'S-888,'V888,'W888,'Y888,'a-1777,'c-1777,'d-1777,'e-1777,'g-2222,'o-1777,'q-1777,'s-1777,'z"
+            + "-1333,(J7111,(j7555,,\"-9333,,'-9333,-C1333,-G1333,-O1333,-Q1333,-T-888,-V-1333,-W-1333,-X-888,-Y-177"
+            + "7,-c888,-d888,-e888,-j-888,-o888,-q888,-v-888,-w-444,-x-888,-y-888,.\"-9333,.'-9333,03-444,37-444,47-"
+            + "888,62-444,63-888,70-888,74-3999,75-444,78-888,87-444,93-888,A\"-6666,A'-6666,AC-444,AG-444,AO-444,AQ"
+            + "-444,AT-4444,AU-1777,AV-3555,AW-3555,AY-5333,Av-2666,Aw-2222,Ay-1777,B,-1777,B.-2222,BA-888,BT-444,B"
+            + "V-444,BW-444,BY-1777,Ba-444,Bw-888,By-888,C\"444,C'444,D,-3555,D-1333,D.-3999,DA-444,DX-1333,DY-1777,"
+            + "ET-888,F\"888,F'888,F,-7555,F.-8000,FA-3111,Fa-3111,Fc-3111,Fd-3111,Fe-3111,Fo-3111,Fq-3111,Fu-888,G,"
+            + "-2222,G-888,G.-2666,GV-444,GW-444,GY-888,Hv-1333,Hw-888,Hx-888,Hy-888,Iv-1333,Iw-888,Ix-888,Iy-888,J"
+            + ",-4888,J.-5333,JA-2222,Ja-3555,Jc-2222,Jd-2222,Je-2222,Jo-2222,Jq-2222,Ju-1777,K--1777,KC-888,KG-888"
+            + ",KO-888,KQ-888,Kc-1777,Kd-1777,Ke-1777,Ko-1777,Kq-1777,Ku-2222,Kv-2666,Kw-2222,Ky-2222,L\"-2222,L'-22"
+            + "22,LT-4888,LU-3111,LV-3555,LW-3555,LY-3999,Ly-3111,Mv-1333,Mw-888,Mx-888,My-888,N,-3999,N.-4444,NA-1"
+            + "333,Na-2222,Nc-1777,Nd-1777,Ne-1777,Ng-444,No-1777,Nq-1777,Ns-1777,Ny-888,O,-3555,O-1333,O.-3999,OA-"
+            + "444,OX-1333,OY-1777,P\"888,P'888,P,-10222,P.-10666,PA-3999,Pa-2222,Pc-1777,Pd-1777,Pe-1777,Po-1777,Pq"
+            + "-1777,Ps-888,Q,-3555,Q-1333,Q.-3999,QA-444,QX-1333,QY-1777,R\"-1777,R'-1777,R--888,RC-888,RG-888,RO-8"
+            + "88,RQ-888,RT-1333,RU-888,RV-2666,RW-2666,RY-3111,Rc-444,Rd-444,Re-444,Ro-444,Rq-444,Rw-1777,Ry-1777,"
+            + "S,-888,S.-1333,ST-444,T,-7555,T--888,T.-8000,TA-5777,TZ-888,Ta-5777,Tc-6666,Td-6666,Te-6666,Tm-3111,"
+            + "Tn-3111,To-6666,Tp-3111,Tq-6666,Tr-3111,Ts-5777,Tu-2222,Tw-2222,Ty-2222,Tz-1333,U,-4888,U.-5333,UA-3"
+            + "111,Uc-1777,Ud-1777,Ue-1777,Ug-444,Uo-1777,Uq-1777,Us-1777,Uv-1777,Uw-1333,Ux-1333,Uz-888,V\"888,V'88"
+            + "8,V,-8000,V--1333,V.-8888,V:-888,V;-888,VA-3999,VC-444,VG-444,VO-444,VQ-444,VS-444,Va-3999,Vc-3999,V"
+            + "d-3999,Ve-3999,Vm-3555,Vn-3555,Vo-3999,Vp-3555,Vq-3999,Vr-3555,Vs-2666,Vu-3555,Vy-3111,W\"888,W'888,W"
+            + ",-8000,W--1333,W.-8888,W:-888,W;-888,WA-3999,WC-444,WG-444,WO-444,WQ-444,WS-444,Wa-3999,Wc-3999,Wd-3"
+            + "999,We-3999,Wm-3555,Wn-3555,Wo-3999,Wp-3555,Wq-3999,Wr-3555,Ws-2666,Wu-3555,Wy-3111,X--888,XC-1333,X"
+            + "G-1333,XO-1333,XQ-1333,Xy-1333,Y\"888,Y'888,Y,-8444,Y--1777,Y.-8888,Y:-1777,Y;-1777,YA-4888,YC-2222,Y"
+            + "G-2222,YO-2222,YQ-2222,YS-888,Ya-5333,Yc-5333,Yd-5333,Ye-5333,Yg-5333,Ym-2666,Yn-2666,Yo-5333,Yp-266"
+            + "6,Yq-5333,Yr-2666,Ys-3999,Yu-3111,Yv-3111,Yw-2666,Yz-3555,[J7111,[j7555,a\"-1777,a'-1777,av-1333,aw-8"
+            + "88,ay-888,b,-1777,b-888,b.-1777,bj-888,bv-444,bw-444,bx-888,by-444,cb1333,cf888,cg444,ch888,cj444,ck"
+            + "888,cl888,ct888,cu444,cv444,cw444,cx888,cy444,db888,df444,dh888,dk888,dl888,dt444,dy-444,e-888,ev-44"
+            + "4,ex-444,ey-444,f!6222,f\"6222,f'6222,f)6666,f,-2222,f.-2222,f?7111,f]6666,fb44,fc-444,fd-444,fe-444,"
+            + "fi222,fj44,fl933,fm888,fn888,fo-444,fp888,fq-444,fr888,ft1777,fu1333,fv888,fw888,fx888,fy888,fz444,f"
+            + "}6666,g.-1333,gf1333,gg444,gj2666,gt1333,gy888,h\"-2666,h'-2666,hv-1333,hw-888,hy-888,ij-666,iv-444,i"
+            + "y-444,j,-888,j.-1333,jb888,jg888,jh888,jj-444,jk888,jl888,jt888,k--1333,ka-444,kc-888,kd-888,ke-888,"
+            + "kf888,kg888,kj444,ko-888,kq-888,kt888,lb888,lt444,lv-888,lw-444,ly-444,m\"-2666,m'-2666,mv-1333,mw-88"
+            + "8,my-888,n\"-2666,n'-2666,nv-1333,nw-888,ny-888,o,-1777,o-888,o.-1777,oj-888,ov-444,ow-444,ox-888,oy-"
+            + "444,p,-1777,p-888,p.-1777,pj-888,pv-444,pw-444,px-888,py-444,q.-888,qj5777,qy444,r\"1333,r'1333,r,-66"
+            + "66,r.-6666,r:444,r;444,ra-1777,rc-1333,rd-1333,re-1333,rf444,ri444,rm444,rn444,ro-1333,rp444,rq-1333"
+            + ",rr444,rs-888,rt888,ru444,rv1333,rw1333,rx888,ry1333,s,-888,s.-888,t\"888,t'888,t:444,t;444,tb888,tf8"
+            + "88,tg444,tj444,tu444,tv888,tw888,tx888,ty888,tz444,u\"-888,u'-888,uv-444,uy-444,v\"1777,v'1777,v,-6666"
+            + ",v--888,v.-6666,va-888,vc-888,vd-888,ve-888,vg-888,vh-888,vk-888,vl-888,vo-888,vq-888,vs-444,vv888,v"
+            + "w888,vx444,vy888,w\"1333,w'1333,w,-6222,w--444,w.-6222,wa-444,wc-444,wd-444,we-444,wg-444,wh-444,wk-4"
+            + "44,wl-444,wo-444,wq-444,wv888,ww888,wx444,wy888,x--888,xa-444,xc-888,xd-888,xe-888,xf444,xo-888,xq-8"
+            + "88,xt444,xv888,xw888,xy888,y\"1777,y'1777,y,-6666,y--888,y.-6666,ya-888,yc-888,yd-888,ye-888,yg-888,y"
+            + "h-888,yk-888,yl-888,yo-888,yq-888,ys-444,yv888,yw888,yx444,yy888,{J7111,{j7555,";
+    }
+
+    private static String Sitka_Display_1_3_kerning() {
+        return "\",-12444,\".-13333,\"A-8000,\"J-1333,\"S-888,\"c-1777,\"d-1777,\"e-1777,\"g-1777,\"o-1777,\"q-1777,\"s-1777,\"v8"
+            + "88,\"x-1333,\"z-1333,',-12444,'.-13333,'A-8000,'J-1333,'S-888,'c-1777,'d-1777,'e-1777,'g-1777,'o-1777,"
+            + "'q-1777,'s-1777,'v888,'x-1333,'z-1333,(J7111,(f7111,(j5333,,\"-9333,,'-9333,,*-9333,-T-2666,-V-1333,-"
+            + "W-1333,-X-2222,-Y-2666,-c1333,-d1333,-e1333,-g1333,-j-888,-o1333,-q1333,-v-888,-x-1333,.\"-9333,.'-93"
+            + "33,.*-9333,03-444,37-888,47-888,62-444,63-888,70-888,74-3999,75-444,78-888,87-444,93-888,A\"-6666,A'-"
+            + "6666,AC-1777,AG-1777,AO-1777,AQ-1777,AT-5333,AU-2666,AV-4888,AW-4888,AY-5777,Ab-1333,Ac-888,Ad-888,A"
+            + "e-888,Ag-444,Ah-1333,Ai-444,Ak-1333,Al-1333,Am-888,An-888,Ao-888,Ap-888,Aq-888,Ar-888,At-888,Au-888,"
+            + "Av-2222,Aw-1777,Ay-888,B,-1333,B.-1333,BA-444,BT-2666,BV-1333,BW-1333,BY-3999,Bw-888,CT-888,CZ444,D,"
+            + "-3111,D-1333,D.-3111,DA-444,DT-888,DV-888,DW-888,DX-1333,DY-2222,ET-2666,EY-444,F\"1333,F'1333,F,-755"
+            + "5,F.-7555,FA-2666,Fa-2666,Fc-2666,Fd-2666,Fe-2666,Fo-2666,Fq-2666,Fu-888,Fy-888,G,-2666,G-1333,G.-26"
+            + "66,GT-2666,GV-1333,GW-1333,GY-1333,Hv-1333,Hw-888,Hx-888,Hy-444,Iv-1333,Iw-888,Ix-888,Iy-444,J,-4888"
+            + ",J.-4888,JA-1777,Ja-3111,Jc-2222,Jd-2222,Je-2222,Ji-444,Jo-2222,Jq-2222,Ju-1777,K\"888,K'888,K--1777,"
+            + "KC-1111,KG-1111,KO-1111,KQ-1111,Ka-888,Kc-2666,Kd-2666,Ke-2666,Ko-2666,Kq-2666,Ku-888,Kv-2666,Kw-222"
+            + "2,Ky-888,L\"-2222,L'-2222,LC-888,LG-888,LO-888,LQ-888,LS-888,LT-5333,LU-3555,LV-4444,LW-4444,LY-4444,"
+            + "Lu-888,Lv-2666,Lw-2222,Ly-888,Mv-1333,Mw-888,Mx-888,My-444,N,-4444,N.-4444,NA-1111,Na-2222,Nc-1777,N"
+            + "d-1777,Ne-1777,Ng-1777,No-1777,Nq-1777,Nu-888,Ny-888,O,-3111,O-1333,O.-3111,OA-444,OT-888,OV-888,OW-"
+            + "888,OX-1333,OY-2222,P\"1777,P'1777,P,-8888,P.-8888,PA-2666,PV-444,PW-444,PX-1777,PY-888,Pa-1333,Pc-13"
+            + "33,Pd-1333,Pe-1333,Pg-1333,Pi1333,Pm1333,Pn1333,Po-1333,Pp1333,Pq-1333,Pr1333,Pu888,Py888,Q,-3111,Q-"
+            + "1333,Q.-3111,QA-444,QT-888,QV-888,QW-888,QX-1333,QY-2222,R\"-1777,R'-1777,R--888,RC-888,RG-888,RO-888"
+            + ",RQ-888,RT-2222,RU-1333,RV-3555,RW-3555,RY-3999,Rc-888,Rd-888,Re-888,Ri-444,Ro-888,Rq-888,Rt-444,Ru-"
+            + "444,Rw-2222,Ry-444,S,-888,S.-888,ST-888,T\"1777,T'1777,T,-7111,T--2222,T.-7111,TA-4888,Ta-3555,Tc-311"
+            + "1,Td-3111,Te-3111,Tm-888,Tn-888,To-3111,Tp-888,Tq-3111,Tr-888,Ts-4444,Tu-1333,Ty-1333,Tz-1333,U,-488"
+            + "8,U.-4888,UA-3111,Uc-1333,Ud-1333,Ue-1333,Ug-1333,Uo-1333,Uq-1333,Us-1333,Uv-1333,Ux-1333,Uz-888,V\"8"
+            + "88,V'888,V,-8000,V--1333,V.-8000,V:-1777,V;-1777,VA-4444,Va-3555,Vc-3555,Vd-3555,Ve-3555,Vm-1777,Vn-"
+            + "1777,Vo-3555,Vp-1777,Vq-3555,Vr-1777,Vs-2222,Vu-1777,Vx-2222,Vy-1777,W\"888,W'888,W,-8000,W--1333,W.-"
+            + "8000,W:-1777,W;-1777,WA-4444,Wa-3555,Wc-3555,Wd-3555,We-3555,Wm-1777,Wn-1777,Wo-3555,Wp-1777,Wq-3555"
+            + ",Wr-1777,Ws-2222,Wu-1777,Wx-2222,Wy-1777,X--1333,XC-1333,XG-1333,XO-1333,XQ-1333,Xa-888,Xc-2222,Xd-2"
+            + "222,Xe-2222,Xo-2222,Xq-2222,Xu-888,Xy-888,Y\"888,Y'888,Y,-8000,Y--2666,Y.-8000,Y:-1777,Y;-1777,YA-533"
+            + "3,YC-1333,YG-1333,YO-1333,YQ-1333,Ya-4888,Yc-4888,Yd-4888,Ye-4888,Yg-4888,Ym-2222,Yn-2222,Yo-4888,Yp"
+            + "-2222,Yq-4888,Yr-2222,Ys-3555,Yu-2666,Yv-1777,Yz-2666,ZC-444,ZG-444,ZO-444,ZQ-444,[J7111,[f7111,[j53"
+            + "33,a\"-2666,a'-2666,aj-2222,av-2222,aw-1777,b\"-888,b'-888,b,-1777,b-888,b.-1777,ba-444,bj-1333,bv-177"
+            + "7,bw-1333,bx-1777,bz-1333,cb444,cf888,cg444,ch444,cj444,ck444,cl444,ct444,cu444,cv444,cw444,cx444,cy"
+            + "444,df444,dt444,dv-444,dw-444,ea444,f!5333,f\"7111,f'7111,f)6222,f,-2666,f.-2666,f?4444,f]6222,fb2711"
+            + ",fc-444,fd-444,fe-444,ff488,fg-444,fh1600,fi1333,fj1155,fk1600,fl1644,fm1333,fn1333,fo-444,fp1333,fq"
+            + "-444,fr1333,ft888,fu888,fv888,fw888,fx888,fy888,f}6222,g,-1777,g.-2222,gf1333,gj1777,gt888,gx-444,gy"
+            + "888,h\"-2666,h'-2666,hj-2222,hv-2222,hw-1777,j,-1777,j.-2222,jb444,jg444,jh444,jk444,jl444,k--888,kc-"
+            + "444,kd-444,ke-444,kf888,kg444,kj444,ko-444,kq-444,kt444,kv444,kw444,kx888,ky444,lt444,lv-444,m\"-2666"
+            + ",m'-2666,mj-2222,mv-2222,mw-1777,n\"-2666,n'-2666,nj-2222,nv-2222,nw-1777,o\"-888,o'-888,o,-1777,o-888"
+            + ",o.-1777,oa-444,oj-1333,ov-1777,ow-1333,ox-1777,oz-1333,p\"-888,p'-888,p,-1777,p-888,p.-1777,pa-444,p"
+            + "j-1333,pv-1777,pw-1333,px-1777,pz-1333,q,-1333,q.-2222,qf3111,qj4888,r\"1333,r'1333,r,-7111,r.-7111,r"
+            + ":-888,r;-888,ra-1333,rc-1777,rd-1777,re-1777,rf444,rg-888,ri444,rj444,rm444,rn444,ro-1777,rp444,rq-1"
+            + "777,rr444,rs-1333,rt444,ru444,rv1333,rw1333,rx-444,ry444,s,-888,s.-888,t,-888,t--888,t.-888,ta-444,t"
+            + "c-444,td-444,te-444,tf888,to-444,tq-444,tu444,tv888,tw888,tx888,ty444,tz444,u\"-888,u'-888,v\"888,v'88"
+            + "8,v,-6666,v--888,v.-6666,va-888,vc-1333,vd-1333,ve-1333,vg-888,vo-1333,vq-1333,vs-444,vv888,vw888,vy"
+            + "444,w\"888,w'888,w,-6666,w--888,w.-6666,wa-888,wc-1333,wd-1333,we-1333,wg-888,wo-1333,wq-1333,ws-444,"
+            + "wv888,ww888,wy444,x--888,xf444,xt444,xv888,xw888,xy888,y,-1333,y.-2222,yf1333,yx-444,yy888,zc-888,zd"
+            + "-888,ze-888,zg-888,zo-888,zq-888,zs-444,{J7111,{f7111,{j5333,";
+    }
+
+    private static String Sitka_Display_1_6_kerning() {
+        return "\",-12444,\".-13333,\"A-8000,\"J-1333,\"S-888,\"c-1777,\"d-1777,\"e-1777,\"g-1777,\"o-1777,\"q-1777,\"s-1777,\"v8"
+            + "88,\"x-1333,\"z-1333,',-12444,'.-13333,'A-8000,'J-1333,'S-888,'c-1777,'d-1777,'e-1777,'g-1777,'o-1777,"
+            + "'q-1777,'s-1777,'v888,'x-1333,'z-1333,(J7111,(f7111,(j5333,,\"-9333,,'-9333,,*-9333,-T-2666,-V-1333,-"
+            + "W-1333,-X-2222,-Y-2666,-c1333,-d1333,-e1333,-g1333,-j-888,-o1333,-q1333,-v-888,-x-1333,.\"-9333,.'-93"
+            + "33,.*-9333,03-444,37-888,47-888,62-444,63-888,70-888,74-3999,75-444,78-888,87-444,93-888,A\"-6666,A'-"
+            + "6666,AC-1777,AG-1777,AO-1777,AQ-1777,AT-5333,AU-2666,AV-4888,AW-4888,AY-5777,Ab-1333,Ac-888,Ad-888,A"
+            + "e-888,Ag-444,Ah-1333,Ai-444,Ak-1333,Al-1333,Am-888,An-888,Ao-888,Ap-888,Aq-888,Ar-888,At-888,Au-888,"
+            + "Av-2222,Aw-1777,Ay-888,B,-1333,B.-1333,BA-444,BT-2666,BV-1333,BW-1333,BY-3999,Bw-888,CT-888,CZ444,D,"
+            + "-3111,D-1333,D.-3111,DA-444,DT-888,DV-888,DW-888,DX-1333,DY-2222,ET-2666,EY-444,F\"1333,F'1333,F,-755"
+            + "5,F.-7555,FA-2666,Fa-2666,Fc-2666,Fd-2666,Fe-2666,Fo-2666,Fq-2666,Fu-888,Fy-888,G,-2666,G-1333,G.-26"
+            + "66,GT-2666,GV-1333,GW-1333,GY-1333,Hv-1333,Hw-888,Hx-888,Hy-444,Iv-1333,Iw-888,Ix-888,Iy-444,J,-4888"
+            + ",J.-4888,JA-1777,Ja-3111,Jc-2222,Jd-2222,Je-2222,Ji-444,Jo-2222,Jq-2222,Ju-1777,K\"888,K'888,K--1777,"
+            + "KC-1111,KG-1111,KO-1111,KQ-1111,Ka-888,Kc-2666,Kd-2666,Ke-2666,Ko-2666,Kq-2666,Ku-888,Kv-2666,Kw-222"
+            + "2,Ky-888,L\"-2222,L'-2222,LC-888,LG-888,LO-888,LQ-888,LS-888,LT-5333,LU-3555,LV-4444,LW-4444,LY-4444,"
+            + "Lu-888,Lv-2666,Lw-2222,Ly-888,Mv-1333,Mw-888,Mx-888,My-444,N,-4444,N.-4444,NA-1111,Na-2222,Nc-1777,N"
+            + "d-1777,Ne-1777,Ng-1777,No-1777,Nq-1777,Nu-888,Ny-888,O,-3111,O-1333,O.-3111,OA-444,OT-888,OV-888,OW-"
+            + "888,OX-1333,OY-2222,P\"1777,P'1777,P,-8888,P.-8888,PA-2666,PV-444,PW-444,PX-1777,PY-888,Pa-1333,Pc-13"
+            + "33,Pd-1333,Pe-1333,Pg-1333,Pi1333,Pm1333,Pn1333,Po-1333,Pp1333,Pq-1333,Pr1333,Pu888,Py888,Q,-3111,Q-"
+            + "1333,Q.-3111,QA-444,QT-888,QV-888,QW-888,QX-1333,QY-2222,R\"-1777,R'-1777,R--888,RC-888,RG-888,RO-888"
+            + ",RQ-888,RT-2222,RU-1333,RV-3555,RW-3555,RY-3999,Rc-888,Rd-888,Re-888,Ri-444,Ro-888,Rq-888,Rt-444,Ru-"
+            + "444,Rw-2222,Ry-444,S,-888,S.-888,ST-888,T\"1777,T'1777,T,-7111,T--2222,T.-7111,TA-4888,Ta-3555,Tc-311"
+            + "1,Td-3111,Te-3111,Tm-888,Tn-888,To-3111,Tp-888,Tq-3111,Tr-888,Ts-4444,Tu-1333,Ty-1333,Tz-1333,U,-488"
+            + "8,U.-4888,UA-3111,Uc-1333,Ud-1333,Ue-1333,Ug-1333,Uo-1333,Uq-1333,Us-1333,Uv-1333,Ux-1333,Uz-888,V\"8"
+            + "88,V'888,V,-8000,V--1333,V.-8000,V:-1777,V;-1777,VA-4444,Va-3555,Vc-3555,Vd-3555,Ve-3555,Vm-1777,Vn-"
+            + "1777,Vo-3555,Vp-1777,Vq-3555,Vr-1777,Vs-2222,Vu-1777,Vx-2222,Vy-1777,W\"888,W'888,W,-8000,W--1333,W.-"
+            + "8000,W:-1777,W;-1777,WA-4444,Wa-3555,Wc-3555,Wd-3555,We-3555,Wm-1777,Wn-1777,Wo-3555,Wp-1777,Wq-3555"
+            + ",Wr-1777,Ws-2222,Wu-1777,Wx-2222,Wy-1777,X--1333,XC-1333,XG-1333,XO-1333,XQ-1333,Xa-888,Xc-2222,Xd-2"
+            + "222,Xe-2222,Xo-2222,Xq-2222,Xu-888,Xy-888,Y\"888,Y'888,Y,-8000,Y--2666,Y.-8000,Y:-1777,Y;-1777,YA-533"
+            + "3,YC-1333,YG-1333,YO-1333,YQ-1333,Ya-4888,Yc-4888,Yd-4888,Ye-4888,Yg-4888,Ym-2222,Yn-2222,Yo-4888,Yp"
+            + "-2222,Yq-4888,Yr-2222,Ys-3555,Yu-2666,Yv-1777,Yz-2666,ZC-444,ZG-444,ZO-444,ZQ-444,[J7111,[f7111,[j53"
+            + "33,a\"-2666,a'-2666,aj-2222,av-2222,aw-1777,b\"-888,b'-888,b,-1777,b-888,b.-1777,ba-444,bj-1333,bv-177"
+            + "7,bw-1333,bx-1777,bz-1333,cb444,cf888,cg444,ch444,cj444,ck444,cl444,ct444,cu444,cv444,cw444,cx444,cy"
+            + "444,df444,dt444,dv-444,dw-444,ea444,f!5333,f\"7111,f'7111,f)6222,f,-2666,f.-2666,f?4444,f]6222,fb2355"
+            + ",fc-444,fd-444,fe-444,ff399,fg-444,fh1555,fi800,fj533,fk1555,fl1022,fm1333,fn1333,fo-444,fp1333,fq-4"
+            + "44,fr1333,ft888,fu888,fv888,fw888,fx888,fy888,f}6222,g,-1777,g.-2222,gf1333,gj1777,gt888,gx-444,gy88"
+            + "8,h\"-2666,h'-2666,hj-2222,hv-2222,hw-1777,j,-1777,j.-2222,jb444,jg444,jh444,jk444,jl444,k--888,kc-44"
+            + "4,kd-444,ke-444,kf888,kg444,kj444,ko-444,kq-444,kt444,kv444,kw444,kx888,ky444,lt444,lv-444,m\"-2666,m"
+            + "'-2666,mj-2222,mv-2222,mw-1777,n\"-2666,n'-2666,nj-2222,nv-2222,nw-1777,o\"-888,o'-888,o,-1777,o-888,o"
+            + ".-1777,oa-444,oj-1333,ov-1777,ow-1333,ox-1777,oz-1333,p\"-888,p'-888,p,-1777,p-888,p.-1777,pa-444,pj-"
+            + "1333,pv-1777,pw-1333,px-1777,pz-1333,q,-1333,q.-2222,qf3111,qj4888,r\"1333,r'1333,r,-7111,r.-7111,r:-"
+            + "888,r;-888,ra-1333,rc-1777,rd-1777,re-1777,rf444,rg-888,ri444,rj444,rm444,rn444,ro-1777,rp444,rq-177"
+            + "7,rr444,rs-1333,rt444,ru444,rv1333,rw1333,rx-444,ry444,s,-888,s.-888,t,-888,t--888,t.-888,ta-444,tc-"
+            + "444,td-444,te-444,tf888,to-444,tq-444,tu444,tv888,tw888,tx888,ty444,tz444,u\"-888,u'-888,v\"888,v'888,"
+            + "v,-6666,v--888,v.-6666,va-888,vc-1333,vd-1333,ve-1333,vg-888,vo-1333,vq-1333,vs-444,vv888,vw888,vy44"
+            + "4,w\"888,w'888,w,-6666,w--888,w.-6666,wa-888,wc-1333,wd-1333,we-1333,wg-888,wo-1333,wq-1333,ws-444,wv"
+            + "888,ww888,wy444,x--888,xf444,xt444,xv888,xw888,xy888,y,-1333,y.-2222,yf1333,yx-444,yy888,zc-888,zd-8"
+            + "88,ze-888,zg-888,zo-888,zq-888,zs-444,{J7111,{f7111,{j5333,";
+    }
+
+    private static String Sitka_Banner_0_3_kerning() {
+        return "\".-13333,\"A-8000,\"C-1333,\"G-1333,\"J-444,\"O-1333,\"Q-1333,\"S-888,\"V888,\"W888,\"Y888,\"a-1777,\"c-1777,\"d-"
+            + "1777,\"e-1777,\"g-2222,\"o-1777,\"q-1777,\"s-1777,\"z-1333,'.-13333,'A-8000,'C-1333,'G-1333,'J-444,'O-1333"
+            + ",'Q-1333,'S-888,'V888,'W888,'Y888,'a-1777,'c-1777,'d-1777,'e-1777,'g-2222,'o-1777,'q-1777,'s-1777,'z"
+            + "-1333,(J7111,(j7555,,\"-9333,,'-9333,-C1333,-G1333,-O1333,-Q1333,-T-888,-V-1333,-W-1333,-X-888,-Y-177"
+            + "7,-c888,-d888,-e888,-j-888,-o888,-q888,-v-888,-w-444,-x-888,-y-888,.\"-9333,.'-9333,03-444,37-444,47-"
+            + "888,62-444,63-888,70-888,74-3999,75-444,78-888,87-444,93-888,A\"-6666,A'-6666,AC-444,AG-444,AO-444,AQ"
+            + "-444,AT-4444,AU-1777,AV-3555,AW-3555,AY-5333,Av-2666,Aw-2222,Ay-1777,B,-1777,B.-2222,BA-888,BT-444,B"
+            + "V-444,BW-444,BY-1777,Ba-444,Bw-888,By-888,C\"444,C'444,D,-3555,D-1333,D.-3999,DA-444,DX-1333,DY-1777,"
+            + "ET-888,F\"888,F'888,F,-7555,F.-8000,FA-3111,Fa-3111,Fc-3111,Fd-3111,Fe-3111,Fo-3111,Fq-3111,Fu-888,G,"
+            + "-2222,G-888,G.-2666,GV-444,GW-444,GY-888,Hv-1333,Hw-888,Hx-888,Hy-888,Iv-1333,Iw-888,Ix-888,Iy-888,J"
+            + ",-4888,J.-5333,JA-2222,Ja-3555,Jc-2222,Jd-2222,Je-2222,Jo-2222,Jq-2222,Ju-1777,K--1777,KC-888,KG-888"
+            + ",KO-888,KQ-888,Kc-1777,Kd-1777,Ke-1777,Ko-1777,Kq-1777,Ku-2222,Kv-2666,Kw-2222,Ky-2222,L\"-2222,L'-22"
+            + "22,LT-4888,LU-3111,LV-3555,LW-3555,LY-3999,Ly-3111,Mv-1333,Mw-888,Mx-888,My-888,N,-3999,N.-4444,NA-1"
+            + "333,Na-2222,Nc-1777,Nd-1777,Ne-1777,Ng-444,No-1777,Nq-1777,Ns-1777,Ny-888,O,-3555,O-1333,O.-3999,OA-"
+            + "444,OX-1333,OY-1777,P\"888,P'888,P,-10222,P.-10666,PA-3999,Pa-2222,Pc-1777,Pd-1777,Pe-1777,Po-1777,Pq"
+            + "-1777,Ps-888,Q,-3555,Q-1333,Q.-3999,QA-444,QX-1333,QY-1777,R\"-1777,R'-1777,R--888,RC-888,RG-888,RO-8"
+            + "88,RQ-888,RT-1333,RU-888,RV-2666,RW-2666,RY-3111,Rc-444,Rd-444,Re-444,Ro-444,Rq-444,Rw-1777,Ry-1777,"
+            + "S,-888,S.-1333,ST-444,T,-7555,T--888,T.-8000,TA-5777,TZ-888,Ta-5777,Tc-6666,Td-6666,Te-6666,Tm-3111,"
+            + "Tn-3111,To-6666,Tp-3111,Tq-6666,Tr-3111,Ts-5777,Tu-2222,Tw-2222,Ty-2222,Tz-1333,U,-4888,U.-5333,UA-3"
+            + "111,Uc-1777,Ud-1777,Ue-1777,Ug-444,Uo-1777,Uq-1777,Us-1777,Uv-1777,Uw-1333,Ux-1333,Uz-888,V\"888,V'88"
+            + "8,V,-8000,V--1333,V.-8888,V:-888,V;-888,VA-3999,VC-444,VG-444,VO-444,VQ-444,VS-444,Va-3999,Vc-3999,V"
+            + "d-3999,Ve-3999,Vm-3555,Vn-3555,Vo-3999,Vp-3555,Vq-3999,Vr-3555,Vs-2666,Vu-3555,Vy-3111,W\"888,W'888,W"
+            + ",-8000,W--1333,W.-8888,W:-888,W;-888,WA-3999,WC-444,WG-444,WO-444,WQ-444,WS-444,Wa-3999,Wc-3999,Wd-3"
+            + "999,We-3999,Wm-3555,Wn-3555,Wo-3999,Wp-3555,Wq-3999,Wr-3555,Ws-2666,Wu-3555,Wy-3111,X--888,XC-1333,X"
+            + "G-1333,XO-1333,XQ-1333,Xy-1333,Y\"888,Y'888,Y,-8444,Y--1777,Y.-8888,Y:-1777,Y;-1777,YA-4888,YC-2222,Y"
+            + "G-2222,YO-2222,YQ-2222,YS-888,Ya-5333,Yc-5333,Yd-5333,Ye-5333,Yg-5333,Ym-2666,Yn-2666,Yo-5333,Yp-266"
+            + "6,Yq-5333,Yr-2666,Ys-3999,Yu-3111,Yv-3111,Yw-2666,Yz-3555,[J7111,[j7555,a\"-1777,a'-1777,av-1333,aw-8"
+            + "88,ay-888,b,-1777,b-888,b.-1777,bj-888,bv-444,bw-444,bx-888,by-444,cb1333,cf888,cg444,ch888,cj444,ck"
+            + "888,cl888,ct888,cu444,cv444,cw444,cx888,cy444,db888,df444,dh888,dk888,dl888,dt444,dy-444,e-888,ev-44"
+            + "4,ex-444,ey-444,f!6222,f\"6222,f'6222,f)6666,f,-2222,f.-2222,f?7111,f]6666,fb2222,fc-444,fd-444,fe-44"
+            + "4,fh1244,fi666,fk1244,fl1155,fm888,fn888,fo-444,fp888,fq-444,fr888,ft1777,fu1333,fv888,fw888,fx888,f"
+            + "y888,fz444,f}6666,g.-1333,gf1333,gg444,gj2666,gt1333,gy888,h\"-2666,h'-2666,hv-1333,hw-888,hy-888,ij-"
+            + "666,iv-444,iy-444,j,-888,j.-1333,jb888,jg888,jh888,jj-444,jk888,jl888,jt888,k--1333,ka-444,kc-888,kd"
+            + "-888,ke-888,kf888,kg888,kj444,ko-888,kq-888,kt888,lb888,lt444,lv-888,lw-444,ly-444,m\"-2666,m'-2666,m"
+            + "v-1333,mw-888,my-888,n\"-2666,n'-2666,nv-1333,nw-888,ny-888,o,-1777,o-888,o.-1777,oj-888,ov-444,ow-44"
+            + "4,ox-888,oy-444,p,-1777,p-888,p.-1777,pj-888,pv-444,pw-444,px-888,py-444,q.-888,qj5777,qy444,r\"1333,"
+            + "r'1333,r,-6666,r.-6666,r:444,r;444,ra-1777,rc-1333,rd-1333,re-1333,rf444,ri444,rm444,rn444,ro-1333,r"
+            + "p444,rq-1333,rr444,rs-888,rt888,ru444,rv1333,rw1333,rx888,ry1333,s,-888,s.-888,t\"888,t'888,t:444,t;4"
+            + "44,tb888,tf888,tg444,tj444,tu444,tv888,tw888,tx888,ty888,tz444,u\"-888,u'-888,uv-444,uy-444,v\"1777,v'"
+            + "1777,v,-6666,v--888,v.-6666,va-888,vc-888,vd-888,ve-888,vg-888,vh-888,vk-888,vl-888,vo-888,vq-888,vs"
+            + "-444,vv888,vw888,vx444,vy888,w\"1333,w'1333,w,-6222,w--444,w.-6222,wa-444,wc-444,wd-444,we-444,wg-444"
+            + ",wh-444,wk-444,wl-444,wo-444,wq-444,wv888,ww888,wx444,wy888,x--888,xa-444,xc-888,xd-888,xe-888,xf444"
+            + ",xo-888,xq-888,xt444,xv888,xw888,xy888,y\"1777,y'1777,y,-6666,y--888,y.-6666,ya-888,yc-888,yd-888,ye-"
+            + "888,yg-888,yh-888,yk-888,yl-888,yo-888,yq-888,ys-444,yv888,yw888,yx444,yy888,{J7111,{j7555,";
+    }
+
+    private static String Sitka_Banner_0_6_kerning() {
+        return "\".-13333,\"A-8000,\"C-1333,\"G-1333,\"J-444,\"O-1333,\"Q-1333,\"S-888,\"V888,\"W888,\"Y888,\"a-1777,\"c-1777,\"d-"
+            + "1777,\"e-1777,\"g-2222,\"o-1777,\"q-1777,\"s-1777,\"z-1333,'.-13333,'A-8000,'C-1333,'G-1333,'J-444,'O-1333"
+            + ",'Q-1333,'S-888,'V888,'W888,'Y888,'a-1777,'c-1777,'d-1777,'e-1777,'g-2222,'o-1777,'q-1777,'s-1777,'z"
+            + "-1333,(J7111,(j7555,,\"-9333,,'-9333,-C1333,-G1333,-O1333,-Q1333,-T-888,-V-1333,-W-1333,-X-888,-Y-177"
+            + "7,-c888,-d888,-e888,-j-888,-o888,-q888,-v-888,-w-444,-x-888,-y-888,.\"-9333,.'-9333,03-444,37-444,47-"
+            + "888,62-444,63-888,70-888,74-3999,75-444,78-888,87-444,93-888,A\"-6666,A'-6666,AC-444,AG-444,AO-444,AQ"
+            + "-444,AT-4444,AU-1777,AV-3555,AW-3555,AY-5333,Av-2666,Aw-2222,Ay-1777,B,-1777,B.-2222,BA-888,BT-444,B"
+            + "V-444,BW-444,BY-1777,Ba-444,Bw-888,By-888,C\"444,C'444,D,-3555,D-1333,D.-3999,DA-444,DX-1333,DY-1777,"
+            + "ET-888,F\"888,F'888,F,-7555,F.-8000,FA-3111,Fa-3111,Fc-3111,Fd-3111,Fe-3111,Fo-3111,Fq-3111,Fu-888,G,"
+            + "-2222,G-888,G.-2666,GV-444,GW-444,GY-888,Hv-1333,Hw-888,Hx-888,Hy-888,Iv-1333,Iw-888,Ix-888,Iy-888,J"
+            + ",-4888,J.-5333,JA-2222,Ja-3555,Jc-2222,Jd-2222,Je-2222,Jo-2222,Jq-2222,Ju-1777,K--1777,KC-888,KG-888"
+            + ",KO-888,KQ-888,Kc-1777,Kd-1777,Ke-1777,Ko-1777,Kq-1777,Ku-2222,Kv-2666,Kw-2222,Ky-2222,L\"-2222,L'-22"
+            + "22,LT-4888,LU-3111,LV-3555,LW-3555,LY-3999,Ly-3111,Mv-1333,Mw-888,Mx-888,My-888,N,-3999,N.-4444,NA-1"
+            + "333,Na-2222,Nc-1777,Nd-1777,Ne-1777,Ng-444,No-1777,Nq-1777,Ns-1777,Ny-888,O,-3555,O-1333,O.-3999,OA-"
+            + "444,OX-1333,OY-1777,P\"888,P'888,P,-10222,P.-10666,PA-3999,Pa-2222,Pc-1777,Pd-1777,Pe-1777,Po-1777,Pq"
+            + "-1777,Ps-888,Q,-3555,Q-1333,Q.-3999,QA-444,QX-1333,QY-1777,R\"-1777,R'-1777,R--888,RC-888,RG-888,RO-8"
+            + "88,RQ-888,RT-1333,RU-888,RV-2666,RW-2666,RY-3111,Rc-444,Rd-444,Re-444,Ro-444,Rq-444,Rw-1777,Ry-1777,"
+            + "S,-888,S.-1333,ST-444,T,-7555,T--888,T.-8000,TA-5777,TZ-888,Ta-5777,Tc-6666,Td-6666,Te-6666,Tm-3111,"
+            + "Tn-3111,To-6666,Tp-3111,Tq-6666,Tr-3111,Ts-5777,Tu-2222,Tw-2222,Ty-2222,Tz-1333,U,-4888,U.-5333,UA-3"
+            + "111,Uc-1777,Ud-1777,Ue-1777,Ug-444,Uo-1777,Uq-1777,Us-1777,Uv-1777,Uw-1333,Ux-1333,Uz-888,V\"888,V'88"
+            + "8,V,-8000,V--1333,V.-8888,V:-888,V;-888,VA-3999,VC-444,VG-444,VO-444,VQ-444,VS-444,Va-3999,Vc-3999,V"
+            + "d-3999,Ve-3999,Vm-3555,Vn-3555,Vo-3999,Vp-3555,Vq-3999,Vr-3555,Vs-2666,Vu-3555,Vy-3111,W\"888,W'888,W"
+            + ",-8000,W--1333,W.-8888,W:-888,W;-888,WA-3999,WC-444,WG-444,WO-444,WQ-444,WS-444,Wa-3999,Wc-3999,Wd-3"
+            + "999,We-3999,Wm-3555,Wn-3555,Wo-3999,Wp-3555,Wq-3999,Wr-3555,Ws-2666,Wu-3555,Wy-3111,X--888,XC-1333,X"
+            + "G-1333,XO-1333,XQ-1333,Xy-1333,Y\"888,Y'888,Y,-8444,Y--1777,Y.-8888,Y:-1777,Y;-1777,YA-4888,YC-2222,Y"
+            + "G-2222,YO-2222,YQ-2222,YS-888,Ya-5333,Yc-5333,Yd-5333,Ye-5333,Yg-5333,Ym-2666,Yn-2666,Yo-5333,Yp-266"
+            + "6,Yq-5333,Yr-2666,Ys-3999,Yu-3111,Yv-3111,Yw-2666,Yz-3555,[J7111,[j7555,a\"-1777,a'-1777,av-1333,aw-8"
+            + "88,ay-888,b,-1777,b-888,b.-1777,bj-888,bv-444,bw-444,bx-888,by-444,cb1333,cf888,cg444,ch888,cj444,ck"
+            + "888,cl888,ct888,cu444,cv444,cw444,cx888,cy444,db888,df444,dh888,dk888,dl888,dt444,dy-444,e-888,ev-44"
+            + "4,ex-444,ey-444,f!6222,f\"6222,f'6222,f)6666,f,-2222,f.-2222,f?7111,f]6666,fc-444,fd-444,fe-444,fl799"
+            + ",fm888,fn888,fo-444,fp888,fq-444,fr888,ft1777,fu1333,fv888,fw888,fx888,fy888,fz444,f}6666,g.-1333,gf"
+            + "1333,gg444,gj2666,gt1333,gy888,h\"-2666,h'-2666,hv-1333,hw-888,hy-888,ij-666,iv-444,iy-444,j,-888,j.-"
+            + "1333,jb888,jg888,jh888,jj-444,jk888,jl888,jt888,k--1333,ka-444,kc-888,kd-888,ke-888,kf888,kg888,kj44"
+            + "4,ko-888,kq-888,kt888,lb888,lt444,lv-888,lw-444,ly-444,m\"-2666,m'-2666,mv-1333,mw-888,my-888,n\"-2666"
+            + ",n'-2666,nv-1333,nw-888,ny-888,o,-1777,o-888,o.-1777,oj-888,ov-444,ow-444,ox-888,oy-444,p,-1777,p-88"
+            + "8,p.-1777,pj-888,pv-444,pw-444,px-888,py-444,q.-888,qj5777,qy444,r\"1333,r'1333,r,-6666,r.-6666,r:444"
+            + ",r;444,ra-1777,rc-1333,rd-1333,re-1333,rf444,ri444,rm444,rn444,ro-1333,rp444,rq-1333,rr444,rs-888,rt"
+            + "888,ru444,rv1333,rw1333,rx888,ry1333,s,-888,s.-888,t\"888,t'888,t:444,t;444,tb888,tf888,tg444,tj444,t"
+            + "u444,tv888,tw888,tx888,ty888,tz444,u\"-888,u'-888,uv-444,uy-444,v\"1777,v'1777,v,-6666,v--888,v.-6666,"
+            + "va-888,vc-888,vd-888,ve-888,vg-888,vh-888,vk-888,vl-888,vo-888,vq-888,vs-444,vv888,vw888,vx444,vy888"
+            + ",w\"1333,w'1333,w,-6222,w--444,w.-6222,wa-444,wc-444,wd-444,we-444,wg-444,wh-444,wk-444,wl-444,wo-444"
+            + ",wq-444,wv888,ww888,wx444,wy888,x--888,xa-444,xc-888,xd-888,xe-888,xf444,xo-888,xq-888,xt444,xv888,x"
+            + "w888,xy888,y\"1777,y'1777,y,-6666,y--888,y.-6666,ya-888,yc-888,yd-888,ye-888,yg-888,yh-888,yk-888,yl-"
+            + "888,yo-888,yq-888,ys-444,yv888,yw888,yx444,yy888,{J7111,{j7555,";
+    }
+
+    private static String Sitka_Banner_1_3_kerning() {
+        return "\",-12444,\".-13333,\"A-8000,\"J-1333,\"S-888,\"c-1777,\"d-1777,\"e-1777,\"g-1777,\"o-1777,\"q-1777,\"s-1777,\"v8"
+            + "88,\"x-1333,\"z-1333,',-12444,'.-13333,'A-8000,'J-1333,'S-888,'c-1777,'d-1777,'e-1777,'g-1777,'o-1777,"
+            + "'q-1777,'s-1777,'v888,'x-1333,'z-1333,(J7111,(f7111,(j5333,,\"-9333,,'-9333,,*-9333,-T-2666,-V-1333,-"
+            + "W-1333,-X-2222,-Y-2666,-c1333,-d1333,-e1333,-g1333,-j-888,-o1333,-q1333,-v-888,-x-1333,.\"-9333,.'-93"
+            + "33,.*-9333,03-444,37-888,47-888,62-444,63-888,70-888,74-3999,75-444,78-888,87-444,93-888,A\"-6666,A'-"
+            + "6666,AC-1777,AG-1777,AO-1777,AQ-1777,AT-5333,AU-2666,AV-4888,AW-4888,AY-5777,Ab-1333,Ac-888,Ad-888,A"
+            + "e-888,Ag-444,Ah-1333,Ai-444,Ak-1333,Al-1333,Am-888,An-888,Ao-888,Ap-888,Aq-888,Ar-888,At-888,Au-888,"
+            + "Av-2222,Aw-1777,Ay-888,B,-1333,B.-1333,BA-444,BT-2666,BV-1333,BW-1333,BY-3999,Bw-888,CT-888,CZ444,D,"
+            + "-3111,D-1333,D.-3111,DA-444,DT-888,DV-888,DW-888,DX-1333,DY-2222,ET-2666,EY-444,F\"1333,F'1333,F,-755"
+            + "5,F.-7555,FA-2666,Fa-2666,Fc-2666,Fd-2666,Fe-2666,Fo-2666,Fq-2666,Fu-888,Fy-888,G,-2666,G-1333,G.-26"
+            + "66,GT-2666,GV-1333,GW-1333,GY-1333,Hv-1333,Hw-888,Hx-888,Hy-444,Iv-1333,Iw-888,Ix-888,Iy-444,J,-4888"
+            + ",J.-4888,JA-1777,Ja-3111,Jc-2222,Jd-2222,Je-2222,Ji-444,Jo-2222,Jq-2222,Ju-1777,K\"888,K'888,K--1777,"
+            + "KC-1111,KG-1111,KO-1111,KQ-1111,Ka-888,Kc-2666,Kd-2666,Ke-2666,Ko-2666,Kq-2666,Ku-888,Kv-2666,Kw-222"
+            + "2,Ky-888,L\"-2222,L'-2222,LC-888,LG-888,LO-888,LQ-888,LS-888,LT-5333,LU-3555,LV-4444,LW-4444,LY-4444,"
+            + "Lu-888,Lv-2666,Lw-2222,Ly-888,Mv-1333,Mw-888,Mx-888,My-444,N,-4444,N.-4444,NA-1111,Na-2222,Nc-1777,N"
+            + "d-1777,Ne-1777,Ng-1777,No-1777,Nq-1777,Nu-888,Ny-888,O,-3111,O-1333,O.-3111,OA-444,OT-888,OV-888,OW-"
+            + "888,OX-1333,OY-2222,P\"1777,P'1777,P,-8888,P.-8888,PA-2666,PV-444,PW-444,PX-1777,PY-888,Pa-1333,Pc-13"
+            + "33,Pd-1333,Pe-1333,Pg-1333,Pi1333,Pm1333,Pn1333,Po-1333,Pp1333,Pq-1333,Pr1333,Pu888,Py888,Q,-3111,Q-"
+            + "1333,Q.-3111,QA-444,QT-888,QV-888,QW-888,QX-1333,QY-2222,R\"-1777,R'-1777,R--888,RC-888,RG-888,RO-888"
+            + ",RQ-888,RT-2222,RU-1333,RV-3555,RW-3555,RY-3999,Rc-888,Rd-888,Re-888,Ri-444,Ro-888,Rq-888,Rt-444,Ru-"
+            + "444,Rw-2222,Ry-444,S,-888,S.-888,ST-888,T\"1777,T'1777,T,-7111,T--2222,T.-7111,TA-4888,Ta-3555,Tc-311"
+            + "1,Td-3111,Te-3111,Tm-888,Tn-888,To-3111,Tp-888,Tq-3111,Tr-888,Ts-4444,Tu-1333,Ty-1333,Tz-1333,U,-488"
+            + "8,U.-4888,UA-3111,Uc-1333,Ud-1333,Ue-1333,Ug-1333,Uo-1333,Uq-1333,Us-1333,Uv-1333,Ux-1333,Uz-888,V\"8"
+            + "88,V'888,V,-8000,V--1333,V.-8000,V:-1777,V;-1777,VA-4444,Va-3555,Vc-3555,Vd-3555,Ve-3555,Vm-1777,Vn-"
+            + "1777,Vo-3555,Vp-1777,Vq-3555,Vr-1777,Vs-2222,Vu-1777,Vx-2222,Vy-1777,W\"888,W'888,W,-8000,W--1333,W.-"
+            + "8000,W:-1777,W;-1777,WA-4444,Wa-3555,Wc-3555,Wd-3555,We-3555,Wm-1777,Wn-1777,Wo-3555,Wp-1777,Wq-3555"
+            + ",Wr-1777,Ws-2222,Wu-1777,Wx-2222,Wy-1777,X--1333,XC-1333,XG-1333,XO-1333,XQ-1333,Xa-888,Xc-2222,Xd-2"
+            + "222,Xe-2222,Xo-2222,Xq-2222,Xu-888,Xy-888,Y\"888,Y'888,Y,-8000,Y--2666,Y.-8000,Y:-1777,Y;-1777,YA-533"
+            + "3,YC-1333,YG-1333,YO-1333,YQ-1333,Ya-4888,Yc-4888,Yd-4888,Ye-4888,Yg-4888,Ym-2222,Yn-2222,Yo-4888,Yp"
+            + "-2222,Yq-4888,Yr-2222,Ys-3555,Yu-2666,Yv-1777,Yz-2666,ZC-444,ZG-444,ZO-444,ZQ-444,[J7111,[f7111,[j53"
+            + "33,a\"-2666,a'-2666,aj-2222,av-2222,aw-1777,b\"-888,b'-888,b,-1777,b-888,b.-1777,ba-444,bj-1333,bv-177"
+            + "7,bw-1333,bx-1777,bz-1333,cb444,cf888,cg444,ch444,cj444,ck444,cl444,ct444,cu444,cv444,cw444,cx444,cy"
+            + "444,df444,dt444,dv-444,dw-444,ea444,f!5333,f\"7111,f'7111,f)6222,f,-2666,f.-2666,f?4444,f]6222,fb2666"
+            + ",fc-444,fd-444,fe-444,ff444,fg-444,fh1600,fi1333,fj1155,fk1600,fl1600,fm1333,fn1333,fo-444,fp1333,fq"
+            + "-444,fr1333,ft888,fu888,fv888,fw888,fx888,fy888,f}6222,g,-1777,g.-2222,gf1333,gj1777,gt888,gx-444,gy"
+            + "888,h\"-2666,h'-2666,hj-2222,hv-2222,hw-1777,j,-1777,j.-2222,jb444,jg444,jh444,jk444,jl444,k--888,kc-"
+            + "444,kd-444,ke-444,kf888,kg444,kj444,ko-444,kq-444,kt444,kv444,kw444,kx888,ky444,lt444,lv-444,m\"-2666"
+            + ",m'-2666,mj-2222,mv-2222,mw-1777,n\"-2666,n'-2666,nj-2222,nv-2222,nw-1777,o\"-888,o'-888,o,-1777,o-888"
+            + ",o.-1777,oa-444,oj-1333,ov-1777,ow-1333,ox-1777,oz-1333,p\"-888,p'-888,p,-1777,p-888,p.-1777,pa-444,p"
+            + "j-1333,pv-1777,pw-1333,px-1777,pz-1333,q,-1333,q.-2222,qf3111,qj4888,r\"1333,r'1333,r,-7111,r.-7111,r"
+            + ":-888,r;-888,ra-1333,rc-1777,rd-1777,re-1777,rf444,rg-888,ri444,rj444,rm444,rn444,ro-1777,rp444,rq-1"
+            + "777,rr444,rs-1333,rt444,ru444,rv1333,rw1333,rx-444,ry444,s,-888,s.-888,t,-888,t--888,t.-888,ta-444,t"
+            + "c-444,td-444,te-444,tf888,to-444,tq-444,tu444,tv888,tw888,tx888,ty444,tz444,u\"-888,u'-888,v\"888,v'88"
+            + "8,v,-6666,v--888,v.-6666,va-888,vc-1333,vd-1333,ve-1333,vg-888,vo-1333,vq-1333,vs-444,vv888,vw888,vy"
+            + "444,w\"888,w'888,w,-6666,w--888,w.-6666,wa-888,wc-1333,wd-1333,we-1333,wg-888,wo-1333,wq-1333,ws-444,"
+            + "wv888,ww888,wy444,x--888,xf444,xt444,xv888,xw888,xy888,y,-1333,y.-2222,yf1333,yx-444,yy888,zc-888,zd"
+            + "-888,ze-888,zg-888,zo-888,zq-888,zs-444,{J7111,{f7111,{j5333,";
+    }
+
+    private static String Sitka_Banner_1_6_kerning() {
+        return "\",-12444,\".-13333,\"A-8000,\"J-1333,\"S-888,\"c-1777,\"d-1777,\"e-1777,\"g-1777,\"o-1777,\"q-1777,\"s-1777,\"v8"
+            + "88,\"x-1333,\"z-1333,',-12444,'.-13333,'A-8000,'J-1333,'S-888,'c-1777,'d-1777,'e-1777,'g-1777,'o-1777,"
+            + "'q-1777,'s-1777,'v888,'x-1333,'z-1333,(J7111,(f7111,(j5333,,\"-9333,,'-9333,,*-9333,-T-2666,-V-1333,-"
+            + "W-1333,-X-2222,-Y-2666,-c1333,-d1333,-e1333,-g1333,-j-888,-o1333,-q1333,-v-888,-x-1333,.\"-9333,.'-93"
+            + "33,.*-9333,03-444,37-888,47-888,62-444,63-888,70-888,74-3999,75-444,78-888,87-444,93-888,A\"-6666,A'-"
+            + "6666,AC-1777,AG-1777,AO-1777,AQ-1777,AT-5333,AU-2666,AV-4888,AW-4888,AY-5777,Ab-1333,Ac-888,Ad-888,A"
+            + "e-888,Ag-444,Ah-1333,Ai-444,Ak-1333,Al-1333,Am-888,An-888,Ao-888,Ap-888,Aq-888,Ar-888,At-888,Au-888,"
+            + "Av-2222,Aw-1777,Ay-888,B,-1333,B.-1333,BA-444,BT-2666,BV-1333,BW-1333,BY-3999,Bw-888,CT-888,CZ444,D,"
+            + "-3111,D-1333,D.-3111,DA-444,DT-888,DV-888,DW-888,DX-1333,DY-2222,ET-2666,EY-444,F\"1333,F'1333,F,-755"
+            + "5,F.-7555,FA-2666,Fa-2666,Fc-2666,Fd-2666,Fe-2666,Fo-2666,Fq-2666,Fu-888,Fy-888,G,-2666,G-1333,G.-26"
+            + "66,GT-2666,GV-1333,GW-1333,GY-1333,Hv-1333,Hw-888,Hx-888,Hy-444,Iv-1333,Iw-888,Ix-888,Iy-444,J,-4888"
+            + ",J.-4888,JA-1777,Ja-3111,Jc-2222,Jd-2222,Je-2222,Ji-444,Jo-2222,Jq-2222,Ju-1777,K\"888,K'888,K--1777,"
+            + "KC-1111,KG-1111,KO-1111,KQ-1111,Ka-888,Kc-2666,Kd-2666,Ke-2666,Ko-2666,Kq-2666,Ku-888,Kv-2666,Kw-222"
+            + "2,Ky-888,L\"-2222,L'-2222,LC-888,LG-888,LO-888,LQ-888,LS-888,LT-5333,LU-3555,LV-4444,LW-4444,LY-4444,"
+            + "Lu-888,Lv-2666,Lw-2222,Ly-888,Mv-1333,Mw-888,Mx-888,My-444,N,-4444,N.-4444,NA-1111,Na-2222,Nc-1777,N"
+            + "d-1777,Ne-1777,Ng-1777,No-1777,Nq-1777,Nu-888,Ny-888,O,-3111,O-1333,O.-3111,OA-444,OT-888,OV-888,OW-"
+            + "888,OX-1333,OY-2222,P\"1777,P'1777,P,-8888,P.-8888,PA-2666,PV-444,PW-444,PX-1777,PY-888,Pa-1333,Pc-13"
+            + "33,Pd-1333,Pe-1333,Pg-1333,Pi1333,Pm1333,Pn1333,Po-1333,Pp1333,Pq-1333,Pr1333,Pu888,Py888,Q,-3111,Q-"
+            + "1333,Q.-3111,QA-444,QT-888,QV-888,QW-888,QX-1333,QY-2222,R\"-1777,R'-1777,R--888,RC-888,RG-888,RO-888"
+            + ",RQ-888,RT-2222,RU-1333,RV-3555,RW-3555,RY-3999,Rc-888,Rd-888,Re-888,Ri-444,Ro-888,Rq-888,Rt-444,Ru-"
+            + "444,Rw-2222,Ry-444,S,-888,S.-888,ST-888,T\"1777,T'1777,T,-7111,T--2222,T.-7111,TA-4888,Ta-3555,Tc-311"
+            + "1,Td-3111,Te-3111,Tm-888,Tn-888,To-3111,Tp-888,Tq-3111,Tr-888,Ts-4444,Tu-1333,Ty-1333,Tz-1333,U,-488"
+            + "8,U.-4888,UA-3111,Uc-1333,Ud-1333,Ue-1333,Ug-1333,Uo-1333,Uq-1333,Us-1333,Uv-1333,Ux-1333,Uz-888,V\"8"
+            + "88,V'888,V,-8000,V--1333,V.-8000,V:-1777,V;-1777,VA-4444,Va-3555,Vc-3555,Vd-3555,Ve-3555,Vm-1777,Vn-"
+            + "1777,Vo-3555,Vp-1777,Vq-3555,Vr-1777,Vs-2222,Vu-1777,Vx-2222,Vy-1777,W\"888,W'888,W,-8000,W--1333,W.-"
+            + "8000,W:-1777,W;-1777,WA-4444,Wa-3555,Wc-3555,Wd-3555,We-3555,Wm-1777,Wn-1777,Wo-3555,Wp-1777,Wq-3555"
+            + ",Wr-1777,Ws-2222,Wu-1777,Wx-2222,Wy-1777,X--1333,XC-1333,XG-1333,XO-1333,XQ-1333,Xa-888,Xc-2222,Xd-2"
+            + "222,Xe-2222,Xo-2222,Xq-2222,Xu-888,Xy-888,Y\"888,Y'888,Y,-8000,Y--2666,Y.-8000,Y:-1777,Y;-1777,YA-533"
+            + "3,YC-1333,YG-1333,YO-1333,YQ-1333,Ya-4888,Yc-4888,Yd-4888,Ye-4888,Yg-4888,Ym-2222,Yn-2222,Yo-4888,Yp"
+            + "-2222,Yq-4888,Yr-2222,Ys-3555,Yu-2666,Yv-1777,Yz-2666,ZC-444,ZG-444,ZO-444,ZQ-444,[J7111,[f7111,[j53"
+            + "33,a\"-2666,a'-2666,aj-2222,av-2222,aw-1777,b\"-888,b'-888,b,-1777,b-888,b.-1777,ba-444,bj-1333,bv-177"
+            + "7,bw-1333,bx-1777,bz-1333,cb444,cf888,cg444,ch444,cj444,ck444,cl444,ct444,cu444,cv444,cw444,cx444,cy"
+            + "444,df444,dt444,dv-444,dw-444,ea444,f!5333,f\"7111,f'7111,f)6222,f,-2666,f.-2666,f?4444,f]6222,fb2666"
+            + ",fc-444,fd-444,fe-444,ff444,fg-444,fh1600,fi800,fj666,fk1600,fl977,fm1333,fn1333,fo-444,fp1333,fq-44"
+            + "4,fr1333,ft888,fu888,fv888,fw888,fx888,fy888,f}6222,g,-1777,g.-2222,gf1333,gj1777,gt888,gx-444,gy888"
+            + ",h\"-2666,h'-2666,hj-2222,hv-2222,hw-1777,j,-1777,j.-2222,jb444,jg444,jh444,jk444,jl444,k--888,kc-444"
+            + ",kd-444,ke-444,kf888,kg444,kj444,ko-444,kq-444,kt444,kv444,kw444,kx888,ky444,lt444,lv-444,m\"-2666,m'"
+            + "-2666,mj-2222,mv-2222,mw-1777,n\"-2666,n'-2666,nj-2222,nv-2222,nw-1777,o\"-888,o'-888,o,-1777,o-888,o."
+            + "-1777,oa-444,oj-1333,ov-1777,ow-1333,ox-1777,oz-1333,p\"-888,p'-888,p,-1777,p-888,p.-1777,pa-444,pj-1"
+            + "333,pv-1777,pw-1333,px-1777,pz-1333,q,-1333,q.-2222,qf3111,qj4888,r\"1333,r'1333,r,-7111,r.-7111,r:-8"
+            + "88,r;-888,ra-1333,rc-1777,rd-1777,re-1777,rf444,rg-888,ri444,rj444,rm444,rn444,ro-1777,rp444,rq-1777"
+            + ",rr444,rs-1333,rt444,ru444,rv1333,rw1333,rx-444,ry444,s,-888,s.-888,t,-888,t--888,t.-888,ta-444,tc-4"
+            + "44,td-444,te-444,tf888,to-444,tq-444,tu444,tv888,tw888,tx888,ty444,tz444,u\"-888,u'-888,v\"888,v'888,v"
+            + ",-6666,v--888,v.-6666,va-888,vc-1333,vd-1333,ve-1333,vg-888,vo-1333,vq-1333,vs-444,vv888,vw888,vy444"
+            + ",w\"888,w'888,w,-6666,w--888,w.-6666,wa-888,wc-1333,wd-1333,we-1333,wg-888,wo-1333,wq-1333,ws-444,wv8"
+            + "88,ww888,wy444,x--888,xf444,xt444,xv888,xw888,xy888,y,-1333,y.-2222,yf1333,yx-444,yy888,zc-888,zd-88"
+            + "8,ze-888,zg-888,zo-888,zq-888,zs-444,{J7111,{f7111,{j5333,";
+    }
+
+    private static String Sylfaen_0_3_kerning() {
+        return "IJ-3222,fi-3613,fl-3710,ij-2001,";
+    }
+
+    private static String Tahoma_0_3_kerning() {
+        return "'A-4589,(T976,(j2392,,)-4394,,7-2392,,]-4394,,}-4394,-A-2294,-I-1416,-J-4589,-S-878,-T-6982,-V-2294,"
+            + "-W-2294,-X-3710,-Y-6396,-Z-1416,-a-878,-v-1904,-w-878,-x-2294,-y-1904,-z-1904,.)-4882,.,-6494,.--791"
+            + "0,.7-2392,.]-4882,.}-4882,4,-976,4.-976,7,-7324,7.-7324,A--2294,AS-195,AT-5615,AU-488,AV-2685,AW-229"
+            + "4,AY-3710,At-683,Au-488,Av-1318,Aw-488,Ay-1318,B,-878,B-488,B.-878,BC488,BG488,BO488,BQ488,BT-2685,B"
+            + "a488,Be488,Bh585,Bi488,Bj488,Bl585,Bo488,Br488,Bu488,Bw488,By97,C--2294,D,-2294,D.-2294,DJ-976,DT-22"
+            + "94,DW-878,DX-488,DY-878,DZ-878,F,-13916,F.-13916,F:-2685,F;-2685,F?2685,FA-4589,FJ-2880,FT1416,Fa-45"
+            + "89,Fe-2294,Fo-2294,I--1416,Ia-976,Ic-1220,Id-976,Ie-1220,Ig-976,Im-488,In-488,Io-1220,Ip-488,Ir-488,"
+            + "Is-976,Iv-1513,J,-878,J.-878,JA-488,K--5078,KO-878,Ka-2197,Ke-2783,Ko-2783,Ku-2001,Kv-2685,Kw-2783,K"
+            + "y-2685,L'-5615,L--7421,LA-2001,LC-878,LG-878,LJ4589,LO-878,LQ-878,LT-7910,LV-5078,LW-4589,LY-7421,Lv"
+            + "-5078,Ly-5078,O,-1416,O.-1416,OJ-390,OT-2294,OX-488,OY-878,OZ-878,P,-13916,P.-13916,PA-2294,PJ-3417,"
+            + "PY878,Pa-2294,Pe-2294,Po-2294,Q,-1416,Q.-1416,R--4589,RT-2685,RY-878,Ra-878,Re-1806,Ro-1806,Ru-585,R"
+            + "y-2294,S,-878,S.-878,SA-683,SS-1123,Sc195,Se195,So195,Sq292,Sv-1416,Sw-878,Sy-1416,T)976,T,-13476,T-"
+            + "-6982,T.-13476,T:-9277,T;-9277,T?2685,TA-5615,TC-1904,TG-1904,TJ-2880,TO-2294,TS-488,TT-4882,TY-3417"
+            + ",T]976,Ta-11083,Tc-10205,Te-10205,Tg-9814,To-10205,Tr-9277,Ts-8300,Tu-9277,Tv-9277,Tw-9277,Ty-9277,T"
+            + "z-7910,T}976,U,-878,U.-878,UA-488,V,-13476,V--2294,V.-13476,V:-3710,V;-3710,VA-2685,Va-4589,Ve-4589,"
+            + "Vo-4589,Vu-2685,Vy-3076,W,-13476,W--2294,W.-10205,W:-3710,W;-3710,WA-2294,Wa-3710,We-3710,Wo-3710,Wr"
+            + "-1806,Wu-1806,Wy-2587,X--3710,XC-488,XG-488,XO-488,Xa-1806,Xe-2197,Xo-2197,Xu-1416,Xy-3222,Y,-13476,"
+            + "Y--6396,Y.-13476,Y:-9277,Y;-9277,YA-3710,YJ-2880,YO-878,Ya-6396,Yd-5615,Ye-6005,Yg-6005,Ym-4589,Yn-4"
+            + "589,Yo-6005,Yp-4589,Yq-6005,Yr-4589,Ys-5078,Yu-5078,Yv-4589,Z--2685,ZC-878,ZG-878,ZO-878,ZZ-488,Za-2"
+            + "294,Ze-2685,Zo-2685,Zw-1904,Zy-3076,[T976,[j2392,av-683,aw-488,ay-683,b,-1416,b.-878,by-195,c--878,c"
+            + "T-4687,cc-292,eT-6396,f\"4199,f'4199,f)4882,f*3320,f,-7324,f--3320,f.-7324,f?5615,f\\4589,f]4882,fa-12"
+            + "20,fc-976,fe-976,ff-683,fg-488,fj-976,fm-488,fn-488,fo-976,fp-488,fq-488,fr-488,fs-1123,fu-976,fy-12"
+            + "20,f}4882,gj585,hv-878,hw-488,hy-878,if195,ii97,il97,it195,k--4589,ke-878,ko-878,lf97,li97,ll292,lt1"
+            + "95,mv-878,mw-488,my-878,nv-878,nw-488,ny-878,o,-1416,o.-878,ov-585,ox-878,oy-585,p,-1416,p.-878,py-1"
+            + "95,r,-13476,r--1220,r.-13476,ra-1708,rc-488,rd-488,re-488,rg-488,ro-488,rq-488,t--1904,tt-781,tv-976"
+            + ",ty-976,v,-8300,v--1904,v.-8300,va-1904,ve-781,vo-781,w,-3320,w--878,w.-3320,wa-878,x--2294,xc-878,x"
+            + "d-488,xe-1220,xg-488,xo-1220,y,-8789,y--1904,y.-8789,ya-1904,yc-781,yd-488,ye-781,yg-488,yo-781,yq-4"
+            + "88,z--878,zc-488,zd-488,ze-488,zg-488,zo-488,zq-488,{T976,{j2392,";
+    }
+
+    private static String Times_New_Roman_0_3_kerning() {
+        return " A-5517, T-1806, V-1806, W-1806, Y-3710,11-3710,A -5517,AT-11083,AV-12890,AW-8007,AY-9179,Av-7421,Aw"
+            + "-9179,Ay-9179,F,-8007,F.-8007,FA-7421,L -3710,LT-9179,LV-9179,LW-7421,LY-10009,Ly-5517,P -3710,P,-11"
+            + "083,P.-11083,PA-9179,RT-6005,RV-8007,RW-5517,RY-5517,Ry-4003,T -1806,T,-7421,T--9179,T.-7421,T:-4980"
+            + ",T;-5517,TA-8007,TO-1806,Ta-6982,Tc-6982,Te-6982,Ti-3515,To-6982,Tr-3515,Ts-6982,Tu-3515,Tw-6982,Ty-"
+            + "6982,V -1806,V,-12890,V--9179,V.-12890,V:-7421,V;-7421,VA-12890,Va-11083,Ve-11083,Vi-6005,Vo-12890,V"
+            + "r-6005,Vu-6005,Vy-11083,W -1806,W,-9179,W--5517,W.-9179,W:-3710,W;-3710,WA-11083,Wa-8007,We-8007,Wi-"
+            + "4003,Wo-8007,Wr-4003,Wu-4003,Wy-6005,Y -3710,Y,-12890,Y--11083,Y.-12890,Y:-9179,Y;-9179,YA-11083,Ya-"
+            + "10009,Ye-10009,Yi-5517,Yo-10009,Yp-9179,Yq-11083,Yu-11083,Yv-10009,ff-1806,r,-4003,r--2001,r.-5517,r"
+            + "g-1806,v,-6494,v.-6494,w,-6494,w.-6494,y,-6494,y.-6494,";
+    }
+
+    private static String Times_New_Roman_0_6_kerning() {
+        return " A-5517, T-1806, V-1806, W-1806, Y-3710,11-5517,A -5517,AT-7421,AV-12890,AW-11083,AY-9179,Av-7421,Aw"
+            + "-7421,Ay-7421,F -3710,F,-9179,F.-9179,FA-7421,L -5517,LT-9179,LV-9179,LW-9179,LY-9179,Ly-5517,P -551"
+            + "7,P,-9179,P.-9179,PA-7421,RT-3515,RV-3515,RW-3515,RY-3515,Ry-3515,T -1806,T,-7421,T--9179,T.-7421,T:"
+            + "-7421,T;-7421,TA-7421,TO-1806,Ta-9179,Tc-9179,Te-9179,Ti-1806,To-9179,Tr-7421,Ts-9179,Tu-9179,Tw-742"
+            + "1,Ty-7421,V -1806,V,-12890,V--7421,V.-12890,V:-9179,V;-9179,VA-12890,VO-2001,Va-9179,Ve-9179,Vi-3710"
+            + ",Vo-9179,Vr-7421,Vu-9179,Vy-9179,W -1806,W,-9179,W--3710,W.-9179,W:-5517,W;-5517,WA-11083,Wa-5517,We"
+            + "-5517,Wi-1806,Wo-5517,Wr-1806,Wu-1806,Wy-3710,Y -3710,Y,-9179,Y--9179,Y.-9179,Y:-9179,Y;-9179,YA-917"
+            + "9,Ya-11083,Ye-11083,Yi-3710,Yo-11083,Yp-9179,Yq-11083,Yu-9179,Yv-11083,r -1806,r,-9179,r--3710,r.-91"
+            + "79,rc-1806,re-1806,ro-1806,rq-1806,v,-5517,v.-5517,w,-5517,w.-5517,y,-5517,y.-5517,";
+    }
+
+    private static String Times_New_Roman_1_6_kerning() {
+        return " A-3710, W-1806, Y-1806,11-5517,A -5517,AT-5517,AV-7421,AW-9179,AY-5517,Av-7421,Aw-7421,Ay-7421,F -1"
+            + "806,F,-12890,F.-12890,FA-9179,L -3710,LT-1806,LV-3710,LW-3710,LY-3710,Ly-3710,P -3710,P,-12890,P.-12"
+            + "890,PA-7421,RV-1806,RW-1806,RY-1806,Ry-1806,T,-9179,T--9179,T.-9179,T:-7421,T;-7421,TA-5517,TO-1806,"
+            + "Ta-9179,Tc-9179,Te-9179,Ti-3710,To-9179,Tr-3710,Ts-9179,Tu-3710,Tw-3710,Ty-3710,V -1806,V,-12890,V--"
+            + "5517,V.-12890,V:-7421,V;-7421,VA-7421,Va-11083,Ve-11083,Vi-5517,Vo-11083,Vr-5517,Vu-5517,Vy-7421,W -"
+            + "1806,W,-7421,W--3710,W.-7421,W:-5517,W;-5517,WA-7421,Wa-7421,We-7421,Wi-3710,Wo-7421,Wr-7421,Wu-5517"
+            + ",Wy-5517,Y -3710,Y,-9179,Y--9179,Y.-7421,Y:-9179,Y;-9179,YA-7421,Ya-9179,Ye-11083,Yi-5517,Yo-11083,Y"
+            + "p-7421,Yq-11083,Yu-9179,Yv-9179,ff-1806,r,-5517,r.-5517,v,-3710,v.-3710,w,-3710,w.-3710,y,-3710,y.-3"
+            + "710,";
+    }
+
+    private static String Times_New_Roman_1_3_kerning() {
+        return " A-1806,11-7421,A -1806,AT-3710,AV-4980,AW-3710,AY-5517,Av-5517,Aw-5517,Ay-5517,F,-12890,F.-12890,FA"
+            + "-12890,L -1806,LT-2001,LV-3710,LW-3710,LY-2001,Ly-2978,P -1806,P,-12890,P.-12890,PA-12890,RV-1806,RW"
+            + "-1806,RY-1806,Ry-1806,T -1806,T,-7421,T--7421,T.-7421,T:-5517,T;-6494,TA-7421,TO-1806,Ta-9179,Tc-917"
+            + "9,Te-9179,Ti-5517,To-9179,Tr-5517,Ts-9179,Tu-5517,Tw-7421,Ty-7421,V -1806,V,-12890,V--5517,V.-12890,"
+            + "V:-6494,V;-7421,VA-7421,VO-2978,Va-11083,Ve-11083,Vi-7421,Vo-11083,Vr-7421,Vu-7421,Vy-9179,W,-9179,W"
+            + "--3710,W.-9179,W:-6494,W;-6494,WA-6982,Wa-9179,We-9179,Wi-5517,Wo-9179,Wr-5517,Wu-5517,Wy-9179,Y,-91"
+            + "79,Y--7421,Y.-9179,Y:-6494,Y;-6494,YA-6982,Ya-9179,Ye-9179,Yi-7421,Yo-9179,Yp-9179,Yq-11083,Yu-9179,"
+            + "Yv-9179,r,-11083,r--2001,r.-11083,rc-3710,rd-3710,re-3710,rg-3710,rh-1806,ro-3710,rq-3710,v,-7421,v."
+            + "-7421,w,-7421,w.-7421,y,-5517,y.-5517,";
+    }
+
+    private static String Trebuchet_MS_0_3_kerning() {
+        return " A-5517, T-1806, Y-1806,A -5517,AT-9716,AV-8789,AW-8789,AY-10644,Av-5517,Aw-4589,Ay-4101,F,-18017,F."
+            + "-18017,FA-10595,Ke-3125,Ki-3125,Kn-3125,Ko-3125,Ku-3125,Kw-3125,L -3710,LT-10205,LV-13867,LW-12500,L"
+            + "Y-12939,Ly-8300,P -1806,P,-19531,P.-19531,PA-11132,Pa-4687,Pe-4687,Ph-4687,Pi-4687,Po-4687,Pr-4687,R"
+            + "T-4101,RV-4589,RW-6396,RY-6396,Re-4052,Ro-4052,Ru-2880,T -1806,T,-16601,T--9667,T.-16601,T:-11083,T;"
+            + "-11083,TA-9716,TO-5517,Ta-12451,Tc-12451,Te-12451,Ti-4150,To-12451,Tr-10986,Ts-12011,Tu-12939,Tw-138"
+            + "18,Ty-11523,V,-14648,V--7373,V.-14648,V:-6005,V;-6005,VA-10205,Va-7861,Ve-6445,Vi-1806,Vo-6445,Vr-60"
+            + "05,Vu-6494,Vy-3710,W,-9228,W--6884,W.-9228,W:-1806,W;-1806,WA-8789,Wa-5566,We-4589,Wi-1367,Wo-4589,W"
+            + "r-5029,Wu-4101,Wy-1806,Y -1806,Y,-16113,Y--12207,Y.-16113,Y:-8740,Y;-8740,YA-10644,Ya-9277,Ye-10498,"
+            + "Yi-5566,Yo-11474,Yp-9277,Yq-11962,Yu-7373,Yv-5957,r,-14257,r.-13330,v,-13427,v.-13427,w,-10595,w.-10"
+            + "595,y,-12207,y.-12207,";
+    }
+
+    private static String Trebuchet_MS_0_6_kerning() {
+        return " A-5517, T-1806, Y-1806,A -5517,AT-9472,AV-7421,AW-5419,AY-8935,Av-1806,Aw-1806,Ay-1806,F,-11083,F.-"
+            + "11083,FA-5517,Fa-4687,Fe-4687,Fo-4687,Fu-4687,L -3710,LT-7421,LV-7421,LW-7421,LY-7421,Ly-3710,P -180"
+            + "6,P,-12890,P.-12890,PA-7421,Pa-4687,Pe-4687,Po-4687,RT-4052,RV-3613,RW-4345,RY-6298,T -1806,T,-11083"
+            + ",T--7763,T.-11083,T:-11083,T;-11083,TA-9472,TO-5957,Ta-11083,Tc-11083,Te-11083,Ti-3710,To-12890,Tr-1"
+            + "0253,Ts-11083,Tu-9033,Tw-7958,Ty-7519,V,-11181,V--5517,V.-9179,V:-3710,V;-3710,VA-7421,Va-7421,Ve-55"
+            + "17,Vi-1806,Vo-6738,Vr-4931,Vu-5322,Vy-3710,W,-8740,W--1806,W.-8349,W:-1806,W;-1806,WA-5419,Wa-3710,W"
+            + "e-1806,Wo-1806,Wr-1806,Wu-1806,Wy-878,Y -1806,Y,-12890,Y--9179,Y.-12890,Y:-5517,Y;-6494,YA-8935,Ya-7"
+            + "421,Ye-9179,Yi-3710,Yo-9179,Yp-7421,Yq-9179,Yu-5517,Yv-5517,ka-3125,r,-11279,r.-11816,ra-3125,v,-131"
+            + "83,v.-13183,vi3125,w,-9716,w.-9716,y,-11083,y.-11083,";
+    }
+
+    private static String Trebuchet_MS_1_6_kerning() {
+        return " A-3710, Y-1806,A -3710,AT-9033,AV-10009,AW-7470,AY-11669,F,-14648,F.-14648,FA-14306,L -1806,LT-1459"
+            + "9,LV-15283,LW-12988,LY-17822,P -3710,P,-16796,P.-16796,PA-10351,RT-7666,RW-6054,RY-10595,T,-17822,T-"
+            + "-12353,T.-17822,T:-10986,T;-10986,TA-9033,TO-6689,Ta-12500,Tc-12500,Te-12500,Ti-5371,To-11181,Tr-112"
+            + "30,Ts-13818,Tu-11914,Tw-12500,Ty-12500,V,-15039,V--6005,V.-15039,V:-7275,V;-7275,VA-10009,Va-8251,Ve"
+            + "-8251,Vi-4687,Vo-8251,Vr-6347,Vu-5712,Vy-5712,W,-17089,W--6640,W.-17089,W:-7958,W;-7958,WA-10742,Wa-"
+            + "7031,We-5371,Wi-3466,Wo-5371,Wr-3759,Wu-4101,Wy-4736,Y -1806,Y,-15869,Y--10986,Y.-15869,Y:-9765,Y;-9"
+            + "765,YA-11669,Ya-8593,Ye-9765,Yi-5664,Yo-9765,Yp-7617,Yq-9765,Yu-10986,Yv-8251,ff-4394,r,-11376,r.-11"
+            + "376,v,-14648,v.-14648,w,-9570,w.-9570,y,-9228,y.-9228,";
+    }
+
+    private static String Trebuchet_MS_1_3_kerning() {
+        return " A-3710, Y-1806,A -3710,AT-11230,AV-12304,AW-9863,AY-12060,Av-8154,Aw-7324,Ay-3857,F -1806,F,-19531,"
+            + "F.-19531,FA-11230,L -1806,LT-10400,LV-8496,LW-8349,LY-12158,Ly-4345,P -3710,P,-19531,P.-19531,PA-119"
+            + "62,RT-4785,RV-5615,RW-4345,RY-6689,T,-14648,T--11230,T.-14648,T:-7324,T;-7324,TA-11230,TO-4785,Ta-12"
+            + "158,Tc-12158,Te-12158,Ti-2587,To-11718,Tr-10400,Ts-10888,Tu-10791,Tw-10791,Ty-9521,V,-13330,V--5419,"
+            + "V.-13330,V:-1806,V;-1806,VA-12207,Va-6689,Ve-6689,Vi-2636,Vo-7958,Vr-6054,Vu-3906,Vy-2246,W,-12597,W"
+            + "--4785,W.-9619,WA-8593,Wa-4785,We-6445,Wi-1708,Y -1806,Y,-14648,Y--11230,Y.-14648,Y:-3710,Y;-3710,YA"
+            + "-12744,Ya-10400,Ye-10595,Yi-3076,Yo-10156,Yp-8056,Yq-11035,Yu-7958,Yv-5419,r,-13134,r--7324,r.-13134"
+            + ",v,-12207,v.-12207,w,-11425,w.-11425,y,-11669,y.-11669,";
+    }
+
+    private static String Verdana_0_3_kerning() {
+        return "'A-4882,-A-2441,-I-1464,-J-4882,-S-976,-T-7324,-V-2441,-W-2441,-X-3906,-Y-6835,-Z-1464,-a-976,-v-195"
+            + "3,-w-976,-x-2441,-y-1953,-z-1953,.,-6347,.--7812,A--2441,AS-488,AT-5859,AU-488,AV-2929,AW-2441,AY-39"
+            + "06,At-976,Au-488,Av-2441,Aw-1464,Ay-2441,B,-976,B-488,B.-976,BT-2929,C--2441,D,-2441,D.-2441,DT-2441"
+            + ",DW-976,DX-488,DY-976,DZ-976,F,-14648,F.-14648,F:-2929,F;-2929,F?2929,FA-4882,FT1464,Fa-4882,Fe-2441"
+            + ",Fo-2441,I--1464,J,-976,J.-976,JA-488,K--5371,KO-976,Ka-2929,Ke-3417,Ko-3417,Ku-2441,Kv-3906,Kw-3417"
+            + ",Ky-3906,L'-5859,L--7812,LC-976,LG-976,LJ4882,LO-976,LT-8300,LV-5371,LW-4882,LY-7812,Lv-5371,Ly-5371"
+            + ",O,-1464,O.-1464,OT-2441,OX-488,OY-976,OZ-976,P,-14648,P.-14648,PA-2441,PY976,Pa-2441,Pe-2441,Po-244"
+            + "1,Q,-1464,Q.-1464,R--4882,RT-2929,RY-976,Ra-1953,Re-2441,Ro-2441,Ru-976,Ry-2685,S,-976,S.-976,SA-976"
+            + ",SS-1074,Sv-1464,Sw-976,Sy-1464,T,-14160,T--7324,T.-14160,T:-9765,T;-9765,T?2929,TA-5859,TC-1953,TG-"
+            + "1953,TO-2441,TS-585,TT-3417,Ta-11718,Tc-10742,Te-10742,Tg-10253,To-10742,Tr-9765,Ts-8789,Tu-9765,Tv-"
+            + "9765,Tw-9765,Ty-9765,Tz-8300,U,-976,U.-976,UA-488,V,-14160,V--2441,V.-14160,V:-3906,V;-3906,VA-2929,"
+            + "Va-4882,Ve-4882,Vo-4882,Vu-2929,Vy-3173,W,-14160,W--2441,W.-10742,W:-3906,W;-3906,WA-2441,Wa-4882,We"
+            + "-4882,Wo-4882,Wr-2929,Wu-2929,Wy-3173,X--3906,XC-488,XG-488,XO-488,Xa-2441,Xe-2929,Xo-2929,Xu-1464,X"
+            + "y-3906,Y,-14160,Y--6835,Y.-14160,Y:-9765,Y;-9765,YA-3906,YO-976,Ya-6835,Yd-5859,Ye-6347,Yg-6347,Ym-4"
+            + "882,Yn-4882,Yo-6347,Yp-4882,Yq-6347,Yr-4882,Ys-5371,Yu-5371,Yv-4882,Z--2929,ZC-976,ZG-976,ZO-976,ZZ-"
+            + "488,Za-2441,Ze-2929,Zo-2929,Zw-1953,Zy-3173,av-781,aw-488,ay-781,b,-1464,b.-976,by-244,c--976,cT-292"
+            + "9,eT-6835,f\"2929,f'2929,f)4882,f*2441,f,-6347,f--2441,f.-5859,f?5371,f\\4882,f]4882,fy-488,f}4882,hv-"
+            + "976,hw-488,hy-976,k--4882,ke-976,ko-976,mv-976,mw-488,my-976,nv-976,nw-488,ny-976,o,-1464,o.-976,ov-"
+            + "732,ox-976,oy-732,p,-1464,p.-976,py-244,r,-14160,r--976,r.-14160,ra-1757,t--1953,ty-488,v,-8789,v--1"
+            + "953,v.-8789,va-1953,ve-878,vo-878,w,-3417,w--976,w.-3417,wa-976,x--2441,xc-976,xd-488,xe-1171,xg-488"
+            + ",xo-1171,y,-9277,y--1953,y.-9277,ya-1953,yc-878,yd-488,ye-878,yg-488,yo-878,yq-488,z--976,zc-488,zd-"
+            + "488,ze-585,zg-488,zo-585,zq-488,";
+    }
+
+    private static String Yu_Gothic_0_3_kerning() {
+        return "-A-1513,-T-10986,-V-6005,-W-4492,-X-1513,-Y-11523,-Z-1513,A--1513,AC-1513,AG-1513,AO-1513,AQ-1513,AT"
+            + "-4003,AV-4003,AW-4003,AY-4980,At-976,Av-2001,Aw-2001,Ay-2001,BV-976,BW-1513,BY-976,DA-1513,DT-976,DV"
+            + "-1513,DW-1513,DX-1513,DY-1513,F,-18505,F--6982,F.-18505,FA-4003,FC-1513,FG-1513,FO-1513,FQ-1513,Fa-4"
+            + "492,Fc-4003,Fd-4003,Fe-4492,Fg-4003,Fm-4980,Fn-4980,Fo-4492,Fp-4980,Fq-4492,Fr-4980,Fs-4003,Ft-2490,"
+            + "Fu-4980,Fv-2978,Fw-2978,Fx-3515,Fy-2978,Fz-3515,GT-1513,GV-2001,GW-2001,GY-2001,K--1513,KC-1513,KG-1"
+            + "513,KO-1513,KQ-1513,Kt-1513,Ku-976,Kv-2001,Kw-2001,Ky-2001,L--976,LC-4980,LG-4003,LO-4980,LQ-4980,LS"
+            + "-2001,LT-8984,LV-10009,LW-4003,LY-10986,Lt-976,Lv-1513,Lw-1513,Ly-1513,OA-1513,OT-1513,OV-1513,OW-15"
+            + "13,OX-1513,OY-1513,P,-20996,P.-20996,PA-2978,Pa-2001,Pc-2001,Pd-2001,Pe-2001,Pg-2490,Pm-1513,Pn-1513"
+            + ",Po-2001,Pp-1513,Pq-2001,Pr-1513,Ps-2001,Pu-1513,QA-1513,QT-1513,QV-1513,QW-1513,QX-1513,QY-1513,RC-"
+            + "976,RG-976,RO-976,RQ-976,Rc-976,Rd-976,Re-976,Ro-976,Rq-976,ST-976,SV-976,SW-976,SY-976,Sv-976,Sw-97"
+            + "6,Sy-1513,T,-10986,T--10986,T.-10986,T:-11523,T;-11523,TA-4003,TC-1513,TG-1513,TO-1513,TQ-1513,TS-97"
+            + "6,Ta-10498,Tc-10498,Td-9521,Te-10498,Tf-2490,Tg-10498,Tj-976,Tm-10009,Tn-10009,To-10498,Tp-10009,Tq-"
+            + "10498,Tr-10009,Ts-10009,Tt-4980,Tu-10009,Tv-8984,Tw-8984,Tx-8984,Ty-9521,Tz-9521,V,-9521,V--6494,V.-"
+            + "9521,V:-3515,V;-3515,VA-4003,VC-1513,VG-1513,VO-1513,VQ-1513,VS-976,Va-4492,Vc-4492,Vd-3515,Ve-4492,"
+            + "Vg-4980,Vj-1513,Vm-4003,Vn-4003,Vo-4492,Vp-4003,Vq-4492,Vr-4003,Vs-4003,Vu-4003,Vv-976,Vw-976,Vx-151"
+            + "3,Vy-976,Vz-2001,W,-6982,W--4492,W.-6982,W:-2490,W;-2490,WA-4003,WC-1513,WG-1513,WO-1513,WQ-1513,WS-"
+            + "976,Wa-3515,Wc-3515,Wd-2978,We-3515,Wg-3515,Wj-1513,Wm-2978,Wn-2978,Wo-3515,Wp-2978,Wq-3515,Wr-2978,"
+            + "Ws-2978,Wu-2978,Wx-976,Wz-976,X--1513,XC-1513,XO-1513,XQ-1513,Xt-1513,Xv-2001,Xw-2001,Xy-2001,Y,-115"
+            + "23,Y--11523,Y.-11523,Y:-6494,Y;-6494,YA-4980,YC-1513,YG-1513,YO-1513,YQ-1513,YS-976,Ya-7519,Yc-7519,"
+            + "Yd-6494,Ye-7519,Yg-8984,Yj-2001,Ym-6982,Yn-6982,Yo-7519,Yp-6982,Yq-7519,Yr-6982,Ys-6982,Yu-7519,Yv-4"
+            + "492,Yw-4492,Yx-4980,Yy-4492,Yz-5517,Zv-2001,Zw-2001,Zy-2001,b,-2001,b.-2001,f,-4492,f.-4492,ff-4052,"
+            + "fi-48,fl-48,r,-6982,r.-6982,v,-6005,v.-6005,w,-4980,w.-4980,y,-6494,y.-6494,";
+    }
+
+    private static String Yu_Gothic_0_6_kerning() {
+        return "-A-2001,-T-11523,-V-6005,-W-4003,-X-2001,-Y-11523,-Z-2001,A--2001,AC-1513,AG-1513,AO-1513,AQ-1513,AT"
+            + "-4003,AV-4492,AW-4492,AY-4980,At-2001,Av-2490,Aw-2490,Ay-2490,BV-1513,BW-1513,BY-1513,DA-1513,DT-976"
+            + ",DV-2001,DW-1513,DX-1513,DY-2001,F,-18505,F--7519,F.-18505,FA-4003,FC-976,FG-976,FO-976,FQ-976,Fa-44"
+            + "92,Fc-4003,Fd-4003,Fe-4003,Fg-4492,Fm-4980,Fn-4980,Fo-4003,Fp-4980,Fq-4003,Fr-4980,Fs-4003,Fu-4980,F"
+            + "v-2978,Fw-2978,Fx-3515,Fy-2978,Fz-3515,GT-1513,GV-2490,GW-2001,GY-2490,K--2001,KC-1513,KG-1513,KO-15"
+            + "13,KQ-1513,Kt-2001,Ku-976,Kv-2490,Kw-2490,Ky-2490,L--1513,LC-976,LG-976,LO-976,LQ-976,LT-3515,LV-400"
+            + "3,LW-4003,LY-4003,Lt-976,Lv-2001,Lw-2001,Ly-2001,OA-1513,OT-976,OV-2001,OW-1513,OX-1513,OY-2001,P,-2"
+            + "1484,P.-21484,PA-3515,Pa-2001,Pc-2001,Pd-2001,Pe-2001,Pg-2001,Pm-1513,Pn-1513,Po-2001,Pp-1513,Pq-200"
+            + "1,Pr-1513,Ps-1513,Pu-1513,QA-1513,QT-976,QV-2001,QW-1513,QX-1513,QY-2001,RC-976,RG-976,RO-976,RQ-976"
+            + ",Rc-976,Rd-976,Re-976,Ro-976,Rq-976,ST-976,SV-976,SW-976,SY-976,Sv-1513,Sw-1513,Sy-1513,T,-11523,T--"
+            + "11523,T.-11523,T:-12011,T;-12011,TA-4003,TC-976,TG-976,TO-976,TQ-976,TS-976,Ta-10498,Tc-10498,Td-898"
+            + "4,Te-10498,Tf-976,Tg-10498,Tj-1513,Tm-10009,Tn-10009,To-10498,Tp-10009,Tq-10498,Tr-10009,Ts-10009,Tt"
+            + "-2001,Tu-10009,Tv-9521,Tw-9521,Tx-8984,Ty-9521,Tz-8984,V,-9521,V--6005,V.-9521,V:-3515,V;-3515,VA-44"
+            + "92,VC-2001,VG-2001,VO-1513,VQ-1513,VS-976,Va-4003,Vc-4492,Vd-3515,Ve-4492,Vg-4980,Vj-976,Vm-3515,Vn-"
+            + "3515,Vo-4492,Vp-3515,Vq-4492,Vr-3515,Vs-3515,Vu-3515,Vv-976,Vw-976,Vx-976,Vy-976,Vz-2001,W,-6005,W--"
+            + "4003,W.-6005,W:-2490,W;-2490,WA-4492,WC-2001,WG-1513,WO-1513,WQ-1513,WS-976,Wa-2978,Wc-2978,Wd-2978,"
+            + "We-2978,Wg-2978,Wj-976,Wm-2490,Wn-2490,Wo-2978,Wp-2490,Wq-2978,Wr-2490,Ws-2490,Wu-2490,Wz-976,X--200"
+            + "1,XC-1513,XO-2001,XQ-2001,Xc-976,Xd-976,Xe-976,Xo-976,Xq-976,Xt-1513,Xv-2490,Xw-2490,Xy-2490,Y,-1201"
+            + "1,Y--11523,Y.-12011,Y:-6494,Y;-6494,YA-4492,YC-2001,YG-2001,YO-2001,YQ-2001,YS-1513,Ya-6982,Yc-6982,"
+            + "Yd-6982,Ye-7519,Yg-8984,Yj-1513,Ym-6494,Yn-6494,Yo-7519,Yp-6494,Yq-7519,Yr-6494,Ys-6494,Yu-6494,Yv-3"
+            + "515,Yw-3515,Yx-4003,Yy-3515,Yz-4980,Zv-2490,Zw-2490,Zy-2490,b,-2001,b.-2001,f,-5517,f.-5517,ff-3417,"
+            + "fi97,r,-8007,r.-8007,v,-6005,v.-6005,w,-5517,w.-5517,y,-6494,y.-6494,";
+    }
+
+    private static String Yu_Gothic_UI_0_3_kerning() {
+        return "-A-1513,-T-10986,-V-6005,-W-4003,-X-1513,-Y-11523,-Z-1513,A--1513,AC-1513,AG-1513,AO-1513,AQ-1513,AT"
+            + "-3515,AV-4003,AW-4003,AY-4492,At-1513,Av-2001,Aw-2001,Ay-2001,BV-976,BW-1513,BY-1513,DA-1513,DT-976,"
+            + "DV-1513,DW-1513,DX-1513,DY-1513,F,-18505,F--4492,F.-18505,FA-3515,FC-976,FG-976,FO-976,FQ-976,Fa-449"
+            + "2,Fc-4003,Fd-4003,Fe-4003,Fg-4003,Fm-4980,Fn-4980,Fo-4003,Fp-4980,Fq-4003,Fr-4980,Fs-4003,Fu-4980,Fv"
+            + "-2978,Fw-2978,Fx-2978,Fy-2978,Fz-3515,GT-1513,GV-2001,GW-2001,GY-2001,K--1513,KC-1513,KG-1513,KO-151"
+            + "3,KQ-1513,Kt-1513,Ku-976,Kv-2001,Kw-2001,Ky-2001,L--976,LC-976,LG-976,LO-976,LQ-976,LT-3515,LV-4003,"
+            + "LW-4003,LY-4003,Lt-976,Lv-1513,Lw-1513,Ly-1513,OA-1513,OT-976,OV-1513,OW-1513,OX-1513,OY-2001,P,-209"
+            + "96,P.-20996,PA-2978,Pa-2001,Pc-2001,Pd-2001,Pe-2001,Pg-2001,Pm-1513,Pn-1513,Po-2001,Pp-1513,Pq-2001,"
+            + "Pr-1513,Ps-2001,Pu-1513,QA-1513,QT-976,QV-1513,QW-1513,QX-1513,QY-2001,RC-976,RG-976,RO-976,RQ-976,R"
+            + "c-976,Rd-976,Re-976,Ro-976,Rq-976,ST-976,SV-976,SW-976,SY-976,Sv-976,Sw-976,Sy-976,T,-10986,T--10986"
+            + ",T.-10986,T:-11523,T;-11523,TA-3515,TC-976,TG-976,TO-976,TQ-976,TS-976,Ta-10498,Tc-10498,Td-8984,Te-"
+            + "10498,Tf-2490,Tg-10498,Ti-976,Tj-976,Tm-10498,Tn-10498,To-10498,Tp-10498,Tq-10498,Tr-10498,Ts-10009,"
+            + "Tu-10498,Tv-8984,Tw-8984,Tx-8984,Ty-8984,Tz-8984,V,-9521,V--6005,V.-9521,V:-3515,V;-3515,VA-4003,VC-"
+            + "1513,VG-1513,VO-1513,VQ-1513,VS-976,Va-4492,Vc-4492,Vd-4003,Ve-4492,Vg-4980,Vj-1513,Vm-3515,Vn-3515,"
+            + "Vo-4492,Vp-3515,Vq-4492,Vr-3515,Vs-3515,Vu-3515,Vv-976,Vw-976,Vx-976,Vy-976,Vz-2001,W,-6494,W--4492,"
+            + "W.-6494,W:-2490,W;-2490,WA-4003,WC-1513,WG-1513,WO-1513,WQ-1513,WS-976,Wa-3515,Wc-3515,Wd-2978,We-35"
+            + "15,Wg-3515,Wj-1513,Wm-2978,Wn-2978,Wo-3515,Wp-2978,Wq-3515,Wr-2978,Ws-2978,Wu-2978,Wz-976,X--1513,XC"
+            + "-1513,XO-1513,XQ-1513,Xt-1513,Xv-2001,Xw-2001,Xy-2001,Y,-11523,Y--11523,Y.-11523,Y:-6494,Y;-6494,YA-"
+            + "4003,YC-1513,YG-1513,YO-1513,YQ-1513,YS-976,Ya-7519,Yc-7519,Yd-6982,Ye-7519,Yg-8984,Yi-976,Yj-1513,Y"
+            + "m-6494,Yn-6494,Yo-7519,Yp-6494,Yq-7519,Yr-6494,Ys-6982,Yt-976,Yu-6982,Yv-4003,Yw-4003,Yx-4492,Yy-400"
+            + "3,Yz-4980,Zv-2001,Zw-2001,Zy-2001,b,-2001,b.-2001,f,-4492,f.-4492,ff-390,fi-1757,fl-1757,r,-7519,r.-"
+            + "7519,v,-5517,v.-5517,w,-4980,w.-4980,y,-6005,y.-6005,";
+    }
+
+    private static String Yu_Gothic_UI_0_6_kerning() {
+        return "-A-2001,-T-11523,-V-6005,-W-4003,-X-2001,-Y-11523,-Z-2001,A--2001,AC-1513,AG-1513,AO-1513,AQ-1513,AT"
+            + "-4003,AV-4492,AW-4492,AY-4980,At-2001,Av-2490,Aw-2490,Ay-2490,BV-1513,BW-1513,BY-1513,DA-1513,DT-976"
+            + ",DV-2001,DW-1513,DX-1513,DY-2001,F,-18505,F--7519,F.-18505,FA-4003,FC-976,FG-976,FO-976,FQ-976,Fa-44"
+            + "92,Fc-4003,Fd-4003,Fe-4003,Fg-4492,Fm-4980,Fn-4980,Fo-4003,Fp-4980,Fq-4003,Fr-4980,Fs-4003,Fu-4980,F"
+            + "v-2978,Fw-2978,Fx-3515,Fy-2978,Fz-3515,GT-1513,GV-2490,GW-2001,GY-2490,K--2001,KC-1513,KG-1513,KO-15"
+            + "13,KQ-1513,Kt-2001,Ku-976,Kv-2490,Kw-2490,Ky-2490,L--1513,LC-976,LG-976,LO-976,LQ-976,LT-3515,LV-400"
+            + "3,LW-4003,LY-4003,Lt-976,Lv-2001,Lw-2001,Ly-2001,OA-1513,OT-976,OV-2001,OW-1513,OX-1513,OY-2001,P,-2"
+            + "1484,P.-21484,PA-3515,Pa-2001,Pc-2001,Pd-2001,Pe-2001,Pg-2001,Pm-1513,Pn-1513,Po-2001,Pp-1513,Pq-200"
+            + "1,Pr-1513,Ps-1513,Pu-1513,QA-1513,QT-976,QV-2001,QW-1513,QX-1513,QY-2001,RC-976,RG-976,RO-976,RQ-976"
+            + ",Rc-976,Rd-976,Re-976,Ro-976,Rq-976,ST-976,SV-976,SW-976,SY-976,Sv-1513,Sw-1513,Sy-1513,T,-11523,T--"
+            + "11523,T.-11523,T:-12011,T;-12011,TA-4003,TC-976,TG-976,TO-976,TQ-976,TS-976,Ta-10498,Tc-10498,Td-898"
+            + "4,Te-10498,Tf-976,Tg-10498,Tj-1513,Tm-10009,Tn-10009,To-10498,Tp-10009,Tq-10498,Tr-10009,Ts-10009,Tt"
+            + "-2001,Tu-10009,Tv-9521,Tw-9521,Tx-8984,Ty-9521,Tz-8984,V,-9521,V--6005,V.-9521,V:-3515,V;-3515,VA-44"
+            + "92,VC-2001,VG-2001,VO-1513,VQ-1513,VS-976,Va-4003,Vc-4492,Vd-3515,Ve-4492,Vg-4980,Vj-976,Vm-3515,Vn-"
+            + "3515,Vo-4492,Vp-3515,Vq-4492,Vr-3515,Vs-3515,Vu-3515,Vv-976,Vw-976,Vx-976,Vy-976,Vz-2001,W,-6005,W--"
+            + "4003,W.-6005,W:-2490,W;-2490,WA-4492,WC-2001,WG-1513,WO-1513,WQ-1513,WS-976,Wa-2978,Wc-2978,Wd-2978,"
+            + "We-2978,Wg-2978,Wj-976,Wm-2490,Wn-2490,Wo-2978,Wp-2490,Wq-2978,Wr-2490,Ws-2490,Wu-2490,Wz-976,X--200"
+            + "1,XC-1513,XO-2001,XQ-2001,Xc-976,Xd-976,Xe-976,Xo-976,Xq-976,Xt-1513,Xv-2490,Xw-2490,Xy-2490,Y,-1201"
+            + "1,Y--11523,Y.-12011,Y:-6494,Y;-6494,YA-4492,YC-2001,YG-2001,YO-2001,YQ-2001,YS-1513,Ya-6982,Yc-6982,"
+            + "Yd-6982,Ye-7519,Yg-8984,Yj-1513,Ym-6494,Yn-6494,Yo-7519,Yp-6494,Yq-7519,Yr-6494,Ys-6494,Yu-6494,Yv-3"
+            + "515,Yw-3515,Yx-4003,Yy-3515,Yz-4980,Zv-2490,Zw-2490,Zy-2490,b,-2001,b.-2001,f,-5517,f.-5517,ff-1513,"
+            + "fi-2490,fl-2490,r,-8007,r.-8007,v,-6005,v.-6005,w,-5517,w.-5517,y,-6494,y.-6494,";
+    }
+
+    private static String Inter_0_3_kerning() {
+        return "!*14404,\"&-3369,\",-8203,\".-8203,\"4-6250,\"A-7910,\"J-16455,\"c-2246,\"d-2246,\"e-2246,\"g-2246,\"o-2246,\"q-"
+            + "2246,\"s-781,$*14404,$T-683,$X-1074,%*14404,&\"-3369,&'-3369,&*14404,&T-5664,&V-6250,&W-3955,&Y-7373,&"
+            + "\\-6250,&v-3369,&w-3369,&y-3369,'&-3369,',-8203,'.-8203,'4-6250,'A-7910,'J-16455,'c-2246,'d-2246,'e-2"
+            + "246,'g-2246,'o-2246,'q-2246,'s-781,(c-1123,(d-1123,(e-1123,(g-1123,(j2832,(o-1123,(q-1123,*!14404,*$"
+            + "14404,*%14404,*&14404,*,-13623,*.-13623,*014404,*114404,*214404,*314404,*414404,*514404,*614404,*714"
+            + "404,*814404,*914404,*?14404,*@-878,*A11035,*B14404,*C14404,*D14404,*E14404,*F14404,*G14404,*H14404,*"
+            + "I14404,*J14404,*K14404,*L14404,*M14404,*N14404,*O14404,*P14404,*Q14404,*R14404,*S14404,*T11035,*U144"
+            + "04,*V10449,*W14404,*X9863,*Y9863,*Z14404,*_-6787,*|14404,+2-3369,+3-1123,+7-2246,+A-3369,+J-4541,+T-"
+            + "7373,+V-5078,+W-5078,+X-3759,+Y-7910,+\\-5078,+v-195,+x-2246,+y-195,,\"-8203,,'-8203,,0-2539,,1-8886,,"
+            + "297,,3-2294,,5-1416,,6-2539,,7-1416,,8-1953,,9-683,,?-9912,,@-4394,,C-4394,,G-4394,,O-4394,,Q-4394,,"
+            + "T-3369,,Y-3369,-2-3369,-3-1123,-7-2246,->-16015,-A-3369,-J-4541,-T-7373,-V-5078,-W-5078,-X-3759,-Y-7"
+            + "910,-\\-5078,-v-195,-x-2246,-y-195,.\"-8203,.'-8203,.0-2539,.1-8886,.297,.3-2294,.5-1416,.6-2539,.7-14"
+            + "16,.8-1953,.9-683,.?-9912,.@-4394,.C-4394,.G-4394,.O-4394,.Q-4394,.T-3369,.Y-3369,/,-3955,/.-3955,/A"
+            + "-2441,/J-6250,0*14404,0,-2539,0.-2539,07-1953,0A-537,0V-1318,0X-3417,0Y-3369,0\\-1318,0_-4541,0t1562,"
+            + "1*14404,1t1269,1v488,1y488,2*14404,24-1562,3*14404,3,-2246,3.-2246,3X-1953,3^-1806,4*14404,4,-3369,4"
+            + ".-3369,41-2392,47-878,4^-2490,4t-439,5*14404,5,-2685,5.-2685,51-439,5^-439,5t-341,6*14404,6,-3173,6."
+            + "-3173,6_-4541,7u0023-5664,7%195,7&-4541,7*14404,7,-12500,7.-12500,70-1562,73-1660,74-5810,75-976,76-"
+            + "1562,771953,78-1416,79-976,7:-3369,7;-3369,7A-10791,7J-9619,7^439,7_-15869,7a-4541,7c-5078,7d-5078,7"
+            + "e-5078,7g-5078,7m-5078,7n-5078,7o-5078,7p-5078,7q-5078,7r-5078,7s-4492,8*14404,8,-2246,8.-2246,8X-19"
+            + "53,8^-1806,9*14404,9,-2539,9.-2539,97-1953,9A-537,9V-1318,9X-3417,9Y-3369,9\\-1318,9_-4541,9t1562,:\\-"
+            + "6250,;T-3369,;V-6250,;\\-6250,<--16015,=>-36132,=A-5078,=T-4541,=V-6787,=W-6250,=X-5078,=Y-9619,=\\-67"
+            + "87,=v-3955,=x-3369,=y-3955,>\\-7373,?*14404,?A-6250,@,-4394,@.-4394,@/-3955,@\\-3369,@_-3955,A\"-7910,A"
+            + "'-7910,A*11035,A+-3369,A--3369,A/1953,A0-537,A1-4345,A6-537,A=-5078,A?-6250,AA1367,AC-3320,AG-3320,A"
+            + "O-3320,AQ-3320,AT-8789,AU-2392,AV-7470,AW-5712,AY-8105,A\\-7470,A^-7910,Ac-439,Ad-439,Ae-439,Ag-439,A"
+            + "i439,Ao-439,Aq-439,At-2246,Av-6787,Aw-6787,Ay-6787,A~-3369,B*14404,BT-5273,C*14404,CA-1855,CX-537,C_"
+            + "-3955,D*14404,D,-4394,D.-4394,D/-3955,DA-3320,DT-3271,DV-3369,DW-439,DX-3955,DY-3808,D\\-3369,D_-3955"
+            + ",E*14404,F*14404,F,-3955,F.-3369,F/-195,FA-9082,FC-195,FG-195,FJ-6787,FO-195,FQ-195,F_-3369,Fa-2246,"
+            + "Fc-3271,Fd-3271,Fe-3271,Fg-3271,Fm-2587,Fn-2587,Fo-3271,Fp-2587,Fq-3271,Fr-2587,Fu-3369,Fv-3369,Fy-3"
+            + "369,Fz-3369,G*14404,GA-2246,GT-2978,GV-2246,GX-537,GY-2246,G\\-2246,H*14404,Ht1269,Hv488,Hy488,I*1440"
+            + "4,It1269,Iv488,Iy488,J*14404,J,-3369,J.-3369,J/-5664,JA-2392,J_-5078,K$-1171,K*11035,K+-10791,K--107"
+            + "91,K=-3369,KC-3466,KG-3466,KO-3466,KQ-3466,KS-1171,Kc-3955,Kd-3955,Ke-3955,Kg-3955,Ki1220,Ko-3955,Kq"
+            + "-3955,Ku-3369,Kv-3955,Kw-6250,Ky-3955,K~-10791,L\"-9082,L'-9082,L*11035,L+-8496,L--8496,L1-4541,L?-17"
+            + "57,LC-2832,LG-2832,LO-2832,LQ-2832,LT-9667,LV-6787,LY-5664,L\\-6787,L^-13037,Lt-2246,Lv-6787,Ly-6787,"
+            + "L~-8496,M*14404,Mt1269,Mv488,My488,N*14404,Nt1269,Nv488,Ny488,O*14404,O,-4394,O.-4394,O/-3955,OA-332"
+            + "0,OT-3271,OV-3369,OW-439,OX-3955,OY-3808,O\\-3369,O_-3955,P&-3369,P*14404,P+-4541,P,-3955,P--4541,P.-"
+            + "3369,PA-7373,PJ-9619,PT-195,Pa-537,Pc-1074,Pd-1074,Pe-1074,Pg-1074,Pm-195,Pn-195,Po-1074,Pp-195,Pq-1"
+            + "074,Pr-195,P~-4541,Q*14404,Q,-4394,Q.-4394,Q/-3955,QA-3320,QT-3271,QV-3369,QW-439,QX-3955,QY-3808,Q\\"
+            + "-3369,Q_-3955,R*14404,RT-439,RV-1660,RY-2392,R\\-1660,Ra-585,Rc-1562,Rd-1562,Re-1562,Rg-1562,Ro-1562,"
+            + "Rq-1562,S*14404,ST-683,SX-1074,T&-3369,T*11035,T+-7373,T,-3369,T--7373,T.-3369,T/-5078,T0-3369,T4-67"
+            + "87,T6-3369,T7-7910,T:-3955,T;-3369,T=-3369,TA-8789,TC-3271,TG-3271,TJ-9082,TO-3271,TQ-3271,TY1513,T_"
+            + "-5664,Ta-8203,Tc-8691,Td-8691,Te-8691,Tf-341,Tg-8691,Tm-6445,Tn-6445,To-8691,Tp-6445,Tq-8691,Tr-6445"
+            + ",Ts-8251,Tt-8154,Tu-7812,Tv-7373,Tw-7226,Tx-7031,Ty-7373,Tz-5810,T~-7373,U*14404,U,-3369,U.-3369,U/-"
+            + "5664,UA-2392,U_-5078,V&-5078,V*10449,V+-5078,V,-9619,V--5078,V.-9619,V/-4785,V0-1318,V4-3369,V6-1318"
+            + ",V:-6250,V;-6250,V=-6250,VA-7470,VC-3369,VG-3369,VJ-9619,VO-3369,VQ-3369,VV1660,V\\1660,V_-7910,Va-53"
+            + "71,Vc-5468,Vd-5468,Ve-5468,Vg-5468,Vm-878,Vn-878,Vo-5468,Vp-878,Vq-5468,Vr-878,Vs-4541,V~-5078,W&-50"
+            + "78,W*14404,W+-5078,W,-9619,W--5078,W.-9619,W4-3369,W:-5078,W;-5078,W=-6250,WA-5712,WC-439,WG-439,WJ-"
+            + "6250,WO-439,WQ-439,WW2246,Wa-5078,Wc-5078,Wd-5078,We-5078,Wg-5078,Wm-3076,Wn-3076,Wo-5078,Wp-3076,Wq"
+            + "-5078,Wr-3076,Ws-3369,W~-5078,X$-1074,X*9863,X+-3759,X--3759,X0-3417,X3-1953,X4-3955,X6-3417,X8-1953"
+            + ",X=-5078,XC-3955,XG-3955,XO-3955,XQ-3955,XS-1074,XT-3076,Xa-5664,Xc-2832,Xd-2832,Xe-2832,Xg-2832,Xo-"
+            + "2832,Xq-2832,X~-3759,Y&-6250,Y*10449,Y+-7910,Y,-3369,Y--7910,Y.-3369,Y4-6787,Y:-6250,Y;-6250,Y=-9619"
+            + ",YA-8105,YC-3808,YG-3808,YJ-3369,YO-3808,YQ-3808,YT1513,Ya-7666,Yc-8154,Yd-8154,Ye-8154,Yg-8154,Yi-2"
+            + "832,Ym-4541,Yn-4541,Yo-8154,Yp-4541,Yq-8154,Yr-4541,Ys-6787,Yu-3955,Y~-7910,Z*14404,Z+-3955,Z--3955,"
+            + "ZC-3369,ZG-3369,ZO-3369,ZQ-3369,Z~-3955,[c-1123,[d-1123,[e-1123,[g-1123,[j2832,[o-1123,[q-1123,\\\"-79"
+            + "10,\\'-7910,\\*-7910,\\+-3369,\\--3369,\\/1953,\\0-537,\\1-4345,\\6-537,\\=-5078,\\?-6250,\\@-3320,\\A1367,\\C-33"
+            + "20,\\G-3320,\\O-3320,\\Q-3320,\\T-3955,\\U-2392,\\V-4785,\\W-5712,\\Y-8105,\\\\-4785,\\^-7910,\\c-439,\\d-439,\\e-"
+            + "439,\\g-439,\\i439,\\o-439,\\q-439,\\t-2246,\\v-5078,\\w-6787,\\y-5078,\\~-3369,^&-3369,^,-13623,^.-13623,^4-"
+            + "4541,^@-878,^A-7910,^C-878,^G-878,^J-9619,^O-878,^Q-878,^_-6787,_*-6787,_0-4541,_1-10791,_3-4541,_4-"
+            + "5664,_5-4541,_6-4541,_8-4541,_9-4541,_@-3955,_B2636,_C-3955,_D2636,_E2636,_F2636,_G-3955,_H2636,_I26"
+            + "36,_K2636,_L2636,_M2636,_N2636,_O-3955,_P2636,_Q-3955,_R2636,_T-5664,_U-3955,_V-7910,_\\-7910,_^-6787"
+            + ",_b2636,_h2636,_i2636,_j9619,_k2636,_l2636,_m2636,_n2636,_p2636,_r2636,_v-7910,_y-7910,_|2636,a\"-107"
+            + "4,a'-1074,a1-3955,aT-7470,aV-5078,aW-5078,aY-7373,a\\-5078,av-1660,ay-1660,b\"-2246,b'-2246,b)-1123,b1"
+            + "-3369,bA-3076,bT-8886,bV-5468,bW-5078,bX-2832,bY-8789,b\\-5468,b]-1123,ba878,bv-1953,bw-1806,bx-2392,"
+            + "by-1953,bz-1464,b}-1123,c\"-2246,c'-2246,c)-1123,c1-3369,cA-3076,cT-8886,cV-5468,cW-5078,cX-2832,cY-8"
+            + "789,c\\-5468,c]-1123,ca878,cv-1953,cw-1806,cx-2392,cy-1953,cz-1464,c}-1123,dt1269,dv488,dy488,e\"-2246"
+            + ",e'-2246,e)-1123,e1-3369,eA-3076,eT-8886,eV-5468,eW-5078,eX-2832,eY-8789,e\\-5468,e]-1123,ea878,ev-19"
+            + "53,ew-1806,ex-2392,ey-1953,ez-1464,e}-1123,f+-2832,f,-5664,f--2832,f.-5664,f/-2832,f4-6250,fA-3369,f"
+            + "J-6250,fY976,f_-1416,fa-1562,fc-2490,fd-2490,fe-2490,ff-3710,fg-2490,fj97,fo-2490,fq-2490,fs-2246,ft"
+            + "-3417,fv97,fw1806,fy97,f~-2832,gT-5078,h\"-1074,h'-1074,h1-3955,hT-7470,hV-5078,hW-5078,hY-7373,h\\-50"
+            + "78,hv-1660,hy-1660,i)732,i]732,it195,i}732,j)732,j]732,jt195,j}732,k+-4541,k--4541,k4-4541,k<-8496,k"
+            + "T-5664,kc-2246,kd-2246,ke-2246,kg-2246,ko-2246,kq-2246,k~-4541,lt1269,lv488,ly488,m\"-1074,m'-1074,m1"
+            + "-3955,mT-7470,mV-5078,mW-5078,mY-7373,m\\-5078,mv-1660,my-1660,n\"-1074,n'-1074,n1-3955,nT-7470,nV-507"
+            + "8,nW-5078,nY-7373,n\\-5078,nv-1660,ny-1660,o\"-2246,o'-2246,o)-1123,o1-3369,oA-3076,oT-8886,oV-5468,oW"
+            + "-5078,oX-2832,oY-8789,o\\-5468,o]-1123,oa878,ov-1953,ow-1806,ox-2392,oy-1953,oz-1464,o}-1123,p\"-2246,"
+            + "p'-2246,p)-1123,p1-3369,pA-3076,pT-8886,pV-5468,pW-5078,pX-2832,pY-8789,p\\-5468,p]-1123,pa878,pv-195"
+            + "3,pw-1806,px-2392,py-1953,pz-1464,p}-1123,qT-5078,r+-3955,r,-6250,r--3955,r.-6250,r/-3369,r<-3955,rA"
+            + "-3955,rB976,rD976,rE976,rF976,rH976,rI976,rJ-5664,rK976,rL976,rM976,rN976,rP976,rR976,rT-5664,rZ-336"
+            + "9,ra-341,rb976,rc-1513,rd-1513,re-1513,rf1562,rg-1513,rh976,ri781,rj1220,rk976,rl976,rm1220,rn1220,r"
+            + "o-1513,rp1220,rq-1513,rr1220,rt1562,rv1416,rw830,rx1220,ry1416,r|976,r~-3955,s\"-634,s'-634,sT-7373,s"
+            + "V-4541,sW-3369,sY-7373,s\\-4541,st195,sv-341,sy-341,t+-1953,t--1953,t4-1416,t<-2832,tT-3369,tV-976,tW"
+            + "-976,tY-1562,t\\-976,ta683,tc-976,td-976,te-976,tf-2099,tg-976,tj976,to-976,tq-976,ts-976,tt-781,tv21"
+            + "48,tw1660,ty2148,t~-1953,u+-3955,u--3955,u/-3369,u<-3955,uT-5078,uY-5664,u_-3369,u~-3955,v+-3271,v,-"
+            + "4833,v--3271,v.-4833,v/-5664,v<-3369,v=-3955,vA-6787,vB488,vD488,vE488,vF488,vH488,vI488,vJ-6250,vK4"
+            + "88,vL488,vM488,vN488,vP488,vR488,vT-3369,vY-3369,v_-7910,va-683,vb488,vc-1953,vd-1953,ve-1953,vf1562"
+            + ",vg-1953,vh488,vk488,vl488,vo-1953,vq-1953,vs-195,vt1562,v|488,v~-3271,w&-3369,w,-7373,w.-7373,wA-67"
+            + "87,wJ-5664,wT-5078,wZ-3369,wa-97,wc-1806,wd-1806,we-1806,wg-1806,wo-1806,wq-1806,x+-2246,x--2246,x=-"
+            + "3369,xT-6250,xa-195,xc-2392,xd-2392,xe-2392,xf1855,xg-2392,xo-2392,xq-2392,xt1855,x~-2246,y+-3271,y,"
+            + "-4833,y--3271,y.-4833,y/-5664,y<-3369,y=-3955,yA-6787,yB488,yD488,yE488,yF488,yH488,yI488,yJ-6250,yK"
+            + "488,yL488,yM488,yN488,yP488,yR488,yT-3369,yY-3369,y_-7910,ya-683,yb488,yc-1953,yd-1953,ye-1953,yf156"
+            + "2,yg-1953,yh488,yk488,yl488,yo-1953,yq-1953,ys-195,yt1562,y|488,y~-3271,zT-3369,zc-1464,zd-1464,ze-1"
+            + "464,zg-1464,zo-1464,zq-1464,{c-1123,{d-1123,{e-1123,{g-1123,{j2832,{o-1123,{q-1123,|*14404,|t1269,|v"
+            + "488,|y488,~2-3369,~3-1123,~7-2246,~A-3369,~J-4541,~T-7373,~V-5078,~W-5078,~X-3759,~Y-7910,~\\-5078,~v"
+            + "-195,~x-2246,~y-195,";
+    }
+
+    private static String Inter_0_6_kerning() {
+        return "!*11425,\"&-3369,\",-8984,\".-8984,\"4-6250,\"A-7910,\"J-16455,\"c-2294,\"d-2294,\"e-2294,\"g-2294,\"o-2294,\"q-"
+            + "2294,\"s-1220,$*11425,$7-195,$A-1513,$T-976,$X-1513,%*11425,&\"-3369,&'-3369,&*11425,&T-5664,&V-6250,&"
+            + "W-3955,&Y-7373,&\\-6250,&v-3369,&w-3369,&y-3369,'&-3369,',-8984,'.-8984,'4-6250,'A-7910,'J-16455,'c-2"
+            + "294,'d-2294,'e-2294,'g-2294,'o-2294,'q-2294,'s-1220,(b1416,(c-537,(d-537,(e-537,(g-537,(h1416,(j1318"
+            + ",(k1416,(l1416,(m1416,(n1416,(o-537,(p1416,(q-537,(r1416,*!11425,*$11425,*%11425,*&11425,*,-13623,*."
+            + "-13623,*011425,*111425,*211425,*311425,*411425,*511425,*611425,*711425,*811425,*911425,*?11425,*@-13"
+            + "67,*A8056,*B11425,*C11425,*D11425,*E11425,*F11425,*G11425,*H11425,*I11425,*J11425,*K11425,*L11425,*M"
+            + "11425,*N11425,*O11425,*P11425,*Q11425,*R11425,*S11425,*T8056,*U11425,*V7470,*W11425,*X6884,*Y6884,*Z"
+            + "11425,*_-6787,*|11425,+2-2148,+3-537,+7-2832,+A-3369,+J-4541,+T-7666,+V-4492,+W-2734,+X-4150,+Y-6396"
+            + ",+\\-4492,+v-439,+x-2246,+y-439,, -3076,,!-1220,,\"-9912,,'-9912,,0-2929,,1-9423,,248,,3-2099,,5-634,,"
+            + "6-2929,,7-2636,,8-2441,,9-1269,,?-10107,,@-4394,,C-4394,,G-4394,,O-4394,,Q-4394,,T-3369,,Y-6445,-2-2"
+            + "148,-3-537,-7-2832,->-18701,-A-3369,-J-4541,-T-7666,-V-4492,-W-2734,-X-4150,-Y-6396,-\\-4492,-v-439,-"
+            + "x-2246,-y-439,. -3076,.!-1220,.\"-9912,.'-9912,.0-2929,.1-9423,.248,.3-2099,.5-634,.6-2929,.7-2636,.8"
+            + "-2441,.9-1269,.?-10107,.@-4394,.C-4394,.G-4394,.O-4394,.Q-4394,.T-3369,.Y-6445,/,-3955,/.-3955,/A-33"
+            + "20,/J-6250,/V781,/W781,/\\781,0*11425,0,-2929,0.-2929,07-1953,0A-732,0V-2880,0X-3808,0Y-3369,0\\-2880,"
+            + "0_-4541,0t1757,1*11425,1_1416,1t1269,1v976,1y976,2*11425,24-1562,3*11425,3,-1953,3.-1953,3X-2197,3^-"
+            + "976,4*11425,4,-3369,4.-3369,41-4101,47-1123,4A-97,4^-4003,4t-732,5*11425,5,-2246,5.-2246,51-439,5^-8"
+            + "30,5t-341,6*11425,6,-2880,6.-2880,6_-4541,7u0023-5664,7%341,7&-4541,7*11425,7,-12500,7.-12500,70-156"
+            + "2,73-1660,74-5810,75-976,76-1562,771953,78-1416,79-976,7:-3369,7;-3369,7A-10791,7J-9619,7^390,7_-158"
+            + "69,7a-4541,7c-5078,7d-5078,7e-5078,7g-5078,7m-5078,7n-5078,7o-5078,7p-5078,7q-5078,7r-5078,7s-4443,8"
+            + "*11425,8,-1953,8.-1953,8X-2197,8^-976,9*11425,9,-2929,9.-2929,97-1953,9A-732,9V-2880,9X-3808,9Y-3369"
+            + ",9\\-2880,9_-4541,9t1757,:\\-6250,;T-3369,;V-6250,;\\-6250,<--18701,=>-39746,=A-5078,=T-4541,=V-6787,=W"
+            + "-6250,=X-5078,=Y-9619,=\\-6787,=v-3955,=x-3369,=y-3955,>\\-7373,?*11425,?A-6250,@,-4394,@.-4394,@/-395"
+            + "5,@\\-4101,@_-3955,A\"-7910,A$-1513,A'-7910,A*8056,A+-3369,A--3369,A/1220,A0-732,A1-6054,A6-732,A=-507"
+            + "8,A?-6250,AA1416,AC-4150,AG-4150,AO-4150,AQ-4150,AS-1513,AT-9082,AU-2490,AV-8544,AW-7519,AY-8496,A\\-"
+            + "8544,A^-9472,Ac-2294,Ad-2294,Ae-2294,Af-1171,Ag-2294,Ai195,Ao-2294,Aq-2294,As-1123,At-2978,Av-6787,A"
+            + "w-6787,Ay-6787,A~-3369,B*11425,BT-5029,C*11425,CA-2685,CX-1464,C_-3955,Cv585,Cy585,D*11425,D,-4394,D"
+            + ".-4394,D/-3955,DA-4150,DT-3320,DV-4101,DW-2587,DX-5517,DY-4492,D\\-4101,D_-3955,E*11425,F*11425,F,-39"
+            + "55,F.-3369,F/-683,FA-9082,FC-97,FG-97,FJ-6787,FO-97,FQ-97,F_-3369,Fa-1660,Fc-2392,Fd-2392,Fe-2392,Fg"
+            + "-2392,Fm-1708,Fn-1708,Fo-2392,Fp-1708,Fq-2392,Fr-1708,Fu-3369,Fv-3369,Fy-3369,Fz-3369,G*11425,GA-312"
+            + "5,GT-3076,GV-2246,GX-1464,GY-2832,G\\-2246,H*11425,H_1416,Ht1269,Hv976,Hy976,I*11425,I_1416,It1269,Iv"
+            + "976,Iy976,J*11425,J,-3369,J.-3369,J/-5664,JA-2490,J_-5078,K$-1464,K*8056,K+-7714,K--7714,K=-3369,KC-"
+            + "4296,KG-4296,KO-4296,KQ-4296,KS-1464,Kc-3955,Kd-3955,Ke-3955,Kg-3955,Ki537,Ko-3955,Kq-3955,Ku-3369,K"
+            + "v-3955,Kw-6250,Ky-3955,K~-7714,L\"-9082,L'-9082,L*8056,L+-6640,L--6640,L1-4541,L?-781,LC-2832,LG-2832"
+            + ",LO-2832,LQ-2832,LT-9130,LV-7714,LW-3662,LY-9716,L\\-7714,L^-13037,Lt-2246,Lv-6787,Ly-6787,L~-6640,M*"
+            + "11425,M_1416,Mt1269,Mv976,My976,N*11425,N_1416,Nt1269,Nv976,Ny976,O*11425,O,-4394,O.-4394,O/-3955,OA"
+            + "-4150,OT-3320,OV-4101,OW-2587,OX-5517,OY-4492,O\\-4101,O_-3955,P&-3369,P*11425,P+-2099,P,-3955,P--209"
+            + "9,P.-3369,PA-8300,PJ-9619,PT-146,Pa-1464,Pc-1269,Pd-1269,Pe-1269,Pg-1269,Pm-97,Pn-97,Po-1269,Pp-97,P"
+            + "q-1269,Pr-97,P~-2099,Q*11425,Q,-4394,Q.-4394,Q/-3955,QA-4150,QT-3320,QV-4101,QW-2587,QX-5517,QY-4492"
+            + ",Q\\-4101,Q_-3955,R*11425,RC-48,RG-48,RO-48,RQ-48,RT-488,RV-1953,RY-2929,R\\-1953,Ra-634,Rc-1464,Rd-14"
+            + "64,Re-1464,Rg-1464,Ro-1464,Rq-1464,S*11425,S7-195,SA-1513,ST-976,SX-1513,T$-585,T&-3369,T*8056,T+-57"
+            + "61,T,-3369,T--5761,T.-3369,T/-5078,T0-3369,T4-6787,T6-3369,T7-7910,T:-3955,T;-3369,T=-3369,TA-9082,T"
+            + "C-3320,TG-3320,TJ-9082,TO-3320,TQ-3320,TS-585,TY683,T_-5664,Ta-8056,Tc-8789,Td-8789,Te-8789,Tf-146,T"
+            + "g-8789,Tm-6054,Tn-6054,To-8789,Tp-6054,Tq-8789,Tr-6054,Ts-7763,Tt-9277,Tu-8007,Tv-6738,Tw-6689,Tx-35"
+            + "15,Ty-6738,Tz-5126,T~-5761,U*11425,U,-3369,U.-3369,U/-5664,UA-2490,U_-5078,V&-5078,V*7470,V+-5712,V,"
+            + "-9619,V--5712,V.-9619,V/-5517,V0-2880,V4-3369,V6-2880,V:-6250,V;-6250,V=-6250,VA-8544,VC-4101,VG-410"
+            + "1,VJ-9619,VO-4101,VQ-4101,VV1562,V\\1562,V_-7910,Va-6250,Vc-6494,Vd-6494,Ve-6494,Vg-6494,Vm-1464,Vn-1"
+            + "464,Vo-6494,Vp-1464,Vq-6494,Vr-1464,Vs-4541,V~-5712,W$-585,W&-5078,W*11425,W+-4150,W,-9619,W--4150,W"
+            + ".-9619,W/-3125,W4-3369,W:-5078,W;-5078,W=-6250,WA-7519,WC-2587,WG-2587,WJ-6250,WO-2587,WQ-2587,WS-58"
+            + "5,WV585,WW2099,W\\585,Wa-5761,Wc-5126,Wd-5126,We-5126,Wg-5126,Wm-3222,Wn-3222,Wo-5126,Wp-3222,Wq-5126"
+            + ",Wr-3222,Ws-3369,W~-4150,X$-1513,X*6884,X+-4150,X--4150,X0-3808,X3-2197,X4-3955,X6-3808,X8-2197,X=-5"
+            + "078,XC-5517,XG-5517,XO-5517,XQ-5517,XS-1513,XT-3076,Xa-5664,Xc-2832,Xd-2832,Xe-2832,Xg-2832,Xo-2832,"
+            + "Xq-2832,X~-4150,Y&-6250,Y*7470,Y+-6396,Y,-6445,Y--6396,Y.-6445,Y4-6787,Y:-6250,Y;-6250,Y=-9619,YA-84"
+            + "96,YC-4492,YG-4492,YJ-3369,YO-4492,YQ-4492,YT683,Ya-10546,Yc-11181,Yd-11181,Ye-11181,Yg-11181,Yi-205"
+            + "0,Ym-4736,Yn-4736,Yo-11181,Yp-4736,Yq-11181,Yr-4736,Ys-6787,Yu-3955,Y~-6396,Z*11425,Z+-3662,Z--3662,"
+            + "ZC-3369,ZG-3369,ZO-3369,ZQ-3369,Z~-3662,[b1416,[c-537,[d-537,[e-537,[g-537,[h1416,[j1318,[k1416,[l14"
+            + "16,[m1416,[n1416,[o-537,[p1416,[q-537,[r1416,\\\"-7910,\\$-1513,\\'-7910,\\*-9472,\\+-3369,\\--3369,\\/1220,"
+            + "\\0-732,\\1-6054,\\6-732,\\<-3808,\\=-5078,\\?-6250,\\@-4150,\\A1416,\\C-4150,\\G-4150,\\O-4150,\\Q-4150,\\S-1513"
+            + ",\\T-3955,\\U-2490,\\V-5517,\\W-5761,\\Y-8496,\\\\-5517,\\^-9472,\\c-2294,\\d-2294,\\e-2294,\\f-1171,\\g-2294,\\i1"
+            + "95,\\o-2294,\\q-2294,\\s-1123,\\t-2978,\\v-5078,\\w-6787,\\y-5078,\\~-3369,^&-3369,^,-13623,^.-13623,^4-4541"
+            + ",^@-1367,^A-9472,^C-1367,^G-1367,^J-9619,^O-1367,^Q-1367,^_-6787,_*-6787,_0-4541,_1-10791,_3-4541,_4"
+            + "-5664,_5-4541,_6-4541,_8-4541,_9-4541,_@-3955,_B2636,_C-3955,_D2636,_E2636,_F2636,_G-3955,_H2636,_I2"
+            + "636,_K2636,_L2636,_M2636,_N2636,_O-3955,_P2636,_Q-3955,_R2636,_T-5664,_U-3955,_V-7910,_\\-7910,_^-678"
+            + "7,_b2636,_h2636,_i1220,_j9619,_k2636,_l2636,_m3027,_n3027,_p3027,_r3027,_v-7910,_y-7910,_|2636,a\"-24"
+            + "90,a'-2490,a1-3955,aT-7714,aV-5078,aW-5078,aY-9667,a\\-5078,av-1806,ay-1806,b\"-2392,b'-2392,b)-1269,b"
+            + "1-3369,bA-3173,bT-8740,bV-6494,bW-5126,bX-2832,bY-11474,b\\-6494,b]-1269,ba927,bv-1806,bw-1367,bx-214"
+            + "8,by-1806,bz-2050,b}-1269,c\"-2392,c'-2392,c)-1269,c1-3369,cA-3173,cT-8740,cV-6494,cW-5126,cX-2832,cY"
+            + "-11474,c\\-6494,c]-1269,ca927,cv-1806,cw-1367,cx-2148,cy-1806,cz-2050,c}-1269,d)1416,d]1416,d_1416,dt"
+            + "1269,dv976,dy976,d}1416,e\"-2392,e'-2392,e)-1269,e1-3369,eA-3173,eT-8740,eV-6494,eW-5126,eX-2832,eY-1"
+            + "1474,e\\-6494,e]-1269,ea927,ev-1806,ew-1367,ex-2148,ey-1806,ez-2050,e}-1269,f+-2050,f,-5664,f--2050,f"
+            + ".-5664,f/-1318,f4-6250,fA-3369,fJ-6250,fY439,f_-1416,fa-1953,fc-1904,fd-1904,fe-1904,ff-4443,fg-1904"
+            + ",fi634,fj439,fo-1904,fq-1904,fs-1806,ft-4003,fv97,fw2099,fy97,f~-2050,gT-5078,gj878,h\"-2490,h'-2490,"
+            + "h1-3955,hT-7714,hV-5078,hW-5078,hY-9667,h\\-5078,hv-1806,hy-1806,i)341,i]341,it146,i}341,j)341,j]341,"
+            + "jt146,j}341,k+-5761,k--5761,k4-4541,k<-8496,kT-5664,kc-2246,kd-2246,ke-2246,kg-2246,ko-2246,kq-2246,"
+            + "kv781,ky781,k~-5761,l)1416,l]1416,l_1416,lt1269,lv976,ly976,l}1416,m\"-2490,m'-2490,m1-3955,mT-7714,m"
+            + "V-5078,mW-5078,mY-9667,m\\-5078,mv-1806,my-1806,n\"-2490,n'-2490,n1-3955,nT-7714,nV-5078,nW-5078,nY-96"
+            + "67,n\\-5078,nv-1806,ny-1806,o\"-2392,o'-2392,o)-1269,o1-3369,oA-3173,oT-8740,oV-6494,oW-5126,oX-2832,o"
+            + "Y-11474,o\\-6494,o]-1269,oa927,ov-1806,ow-1367,ox-2148,oy-1806,oz-2050,o}-1269,p\"-2392,p'-2392,p)-126"
+            + "9,p1-3369,pA-3173,pT-8740,pV-6494,pW-5126,pX-2832,pY-11474,p\\-6494,p]-1269,pa927,pv-1806,pw-1367,px-"
+            + "2148,py-1806,pz-2050,p}-1269,qT-5078,qj878,r+-3271,r,-6250,r--3271,r.-6250,r/-3076,r<-3613,rA-3955,r"
+            + "B1220,rD1220,rE1220,rF1220,rH1220,rI1220,rJ-5664,rK1220,rL1220,rM1220,rN1220,rP1220,rR1220,rT-5664,r"
+            + "Z-3369,ra-1220,rb1220,rc-2001,rd-2001,re-2001,rf1953,rg-2001,rh1220,ri488,rj1269,rk1220,rl1220,rm732"
+            + ",rn732,ro-2001,rp732,rq-2001,rr732,rt1953,rv1513,rw976,rx1464,ry1513,r|1220,r~-3271,s\"-1171,s'-1171,"
+            + "sT-7373,sV-4541,sW-3369,sY-7373,s\\-4541,st195,sv-244,sy-244,t+-1660,t--1660,t4-634,t<-2832,tB195,tD1"
+            + "95,tE195,tF195,tH195,tI195,tK195,tL195,tM195,tN195,tP195,tR195,tT-3369,tV-439,tW-439,tY-732,t\\-439,t"
+            + "a585,tb195,tc-927,td-927,te-927,tf-3369,tg-927,th195,tj634,tk195,tl195,to-927,tq-927,ts-732,tt-1757,"
+            + "tv2246,tw2099,ty2246,t|195,t~-1660,u+-3662,u--3662,u/-3369,u<-3955,uT-5078,uY-5664,u_-3369,u~-3662,v"
+            + "+-3515,v,-4589,v--3515,v.-4589,v/-5664,v<-3369,v=-3955,vA-6787,vB341,vD341,vE341,vF341,vH341,vI341,v"
+            + "J-6250,vK341,vL341,vM341,vN341,vP341,vR341,vT-3369,vY-3369,v_-7910,va-1171,vb341,vc-1806,vd-1806,ve-"
+            + "1806,vf1513,vg-1806,vh341,vk341,vl341,vo-1806,vq-1806,vs-195,vt1708,v|341,v~-3515,w&-3369,w,-7373,w."
+            + "-7373,wA-6787,wJ-5664,wT-5078,wZ-3369,wa-439,wc-1367,wd-1367,we-1367,wg-1367,wo-1367,wq-1367,x+-2246"
+            + ",x--2246,x=-3369,xT-3173,xa-390,xc-2197,xd-2197,xe-2197,xf1416,xg-2197,xo-2197,xq-2197,xt1416,x~-224"
+            + "6,y+-3515,y,-4589,y--3515,y.-4589,y/-5664,y<-3369,y=-3955,yA-6787,yB341,yD341,yE341,yF341,yH341,yI34"
+            + "1,yJ-6250,yK341,yL341,yM341,yN341,yP341,yR341,yT-3369,yY-3369,y_-7910,ya-1171,yb341,yc-1806,yd-1806,"
+            + "ye-1806,yf1513,yg-1806,yh341,yk341,yl341,yo-1806,yq-1806,ys-195,yt1708,y|341,y~-3515,zT-3369,zc-2050"
+            + ",zd-2050,ze-2050,zg-2050,zo-2050,zq-2050,{b1416,{c-537,{d-537,{e-537,{g-537,{h1416,{j1318,{k1416,{l1"
+            + "416,{m1416,{n1416,{o-537,{p1416,{q-537,{r1416,|*11425,|_1416,|t1269,|v976,|y976,~2-2148,~3-537,~7-28"
+            + "32,~A-3369,~J-4541,~T-7666,~V-4492,~W-2734,~X-4150,~Y-6396,~\\-4492,~v-439,~x-2246,~y-439,";
+    }
+
+    private static String Inter_0_2_kerning() {
+        return "!*12695,\"&-3369,\",-8349,\".-8349,\"4-6250,\"A-7910,\"J-16455,\"c-1464,\"d-1464,\"e-1464,\"g-1464,\"o-1464,\"q-"
+            + "1464,\"s-488,$*12695,$T-585,$X-732,%*12695,&\"-3369,&'-3369,&*12695,&T-5664,&V-6250,&W-3955,&Y-7373,&\\"
+            + "-6250,&v-3369,&w-3369,&y-3369,'&-3369,',-8349,'.-8349,'4-6250,'A-7910,'J-16455,'c-1464,'d-1464,'e-14"
+            + "64,'g-1464,'o-1464,'q-1464,'s-488,(c-1123,(d-1123,(e-1123,(g-1123,(j2832,(o-1123,(q-1123,*!12695,*$1"
+            + "2695,*%12695,*&12695,*,-13623,*.-13623,*012695,*112695,*212695,*312695,*412695,*512695,*612695,*7126"
+            + "95,*812695,*912695,*?12695,*@-976,*A9326,*B12695,*C12695,*D12695,*E12695,*F12695,*G12695,*H12695,*I1"
+            + "2695,*J12695,*K12695,*L12695,*M12695,*N12695,*O12695,*P12695,*Q12695,*R12695,*S12695,*T9326,*U12695,"
+            + "*V8740,*W12695,*X8154,*Y8154,*Z12695,*_-6787,*|12695,+2-3369,+3-1123,+4-244,+7-2246,+A-3369,+J-4541,"
+            + "+T-7373,+V-5078,+W-5078,+X-3857,+Y-7910,+\\-5078,+v-146,+x-2246,+y-146,,\"-8349,,'-8349,,0-2636,,1-874"
+            + "0,,248,,3-2392,,4-97,,5-1318,,6-2636,,7-1562,,8-2001,,9-634,,?-9521,,@-4394,,C-4394,,G-4394,,O-4394,"
+            + ",Q-4394,,T-3369,,Y-3369,-2-3369,-3-1123,-4-244,-7-2246,->-14208,-A-3369,-J-4541,-T-7373,-V-5078,-W-5"
+            + "078,-X-3857,-Y-7910,-\\-5078,-v-146,-x-2246,-y-146,.\"-8349,.'-8349,.0-2636,.1-8740,.248,.3-2392,.4-97"
+            + ",.5-1318,.6-2636,.7-1562,.8-2001,.9-634,.?-9521,.@-4394,.C-4394,.G-4394,.O-4394,.Q-4394,.T-3369,.Y-3"
+            + "369,/,-3955,/.-3955,/A-2392,/J-6250,0*12695,0,-2636,0.-2636,07-1953,0A-488,0V-1416,0X-3076,0Y-3369,0"
+            + "\\-1416,0_-4541,0t1660,1*12695,1t1611,1v341,1y341,2*12695,24-1562,3*12695,3,-2343,3.-2343,3X-1708,3^-"
+            + "1269,4*12695,4,-3369,4.-3369,41-2343,47-781,4^-3076,4t-292,5*12695,5,-2734,5.-2734,51-488,5^-292,5t-"
+            + "195,6*12695,6,-3222,6.-3222,6_-4541,7u0023-5664,7%146,7&-4541,7*12695,7,-12500,7.-12500,70-1562,73-1"
+            + "660,74-5810,75-976,76-1562,771953,78-1416,79-976,7:-3369,7;-3369,7A-10791,7J-9619,7^341,7_-15869,7a-"
+            + "4541,7c-5078,7d-5078,7e-5078,7g-5078,7m-5078,7n-5078,7o-5078,7p-5078,7q-5078,7r-5078,7s-4638,8*12695"
+            + ",8,-2343,8.-2343,8X-1708,8^-1269,9*12695,9,-2636,9.-2636,97-1953,9A-488,9V-1416,9X-3076,9Y-3369,9\\-1"
+            + "416,9_-4541,9t1660,:\\-6250,;T-3369,;V-6250,;\\-6250,<--14208,=>-34228,=A-5078,=T-4541,=V-6787,=W-6250"
+            + ",=X-5078,=Y-9619,=\\-6787,=v-3955,=x-3369,=y-3955,>\\-7373,?*12695,?A-6250,@,-4394,@.-4394,@/-3955,@\\-"
+            + "3369,@_-3955,A\"-7910,A'-7910,A*9326,A+-3369,A--3369,A/1953,A0-488,A1-4296,A6-488,A=-5078,A?-6250,AA1"
+            + "611,AC-2880,AG-2880,AO-2880,AQ-2880,AT-8789,AU-2294,AV-7470,AW-5712,AY-8105,A\\-7470,A^-7910,Ac-781,A"
+            + "d-781,Ae-781,Ag-781,Ai292,Ao-781,Aq-781,At-1806,Av-6787,Aw-6787,Ay-6787,A~-3369,B*12695,BT-5419,C*12"
+            + "695,CA-1464,CX-488,C_-3955,D*12695,D,-4394,D.-4394,D/-3955,DA-2880,DT-3564,DV-3369,DW-292,DX-3271,DY"
+            + "-3662,D\\-3369,D_-3955,E*12695,F*12695,F,-3955,F.-3369,F/-878,FA-9082,FC-146,FG-146,FJ-6787,FO-146,FQ"
+            + "-146,F_-3369,Fa-2148,Fc-3417,Fd-3417,Fe-3417,Fg-3417,Fm-3027,Fn-3027,Fo-3417,Fp-3027,Fq-3417,Fr-3027"
+            + ",Fu-3369,Fv-3369,Fy-3369,Fz-3369,G*12695,GA-2246,GT-2978,GV-2099,GX-488,GY-2246,G\\-2099,H*12695,Ht16"
+            + "11,Hv341,Hy341,I*12695,It1611,Iv341,Iy341,J*12695,J,-3369,J.-3369,J/-5664,JA-2294,J_-5078,K$-781,K*9"
+            + "326,K+-10791,K--10791,K=-3369,KC-3515,KG-3515,KO-3515,KQ-3515,KS-781,Kc-3955,Kd-3955,Ke-3955,Kg-3955"
+            + ",Ki1269,Ko-3955,Kq-3955,Ku-3369,Kv-3955,Kw-6250,Ky-3955,K~-10791,L\"-9082,L'-9082,L*9326,L+-8496,L--8"
+            + "496,L1-4541,L?-1171,LC-2832,LG-2832,LO-2832,LQ-2832,LT-9619,LV-6787,LY-6787,L\\-6787,L^-13037,Lt-2246"
+            + ",Lv-6787,Ly-6787,L~-8496,M*12695,Mt1611,Mv341,My341,N*12695,Nt1611,Nv341,Ny341,O*12695,O,-4394,O.-43"
+            + "94,O/-3955,OA-2880,OT-3564,OV-3369,OW-292,OX-3271,OY-3662,O\\-3369,O_-3955,P&-3369,P*12695,P+-4541,P,"
+            + "-3955,P--4541,P.-3369,PA-7373,PJ-9619,PT-146,Pa-341,Pc-878,Pd-878,Pe-878,Pg-878,Pm-146,Pn-146,Po-878"
+            + ",Pp-146,Pq-878,Pr-146,P~-4541,Q*12695,Q,-4394,Q.-4394,Q/-3955,QA-2880,QT-3564,QV-3369,QW-292,QX-3271"
+            + ",QY-3662,Q\\-3369,Q_-3955,R*12695,RC-48,RG-48,RO-48,RQ-48,RT-292,RV-1611,RY-2441,R\\-1611,Ra-732,Rc-15"
+            + "13,Rd-1513,Re-1513,Rg-1513,Ro-1513,Rq-1513,S*12695,ST-585,SX-732,T&-3369,T*9326,T+-7373,T,-3369,T--7"
+            + "373,T.-3369,T/-5078,T0-3369,T4-6787,T6-3369,T7-7910,T:-3955,T;-3369,T=-3369,TA-8789,TC-3173,TG-3173,"
+            + "TJ-9082,TO-3173,TQ-3173,TY1513,T_-5664,Ta-7910,Tc-8837,Td-8837,Te-8837,Tf-195,Tg-8837,Tm-6201,Tn-620"
+            + "1,To-8837,Tp-6201,Tq-8837,Tr-6201,Ts-7958,Tt-8837,Tu-7910,Tv-6982,Tw-6933,Tx-6787,Ty-6982,Tz-5371,T~"
+            + "-7373,U*12695,U,-3369,U.-3369,U/-5664,UA-2294,U_-5078,V&-5078,V*8740,V+-5078,V,-9619,V--5078,V.-9619"
+            + ",V/-4882,V0-1416,V4-3369,V6-1416,V:-6250,V;-6250,V=-6250,VA-7470,VC-3369,VG-3369,VJ-9619,VO-3369,VQ-"
+            + "3369,VV1855,V\\1855,V_-7910,Va-5273,Vc-5419,Vd-5419,Ve-5419,Vg-5419,Vm-683,Vn-683,Vo-5419,Vp-683,Vq-5"
+            + "419,Vr-683,Vs-4541,V~-5078,W&-5078,W*12695,W+-5078,W,-9619,W--5078,W.-9619,W4-3369,W:-5078,W;-5078,W"
+            + "=-6250,WA-5712,WC-292,WG-292,WJ-6250,WO-292,WQ-292,WW2392,Wa-5078,Wc-5078,Wd-5078,We-5078,Wg-5078,Wm"
+            + "-2734,Wn-2734,Wo-5078,Wp-2734,Wq-5078,Wr-2734,Ws-3369,W~-5078,X$-732,X*8154,X+-3857,X--3857,X0-3076,"
+            + "X3-1708,X4-3955,X6-3076,X8-1708,X=-5078,XC-3271,XG-3271,XO-3271,XQ-3271,XS-732,XT-3369,Xa-5664,Xc-28"
+            + "32,Xd-2832,Xe-2832,Xg-2832,Xo-2832,Xq-2832,X~-3857,Y&-6250,Y*8740,Y+-7910,Y,-3369,Y--7910,Y.-3369,Y4"
+            + "-6787,Y:-6250,Y;-6250,Y=-9619,YA-8105,YC-3662,YG-3662,YJ-3369,YO-3662,YQ-3662,YT1513,Ya-7470,Yc-8007"
+            + ",Yd-8007,Ye-8007,Yg-8007,Yi-2832,Ym-4345,Yn-4345,Yo-8007,Yp-4345,Yq-8007,Yr-4345,Ys-6787,Yu-3955,Y~-"
+            + "7910,Z*12695,Z+-3955,Z--3955,ZC-3369,ZG-3369,ZO-3369,ZQ-3369,Z~-3955,[c-1123,[d-1123,[e-1123,[g-1123"
+            + ",[j2832,[o-1123,[q-1123,\\\"-7910,\\'-7910,\\*-7910,\\+-3369,\\--3369,\\/1953,\\0-488,\\1-4296,\\6-488,\\=-5078"
+            + ",\\?-6250,\\@-2880,\\A1611,\\C-2880,\\G-2880,\\O-2880,\\Q-2880,\\T-3955,\\U-2294,\\V-4882,\\W-5712,\\Y-8105,\\\\-4"
+            + "882,\\^-7910,\\c-781,\\d-781,\\e-781,\\g-781,\\i292,\\o-781,\\q-781,\\t-1806,\\v-5078,\\w-6787,\\y-5078,\\~-3369,"
+            + "^&-3369,^,-13623,^.-13623,^4-4541,^@-976,^A-7910,^C-976,^G-976,^J-9619,^O-976,^Q-976,^_-6787,_*-6787"
+            + ",_0-4541,_1-10791,_3-4541,_4-5664,_5-4541,_6-4541,_8-4541,_9-4541,_@-3955,_B2636,_C-3955,_D2636,_E26"
+            + "36,_F2636,_G-3955,_H2636,_I2636,_K2636,_L2636,_M2636,_N2636,_O-3955,_P2636,_Q-3955,_R2636,_T-5664,_U"
+            + "-3955,_V-7910,_\\-7910,_^-6787,_b2636,_h2636,_i2636,_j9619,_k2636,_l2636,_m2636,_n2636,_p2636,_r2636,"
+            + "_v-7910,_y-7910,_|2636,a\"-732,a'-732,a1-3955,aT-7275,aV-5078,aW-5078,aY-7373,a\\-5078,av-1757,ay-1757"
+            + ",b\"-1464,b'-1464,b)-1123,b1-3369,bA-3027,bT-8544,bV-5419,bW-5078,bX-2832,bY-8691,b\\-5419,b]-1123,ba9"
+            + "27,bv-1953,bw-1806,bx-2343,by-1953,bz-1464,b}-1123,c\"-1464,c'-1464,c)-1123,c1-3369,cA-3027,cT-8544,c"
+            + "V-5419,cW-5078,cX-2832,cY-8691,c\\-5419,c]-1123,ca927,cv-1953,cw-1806,cx-2343,cy-1953,cz-1464,c}-1123"
+            + ",dt1611,dv341,dy341,e\"-1464,e'-1464,e)-1123,e1-3369,eA-3027,eT-8544,eV-5419,eW-5078,eX-2832,eY-8691,"
+            + "e\\-5419,e]-1123,ea927,ev-1953,ew-1806,ex-2343,ey-1953,ez-1464,e}-1123,f+-2832,f,-5664,f--2832,f.-566"
+            + "4,f/-2832,f4-6250,fA-3369,fJ-6250,fY976,f_-1416,fa-1513,fc-2099,fd-2099,fe-2099,ff-3125,fg-2099,fj24"
+            + "4,fo-2099,fq-2099,fs-2246,ft-2294,fv48,fw2148,fy48,f~-2832,gT-5078,h\"-732,h'-732,h1-3955,hT-7275,hV-"
+            + "5078,hW-5078,hY-7373,h\\-5078,hv-1757,hy-1757,i)732,i]732,i_292,it146,i}732,j)732,j]732,j_292,jt146,j"
+            + "}732,k+-4541,k--4541,k4-4541,k<-8496,kT-5664,kc-2246,kd-2246,ke-2246,kg-2246,ko-2246,kq-2246,k~-4541"
+            + ",lt1611,lv341,ly341,m\"-732,m'-732,m1-3955,mT-7275,mV-5078,mW-5078,mY-7373,m\\-5078,mv-1757,my-1757,n\""
+            + "-732,n'-732,n1-3955,nT-7275,nV-5078,nW-5078,nY-7373,n\\-5078,nv-1757,ny-1757,o\"-1464,o'-1464,o)-1123,"
+            + "o1-3369,oA-3027,oT-8544,oV-5419,oW-5078,oX-2832,oY-8691,o\\-5419,o]-1123,oa927,ov-1953,ow-1806,ox-234"
+            + "3,oy-1953,oz-1464,o}-1123,p\"-1464,p'-1464,p)-1123,p1-3369,pA-3027,pT-8544,pV-5419,pW-5078,pX-2832,pY"
+            + "-8691,p\\-5419,p]-1123,pa927,pv-1953,pw-1806,px-2343,py-1953,pz-1464,p}-1123,qT-5078,r+-3955,r,-6250,"
+            + "r--3955,r.-6250,r/-3369,r<-3955,rA-3955,rB683,rD683,rE683,rF683,rH683,rI683,rJ-5664,rK683,rL683,rM68"
+            + "3,rN683,rP683,rR683,rT-5664,rZ-3369,ra-244,rb683,rc-1562,rd-1562,re-1562,rf1708,rg-1562,rh683,ri488,"
+            + "rj830,rk683,rl683,rm830,rn830,ro-1562,rp830,rq-1562,rr830,rt1708,rv1464,rw830,rx1318,ry1464,r|683,r~"
+            + "-3955,s\"-439,s'-439,sT-7373,sV-4541,sW-3369,sY-7373,s\\-4541,st146,sv-244,sy-244,t+-1953,t--1953,t4-1"
+            + "416,t<-2832,tT-3369,tV-976,tW-976,tY-1562,t\\-976,ta781,tc-830,td-830,te-830,tf-2148,tg-830,tj1123,to"
+            + "-830,tq-830,ts-976,tt-634,tv2294,tw2099,ty2294,t~-1953,u+-3955,u--3955,u/-3369,u<-3955,uT-5078,uY-56"
+            + "64,u_-3369,u~-3955,v+-3515,v,-4931,v--3515,v.-4931,v/-5664,v<-3369,v=-3955,vA-6787,vB341,vD341,vE341"
+            + ",vF341,vH341,vI341,vJ-6250,vK341,vL341,vM341,vN341,vP341,vR341,vT-3369,vY-3369,v_-7910,va-927,vb341,"
+            + "vc-1953,vd-1953,ve-1953,vf1367,vg-1953,vh341,vk341,vl341,vo-1953,vq-1953,vs-195,vt1367,v|341,v~-3515"
+            + ",w&-3369,w,-7373,w.-7373,wA-6787,wJ-5664,wT-5078,wZ-3369,wa-48,wc-1806,wd-1806,we-1806,wg-1806,wo-18"
+            + "06,wq-1806,x+-2246,x--2246,x=-3369,xT-6250,xa-146,xc-2343,xd-2343,xe-2343,xf1562,xg-2343,xo-2343,xq-"
+            + "2343,xt1562,x~-2246,y+-3515,y,-4931,y--3515,y.-4931,y/-5664,y<-3369,y=-3955,yA-6787,yB341,yD341,yE34"
+            + "1,yF341,yH341,yI341,yJ-6250,yK341,yL341,yM341,yN341,yP341,yR341,yT-3369,yY-3369,y_-7910,ya-927,yb341"
+            + ",yc-1953,yd-1953,ye-1953,yf1367,yg-1953,yh341,yk341,yl341,yo-1953,yq-1953,ys-195,yt1367,y|341,y~-351"
+            + "5,zT-3369,zc-1464,zd-1464,ze-1464,zg-1464,zo-1464,zq-1464,{c-1123,{d-1123,{e-1123,{g-1123,{j2832,{o-"
+            + "1123,{q-1123,|*12695,|t1611,|v341,|y341,~2-3369,~3-1123,~4-244,~7-2246,~A-3369,~J-4541,~T-7373,~V-50"
+            + "78,~W-5078,~X-3857,~Y-7910,~\\-5078,~v-146,~x-2246,~y-146,";
+    }
+
+    private static String Inter_0_4_kerning() {
+        return "!*13427,\"&-3369,\",-8447,\".-8447,\"4-6250,\"A-7910,\"J-16455,\"c-2246,\"d-2246,\"e-2246,\"g-2246,\"o-2246,\"q-"
+            + "2246,\"s-927,$*13427,$7-48,$A-488,$T-781,$X-1220,%*13427,&\"-3369,&'-3369,&*13427,&T-5664,&V-6250,&W-3"
+            + "955,&Y-7373,&\\-6250,&v-3369,&w-3369,&y-3369,'&-3369,',-8447,'.-8447,'4-6250,'A-7910,'J-16455,'c-2246"
+            + ",'d-2246,'e-2246,'g-2246,'o-2246,'q-2246,'s-927,(b488,(c-927,(d-927,(e-927,(g-927,(h488,(j2343,(k488"
+            + ",(l488,(m488,(n488,(o-927,(p488,(q-927,(r488,*!13427,*$13427,*%13427,*&13427,*,-13623,*.-13623,*0134"
+            + "27,*113427,*213427,*313427,*413427,*513427,*613427,*713427,*813427,*913427,*?13427,*@-1025,*A10058,*"
+            + "B13427,*C13427,*D13427,*E13427,*F13427,*G13427,*H13427,*I13427,*J13427,*K13427,*L13427,*M13427,*N134"
+            + "27,*O13427,*P13427,*Q13427,*R13427,*S13427,*T10058,*U13427,*V9472,*W13427,*X8886,*Y8886,*Z13427,*_-6"
+            + "787,*|13427,+2-2978,+3-927,+7-2441,+A-3369,+J-4541,+T-7470,+V-4882,+W-4296,+X-3906,+Y-7421,+\\-4882,+"
+            + "v-292,+x-2246,+y-292,, -1025,,!-390,,\"-8789,,'-8789,,0-2685,,1-9082,,297,,3-2246,,5-1171,,6-2685,,7-"
+            + "1806,,8-2099,,9-878,,?-9960,,@-4394,,C-4394,,G-4394,,O-4394,,Q-4394,,T-3369,,Y-4394,-2-2978,-3-927,-"
+            + "7-2441,->-16894,-A-3369,-J-4541,-T-7470,-V-4882,-W-4296,-X-3906,-Y-7421,-\\-4882,-v-292,-x-2246,-y-29"
+            + "2,. -1025,.!-390,.\"-8789,.'-8789,.0-2685,.1-9082,.297,.3-2246,.5-1171,.6-2685,.7-1806,.8-2099,.9-878"
+            + ",.?-9960,.@-4394,.C-4394,.G-4394,.O-4394,.Q-4394,.T-3369,.Y-4394,/,-3955,/.-3955,/A-2734,/J-6250,/V2"
+            + "44,/W244,/\\244,0*13427,0,-2685,0.-2685,07-1953,0A-585,0V-1806,0X-3564,0Y-3369,0\\-1806,0_-4541,0t1660"
+            + ",1*13427,1_488,1t1269,1v634,1y634,2*13427,24-1562,3*13427,3,-2148,3.-2148,3X-2050,3^-1513,4*13427,4,"
+            + "-3369,4.-3369,41-2978,47-927,4A-48,4^-3027,4t-537,5*13427,5,-2539,5.-2539,51-439,5^-585,5t-341,6*134"
+            + "27,6,-3076,6.-3076,6_-4541,7u0023-5664,7%244,7&-4541,7*13427,7,-12500,7.-12500,70-1562,73-1660,74-58"
+            + "10,75-976,76-1562,771953,78-1416,79-976,7:-3369,7;-3369,7A-10791,7J-9619,7^390,7_-15869,7a-4541,7c-5"
+            + "078,7d-5078,7e-5078,7g-5078,7m-5078,7n-5078,7o-5078,7p-5078,7q-5078,7r-5078,7s-4443,8*13427,8,-2148,"
+            + "8.-2148,8X-2050,8^-1513,9*13427,9,-2685,9.-2685,97-1953,9A-585,9V-1806,9X-3564,9Y-3369,9\\-1806,9_-45"
+            + "41,9t1660,:\\-6250,;T-3369,;V-6250,;\\-6250,<--16894,=>-37353,=A-5078,=T-4541,=V-6787,=W-6250,=X-5078,"
+            + "=Y-9619,=\\-6787,=v-3955,=x-3369,=y-3955,>\\-7373,?*13427,?A-6250,@,-4394,@.-4394,@/-3955,@\\-3613,@_-3"
+            + "955,A\"-7910,A$-488,A'-7910,A*10058,A+-3369,A--3369,A/1708,A0-585,A1-4931,A6-585,A=-5078,A?-6250,AA13"
+            + "67,AC-3613,AG-3613,AO-3613,AQ-3613,AS-488,AT-8886,AU-2441,AV-7861,AW-6298,AY-8251,A\\-7861,A^-8447,Ac"
+            + "-1025,Ad-1025,Ae-1025,Af-390,Ag-1025,Ai341,Ao-1025,Aq-1025,As-390,At-2490,Av-6787,Aw-6787,Ay-6787,A~"
+            + "-3369,B*13427,BT-5175,C*13427,CA-2148,CX-830,C_-3955,Cv195,Cy195,D*13427,D,-4394,D.-4394,D/-3955,DA-"
+            + "3613,DT-3320,DV-3613,DW-1171,DX-4492,DY-4052,D\\-3613,D_-3955,E*13427,F*13427,F,-3955,F.-3369,F/-390,"
+            + "FA-9082,FC-195,FG-195,FJ-6787,FO-195,FQ-195,F_-3369,Fa-2050,Fc-2978,Fd-2978,Fe-2978,Fg-2978,Fm-2294,"
+            + "Fn-2294,Fo-2978,Fp-2294,Fq-2978,Fr-2294,Fu-3369,Fv-3369,Fy-3369,Fz-3369,G*13427,GA-2539,GT-3027,GV-2"
+            + "246,GX-830,GY-2441,G\\-2246,H*13427,H_488,Ht1269,Hv634,Hy634,I*13427,I_488,It1269,Iv634,Iy634,J*13427"
+            + ",J,-3369,J.-3369,J/-5664,JA-2441,J_-5078,K$-1269,K*10058,K+-9765,K--9765,K=-3369,KC-3759,KG-3759,KO-"
+            + "3759,KQ-3759,KS-1269,Kc-3955,Kd-3955,Ke-3955,Kg-3955,Ki976,Ko-3955,Kq-3955,Ku-3369,Kv-3955,Kw-6250,K"
+            + "y-3955,K~-9765,L\"-9082,L'-9082,L*10058,L+-7861,L--7861,L1-4541,L?-1416,LC-2832,LG-2832,LO-2832,LQ-28"
+            + "32,LT-9472,LV-7080,LW-1220,LY-7031,L\\-7080,L^-13037,Lt-2246,Lv-6787,Ly-6787,L~-7861,M*13427,M_488,Mt"
+            + "1269,Mv634,My634,N*13427,N_488,Nt1269,Nv634,Ny634,O*13427,O,-4394,O.-4394,O/-3955,OA-3613,OT-3320,OV"
+            + "-3613,OW-1171,OX-4492,OY-4052,O\\-3613,O_-3955,P&-3369,P*13427,P+-3710,P,-3955,P--3710,P.-3369,PA-766"
+            + "6,PJ-9619,PT-195,Pa-878,Pc-1123,Pd-1123,Pe-1123,Pg-1123,Pm-195,Pn-195,Po-1123,Pp-195,Pq-1123,Pr-195,"
+            + "P~-3710,Q*13427,Q,-4394,Q.-4394,Q/-3955,QA-3613,QT-3320,QV-3613,QW-1171,QX-4492,QY-4052,Q\\-3613,Q_-3"
+            + "955,R*13427,RT-439,RV-1757,RY-2587,R\\-1757,Ra-634,Rc-1562,Rd-1562,Re-1562,Rg-1562,Ro-1562,Rq-1562,S*"
+            + "13427,S7-48,SA-488,ST-781,SX-1220,T$-195,T&-3369,T*10058,T+-6835,T,-3369,T--6835,T.-3369,T/-5078,T0-"
+            + "3369,T4-6787,T6-3369,T7-7910,T:-3955,T;-3369,T=-3369,TA-8886,TC-3320,TG-3320,TJ-9082,TO-3320,TQ-3320"
+            + ",TS-195,TY1269,T_-5664,Ta-8154,Tc-8740,Td-8740,Te-8740,Tf-244,Tg-8740,Tm-6298,Tn-6298,To-8740,Tp-629"
+            + "8,Tq-8740,Tr-6298,Ts-8056,Tt-8544,Tu-7861,Tv-7177,Tw-7080,Tx-5859,Ty-7177,Tz-5566,T~-6835,U*13427,U,"
+            + "-3369,U.-3369,U/-5664,UA-2441,U_-5078,V&-5078,V*9472,V+-5273,V,-9619,V--5273,V.-9619,V/-5029,V0-1806"
+            + ",V4-3369,V6-1806,V:-6250,V;-6250,V=-6250,VA-7861,VC-3613,VG-3613,VJ-9619,VO-3613,VQ-3613,VV1660,V\\16"
+            + "60,V_-7910,Va-5664,Vc-5810,Vd-5810,Ve-5810,Vg-5810,Vm-1074,Vn-1074,Vo-5810,Vp-1074,Vq-5810,Vr-1074,V"
+            + "s-4541,V~-5273,W$-195,W&-5078,W*13427,W+-4785,W,-9619,W--4785,W.-9619,W/-1025,W4-3369,W:-5078,W;-507"
+            + "8,W=-6250,WA-6298,WC-1171,WG-1171,WJ-6250,WO-1171,WQ-1171,WS-195,WV195,WW2197,W\\195,Wa-5322,Wc-5078,"
+            + "Wd-5078,We-5078,Wg-5078,Wm-3125,Wn-3125,Wo-5078,Wp-3125,Wq-5078,Wr-3125,Ws-3369,W~-4785,X$-1220,X*88"
+            + "86,X+-3906,X--3906,X0-3564,X3-2050,X4-3955,X6-3564,X8-2050,X=-5078,XC-4492,XG-4492,XO-4492,XQ-4492,X"
+            + "S-1220,XT-3076,Xa-5664,Xc-2832,Xd-2832,Xe-2832,Xg-2832,Xo-2832,Xq-2832,X~-3906,Y&-6250,Y*9472,Y+-742"
+            + "1,Y,-4394,Y--7421,Y.-4394,Y4-6787,Y:-6250,Y;-6250,Y=-9619,YA-8251,YC-4052,YG-4052,YJ-3369,YO-4052,YQ"
+            + "-4052,YT1269,Ya-8642,Yc-9130,Yd-9130,Ye-9130,Yg-9130,Yi-2587,Ym-4638,Yn-4638,Yo-9130,Yp-4638,Yq-9130"
+            + ",Yr-4638,Ys-6787,Yu-3955,Y~-7421,Z*13427,Z+-3857,Z--3857,ZC-3369,ZG-3369,ZO-3369,ZQ-3369,Z~-3857,[b4"
+            + "88,[c-927,[d-927,[e-927,[g-927,[h488,[j2343,[k488,[l488,[m488,[n488,[o-927,[p488,[q-927,[r488,\\\"-791"
+            + "0,\\$-488,\\'-7910,\\*-8447,\\+-3369,\\--3369,\\/1708,\\0-585,\\1-4931,\\6-585,\\<-1269,\\=-5078,\\?-6250,\\@-361"
+            + "3,\\A1367,\\C-3613,\\G-3613,\\O-3613,\\Q-3613,\\S-488,\\T-3955,\\U-2441,\\V-5029,\\W-5712,\\Y-8251,\\\\-5029,\\^-8"
+            + "447,\\c-1025,\\d-1025,\\e-1025,\\f-390,\\g-1025,\\i341,\\o-1025,\\q-1025,\\s-390,\\t-2490,\\v-5078,\\w-6787,\\y-5"
+            + "078,\\~-3369,^&-3369,^,-13623,^.-13623,^4-4541,^@-1025,^A-8447,^C-1025,^G-1025,^J-9619,^O-1025,^Q-102"
+            + "5,^_-6787,_*-6787,_0-4541,_1-10791,_3-4541,_4-5664,_5-4541,_6-4541,_8-4541,_9-4541,_@-3955,_B2636,_C"
+            + "-3955,_D2636,_E2636,_F2636,_G-3955,_H2636,_I2636,_K2636,_L2636,_M2636,_N2636,_O-3955,_P2636,_Q-3955,"
+            + "_R2636,_T-5664,_U-3955,_V-7910,_\\-7910,_^-6787,_b2636,_h2636,_i2148,_j9619,_k2636,_l2636,_m2734,_n27"
+            + "34,_p2734,_r2734,_v-7910,_y-7910,_|2636,a\"-1562,a'-1562,a1-3955,aT-7568,aV-5078,aW-5078,aY-8154,a\\-5"
+            + "078,av-1708,ay-1708,b\"-2294,b'-2294,b)-1171,b1-3369,bA-3076,bT-8837,bV-5810,bW-5078,bX-2832,bY-9667,"
+            + "b\\-5810,b]-1171,ba878,bv-1904,bw-1660,bx-2294,by-1904,bz-1660,b}-1171,c\"-2294,c'-2294,c)-1171,c1-336"
+            + "9,cA-3076,cT-8837,cV-5810,cW-5078,cX-2832,cY-9667,c\\-5810,c]-1171,ca878,cv-1904,cw-1660,cx-2294,cy-1"
+            + "904,cz-1660,c}-1171,d)488,d]488,d_488,dt1269,dv634,dy634,d}488,e\"-2294,e'-2294,e)-1171,e1-3369,eA-30"
+            + "76,eT-8837,eV-5810,eW-5078,eX-2832,eY-9667,e\\-5810,e]-1171,ea878,ev-1904,ew-1660,ex-2294,ey-1904,ez-"
+            + "1660,e}-1171,f+-2587,f,-5664,f--2587,f.-5664,f/-2343,f4-6250,fA-3369,fJ-6250,fY781,f_-1416,fa-1708,f"
+            + "c-2294,fd-2294,fe-2294,ff-3955,fg-2294,fi195,fj244,fo-2294,fq-2294,fs-2099,ft-3613,fv97,fw1904,fy97,"
+            + "f~-2587,gT-5078,gj292,h\"-1562,h'-1562,h1-3955,hT-7568,hV-5078,hW-5078,hY-8154,h\\-5078,hv-1708,hy-170"
+            + "8,i)634,i]634,it195,i}634,j)634,j]634,jt195,j}634,k+-4931,k--4931,k4-4541,k<-8496,kT-5664,kc-2246,kd"
+            + "-2246,ke-2246,kg-2246,ko-2246,kq-2246,kv244,ky244,k~-4931,l)488,l]488,l_488,lt1269,lv634,ly634,l}488"
+            + ",m\"-1562,m'-1562,m1-3955,mT-7568,mV-5078,mW-5078,mY-8154,m\\-5078,mv-1708,my-1708,n\"-1562,n'-1562,n1-"
+            + "3955,nT-7568,nV-5078,nW-5078,nY-8154,n\\-5078,nv-1708,ny-1708,o\"-2294,o'-2294,o)-1171,o1-3369,oA-3076"
+            + ",oT-8837,oV-5810,oW-5078,oX-2832,oY-9667,o\\-5810,o]-1171,oa878,ov-1904,ow-1660,ox-2294,oy-1904,oz-16"
+            + "60,o}-1171,p\"-2294,p'-2294,p)-1171,p1-3369,pA-3076,pT-8837,pV-5810,pW-5078,pX-2832,pY-9667,p\\-5810,p"
+            + "]-1171,pa878,pv-1904,pw-1660,px-2294,py-1904,pz-1660,p}-1171,qT-5078,qj292,r+-3710,r,-6250,r--3710,r"
+            + ".-6250,r/-3271,r<-3857,rA-3955,rB1074,rD1074,rE1074,rF1074,rH1074,rI1074,rJ-5664,rK1074,rL1074,rM107"
+            + "4,rN1074,rP1074,rR1074,rT-5664,rZ-3369,ra-634,rb1074,rc-1660,rd-1660,re-1660,rf1708,rg-1660,rh1074,r"
+            + "i683,rj1220,rk1074,rl1074,rm1074,rn1074,ro-1660,rp1074,rq-1660,rr1074,rt1708,rv1464,rw878,rx1269,ry1"
+            + "464,r|1074,r~-3710,s\"-830,s'-830,sT-7373,sV-4541,sW-3369,sY-7373,s\\-4541,st195,sv-292,sy-292,t+-1855"
+            + ",t--1855,t4-1171,t<-2832,tB48,tD48,tE48,tF48,tH48,tI48,tK48,tL48,tM48,tN48,tP48,tR48,tT-3369,tV-781,"
+            + "tW-781,tY-1269,t\\-781,ta683,tb48,tc-976,td-976,te-976,tf-2539,tg-976,th48,tj878,tk48,tl48,to-976,tq-"
+            + "976,ts-878,tt-1074,tv2197,tw1806,ty2197,t|48,t~-1855,u+-3857,u--3857,u/-3369,u<-3955,uT-5078,uY-5664"
+            + ",u_-3369,u~-3857,v+-3369,v,-4736,v--3369,v.-4736,v/-5664,v<-3369,v=-3955,vA-6787,vB439,vD439,vE439,v"
+            + "F439,vH439,vI439,vJ-6250,vK439,vL439,vM439,vN439,vP439,vR439,vT-3369,vY-3369,v_-7910,va-878,vb439,vc"
+            + "-1904,vd-1904,ve-1904,vf1562,vg-1904,vh439,vk439,vl439,vo-1904,vq-1904,vs-195,vt1611,v|439,v~-3369,w"
+            + "&-3369,w,-7373,w.-7373,wA-6787,wJ-5664,wT-5078,wZ-3369,wa-195,wc-1660,wd-1660,we-1660,wg-1660,wo-166"
+            + "0,wq-1660,x+-2246,x--2246,x=-3369,xT-5224,xa-244,xc-2343,xd-2343,xe-2343,xf1708,xg-2343,xo-2343,xq-2"
+            + "343,xt1708,x~-2246,y+-3369,y,-4736,y--3369,y.-4736,y/-5664,y<-3369,y=-3955,yA-6787,yB439,yD439,yE439"
+            + ",yF439,yH439,yI439,yJ-6250,yK439,yL439,yM439,yN439,yP439,yR439,yT-3369,yY-3369,y_-7910,ya-878,yb439,"
+            + "yc-1904,yd-1904,ye-1904,yf1562,yg-1904,yh439,yk439,yl439,yo-1904,yq-1904,ys-195,yt1611,y|439,y~-3369"
+            + ",zT-3369,zc-1660,zd-1660,ze-1660,zg-1660,zo-1660,zq-1660,{b488,{c-927,{d-927,{e-927,{g-927,{h488,{j2"
+            + "343,{k488,{l488,{m488,{n488,{o-927,{p488,{q-927,{r488,|*13427,|_488,|t1269,|v634,|y634,~2-2978,~3-92"
+            + "7,~7-2441,~A-3369,~J-4541,~T-7470,~V-4882,~W-4296,~X-3906,~Y-7421,~\\-4882,~v-292,~x-2246,~y-292,";
+    }
+
+    private static String Inter_0_5_kerning() {
+        return "!*12402,\"&-3369,\",-8691,\".-8691,\"4-6250,\"A-7910,\"J-16455,\"c-2246,\"d-2246,\"e-2246,\"g-2246,\"o-2246,\"q-"
+            + "2246,\"s-1074,$*12402,$7-97,$A-1025,$T-878,$X-1367,%*12402,&\"-3369,&'-3369,&*12402,&T-5664,&V-6250,&W"
+            + "-3955,&Y-7373,&\\-6250,&v-3369,&w-3369,&y-3369,'&-3369,',-8691,'.-8691,'4-6250,'A-7910,'J-16455,'c-22"
+            + "46,'d-2246,'e-2246,'g-2246,'o-2246,'q-2246,'s-1074,(b927,(c-732,(d-732,(e-732,(g-732,(h927,(j1806,(k"
+            + "927,(l927,(m927,(n927,(o-732,(p927,(q-732,(r927,*!12402,*$12402,*%12402,*&12402,*,-13623,*.-13623,*0"
+            + "12402,*112402,*212402,*312402,*412402,*512402,*612402,*712402,*812402,*912402,*?12402,*@-1171,*A9033"
+            + ",*B12402,*C12402,*D12402,*E12402,*F12402,*G12402,*H12402,*I12402,*J12402,*K12402,*L12402,*M12402,*N1"
+            + "2402,*O12402,*P12402,*Q12402,*R12402,*S12402,*T9033,*U12402,*V8447,*W12402,*X7861,*Y7861,*Z12402,*_-"
+            + "6787,*|12402,+2-2539,+3-732,+7-2636,+A-3369,+J-4541,+T-7568,+V-4687,+W-3515,+X-4052,+Y-6884,+\\-4687,"
+            + "+v-390,+x-2246,+y-390,, -2050,,!-830,,\"-9326,,'-9326,,0-2783,,1-9277,,248,,3-2197,,5-927,,6-2783,,7-"
+            + "2246,,8-2294,,9-1074,,?-10058,,@-4394,,C-4394,,G-4394,,O-4394,,Q-4394,,T-3369,,Y-5419,-2-2539,-3-732"
+            + ",-7-2636,->-17822,-A-3369,-J-4541,-T-7568,-V-4687,-W-3515,-X-4052,-Y-6884,-\\-4687,-v-390,-x-2246,-y-"
+            + "390,. -2050,.!-830,.\"-9326,.'-9326,.0-2783,.1-9277,.248,.3-2197,.5-927,.6-2783,.7-2246,.8-2294,.9-10"
+            + "74,.?-10058,.@-4394,.C-4394,.G-4394,.O-4394,.Q-4394,.T-3369,.Y-5419,/,-3955,/.-3955,/A-3027,/J-6250,"
+            + "/V488,/W488,/\\488,0*12402,0,-2783,0.-2783,07-1953,0A-683,0V-2343,0X-3662,0Y-3369,0\\-2343,0_-4541,0t1"
+            + "708,1*12402,1_927,1t1269,1v781,1y781,2*12402,24-1562,3*12402,3,-2050,3.-2050,3X-2148,3^-1269,4*12402"
+            + ",4,-3369,4.-3369,41-3515,47-1025,4A-97,4^-3515,4t-634,5*12402,5,-2392,5.-2392,51-439,5^-683,5t-341,6"
+            + "*12402,6,-2978,6.-2978,6_-4541,7u0023-5664,7%292,7&-4541,7*12402,7,-12500,7.-12500,70-1562,73-1660,7"
+            + "4-5810,75-976,76-1562,771953,78-1416,79-976,7:-3369,7;-3369,7A-10791,7J-9619,7^390,7_-15869,7a-4541,"
+            + "7c-5078,7d-5078,7e-5078,7g-5078,7m-5078,7n-5078,7o-5078,7p-5078,7q-5078,7r-5078,7s-4443,8*12402,8,-2"
+            + "050,8.-2050,8X-2148,8^-1269,9*12402,9,-2783,9.-2783,97-1953,9A-683,9V-2343,9X-3662,9Y-3369,9\\-2343,9"
+            + "_-4541,9t1708,:\\-6250,;T-3369,;V-6250,;\\-6250,<--17822,=>-38574,=A-5078,=T-4541,=V-6787,=W-6250,=X-5"
+            + "078,=Y-9619,=\\-6787,=v-3955,=x-3369,=y-3955,>\\-7373,?*12402,?A-6250,@,-4394,@.-4394,@/-3955,@\\-3857,"
+            + "@_-3955,A\"-7910,A$-1025,A'-7910,A*9033,A+-3369,A--3369,A/1464,A0-683,A1-5517,A6-683,A=-5078,A?-6250,"
+            + "AA1416,AC-3857,AG-3857,AO-3857,AQ-3857,AS-1025,AT-8984,AU-2441,AV-8203,AW-6933,AY-8398,A\\-8203,A^-89"
+            + "35,Ac-1660,Ad-1660,Ae-1660,Af-781,Ag-1660,Ai244,Ao-1660,Aq-1660,As-732,At-2734,Av-6787,Aw-6787,Ay-67"
+            + "87,A~-3369,B*12402,BT-5126,C*12402,CA-2392,CX-1171,C_-3955,Cv390,Cy390,D*12402,D,-4394,D.-4394,D/-39"
+            + "55,DA-3857,DT-3320,DV-3857,DW-1855,DX-4980,DY-4248,D\\-3857,D_-3955,E*12402,F*12402,F,-3955,F.-3369,F"
+            + "/-537,FA-9082,FC-146,FG-146,FJ-6787,FO-146,FQ-146,F_-3369,Fa-1855,Fc-2685,Fd-2685,Fe-2685,Fg-2685,Fm"
+            + "-2001,Fn-2001,Fo-2685,Fp-2001,Fq-2685,Fr-2001,Fu-3369,Fv-3369,Fy-3369,Fz-3369,G*12402,GA-2832,GT-302"
+            + "7,GV-2246,GX-1171,GY-2636,G\\-2246,H*12402,H_927,Ht1269,Hv781,Hy781,I*12402,I_927,It1269,Iv781,Iy781,"
+            + "J*12402,J,-3369,J.-3369,J/-5664,JA-2441,J_-5078,K$-1367,K*9033,K+-8740,K--8740,K=-3369,KC-4003,KG-40"
+            + "03,KO-4003,KQ-4003,KS-1367,Kc-3955,Kd-3955,Ke-3955,Kg-3955,Ki781,Ko-3955,Kq-3955,Ku-3369,Kv-3955,Kw-"
+            + "6250,Ky-3955,K~-8740,L\"-9082,L'-9082,L*9033,L+-7275,L--7275,L1-4541,L?-1123,LC-2832,LG-2832,LO-2832,"
+            + "LQ-2832,LT-9277,LV-7421,LW-2441,LY-8349,L\\-7421,L^-13037,Lt-2246,Lv-6787,Ly-6787,L~-7275,M*12402,M_9"
+            + "27,Mt1269,Mv781,My781,N*12402,N_927,Nt1269,Nv781,Ny781,O*12402,O,-4394,O.-4394,O/-3955,OA-3857,OT-33"
+            + "20,OV-3857,OW-1855,OX-4980,OY-4248,O\\-3857,O_-3955,P&-3369,P*12402,P+-2929,P,-3955,P--2929,P.-3369,P"
+            + "A-8007,PJ-9619,PT-195,Pa-1171,Pc-1171,Pd-1171,Pe-1171,Pg-1171,Pm-146,Pn-146,Po-1171,Pp-146,Pq-1171,P"
+            + "r-146,P~-2929,Q*12402,Q,-4394,Q.-4394,Q/-3955,QA-3857,QT-3320,QV-3857,QW-1855,QX-4980,QY-4248,Q\\-385"
+            + "7,Q_-3955,R*12402,RC-48,RG-48,RO-48,RQ-48,RT-488,RV-1855,RY-2734,R\\-1855,Ra-634,Rc-1513,Rd-1513,Re-1"
+            + "513,Rg-1513,Ro-1513,Rq-1513,S*12402,S7-97,SA-1025,ST-878,SX-1367,T$-390,T&-3369,T*9033,T+-6298,T,-33"
+            + "69,T--6298,T.-3369,T/-5078,T0-3369,T4-6787,T6-3369,T7-7910,T:-3955,T;-3369,T=-3369,TA-8984,TC-3320,T"
+            + "G-3320,TJ-9082,TO-3320,TQ-3320,TS-390,TY976,T_-5664,Ta-8105,Tc-8740,Td-8740,Te-8740,Tf-195,Tg-8740,T"
+            + "m-6201,Tn-6201,To-8740,Tp-6201,Tq-8740,Tr-6201,Ts-7910,Tt-8886,Tu-7958,Tv-6982,Tw-6884,Tx-4687,Ty-69"
+            + "82,Tz-5371,T~-6298,U*12402,U,-3369,U.-3369,U/-5664,UA-2441,U_-5078,V&-5078,V*8447,V+-5517,V,-9619,V-"
+            + "-5517,V.-9619,V/-5273,V0-2343,V4-3369,V6-2343,V:-6250,V;-6250,V=-6250,VA-8203,VC-3857,VG-3857,VJ-961"
+            + "9,VO-3857,VQ-3857,VV1611,V\\1611,V_-7910,Va-5957,Vc-6152,Vd-6152,Ve-6152,Vg-6152,Vm-1269,Vn-1269,Vo-6"
+            + "152,Vp-1269,Vq-6152,Vr-1269,Vs-4541,V~-5517,W$-390,W&-5078,W*12402,W+-4443,W,-9619,W--4443,W.-9619,W"
+            + "/-2099,W4-3369,W:-5078,W;-5078,W=-6250,WA-6933,WC-1855,WG-1855,WJ-6250,WO-1855,WQ-1855,WS-390,WV390,"
+            + "WW2148,W\\390,Wa-5517,Wc-5126,Wd-5126,We-5126,Wg-5126,Wm-3173,Wn-3173,Wo-5126,Wp-3173,Wq-5126,Wr-3173"
+            + ",Ws-3369,W~-4443,X$-1367,X*7861,X+-4052,X--4052,X0-3662,X3-2148,X4-3955,X6-3662,X8-2148,X=-5078,XC-4"
+            + "980,XG-4980,XO-4980,XQ-4980,XS-1367,XT-3076,Xa-5664,Xc-2832,Xd-2832,Xe-2832,Xg-2832,Xo-2832,Xq-2832,"
+            + "X~-4052,Y&-6250,Y*8447,Y+-6884,Y,-5419,Y--6884,Y.-5419,Y4-6787,Y:-6250,Y;-6250,Y=-9619,YA-8398,YC-42"
+            + "48,YG-4248,YJ-3369,YO-4248,YQ-4248,YT976,Ya-9570,Yc-10156,Yd-10156,Ye-10156,Yg-10156,Yi-2343,Ym-4687"
+            + ",Yn-4687,Yo-10156,Yp-4687,Yq-10156,Yr-4687,Ys-6787,Yu-3955,Y~-6884,Z*12402,Z+-3759,Z--3759,ZC-3369,Z"
+            + "G-3369,ZO-3369,ZQ-3369,Z~-3759,[b927,[c-732,[d-732,[e-732,[g-732,[h927,[j1806,[k927,[l927,[m927,[n92"
+            + "7,[o-732,[p927,[q-732,[r927,\\\"-7910,\\$-1025,\\'-7910,\\*-8935,\\+-3369,\\--3369,\\/1464,\\0-683,\\1-5517,\\6"
+            + "-683,\\<-2539,\\=-5078,\\?-6250,\\@-3857,\\A1416,\\C-3857,\\G-3857,\\O-3857,\\Q-3857,\\S-1025,\\T-3955,\\U-2441,"
+            + "\\V-5273,\\W-5761,\\Y-8398,\\\\-5273,\\^-8935,\\c-1660,\\d-1660,\\e-1660,\\f-781,\\g-1660,\\i244,\\o-1660,\\q-1660"
+            + ",\\s-732,\\t-2734,\\v-5078,\\w-6787,\\y-5078,\\~-3369,^&-3369,^,-13623,^.-13623,^4-4541,^@-1171,^A-8935,^C"
+            + "-1171,^G-1171,^J-9619,^O-1171,^Q-1171,^_-6787,_*-6787,_0-4541,_1-10791,_3-4541,_4-5664,_5-4541,_6-45"
+            + "41,_8-4541,_9-4541,_@-3955,_B2636,_C-3955,_D2636,_E2636,_F2636,_G-3955,_H2636,_I2636,_K2636,_L2636,_"
+            + "M2636,_N2636,_O-3955,_P2636,_Q-3955,_R2636,_T-5664,_U-3955,_V-7910,_\\-7910,_^-6787,_b2636,_h2636,_i1"
+            + "660,_j9619,_k2636,_l2636,_m2880,_n2880,_p2880,_r2880,_v-7910,_y-7910,_|2636,a\"-2001,a'-2001,a1-3955,"
+            + "aT-7617,aV-5078,aW-5078,aY-8886,a\\-5078,av-1757,ay-1757,b\"-2343,b'-2343,b)-1220,b1-3369,bA-3125,bT-8"
+            + "789,bV-6152,bW-5126,bX-2832,bY-10546,b\\-6152,b]-1220,ba927,bv-1855,bw-1513,bx-2246,by-1855,bz-1855,b"
+            + "}-1220,c\"-2343,c'-2343,c)-1220,c1-3369,cA-3125,cT-8789,cV-6152,cW-5126,cX-2832,cY-10546,c\\-6152,c]-1"
+            + "220,ca927,cv-1855,cw-1513,cx-2246,cy-1855,cz-1855,c}-1220,d)927,d]927,d_927,dt1269,dv781,dy781,d}927"
+            + ",e\"-2343,e'-2343,e)-1220,e1-3369,eA-3125,eT-8789,eV-6152,eW-5126,eX-2832,eY-10546,e\\-6152,e]-1220,ea"
+            + "927,ev-1855,ew-1513,ex-2246,ey-1855,ez-1855,e}-1220,f+-2343,f,-5664,f--2343,f.-5664,f/-1806,f4-6250,"
+            + "fA-3369,fJ-6250,fY634,f_-1416,fa-1806,fc-2099,fd-2099,fe-2099,ff-4199,fg-2099,fi439,fj341,fo-2099,fq"
+            + "-2099,fs-1953,ft-3808,fv97,fw2001,fy97,f~-2343,gT-5078,gj585,h\"-2001,h'-2001,h1-3955,hT-7617,hV-5078"
+            + ",hW-5078,hY-8886,h\\-5078,hv-1757,hy-1757,i)488,i]488,it195,i}488,j)488,j]488,jt195,j}488,k+-5371,k--"
+            + "5371,k4-4541,k<-8496,kT-5664,kc-2246,kd-2246,ke-2246,kg-2246,ko-2246,kq-2246,kv488,ky488,k~-5371,l)9"
+            + "27,l]927,l_927,lt1269,lv781,ly781,l}927,m\"-2001,m'-2001,m1-3955,mT-7617,mV-5078,mW-5078,mY-8886,m\\-5"
+            + "078,mv-1757,my-1757,n\"-2001,n'-2001,n1-3955,nT-7617,nV-5078,nW-5078,nY-8886,n\\-5078,nv-1757,ny-1757,"
+            + "o\"-2343,o'-2343,o)-1220,o1-3369,oA-3125,oT-8789,oV-6152,oW-5126,oX-2832,oY-10546,o\\-6152,o]-1220,oa9"
+            + "27,ov-1855,ow-1513,ox-2246,oy-1855,oz-1855,o}-1220,p\"-2343,p'-2343,p)-1220,p1-3369,pA-3125,pT-8789,p"
+            + "V-6152,pW-5126,pX-2832,pY-10546,p\\-6152,p]-1220,pa927,pv-1855,pw-1513,px-2246,py-1855,pz-1855,p}-122"
+            + "0,qT-5078,qj585,r+-3515,r,-6250,r--3515,r.-6250,r/-3173,r<-3710,rA-3955,rB1171,rD1171,rE1171,rF1171,"
+            + "rH1171,rI1171,rJ-5664,rK1171,rL1171,rM1171,rN1171,rP1171,rR1171,rT-5664,rZ-3369,ra-927,rb1171,rc-185"
+            + "5,rd-1855,re-1855,rf1806,rg-1855,rh1171,ri585,rj1269,rk1171,rl1171,rm878,rn878,ro-1855,rp878,rq-1855"
+            + ",rr878,rt1806,rv1513,rw927,rx1367,ry1513,r|1171,r~-3515,s\"-976,s'-976,sT-7373,sV-4541,sW-3369,sY-737"
+            + "3,s\\-4541,st195,sv-292,sy-292,t+-1757,t--1757,t4-927,t<-2832,tB146,tD146,tE146,tF146,tH146,tI146,tK1"
+            + "46,tL146,tM146,tN146,tP146,tR146,tT-3369,tV-634,tW-634,tY-976,t\\-634,ta634,tb146,tc-927,td-927,te-92"
+            + "7,tf-2978,tg-927,th146,tj781,tk146,tl146,to-927,tq-927,ts-830,tt-1416,tv2246,tw1953,ty2246,t|146,t~-"
+            + "1757,u+-3759,u--3759,u/-3369,u<-3955,uT-5078,uY-5664,u_-3369,u~-3759,v+-3466,v,-4687,v--3466,v.-4687"
+            + ",v/-5664,v<-3369,v=-3955,vA-6787,vB390,vD390,vE390,vF390,vH390,vI390,vJ-6250,vK390,vL390,vM390,vN390"
+            + ",vP390,vR390,vT-3369,vY-3369,v_-7910,va-1025,vb390,vc-1855,vd-1855,ve-1855,vf1513,vg-1855,vh390,vk39"
+            + "0,vl390,vo-1855,vq-1855,vs-195,vt1660,v|390,v~-3466,w&-3369,w,-7373,w.-7373,wA-6787,wJ-5664,wT-5078,"
+            + "wZ-3369,wa-341,wc-1513,wd-1513,we-1513,wg-1513,wo-1513,wq-1513,x+-2246,x--2246,x=-3369,xT-4199,xa-34"
+            + "1,xc-2294,xd-2294,xe-2294,xf1562,xg-2294,xo-2294,xq-2294,xt1562,x~-2246,y+-3466,y,-4687,y--3466,y.-4"
+            + "687,y/-5664,y<-3369,y=-3955,yA-6787,yB390,yD390,yE390,yF390,yH390,yI390,yJ-6250,yK390,yL390,yM390,yN"
+            + "390,yP390,yR390,yT-3369,yY-3369,y_-7910,ya-1025,yb390,yc-1855,yd-1855,ye-1855,yf1513,yg-1855,yh390,y"
+            + "k390,yl390,yo-1855,yq-1855,ys-195,yt1660,y|390,y~-3466,zT-3369,zc-1855,zd-1855,ze-1855,zg-1855,zo-18"
+            + "55,zq-1855,{b927,{c-732,{d-732,{e-732,{g-732,{h927,{j1806,{k927,{l927,{m927,{n927,{o-732,{p927,{q-73"
+            + "2,{r927,|*12402,|_927,|t1269,|v781,|y781,~2-2539,~3-732,~7-2636,~A-3369,~J-4541,~T-7568,~V-4687,~W-3"
+            + "515,~X-4052,~Y-6884,~\\-4687,~v-390,~x-2246,~y-390,";
+    }
+
+    private static String System_0_2_kerning() {
+        return "\"r-3808,\"s-4882,'r-3808,'s-4882,(j17285,*A-12304,*J-11376,*c-7617,*d-7617,*e-7617,*g-7617,*o-7617,*q"
+            + "-7617,A*-9619,A,4980,A;4980,AC-2001,AG-2001,AJ6982,AO-2001,AT-10888,AU-2001,AV-8691,AW-5517,AY-11621"
+            + ",AZ4394,At-2001,Av-3222,Aw-2001,Ay-2685,BY-4882,C?97,CC-4101,CG-4101,CO-2001,CQ-4101,D,-9619,D.-9619"
+            + ",DA-2392,DT-6787,DX-3906,DZ-3613,F,-11376,F.-11376,FA-9912,FJ-4882,FS-2001,FT976,Fa-5615,Ff683,J,-76"
+            + "17,J.-7617,JA-2685,JJ-4882,Ja-2001,K,2880,K;2880,KC-6689,KG-6689,KJ6689,KO-6689,KQ-6689,KX2685,KZ288"
+            + "0,Kc-2001,Kd-2001,Ke-2001,Kg-2001,Ko-2001,Kq-2001,Kt-3515,Kv-5517,Kw-3906,Ky-6787,L*-15380,L?-7617,L"
+            + "A4394,LC-4882,LG-4882,LJ7421,LO-5175,LQ-5175,LT-8398,LU-2197,LV-8691,LW-3613,LY-9619,LZ4394,Lt-2001,"
+            + "Lv-7617,Lw-4882,Ly-5615,O,-6787,O.-6787,OA-2001,OJ-683,OT-6787,OX-2685,OY-1904,OZ-3613,P,-24218,P.-2"
+            + "4218,PA-11718,PG-683,PJ-9619,PW2880,PX-4492,Pa-4882,Pc-5615,Pd-5615,Pe-5615,Pg-5615,Po-5615,Pq-5517,"
+            + "Q,-4492,Q.-6298,QA-1318,QT-4492,QX-1806,QY-488,QZ-2392,T,-9619,T.-13378,T:-1708,T;-1708,TA-11376,TC-"
+            + "6787,TG-6787,TJ-8398,TO-6787,TQ-6787,TT2880,TV3222,TW2880,TX-390,TY2197,Ta-16113,Tc-15722,Td-15722,T"
+            + "e-15722,Tf-7080,Tg-15722,Tm-13183,Tn-13183,To-15722,Tp-13183,Tq-15722,Tr-13183,Ts-11376,Tu-13183,Tv-"
+            + "7617,Tw-8398,Tx-13378,Ty-8398,Tz-9619,UA-2978,V,-15185,V.-16992,VA-8691,VC-3222,VG-3222,VJ-5175,VO-8"
+            + "78,VQ-3222,VS-2001,VT2880,Va-10888,Vc-9619,Vd-9619,Ve-9619,Vg-9619,Vm-5615,Vn-5615,Vo-9619,Vp-5615,V"
+            + "q-9619,Vr-5615,Vs-4882,Vu-5615,W,-8691,W.-9619,WA-5517,WT2880,Wa-5615,Wc-3613,Wd-3613,We-3613,Wg-361"
+            + "3,Wo-3613,Wq-3613,X,4980,X.4199,X;6103,XC-1708,XG-1708,XJ7080,XO-1708,XQ-1708,XT2392,Y,-13085,Y.-145"
+            + "01,YA-11718,YC-3320,YG-3320,YJ-4882,YO-3320,YQ-3320,YS-2001,YT2880,Ya-14794,Yc-13378,Yd-13378,Ye-133"
+            + "78,Yf-2001,Yg-13378,Ym-10498,Yn-10498,Yo-7324,Yp-10498,Yq-13378,Yr-10498,Ys-9912,Yu-10498,ZJ6103,ZT2"
+            + "880,Zy-3906,[j17285,bf-683,bx-1904,cJ5175,cT-7617,cY-5615,e\"-7714,e'-7714,f)10498,f,-9619,f--7617,f."
+            + "-9619,f:6103,f;6103,f?4882,f]10498,fb1318,fh1318,ft2685,fv2880,fw2880,fx1318,fy2392,f}6103,gj3515,jj"
+            + "2587,k--10302,n\"-7714,n'-7714,o\"-10791,o'-10791,of-2685,ox-1904,qj7617,r,-11718,r--9619,r.-12597,r:6"
+            + "103,r;6103,rc-2001,rd-2001,re-2001,rf2880,rg-2001,rm-292,rn-292,ro-2001,rq-2001,rs976,rt4394,rv6103,"
+            + "rw6103,rx4394,ry6103,rz2880,t--8398,t?-3906,u\"-4882,u'-4882,v,-8691,v.-9619,w,-6689,w.-7617,y\"2197,y"
+            + "'2197,y,-7617,y.-9423,y?-5615,{j15087,";
+    }
+
+    private static String System_1_2_kerning() {
+        return "\"r-1611,\"s-2001,'r-1611,'s-2001,(j7177,*A-5078,*J-4687,*c-3076,*d-3076,*e-3076,*g-3076,*o-3076,*q-30"
+            + "76,A*-4003,A,2099,A;2099,AC-781,AG-781,AJ2880,AO-781,AT-4492,AU-781,AV-3613,AW-2294,AY-4785,AZ1806,A"
+            + "t-781,Av-1318,Aw-781,Ay-1123,BY-2001,C?97,CC-1708,CG-1708,CO-781,CQ-1708,D,-4003,D.-4003,DA-976,DT-2"
+            + "783,DX-1611,DZ-1513,F,-4687,F.-4687,FA-4101,FJ-2001,FS-781,FT390,Fa-2294,Ff292,J,-3076,J.-3076,JA-11"
+            + "23,JJ-2001,Ja-781,K,1220,K;1220,KC-2783,KG-2783,KJ2783,KO-2783,KQ-2783,KX1123,KZ1220,Kc-781,Kd-781,K"
+            + "e-781,Kg-781,Ko-781,Kq-781,Kt-1416,Kv-2294,Kw-1611,Ky-2783,L*-6396,L?-3076,LA1806,LC-2001,LG-2001,LJ"
+            + "3076,LO-2197,LQ-2197,LT-3515,LU-878,LV-3613,LW-1513,LY-4003,LZ1806,Lt-781,Lv-3076,Lw-2001,Ly-2294,O,"
+            + "-2783,O.-2783,OA-781,OJ-292,OT-2783,OX-1123,OY-781,OZ-1513,P,-10009,P.-10009,PA-4882,PG-292,PJ-4003,"
+            + "PW1220,PX-1904,Pa-2001,Pc-2294,Pd-2294,Pe-2294,Pg-2294,Po-2294,Pq-2294,Q,-2783,Q.-4003,QA-781,QT-278"
+            + "3,QX-1123,QY-292,QZ-1513,T,-4003,T.-5517,T:-683,T;-683,TA-4687,TC-2783,TG-2783,TJ-3515,TO-2783,TQ-27"
+            + "83,TT1220,TV1318,TW1220,TX-195,TY878,Ta-6689,Tc-6494,Td-6494,Te-6494,Tf-2978,Tg-6494,Tm-5517,Tn-5517"
+            + ",To-6494,Tp-5517,Tq-6494,Tr-5517,Ts-4687,Tu-5517,Tv-3076,Tw-3515,Tx-5517,Ty-3515,Tz-4003,UA-1318,V,-"
+            + "6298,V.-6982,VA-3613,VC-1318,VG-1318,VJ-2197,VO-390,VQ-1318,VS-781,VT1220,Va-4492,Vc-4003,Vd-4003,Ve"
+            + "-4003,Vg-4003,Vm-2294,Vn-2294,Vo-4003,Vp-2294,Vq-4003,Vr-2294,Vs-2001,Vu-2294,W,-3613,W.-4003,WA-229"
+            + "4,WT1220,Wa-2294,Wc-1513,Wd-1513,We-1513,Wg-1513,Wo-1513,Wq-1513,X,2099,X.1806,X;2490,XC-683,XG-683,"
+            + "XJ2978,XO-683,XQ-683,XT976,Y,-5419,Y.-6005,YA-4882,YC-1416,YG-1416,YJ-2001,YO-1416,YQ-1416,YS-781,YT"
+            + "1220,Ya-6103,Yc-5517,Yd-5517,Ye-5517,Yf-781,Yg-5517,Ym-4296,Yn-4296,Yo-5517,Yp-4296,Yq-5517,Yr-4296,"
+            + "Ys-4101,Yu-4296,ZJ2490,ZT1220,Zy-1611,[j7177,bf-292,bx-781,cJ2197,cT-3076,cY-2294,e\"-3222,e'-3222,f)"
+            + "4296,f,-4003,f--3076,f.-4003,f:2490,f;2490,f?2001,f]4296,fb585,fh585,ft1123,fv1220,fw1220,fx585,fy97"
+            + "6,f}2490,gj1416,jj1123,k--4296,n\"-3222,n'-3222,o\"-4492,o'-4492,of-1123,ox-781,qj3076,r,-4882,r--4003"
+            + ",r.-5175,r:2490,r;2490,rc-781,rd-781,re-781,rf1220,rg-781,rm-97,rn-97,ro-781,rq-781,rs390,rt1806,rv2"
+            + "490,rw2490,rx1806,ry2490,rz1220,t--3515,t?-1611,u\"-2001,u'-2001,v,-3613,v.-4003,w,-2783,w.-3076,y\"87"
+            + "8,y'878,y,-3076,y.-3906,y?-2294,{j6201,";
+    }
+
+    private static String System_0_4_kerning() {
+        return "\"r-2294,\"s-2880,'r-2734,'s-4003,(j10449,*A-7373,*J-6835,*c-4541,*d-4541,*e-4541,*g-4541,*o-4541,*q-4"
+            + "541,A*-6152,A,3125,A;3125,AC-1416,AG-1171,AJ4248,AO-1416,AT-7080,AU-1513,AV-5615,AW-3417,AY-7568,AZ2"
+            + "099,At-1611,Av-2148,Aw-1416,Ay-1904,BT-3564,BY-2880,C?537,CC-2832,CG-2832,CO-1269,CQ-2490,D,-5712,D."
+            + "-5712,DA-1562,DT-4052,DX-2783,DZ-2197,EA927,EJ2880,ET488,EW1660,EX1123,F,-7275,F.-7275,FA-6005,FJ-28"
+            + "80,FS-1171,FT927,Fa-3369,Ff683,GT-2197,GV-1171,Gy-1171,J,-4541,J.-4541,JA-2343,JJ-2880,Ja-1171,K,239"
+            + "2,K;2392,KC-3710,KG-3710,KJ3710,KO-3710,KQ-3710,KX1904,KZ1953,Kc-1171,Kd-1171,Ke-1171,Kg-1171,Ko-117"
+            + "1,Kq-1171,Kt-2392,Kv-3564,Kw-2539,Ky-4345,L*-10058,L?-4541,LA2587,LC-2880,LG-2880,LJ3955,LO-2978,LQ-"
+            + "2978,LT-6005,LU-1660,LV-5712,LW-2880,LY-6640,LZ2880,Lt-1171,Lv-4785,Lw-3125,Ly-3613,O,-4736,O.-4248,"
+            + "OA-1416,OJ-732,OT-4296,OX-2099,OY-1562,OZ-2197,P,-16455,P.-15478,PA-6884,PG-48,PJ-6445,PW1806,PX-263"
+            + "6,Pa-2880,Pc-3369,Pd-3369,Pe-3369,Pg-3369,Po-3369,Pq-3320,Q,-4248,Q.-5224,QA-1171,QT-4296,QX-1904,QY"
+            + "-927,QZ-2197,R;4003,RC-1220,RG-1220,RJ2587,RO-976,RQ-976,RT-2343,RY-1464,Rc-2539,Rd-2539,Re-2636,Rg-"
+            + "2636,Ro-2685,Rq-2539,St-2880,Sv-2197,Sw-1171,Sy-2392,T,-6640,T.-8935,T:-1025,T;-1025,TA-7275,TC-4052"
+            + ",TG-4052,TJ-6005,TO-4150,TQ-4150,TT1953,TV2441,TW1953,TX-244,TY1660,Ta-9667,Tc-9716,Td-9716,Te-9716,"
+            + "Tf-4394,Tg-9716,Tm-7861,Tn-7861,To-9716,Tp-7666,Tq-9716,Tr-8154,Ts-7519,Tu-7861,Tv-4541,Tw-5078,Tx-7"
+            + "958,Ty-5078,Tz-5224,UA-2099,V,-10009,V.-10644,VA-5468,VC-2050,VG-2050,VJ-4394,VO-390,VQ-1708,VS-1171"
+            + ",VT1953,Va-7324,Vc-6396,Vd-6396,Ve-6396,Vg-6152,Vm-3613,Vn-3369,Vo-6396,Vp-3613,Vq-6396,Vr-3613,Vs-3"
+            + "466,Vu-3271,W,-5859,W.-6152,WA-3564,WT1660,Wa-3857,Wc-2539,Wd-2539,We-2539,Wg-2539,Wo-2539,Wq-2197,X"
+            + ",3125,X.2832,X;3515,XC-1318,XG-1318,XJ4052,XO-1318,XQ-1318,XT1806,Y,-9716,Y.-10205,YA-7617,YC-2343,Y"
+            + "G-2343,YJ-4296,YO-2343,YQ-2343,YS-1171,YT1953,Ya-9375,Yc-8886,Yd-8886,Ye-8886,Yf-1416,Yg-8886,Ym-668"
+            + "9,Yn-6689,Yo-8886,Yp-6787,Yq-8886,Yr-6689,Ys-6054,Yu-6689,ZJ3271,ZT1953,Zy-2539,[j10009,ba-1171,bf-4"
+            + "88,bx-1562,cJ3417,cT-4541,cY-3369,e\"-4589,e'-5957,f)5517,f,-5712,f--4541,f.-5712,f:4003,f;4003,f?312"
+            + "5,f]5517,fb1171,fh878,ft1855,fv1953,fw1953,fx878,fy1806,f}3515,gj1660,jj1562,k,4003,k--6201,k.4003,k"
+            + ":4003,k;4003,kc-1757,kd-1171,ke-1757,kg-1757,ko-1757,kq-1171,kt-683,n\"-4589,n'-5517,o\"-6445,o'-7519,"
+            + "oa-1171,of-1660,ox-1562,pa-1171,pf-1660,px-1562,qj4736,r,-7861,r--5712,r.-8154,r:4003,r;4003,rc-878,"
+            + "rd-878,re-878,rf2148,rg-878,ro-878,rq-1171,rs634,rt2880,rv4003,rw3759,rx2783,ry4003,rz1953,t--5078,t"
+            + "?-3222,tc-878,td-878,te-585,tg-585,to-585,tq-585,tx1416,u\"-2880,u'-3564,v,-5859,v.-6152,va-1660,vc-6"
+            + "34,vd-732,ve-781,vg-781,vo-781,vq-878,w,-4199,w.-4541,wc-390,wd-488,we-488,wg-390,wo-390,wq-488,xc-1"
+            + "220,xd-1220,xe-1220,xg-1220,xo-1220,xq-1220,y\"1269,y'1660,y,-5224,y.-5908,y?-2001,yc-732,yd-732,ye-7"
+            + "32,yf439,yg-732,yo-732,yq-732,yt244,{j8984,";
+    }
+
+    private static String System_1_4_kerning() {
+        return "'r-3857,'s-3564,'t683,(j11767,*A-4589,*J-7324,*c-2832,*d-2832,*e-2832,*g-2832,*o-2832,*q-2832,/74003"
+            + ",/94492,A*-6591,A,3906,A;3906,A?-3515,AC-2587,AG-2587,AJ4492,AO-2685,AQ-3417,AT-7519,AU-2001,AV-6250"
+            + ",AW-3613,AY-7910,AZ2294,At-1269,Av-3222,Aw-1757,Ay-2539,BC-585,BG-585,BO-585,BQ-585,BT-4980,BU-976,B"
+            + "V-2587,BY-3857,Ba-488,Bd-488,Bg-488,Bq-488,C)2001,C?97,CC-2050,CG-2050,CJ2636,CO-1269,CQ-2050,C]2001"
+            + ",Cc-976,Cd-976,Ce-976,Cg-976,Co-976,Cq-976,C}2001,D,-4833,D.-4833,D?-4492,DA-878,DT-5126,DV-3271,DW-"
+            + "2001,DX-2636,DY-4541,DZ-1464,EA97,EJ3320,ET-48,EV976,EW830,EX976,EY97,F,-7714,F.-8007,F?97,FA-5126,F"
+            + "J-4101,FS-878,FT97,Fa-2099,Ff97,GT-1953,GV-732,GY-2636,Gy-732,J,-4638,J.-4638,JA-1562,JJ-3417,Ja-732"
+            + ",K,2197,K;2197,KC-5078,KG-5078,KJ5078,KO-5078,KQ-5078,KX2099,KZ2197,Kc-1513,Kd-1513,Ke-1513,Kg-1513,"
+            + "Ko-1513,Kq-1513,Kt-2587,Kv-4199,Kw-2978,Ky-5175,L*-10351,L?-2832,LA3125,LC-4931,LG-4931,LJ4589,LO-50"
+            + "29,LQ-5029,LT-7128,LU-3125,LV-7128,LW-4394,LY-7861,LZ2587,La-976,Lc-2001,Ld-976,Le-2001,Lg-976,Lo-20"
+            + "01,Lq-976,Lt-2001,Lu-976,Lv-4882,Lw-2880,Ly-4150,O,-4150,O.-4443,O?-4492,OA-683,OJ-1171,OT-5126,OV-3"
+            + "173,OW-2392,OX-2148,OY-2832,OZ-1367,P,-16308,P.-16601,PA-7226,PG97,PJ-6494,PT-3173,PW1123,PX-3808,PY"
+            + "-1171,PZ-4003,Pa-2636,Pc-2929,Pd-2929,Pe-2929,Pf97,Pg-2929,Po-2929,Pq-2880,Pt97,Q,-4150,Q.-5468,QA-7"
+            + "32,QT-5126,QV-3173,QW-2392,QX-2197,QY-4492,QZ-1367,Qj4492,R,97,R;2343,RC-927,RG-927,RJ2148,RO-683,RQ"
+            + "-683,RT-3027,RY-2490,Rc-2734,Rd-2734,Re-2880,Rg-2880,Ro-2929,Rq-2734,Ru-976,SG-1660,St-1806,Sv-3417,"
+            + "Sw-1269,Sy-3076,T,-9423,T.-10888,T:-3027,T;-3027,T?585,TA-6738,TC-4345,TG-4345,TJ-5761,TO-4345,TQ-43"
+            + "45,TT1416,TV1513,TW1464,TX-830,TY976,Ta-10351,Tc-10400,Td-10400,Te-10400,Tf-3710,Tg-10400,Tm-7763,Tn"
+            + "-7763,To-10400,Tp-7763,Tq-10400,Tr-7763,Ts-7812,Tu-7763,Tv-5859,Tw-5908,Tx-8056,Ty-5419,Tz-6103,U,-8"
+            + "30,U.-830,UA-1123,UJ-3076,V,-11376,V.-12353,V:-537,V;-537,V?585,VA-5566,VC-1416,VG-1416,VJ-4980,VO-2"
+            + "92,VQ-1416,VS-976,VT1416,Va-7080,Vc-6005,Vd-6494,Ve-6005,Vg-6494,Vm-3906,Vn-3906,Vo-6005,Vp-3906,Vq-"
+            + "6494,Vr-3906,Vs-3857,Vu-3906,W,-6591,W.-7910,W:97,W;97,W?1074,WA-2832,WT1464,Wa-2783,Wc-2001,Wd-2001"
+            + ",We-2001,Wg-2001,Wo-2001,Wq-2001,X,3271,X.2978,X;4296,XC-1757,XG-1757,XJ3320,XO-1757,XQ-1757,XT1123,"
+            + "Xa-2734,Xc-3173,Xd-2734,Xe-3173,Xg-2490,Xo-3173,Xq-2490,Xt-2490,Xu-2001,Xy-3515,Y,-10791,Y.-11865,Y:"
+            + "-1611,Y;-1611,Y?1074,YA-6591,YC-1513,YG-1513,YJ-4199,YO-1513,YQ-1513,YS-1025,YT1269,Ya-9765,Yc-8740,"
+            + "Yd-9228,Ye-8740,Yf-732,Yg-9228,Ym-5957,Yn-5957,Yo-8740,Yp-5957,Yq-9228,Yr-5957,Ys-5761,Yu-5957,Z?97,"
+            + "ZJ3466,ZT1318,Zc-976,Zd-976,Ze-976,Zg-976,Zo-976,Zq-976,Zy-1464,[j11767,b?-2490,ba-732,bf-341,bv-136"
+            + "7,bx-1220,by-976,cJ2929,cT-4882,cV-2978,cY-4150,cc-976,ce-976,co-927,e'-6738,f)6689,f*6005,f,-5615,f"
+            + "--3857,f.-5615,f:4296,f;4296,f?3710,f]6689,fb537,ff1855,fh537,fi97,fj1318,fk97,fl97,ft2294,fu97,fv15"
+            + "62,fw2099,fx537,fy1757,fz97,f}4296,gj2050,hv-976,hy-976,if97,jj2685,k,2343,k--6152,k.2343,k:2343,k;2"
+            + "343,ka-2783,kc-2246,kd-2050,ke-2246,kf97,kg-2587,kj-195,ko-2392,kq-2099,kt439,ku97,kv439,kw341,kz341"
+            + ",mv-976,my-976,n'-7080,nv-976,ny-976,o'-9375,oa-732,of-1904,oj97,ov-2001,ow-1220,ox-1220,oy-1171,p?-"
+            + "2490,pa-537,pf-2050,pv-1367,px-1220,py-976,qj5322,r,-8203,r--5859,r.-8544,r:3271,r;3271,ra-585,rc-87"
+            + "8,rd-878,re-732,rf2099,rg-1123,rh97,ri97,rj97,rm341,rn341,ro-878,rq-1123,rs830,rt2636,ru97,rv3271,rw"
+            + "3759,rx2148,ry3271,rz1562,sa-976,sc-1757,sd-976,se-976,sg-976,so-1757,sq-878,sv-1904,sw-2001,sy-683,"
+            + "t--3125,t?-2978,ta-488,tc-732,td-1025,te-48,tg-488,to-48,tq-488,tx830,u'-4882,v,-6347,v.-6640,v?97,v"
+            + "a-1318,vc-585,vd-927,ve-634,vg-634,vo-341,vq-634,w,-4638,w.-4980,wc-390,wd-439,we-390,wg-537,wo146,w"
+            + "q-439,xa-1074,xc-1513,xd-1074,xe-1074,xg-1074,xo-1074,xq-1074,y'976,y,-5615,y.-6298,y?-2099,yc-195,y"
+            + "d-292,ye-292,yf390,yg-195,yo97,yq-488,yt1123,{j9667,";
     }
 }
