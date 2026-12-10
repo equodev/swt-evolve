@@ -28,6 +28,7 @@
 
 #include <cstdlib>
 #include <cstring>
+#include <unordered_set>
 #include <type_traits>
 
 namespace {
@@ -126,6 +127,8 @@ GQuark CopyQuark() {
   return quark;
 }
 
+void LoadSwapInterval(void *(*proc)(const GLubyte *));
+
 bool LoadGl() {
   void *gl = dlopen("libGL.so.1", RTLD_NOW | RTLD_LOCAL);
   if (gl == nullptr) return false;
@@ -140,7 +143,8 @@ bool LoadGl() {
          load(g_gl.BindTexture, "glBindTexture") && load(g_gl.GetTexLevelParameteriv, "glGetTexLevelParameteriv") &&
          load(g_gl.GenTextures, "glGenTextures") && load(g_gl.TexImage2D, "glTexImage2D") &&
          load(g_gl.TexSubImage2D, "glTexSubImage2D") && load(g_gl.BlitFramebuffer, "glBlitFramebuffer") &&
-         load(g_gl.IsEnabled, "glIsEnabled") && load(g_gl.Enable, "glEnable") && load(g_gl.Disable, "glDisable");
+         load(g_gl.IsEnabled, "glIsEnabled") && load(g_gl.Enable, "glEnable") && load(g_gl.Disable, "glDisable") &&
+         (LoadSwapInterval(proc), true);
 }
 
 // Gives texture |i| of |copy| storage of the given size, once per size.
@@ -227,6 +231,47 @@ void EngineClearCurrent() {
   gdk_gl_context_clear_current();
 }
 
+// A swap that waits for the display's refresh holds the GTK thread, and with it the application's
+// event loop: the window is drawn from that loop, so while frames keep coming (an animation, a
+// progress bar) every turn of it took a refresh, ~16 ms, whatever it was there for. GDK asks for no
+// wait only on a composited screen, by leaving the interval at the driver's default, which is a
+// wait for Mesa and NVIDIA alike. The engine already paces its frames to the display, so the
+// window's drawable swaps without waiting, set once per drawable while GDK's paint context is current.
+typedef void *(*GlxGetCurrentDisplayFn)();
+typedef unsigned long (*GlxGetCurrentDrawableFn)();
+typedef void (*GlxSwapIntervalExtFn)(void *, unsigned long, int);
+typedef int (*GlxSwapIntervalMesaFn)(unsigned int);
+struct SwapInterval {
+  GlxGetCurrentDisplayFn current_display = nullptr;
+  GlxGetCurrentDrawableFn current_drawable = nullptr;
+  GlxSwapIntervalExtFn ext = nullptr;
+  GlxSwapIntervalMesaFn mesa = nullptr;
+  std::unordered_set<unsigned long> done;
+} g_swap;
+
+void LoadSwapInterval(void *(*proc)(const GLubyte *)) {
+  if (getenv("EQUO_SWT_SWAP_WAIT") != nullptr) return;
+  auto load = [&](auto &fn, const char *name) {
+    fn = reinterpret_cast<std::remove_reference_t<decltype(fn)>>(proc(reinterpret_cast<const GLubyte *>(name)));
+  };
+  load(g_swap.current_display, "glXGetCurrentDisplay");
+  load(g_swap.current_drawable, "glXGetCurrentDrawable");
+  load(g_swap.ext, "glXSwapIntervalEXT");
+  load(g_swap.mesa, "glXSwapIntervalMESA");
+}
+
+void SwapWithoutWait() {
+  if (g_swap.current_display == nullptr || g_swap.current_drawable == nullptr) return;
+  unsigned long drawable = g_swap.current_drawable();
+  if (drawable == 0 || !g_swap.done.insert(drawable).second) return;
+  if (g_swap.ext != nullptr) {
+    void *display = g_swap.current_display();
+    if (display != nullptr) g_swap.ext(display, drawable, 0);
+  } else if (g_swap.mesa != nullptr) {
+    g_swap.mesa(0);
+  }
+}
+
 void DrawOpaque(cairo_t *cr, GdkWindow *window, int source, int source_type, int buffer_scale, int x, int y,
                 int width, int height) {
   static const bool hold = (EngineHoldAtExit(), true);
@@ -237,6 +282,7 @@ void DrawOpaque(cairo_t *cr, GdkWindow *window, int source, int source_type, int
   if (source_type != kGlTexture || context == nullptr) {
     gdk_cairo_draw_from_gl(cr, window, source, source_type, buffer_scale, x, y, width, height);
     NotePaintContext();
+    SwapWithoutWait();
     return;
   }
   auto *copy = static_cast<Copy *>(g_object_get_qdata(G_OBJECT(context), CopyQuark()));
@@ -257,6 +303,7 @@ void DrawOpaque(cairo_t *cr, GdkWindow *window, int source, int source_type, int
   gdk_cairo_draw_from_gl(cr, window, static_cast<int>(copy->textures[i]), kGlTexture, buffer_scale, x, y, width,
                          height);
   NotePaintContext();
+  SwapWithoutWait();
 }
 
 } // namespace
