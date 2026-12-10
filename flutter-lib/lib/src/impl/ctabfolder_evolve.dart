@@ -43,6 +43,7 @@ import '../theme/theme_extensions/ctabfolder_theme_extension.dart';
 import '../theme/theme_settings/ctabfolder_theme_settings.dart';
 import 'utils/dnd_session.dart' show ActiveDragTracker;
 import 'utils/dnd_utils.dart';
+import 'utils/edge_bands.dart';
 import 'utils/strip_scroll.dart';
 import 'utils/timed_layout_builder.dart';
 import 'utils/tracker_session.dart';
@@ -3294,7 +3295,11 @@ class _FolderOutline extends CustomPainter {
     final shape = stripAtBottom
         ? RRect.fromRectAndCorners(rect, bottomLeft: corner, bottomRight: corner)
         : RRect.fromRectAndCorners(rect, topLeft: corner, topRight: corner);
-    canvas.drawRRect(shape, side.toPaint());
+    final paint = side.toPaint();
+    // In edge bands: drawn as one shape, the outline would keep every click from a Browser in the
+    // page on macOS.
+    paintInEdgeBands(canvas, size, (c) => c.drawRRect(shape, paint),
+        corner: radius + side.width + 1, edge: side.width + 1);
   }
 
   @override

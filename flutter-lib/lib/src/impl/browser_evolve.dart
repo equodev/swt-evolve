@@ -292,19 +292,27 @@ class BrowserImpl<T extends BrowserSwt, V extends VBrowser>
     _onOp(WireChannel.reload, (_) {
       _controller.reload();
     });
-    _onOp(WireChannel.execute, (args) {
-      final script = (args as Map)["script"] as String?;
-      if (script == null) return;
-      if (_params != null) {
-        // Web: DOM-level eval (works for same-origin/proxied content).
-        try {
+    // Java waits for the reply: execute() is false when the script threw.
+    _onOp(WireChannel.execute, (args) async {
+      final map = args as Map;
+      final script = map["script"] as String?;
+      final reqId = map["reqId"] as int?;
+      if (script == null || reqId == null) return;
+      Object? error;
+      try {
+        if (_params != null) {
+          // Web: DOM-level eval (works for same-origin/proxied content).
           browserEvalInFrame(_params, script);
-        } catch (_) {}
-        // The script may have set window.status (SWT StatusTextListener).
-        _emitStatus();
-      } else {
-        _controller.runJavaScript(script);
+        } else {
+          await _controller.runJavaScript(script);
+        }
+      } catch (e) {
+        error = e;
       }
+      // The script may have set window.status (SWT StatusTextListener).
+      if (_params != null) _emitStatus();
+      EquoCommService.sendTo(state.wireType, state.id, WireChannel.evaluateResult,
+          {'reqId': reqId, if (error != null) 'error': '$error'});
     });
     _onOp(WireChannel.evaluate, (args) async {
       final map = args as Map;

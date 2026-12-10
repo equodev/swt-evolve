@@ -9,6 +9,7 @@ import 'comm/v_registry.dart';
 import 'gen/widget.dart';
 import 'gen/widgets.dart';
 import 'gen/widgets.dart' as gen;
+import 'impl/utils/edge_bands.dart';
 import 'impl/utils/live_layer.dart';
 import 'impl/utils/widget_utils.dart';
 import 'theme/theme_extensions/composite_theme_extension.dart';
@@ -90,15 +91,23 @@ class NoLayout extends StatelessWidget {
           ),
         ],
       ),
-      foregroundDecoration: BoxDecoration(
-        borderRadius: radius,
-        border: Border.fromBorderSide(
-          BorderSide(color: theme.panelBorderColor, width: theme.panelBorderWidth),
+      // In edge bands: drawn as one shape, the outline would keep every click from a Browser in
+      // the panel on macOS.
+      child: CustomPaint(
+        foregroundPainter: EdgeBandsDecorationPainter(
+          BoxDecoration(
+            borderRadius: radius,
+            border: Border.fromBorderSide(
+              BorderSide(color: theme.panelBorderColor, width: theme.panelBorderWidth),
+            ),
+          ),
+          radius: theme.panelBorderRadius,
+          width: theme.panelBorderWidth,
         ),
-      ),
-      child: ClipRRect(
-        borderRadius: radius,
-        child: PanelContent(child: FittedBox(fit: BoxFit.fill, child: child)),
+        child: ClipRRect(
+          borderRadius: radius,
+          child: PanelContent(child: FittedBox(fit: BoxFit.fill, child: child)),
+        ),
       ),
     );
   }

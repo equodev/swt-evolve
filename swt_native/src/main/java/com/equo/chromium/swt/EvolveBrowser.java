@@ -210,8 +210,7 @@ public class EvolveBrowser extends WebBrowser {
 
     @Override
     public boolean execute(String script) {
-        FlutterBridge.send(getDartWidget(), dev.equo.swt.WireTable.CHANNEL_EXECUTE, dev.equo.swt.Java8.map("script", script));
-        return true;
+        return BrowserScripting.execute(getDartWidget(), display, script);
     }
 
     /**

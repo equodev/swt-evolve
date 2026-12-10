@@ -11,7 +11,10 @@ import java.util.concurrent.CompletableFuture;
 
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.SWTException;
+import org.eclipse.swt.widgets.DartWidget;
 import org.eclipse.swt.widgets.Display;
+
+import dev.equo.swt.BrowserScripting;
 
 /**
  * What {@link Browser#getWebBrowser()} returns when Equo Chromium is installed beside Evolve: an
@@ -99,7 +102,8 @@ final class ChromiumBrowserAdapter implements InvocationHandler {
                 return browser.getUrl();
             case "executeJavaScript":
             case "executeJavacript": // Equo Chromium's API also has this misspelled name.
-                browser.execute((String) arg);
+                // Asynchronous in Equo Chromium: no result to wait for.
+                BrowserScripting.executeAsync((DartWidget) browser.getImpl(), (String) arg);
                 return null;
             case "reload":
                 browser.refresh();

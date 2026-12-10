@@ -15,6 +15,7 @@ import 'package:swtflutter/src/gen/widgets.dart' show wireChannelNames;
 import 'package:webview_platform_interface/webview_platform_interface.dart';
 
 import 'support/channels.dart' as channels;
+import 'support/fake_webview_platform.dart';
 
 const _id = 9402;
 
@@ -33,11 +34,11 @@ void _navigate(Map<String, Object?> args) => EquoCommService.commForTesting
     .receiveBinary(channels.frame('Browser/$_id/navigate', TaggedValues.encode(args)));
 
 void main() {
-  late _FakeWebViewPlatform platform;
+  late FakeWebViewPlatform platform;
   late List<String?> titles;
 
   setUp(() {
-    platform = _FakeWebViewPlatform();
+    platform = FakeWebViewPlatform();
     WebViewPlatform.instance = platform;
     titles = [];
   });
@@ -114,101 +115,3 @@ VBrowser _browser() => VBrowser()
     ..y = 0
     ..width = 200
     ..height = 100);
-
-class _FakeWebViewPlatform extends WebViewPlatform {
-  String? title;
-  final List<String> scripts = [];
-  final List<WebViewUserScript> userScripts = [];
-  final Map<String, void Function(JavaScriptMessage)> channels = {};
-  PageEventCallback? onPageStarted;
-  PageEventCallback? onPageFinished;
-
-  /// The channel registered for title changes: the one that is not BrowserFunction's.
-  String? get titleChannel =>
-      channels.keys.where((n) => n != 'EquoBrowserFunction').firstOrNull;
-
-  @override
-  PlatformWebViewController createPlatformWebViewController(
-          PlatformWebViewControllerCreationParams params) =>
-      _FakeController(params, this);
-
-  @override
-  PlatformNavigationDelegate createPlatformNavigationDelegate(
-          PlatformNavigationDelegateCreationParams params) =>
-      _FakeNavigationDelegate(params, this);
-
-  @override
-  PlatformWebViewWidget createPlatformWebViewWidget(
-          PlatformWebViewWidgetCreationParams params) =>
-      _FakeWebViewWidget(params);
-}
-
-class _FakeController extends PlatformWebViewController {
-  _FakeController(super.params, this.platform) : super.implementation();
-
-  final _FakeWebViewPlatform platform;
-
-  @override
-  Future<void> setJavaScriptMode(JavaScriptMode javaScriptMode) async {}
-  @override
-  Future<void> setPlatformNavigationDelegate(PlatformNavigationDelegate handler) async {}
-  @override
-  Future<void> addJavaScriptChannel(JavaScriptChannelParams params) async =>
-      platform.channels[params.name] = params.onMessageReceived;
-  @override
-  Future<void> loadRequest(LoadRequestParams params) async {}
-  @override
-  Future<void> loadHtmlString(String html, {String? baseUrl}) async {}
-  @override
-  Future<String?> currentUrl() async => null;
-  @override
-  Future<String?> getTitle() async => platform.title;
-  @override
-  Future<bool> canGoBack() async => false;
-  @override
-  Future<bool> canGoForward() async => false;
-  @override
-  Future<void> runJavaScript(String javaScript) async => platform.scripts.add(javaScript);
-  @override
-  Future<Object> runJavaScriptReturningResult(String javaScript) async => '';
-  @override
-  Future<bool> isUserScriptInjectionSupported(WebViewUserScriptInjectionTime injectionTime) async =>
-      injectionTime == WebViewUserScriptInjectionTime.documentStart;
-  @override
-  Future<String> addUserScript(WebViewUserScript userScript) async {
-    platform.userScripts.add(userScript);
-    return 'script-${platform.userScripts.length}';
-  }
-}
-
-class _FakeNavigationDelegate extends PlatformNavigationDelegate {
-  _FakeNavigationDelegate(super.params, this.platform) : super.implementation();
-
-  final _FakeWebViewPlatform platform;
-
-  @override
-  Future<void> setOnNavigationRequest(NavigationRequestCallback onNavigationRequest) async {}
-  @override
-  Future<void> setOnPageStarted(PageEventCallback onPageStarted) async =>
-      platform.onPageStarted = onPageStarted;
-  @override
-  Future<void> setOnPageFinished(PageEventCallback onPageFinished) async =>
-      platform.onPageFinished = onPageFinished;
-  @override
-  Future<void> setOnProgress(ProgressCallback onProgress) async {}
-  @override
-  Future<void> setOnWebResourceError(WebResourceErrorCallback onWebResourceError) async {}
-  @override
-  Future<void> setOnUrlChange(UrlChangeCallback onUrlChange) async {}
-  @override
-  Future<void> setOnHttpAuthRequest(HttpAuthRequestCallback onHttpAuthRequest) async {}
-  @override
-  Future<void> setOnHttpError(HttpResponseErrorCallback onHttpError) async {}
-}
-
-class _FakeWebViewWidget extends PlatformWebViewWidget {
-  _FakeWebViewWidget(super.params) : super.implementation();
-
-  @override
-  Widget build(BuildContext context) => const SizedBox.expand();
-}
