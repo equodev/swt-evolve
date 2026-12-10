@@ -133,7 +133,10 @@ void main() {
   for (final mode in [ThemeMode.light, ThemeMode.dark]) {
     testWidgets('with use_swt_colors a control coloured like the strip paints the strip theme colour ($mode)',
         (tester) async {
-      setConfigFlags(ConfigFlags()..use_swt_colors = true);
+      // The appearance buttons would paint over the control this places at the bar's right end.
+      setConfigFlags(ConfigFlags()
+        ..use_swt_colors = true
+        ..disable_appearance_toggles = true);
       final pixels = await _paint(tester, mode);
       final theme = _toolbarColour(pixels);
 

@@ -231,7 +231,7 @@ class SwingIslandFrameLocationTest {
             verify(frame).setLocation(painted.x, painted.y);
             assertThat(painted)
                     .as("a gap inside the stack's panel, and the view's own 3,32 scaled into it")
-                    .isEqualTo(new Point(776, 37));
+                    .isEqualTo(new Point(774, 35));
         }
 
         @Test
@@ -243,7 +243,7 @@ class SwingIslandFrameLocationTest {
             assertThat(sibling.toDisplay(0, 0).x - islandInPanel.toDisplay(0, 0).x)
                     .as("336 units of the view are painted scaled into the stack's panel, so a "
                             + "frame at the island's painted position is not at the sibling's less 336")
-                    .isEqualTo(327);
+                    .isEqualTo(331);
         }
     }
 }

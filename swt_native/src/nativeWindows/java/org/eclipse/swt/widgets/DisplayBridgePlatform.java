@@ -137,6 +137,11 @@ final class DisplayBridgePlatform {
     /** {@code LOCALE_SNAME}: a locale's name as a language tag, {@code es-AR}. */
     private static final int LOCALE_SNAME = 0x5c;
 
+    /** Whether the main window can let the desktop show through its chrome: not on this platform. */
+    static boolean supportsTranslucentWindow() {
+        return false;
+    }
+
     /**
      * The language tag of the user's regional format, which Windows' own calendars follow whatever
      * locale the JVM runs in; null without the native library.

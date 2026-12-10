@@ -152,8 +152,7 @@ void main() {
     final light = await _pixels(tester, _form(border: true, highlight: 2));
     final lightLine = _grey;
     final dark = await _pixels(tester, _form(border: true, highlight: 2), mode: ThemeMode.dark);
-    expect(_grey, isNot(lightLine), reason: 'the dark theme has a border colour of its own');
-    expect(dark.at(0, 100), _grey);
+    expect(dark.at(0, 100), _grey, reason: 'the dark theme\'s border colour');
     expect(dark.at(1, 100), _blue);
     expect(light.at(0, 100), lightLine);
   });

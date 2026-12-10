@@ -105,8 +105,8 @@ void main() {
       final bar = tester.getRect(find.byWidgetPredicate(
           (w) => w is SideBarComposite && w.value.id == _barId));
       final icon = _iconRect(tester);
-      // 14.5: the centre of the 23 px toolbar Java placed at x 3; 2.5: half the 5 px panel gap.
-      expect(icon.center.dx - bar.left, 14.5 + sign * 2.5,
+      // 14.5: the centre of the 23 px toolbar Java placed at x 3; 1.5: half the 3 px panel gap.
+      expect(icon.center.dx - bar.left, 14.5 + sign * 1.5,
           reason: 'moved half the panel gap toward the panels');
     });
   }

@@ -159,6 +159,11 @@ final class DisplayBridgePlatform {
         return !nativeLibraryOff() && !GTKWrapper.IS_GTK4 && GTKWrapper.isX11();
     }
 
+    /** Whether the main window can let the desktop show through its chrome: not on this platform. */
+    static boolean supportsTranslucentWindow() {
+        return false;
+    }
+
     /** The language tag of the locale the process writes dates in, which GTK's calendar follows. */
     static String regionalLocale() {
         return dev.equo.swt.Config.posixTimeLocaleTag(System.getenv("LC_ALL"), System.getenv("LC_TIME"),

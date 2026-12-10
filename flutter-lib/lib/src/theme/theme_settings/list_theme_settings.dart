@@ -51,7 +51,7 @@ ListThemeExtension _getListTheme({
     disabledTextColor: colorSchemeExtension.onSurfaceVariantDisabled,
     
     // Border colors
-    borderColor: colorScheme.outline,
+    borderColor: Colors.transparent,
     focusedBorderColor: focusIndicators ? colorSchemeExtension.surfaceBorderFocused : colorScheme.primary,
     
     // Border styling

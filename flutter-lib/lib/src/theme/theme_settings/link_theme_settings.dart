@@ -41,7 +41,8 @@ LinkThemeExtension _getLinkTheme({
   return LinkThemeExtension(
     // Text colors
     textColor: colorScheme.onSurface,
-    linkTextColor: colorSchemeExtension.onSecondaryVariant,
+    // The accent, kept at its hue but as dark or light as text needs to read on the surface.
+    linkTextColor: legibleOn(colorScheme.primary, colorScheme.surface, minRatio: kMinTextContrast),
     linkHoverTextColor: colorSchemeExtension.primaryHovered,
     disabledTextColor: colorSchemeExtension.onSurfaceVariantDisabled,
 

@@ -10,7 +10,7 @@ public final class WireTable {
     }
 
     /** The table's fingerprint, which the client compares with its own when it connects. */
-    public static final int FINGERPRINT = 413460207;
+    public static final int FINGERPRINT = 279868867;
 
     /** Channel names by number: a global name, or what follows a widget's type and id. */
     public static final String[] CHANNELS = {
@@ -926,6 +926,9 @@ public final class WireTable {
             "canvas_keep_data_colors",
             "keepDataColors",
             "menuInStatusBar",
+            "disable_pill_tabs",
+            "translucent_window",
+            "disable_appearance_toggles",
     };
 
     /** Properties as `Class.name`, by number; null where no property has the number. */
@@ -1076,6 +1079,9 @@ public final class WireTable {
         property(1134, "ConfigFlags.trim_drag_handles", "bool");
         property(1135, "ConfigFlags.modern_dialogs", "bool");
         property(1136, "ConfigFlags.canvas_keep_data_colors", "bool");
+        property(1137, "ConfigFlags.disable_pill_tabs", "bool");
+        property(1138, "ConfigFlags.translucent_window", "bool");
+        property(1139, "ConfigFlags.disable_appearance_toggles", "bool");
         property(1152, "Control.background", "color");
         property(1153, "Control.backgroundImage", "image");
         property(1154, "Control.bounds", "rect");
@@ -2993,6 +2999,15 @@ public final class WireTable {
 
     /** The flag `canvas_keep_data_colors`. */
     public static final int CONFIG_FLAGS_CANVAS_KEEP_DATA_COLORS = 1136;
+
+    /** The flag `disable_pill_tabs`. */
+    public static final int CONFIG_FLAGS_DISABLE_PILL_TABS = 1137;
+
+    /** The flag `translucent_window`. */
+    public static final int CONFIG_FLAGS_TRANSLUCENT_WINDOW = 1138;
+
+    /** The flag `disable_appearance_toggles`. */
+    public static final int CONFIG_FLAGS_DISABLE_APPEARANCE_TOGGLES = 1139;
 
     /** The event's `button`. */
     public static final int EVENT_BUTTON = 1856;

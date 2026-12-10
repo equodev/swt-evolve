@@ -12,6 +12,7 @@ import '../icons_map.dart';
 import '../widget_config.dart';
 import 'glyph_tone.dart';
 import 'svg_tint.dart';
+import 'theme_mode_override.dart';
 import '../../testing/wire_stats.dart' show WireStats;
 
 class ImageUtils {
@@ -145,7 +146,8 @@ class ImageUtils {
       print('[Image] no render registered for remoteRef $ref');
       return null;
     }
-    return toBytes(render.rasteriseSync(), ui.ImageByteFormat.png);
+    // Java reads the application's own colours, whichever variant this client paints.
+    return toBytes(await render.rasterise(inverted: false), ui.ImageByteFormat.png);
   }
 
   /// [image]'s pixels in [format]; null if the engine cannot produce them.
@@ -728,7 +730,7 @@ class ImageUtils {
       if (render == null) return null;
       // A clone, so the widget keeps a valid handle when the ref's render is released.
       return _buildReplacementWidget(
-        render.rasteriseSync().clone(),
+        (await render.rasterise()).clone(),
         filename: 'remote-$ref',
         size: size,
         width: width,
@@ -879,7 +881,8 @@ class ImageUtils {
       return _contentKeys[data] ??= GlyphTone.contentKey(asBytes(data));
     }
     final ref = image.remoteRef;
-    if (ref != null) return 'remote-$ref';
+    // The variant is part of the key: a render is shown in the colours painted now.
+    if (ref != null) return 'remote-$ref-${appColorsInverted ? 'inverted' : 'app'}';
     return 'no-image';
   }
 
@@ -997,19 +1000,56 @@ class RemoteRender {
   final int contentKey;
   ui.Image? _raster;
 
+  /// Whether the application's colours were remapped ([appColorsInverted]) when this was painted.
+  final bool inverted = appColorsInverted;
+
+  /// Whether this was painted in other colours than the variant painted now, so drawing it needs
+  /// [rasterise]'s converted pixels rather than [picture] or [rasteriseSync].
+  bool get stale => inverted != appColorsInverted;
+
+  /// [_raster] moved to the variant [_convertedInverted] names, made once per variant.
+  Future<ui.Image>? _converted;
+  bool? _convertedInverted;
+
   /// The named pixels [_raster] is, when it was taken from [_rastersByContent] rather than made here.
   _KeptRaster? _kept;
 
   bool get hasPixels => _raster != null;
 
-  Future<ui.Image> rasterise() async => rasteriseSync();
+  /// The pixels in the colours of the variant [inverted] names, by default the one painted now: a
+  /// render painted before the light/dark button switched it is converted, as its colours would
+  /// have been had it been painted after ([convertAppPixels]).
+  Future<ui.Image> rasterise({bool? inverted}) {
+    final target = inverted ?? appColorsInverted;
+    final raster = rasteriseSync();
+    if (target == this.inverted) return Future.value(raster);
+    if (_convertedInverted != target || _converted == null) {
+      final previous = _converted;
+      _convertedInverted = target;
+      _converted = _convert(raster, target);
+      previous?.then((image) => image.dispose());
+    }
+    return _converted!;
+  }
+
+  Future<ui.Image> _convert(ui.Image raster, bool target) async {
+    final bytes = await raster.toByteData(format: ui.ImageByteFormat.rawRgba);
+    if (bytes == null) return raster.clone();
+    final pixels = bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes);
+    if (!convertAppPixels(pixels, recordedInverted: inverted, targetInverted: target)) {
+      return raster.clone();
+    }
+    final done = Completer<ui.Image>();
+    ui.decodeImageFromPixels(pixels, raster.width, raster.height, ui.PixelFormat.rgba8888, done.complete);
+    return done.future;
+  }
 
   /// Uses [ui.Picture.toImageSync], which CanvasKit reads back from the GPU, so a render named like
   /// one already rasterised takes that one's pixels instead.
   ui.Image rasteriseSync() {
     final made = _raster;
     if (made != null) return made;
-    final key = contentKey == 0 ? null : (contentKey, width, height);
+    final key = contentKey == 0 ? null : (contentKey, width, height, inverted);
     if (key == null) {
       if (WireStats.on) WireStats.rendersRasterised++;
       return _raster = picture!.toImageSync(width, height);
@@ -1032,10 +1072,10 @@ class RemoteRender {
 
   /// Pixels of named renders, by name and size, least recently used first. Java names only small
   /// images, so the few kept here hold little.
-  static final Map<(int, int, int), _KeptRaster> _rastersByContent = {};
+  static final Map<(int, int, int, bool), _KeptRaster> _rastersByContent = {};
   static const int _maxKeptRasters = 64;
 
-  static void _keep((int, int, int) key, _KeptRaster kept) {
+  static void _keep((int, int, int, bool) key, _KeptRaster kept) {
     _rastersByContent[key] = kept;
     while (_rastersByContent.length > _maxKeptRasters) {
       _rastersByContent.remove(_rastersByContent.keys.first)!.drop();
@@ -1055,6 +1095,8 @@ class RemoteRender {
   static int get keptRasters => _rastersByContent.length;
 
   void dispose() {
+    _converted?.then((image) => image.dispose());
+    _converted = null;
     final raster = _raster;
     final kept = _kept;
     _raster = null;

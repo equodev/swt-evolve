@@ -67,6 +67,8 @@ Future<void> _pump(WidgetTester tester, VDecorations shell,
   setConfigFlags(ConfigFlags()
     ..decorations_align = align
     ..show_scaling_control = true
+    // The chevron is the rightmost control without the appearance buttons after it.
+    ..disable_appearance_toggles = true
     ..csd_placement = 'false');
   freshClient();
   await pumpDecorations(tester, shell);

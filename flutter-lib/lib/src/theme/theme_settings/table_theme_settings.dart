@@ -81,7 +81,7 @@ TableThemeExtension _getTableTheme({
         : colorScheme.outlineVariant.withOpacity(0.3),
     
     // Border colors
-    borderColor: colorScheme.outline,
+    borderColor: Colors.transparent,
     linesColor: colorScheme.outlineVariant,
     
     // Sizes - calculated dynamically based on text and font

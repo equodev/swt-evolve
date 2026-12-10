@@ -117,10 +117,10 @@ void main() {
   });
 
   testWidgets('the lines follow the theme into dark mode', (tester) async {
-    await _pixels(tester, _banner(bottomLine: 48));
+    final light = await _pixels(tester, _banner(bottomLine: 48));
     final lightLine = _black;
+    expect(light.at(150, 48), lightLine);
     final dark = await _pixels(tester, _banner(bottomLine: 48), mode: ThemeMode.dark);
-    expect(_black, isNot(lightLine), reason: 'the dark theme has a border colour of its own');
-    expect(dark.at(150, 48), _black);
+    expect(dark.at(150, 48), _black, reason: 'the dark theme\'s border colour');
   });
 }

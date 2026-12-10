@@ -1,3 +1,4 @@
+import '../../impl/utils/translucent_chrome.dart' show TranslucentChrome;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -97,7 +98,8 @@ List<Widget> _csdWindowBorderEdges() {
         child: ValueListenableBuilder<bool>(
           valueListenable: csdMaximized,
           builder: (context, maximized, _) {
-            if (maximized) return const SizedBox.shrink();
+            // A translucent window's edge is the system's, drawn along its rounded shape.
+            if (maximized || TranslucentChrome.of(context)) return const SizedBox.shrink();
             final dark = Theme.of(context).brightness == Brightness.dark;
             final color =
                 dark ? const Color(0x40FFFFFF) : const Color(0x26000000);

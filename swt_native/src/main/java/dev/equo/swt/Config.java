@@ -945,6 +945,9 @@ public class Config {
             configFlags.ctabfolder_visible_controls = Boolean.getBoolean("swt.evolve.ctabfolder_visible_controls");
             configFlags.ctabfolder_topright_auto_hide = Boolean.parseBoolean(System.getProperty("swt.evolve.ctabfolder_topright_auto_hide", "true"));
             configFlags.ctabfolder_tab_scroll = Boolean.parseBoolean(System.getProperty("swt.evolve.ctabfolder_tab_scroll", "true"));
+            configFlags.disable_pill_tabs = Boolean.getBoolean("swt.evolve.disable_pill_tabs");
+            configFlags.translucent_window = Boolean.getBoolean("swt.evolve.translucent_window");
+            configFlags.disable_appearance_toggles = Boolean.getBoolean("swt.evolve.disable_appearance_toggles");
             configFlags.image_disable_icons_replacement = Boolean.getBoolean("swt.evolve.image_disable_icons_replacement");
             configFlags.assets_path = System.getProperty("swt.evolve.assets_path");
             configFlags.disable_evolve_icons = Boolean.getBoolean("swt.evolve.disable_evolve_icons");

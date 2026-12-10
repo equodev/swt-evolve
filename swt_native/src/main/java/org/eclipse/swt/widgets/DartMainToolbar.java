@@ -95,15 +95,18 @@ public class DartMainToolbar extends DartComposite {
     }
 
     /**
-     * The optional controls (the scaling control, those a build adds) render at the trailing end of
+     * The optional controls (the scaling control, those a build adds, the appearance buttons) render at the trailing end of
      * the bar on the Flutter side only. Without a reserve the trim hands that strip to a contribution
      * and both draw there.
      */
     static int optionalControlsWidth() {
         ConfigFlags flags = Config.getConfigFlags();
         if (flags == null) return 0;
-        return flags.show_scaling_control || MainToolbarControl.anyShown(flags)
+        int chevron = flags.show_scaling_control || MainToolbarControl.anyShown(flags)
                 ? ToolbarControlsSizes.COLLAPSED_WIDTH : 0;
+        if (flags.disable_appearance_toggles) return chevron;
+        int translucency = DisplayBridge.supportsTranslucentWindow() ? ToolbarControlsSizes.TRANSLUCENCY_WIDTH : 0;
+        return chevron + ToolbarControlsSizes.THEME_MODE_WIDTH + translucency;
     }
 
     /** Vertical space above the first row: the menu strip sits there when there is one. */

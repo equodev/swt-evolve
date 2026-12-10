@@ -59,6 +59,22 @@ public class ConfigFlags implements WireObject {
      *  {@code -Dswt.evolve.ctabfolder_chevron_after_tabs=true}. */
     public boolean ctabfolder_chevron_after_tabs;
 
+    /** Off by default: CTabFolder tabs, and the dialog pages' tab strip, are drawn as rounded buttons
+     *  over the strip, with a line between the strip and the page.
+     *  {@code -Dswt.evolve.disable_pill_tabs=true} draws folder tabs framed with their page. */
+    public boolean disable_pill_tabs;
+
+    /** Off by default: the main window opens opaque. {@code -Dswt.evolve.translucent_window=true} opens it
+     *  translucent: the desktop shows, blurred, through its chrome (its ground, toolbar, status bar, side
+     *  bars and the gaps between panels), while editors and views stay opaque. Either way the main
+     *  toolbar's translucency button switches it while the app runs. Honoured on macOS only. */
+    public boolean translucent_window;
+
+    /** Off by default: the main toolbar ends with a button that switches Evolve between its light and
+     *  dark variants and, where the window can be translucent, one that switches translucency, both for
+     *  this run only. {@code -Dswt.evolve.disable_appearance_toggles=true} leaves both out. */
+    public boolean disable_appearance_toggles;
+
     /** On by default only in the Eclipse IDE (its {@code eclipse.product}): the e4 main window's view
      *  stacks show one view each, and rails on the window's sides list every view of the perspective
      *  (see {@code ViewRails}). {@code -Dswt.evolve.view_rails=true|false} overrides it; off, every
@@ -305,7 +321,7 @@ public class ConfigFlags implements WireObject {
             "decimal_separator", "locale", "transparent_menu_check_box", "use_swt_border",
             "scale_vertical_minimum_at_top", "ctabfolder_chevron_after_tabs",
             "regional_locale", "gc_approximate_batching", "trim_drag_handles",
-            "modern_dialogs", "canvas_keep_data_colors",
+            "modern_dialogs", "canvas_keep_data_colors", "disable_pill_tabs", "translucent_window", "disable_appearance_toggles",
     };
 
     /** The flags the client sets (a theme picked on its side). */
@@ -418,6 +434,12 @@ public class ConfigFlags implements WireObject {
         w.write(modern_dialogs);
         w.key(WireTable.CONFIG_FLAGS_CANVAS_KEEP_DATA_COLORS);
         w.write(canvas_keep_data_colors);
+        w.key(WireTable.CONFIG_FLAGS_DISABLE_PILL_TABS);
+        w.write(disable_pill_tabs);
+        w.key(WireTable.CONFIG_FLAGS_TRANSLUCENT_WINDOW);
+        w.write(translucent_window);
+        w.key(WireTable.CONFIG_FLAGS_DISABLE_APPEARANCE_TOGGLES);
+        w.write(disable_appearance_toggles);
     }
 
     /** A shallow copy, for sending one session flags that differ from the shared ones. */
@@ -436,6 +458,9 @@ public class ConfigFlags implements WireObject {
         c.disable_swt_canvas_colors_by_class = disable_swt_canvas_colors_by_class;
         c.canvas_keep_data_colors = canvas_keep_data_colors;
         c.canvas_keep_data_colors_by_class = canvas_keep_data_colors_by_class;
+        c.disable_pill_tabs = disable_pill_tabs;
+        c.translucent_window = translucent_window;
+        c.disable_appearance_toggles = disable_appearance_toggles;
         c.menu_in_status_bar = menu_in_status_bar;
         c.canvas_hover_fills_by_class = canvas_hover_fills_by_class;
         c.canvas_selection_fills_by_class = canvas_selection_fills_by_class;
@@ -503,6 +528,9 @@ public class ConfigFlags implements WireObject {
                 ", disable_swt_canvas_colors_by_class=" + disable_swt_canvas_colors_by_class +
                 ", canvas_keep_data_colors=" + canvas_keep_data_colors +
                 ", canvas_keep_data_colors_by_class=" + canvas_keep_data_colors_by_class +
+                ", disable_pill_tabs=" + disable_pill_tabs +
+                ", translucent_window=" + translucent_window +
+                ", disable_appearance_toggles=" + disable_appearance_toggles +
                 ", menu_in_status_bar=" + menu_in_status_bar +
                 ", canvas_hover_fills_by_class=" + fills(canvas_hover_fills_by_class) +
                 ", canvas_selection_fills_by_class=" + fills(canvas_selection_fills_by_class) +

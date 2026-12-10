@@ -14,4 +14,10 @@ public class ToolbarControlsSizes {
 
     /** Chevron icon (18) plus its horizontal padding (4 either side). */
     public static final int COLLAPSED_WIDTH = 26;
+
+    /** The light/dark button, sized as the chevron: icon (18) plus its horizontal padding (4 either side). */
+    public static final int THEME_MODE_WIDTH = 26;
+
+    /** The translucency button, sized as the chevron. */
+    public static final int TRANSLUCENCY_WIDTH = 26;
 }

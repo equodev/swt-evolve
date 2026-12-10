@@ -163,7 +163,7 @@ Widget mapWidget(String swt, int id) {
 }
 
 /// The table's fingerprint, which Java compares with its own when this client connects.
-const int wireFingerprint = 413460207;
+const int wireFingerprint = 279868867;
 
 /// Property numbers, for code that reads a frame by hand.
 abstract final class WireKey {
@@ -273,9 +273,11 @@ abstract final class WireKey {
   static const int k_ConfigFlags_custom_tooltip = 1096;
   static const int k_ConfigFlags_decimal_separator = 1097;
   static const int k_ConfigFlags_decorations_align = 1098;
+  static const int k_ConfigFlags_disable_appearance_toggles = 1139;
   static const int k_ConfigFlags_disable_control_gc_overlay = 1099;
   static const int k_ConfigFlags_disable_evolve_icons = 1100;
   static const int k_ConfigFlags_disable_hover_zoom = 1101;
+  static const int k_ConfigFlags_disable_pill_tabs = 1137;
   static const int k_ConfigFlags_disable_swt_canvas_colors = 1102;
   static const int k_ConfigFlags_double_click_timeout_ms = 1103;
   static const int k_ConfigFlags_focus_indicators = 1104;
@@ -299,6 +301,7 @@ abstract final class WireKey {
   static const int k_ConfigFlags_theme_color = 1118;
   static const int k_ConfigFlags_theme_colors_by_widget = 1119;
   static const int k_ConfigFlags_theme_name = 1120;
+  static const int k_ConfigFlags_translucent_window = 1138;
   static const int k_ConfigFlags_transparent_menu_check_box = 1121;
   static const int k_ConfigFlags_trim_drag_handles = 1134;
   static const int k_ConfigFlags_ui_zoom = 1122;
@@ -1853,9 +1856,11 @@ const Map<int, String> wireMapKeyNames = {
   116: 'digits',
   117: 'direct',
   474: 'dirtyIndicatorStyle',
+  510: 'disable_appearance_toggles',
   118: 'disable_control_gc_overlay',
   119: 'disable_evolve_icons',
   120: 'disable_hover_zoom',
+  508: 'disable_pill_tabs',
   121: 'disable_swt_canvas_colors',
   122: 'disabledImage',
   123: 'doit',
@@ -2193,6 +2198,7 @@ const Map<int, String> wireMapKeyNames = {
   427: 'touches',
   428: 'tracking',
   429: 'transform',
+  509: 'translucent_window',
   430: 'transparent_menu_check_box',
   484: 'trim_drag_handles',
   488: 'trims',

@@ -19,9 +19,6 @@ import java.util.Objects;
  */
 public final class DialogPages {
 
-    /** The widest a page is drawn: forms laid out wider than this read badly. */
-    public static final int MAX_WIDTH = 1000;
-
     /** The height of the tab strip the client draws above the page, inside the editor area. */
     public static final int TAB_STRIP = 34;
 
@@ -109,11 +106,10 @@ public final class DialogPages {
 
     /** Whether {@code page}'s content fits the editor area at the size it would be placed at. */
     private static boolean fits(Shell page, Control host) {
-        Rectangle area = displayBounds(host);
-        int width = Math.min(area.width, MAX_WIDTH);
-        org.eclipse.swt.graphics.Point wanted = page.computeSize(width, SWT.DEFAULT);
+        Rectangle area = ControlHelper.insideOwnPanel(host, displayBounds(host));
+        org.eclipse.swt.graphics.Point wanted = page.computeSize(area.width, SWT.DEFAULT);
         org.eclipse.swt.graphics.Point natural = page.computeSize(SWT.DEFAULT, SWT.DEFAULT);
-        return wanted.y <= area.height - TAB_STRIP && Math.min(natural.x, MAX_WIDTH) <= area.width;
+        return wanted.y <= area.height - TAB_STRIP && natural.x <= area.width;
     }
 
     private static void released(Control host, Shell page) {
@@ -205,7 +201,8 @@ public final class DialogPages {
 
     /** The editor area a placed {@code page} covers, in display coordinates. */
     static Rectangle hostBounds(Shell page) {
-        return displayBounds((Control) page.getData(HOST_KEY));
+        Control host = (Control) page.getData(HOST_KEY);
+        return ControlHelper.insideOwnPanel(host, displayBounds(host));
     }
 
     /**
@@ -217,7 +214,7 @@ public final class DialogPages {
     private static void place(Shell page) {
         if (page.isDisposed() || page.getData(PLACING_KEY) != null || !isHosted(page)) return;
         Rectangle area = hostBounds(page);
-        int width = Math.min(area.width, MAX_WIDTH);
+        int width = area.width;
         int top = area.y + TAB_STRIP;
         int visible = Math.max(0, area.height - TAB_STRIP);
         int height = Math.max(visible, preferredHeight(page, width));

@@ -340,9 +340,11 @@ class CanvasImpl<T extends CanvasSwt, V extends VCanvas>
       effectiveBackground: bg,
       backgroundImage: state.backgroundImage,
       // A trim bar is themed as a whole, so a Canvas contributed to one hosts ordinary status
-      // controls rather than application-colored content.
+      // controls rather than application-colored content. Neither does a Canvas whose ground is a
+      // background image (a Forms or Mylyn header): what sits on it is chrome, not a grid's editor.
       child: !gcUsesThemeColors(gcOverlay?.themedCanvas) &&
               hostsAppColoredContent &&
+              state.backgroundImage == null &&
               !ToolbarAreaMarker.of(context)
           ? SwtColorScope(
               // A Canvas that paints itself may draw that ground where its controls sit, as a grid

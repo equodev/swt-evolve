@@ -112,6 +112,7 @@ final NamedTheme kStandardTheme = NamedTheme(
     ctabFolderSelectedTextColor: const Color(0xFF1F2328),
     ctabFolderUnselectedColor: const Color(0xFFEEF0F2),
     neutral: const Color(0xFFF2F3F5),
+    compositePanelBorderColor: const Color(0x00000000),
   ),
   darkColorSchemeExtension: createColorSchemeExtension(_standardDarkScheme).copyWith(
     primaryHovered: const Color(0xFF5EEAD4),
@@ -121,6 +122,7 @@ final NamedTheme kStandardTheme = NamedTheme(
     ctabFolderUnselectedColor: const Color(0xFF1A1C1F),
     onSurfaceVariantDisabled: const Color(0xFF4B515A),
     neutral: const Color(0xFF26292E),
+    compositePanelBorderColor: const Color(0x00000000),
   ),
 );
 
@@ -176,7 +178,7 @@ const _standardDarkScheme = ColorScheme(
   onError: Color(0xFFFFFFFF),
   errorContainer: Color(0xFF7F1D1D),
   onErrorContainer: Color(0xFFFCA5A5),
-  surface: Color(0xFF1E2023),
+  surface: Color(0xFF1E1F22),
   onSurface: Color(0xFFE6E8EB),
   onSurfaceVariant: Color(0xFFB0B7C1),
   surfaceVariant: Color(0xFF26292E),
@@ -187,7 +189,7 @@ const _standardDarkScheme = ColorScheme(
   outline: Color(0xFF3A3F46),
   outlineVariant: Color(0xFF2C3036),
   inverseSurface: Color(0xFFE6E8EB),
-  onInverseSurface: Color(0xFF1E2023),
+  onInverseSurface: Color(0xFF1E1F22),
   inversePrimary: Color(0xFF0F766E),
   surfaceTint: Color(0xFF2DD4BF),
   shadow: Color(0xFF000000),

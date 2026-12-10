@@ -141,7 +141,7 @@ TreeThemeExtension _getTreeTheme({
     
     // Border properties (single column)
     borderWidth: 1.0,
-    borderColor: colorScheme.outline,
+    borderColor: Colors.transparent,
     borderRadius: 8.0,
     
     // Column colors

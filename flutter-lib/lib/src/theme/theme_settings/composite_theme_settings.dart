@@ -3,6 +3,7 @@ import '../theme_extensions/composite_theme_extension.dart';
 import '../theme_extensions/color_scheme_extension.dart';
 import '../../gen/composite.dart';
 import '../../impl/utils/widget_utils.dart';
+import '../../impl/utils/translucent_chrome.dart';
 
 CompositeThemeExtension getCompositeLightTheme({
   required ColorScheme colorScheme,
@@ -39,12 +40,8 @@ CompositeThemeExtension _getCompositeTheme({
   return CompositeThemeExtension(
     backgroundColor: colorScheme.surface,
     disabledBackgroundColor: colorScheme.surfaceVariant,
-    // Matches TextThemeExtension's own borderColor treatment (same colorScheme.outline token,
-    // same dark-mode dimming) -- a SWT.BORDER Composite and a SWT.BORDER Text should read as the
-    // same outline weight, not one full-strength and the other faded.
-    borderColor: isDark
-        ? colorScheme.outline.withOpacity(0.38)
-        : colorSchemeExtension.surfaceBorderEnabled,
+    // Matches TextThemeExtension's borderColor, so a SWT.BORDER Composite and Text read alike.
+    borderColor: Colors.transparent,
     focusedBorderColor: colorSchemeExtension.surfaceBorderFocused,
     // A SWT.BORDER Composite draws this outline (see composite_evolve.dart); 0-width/0-radius
     // would have made that border invisible and square. Mirrors the existing panelBorderWidth/
@@ -58,8 +55,8 @@ CompositeThemeExtension _getCompositeTheme({
     workbenchAreaGapColor: colorSchemeExtension.surfaceToolbar,
     panelBorderColor: colorSchemeExtension.compositePanelBorderColor,
     panelBorderWidth: 1.0,
-    panelBorderRadius: 4.0,
-    panelChildGap: 5.0,
+    panelBorderRadius: 7.0,
+    panelChildGap: 3.0,
     panelShadowColor: colorScheme.shadow.withOpacity(0),
     panelShadowBlurRadius: 8.0,
     panelShadowDx: 0.0,
@@ -79,6 +76,14 @@ Color getCompositeBackgroundColor(
 }) {
   if (!isEnabled) {
     return widgetTheme.disabledBackgroundColor;
+  }
+  // Outside the panels, the main window's composites show the translucent ground under them.
+  if (TranslucentChrome.of(context)) {
+    if (!PanelContent.of(context) && !TranslucentChrome.insideFolderPage(context)) return Colors.transparent;
+    // Inside a view, a ground inherited from the translucent chrome is the view's own.
+    if (parentBackground == Colors.transparent && TranslucentChrome.insideFolderPage(context)) {
+      parentBackground = null;
+    }
   }
 
   final defaultColor = parentBackground ??

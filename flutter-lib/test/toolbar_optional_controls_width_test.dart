@@ -12,10 +12,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:swtflutter/main.dart';
 import 'package:swtflutter/src/custom/controls_item.dart';
 import 'package:swtflutter/src/impl/config_flags.dart';
+import 'package:swtflutter/src/impl/utils/translucent_window_native.dart';
 import 'package:swtflutter/src/impl/widget_config.dart';
 
 /// Keep in sync with ToolbarControlsSizes.COLLAPSED_WIDTH.
 const double _collapsedWidth = 26;
+
+/// Keep in sync with ToolbarControlsSizes.THEME_MODE_WIDTH.
+const double _themeModeWidth = 26;
+
+/// Keep in sync with ToolbarControlsSizes.TRANSLUCENCY_WIDTH; reserved where
+/// DisplayBridge.supportsTranslucentWindow().
+final double _translucencyWidth = translucentWindowSupported ? 26 : 0;
+
+ConfigFlags _withoutAppearance() => ConfigFlags()..disable_appearance_toggles = true;
 
 Future<double> _rowWidth(WidgetTester tester, ConfigFlags flags) async {
   setConfigFlags(flags);
@@ -36,7 +46,7 @@ void main() {
   tearDown(resetConfigFlags);
 
   testWidgets('the collapsed row is exactly the width Java reserves', (tester) async {
-    final width = await _rowWidth(tester, ConfigFlags()..show_scaling_control = true);
+    final width = await _rowWidth(tester, _withoutAppearance()..show_scaling_control = true);
 
     expect(width, _collapsedWidth,
         reason: 'ToolbarControlsSizes.COLLAPSED_WIDTH must match what this actually renders');
@@ -46,7 +56,7 @@ void main() {
     // Every control shares one chevron, which is why a single Java constant covers any of them.
     toolbarControls.add(ToolbarControl(shown: (_) => true, builder: (_) => const SizedBox(width: 40)));
     addTearDown(toolbarControls.clear);
-    final width = await _rowWidth(tester, ConfigFlags());
+    final width = await _rowWidth(tester, _withoutAppearance());
 
     expect(width, _collapsedWidth);
   });
@@ -54,19 +64,32 @@ void main() {
   testWidgets('a control an app adds shows only under the flags it names', (tester) async {
     toolbarControls.add(ToolbarControl(shown: (_) => false, builder: (_) => const SizedBox(width: 40)));
     addTearDown(toolbarControls.clear);
-    final width = await _rowWidth(tester, ConfigFlags());
+    final width = await _rowWidth(tester, _withoutAppearance());
 
     expect(width, 0);
   });
 
-  testWidgets('the scaling control alone reserves the chevron', (tester) async {
-    final width = await _rowWidth(tester, ConfigFlags()..show_scaling_control = true);
+  testWidgets('the appearance buttons show by default, in the width Java reserves for them', (tester) async {
+    final width = await _rowWidth(tester, ConfigFlags());
 
-    expect(width, _collapsedWidth);
+    expect(width, _themeModeWidth + _translucencyWidth,
+        reason: 'ToolbarControlsSizes.THEME_MODE_WIDTH and TRANSLUCENCY_WIDTH must match what this renders');
   });
 
-  testWidgets('with neither flag on the row takes no width at all', (tester) async {
-    final width = await _rowWidth(tester, ConfigFlags());
+  testWidgets('the translucency button shows whether or not the window opens translucent', (tester) async {
+    final width = await _rowWidth(tester, ConfigFlags()..translucent_window = true);
+
+    expect(width, _themeModeWidth + _translucencyWidth);
+  });
+
+  testWidgets('the appearance buttons sit beside the chevron', (tester) async {
+    final width = await _rowWidth(tester, ConfigFlags()..show_scaling_control = true);
+
+    expect(width, _collapsedWidth + _themeModeWidth + _translucencyWidth);
+  });
+
+  testWidgets('with no control and the appearance buttons left out the row takes no width at all', (tester) async {
+    final width = await _rowWidth(tester, _withoutAppearance());
 
     expect(width, 0, reason: 'nothing to reserve when no build flag asked for these controls');
   });

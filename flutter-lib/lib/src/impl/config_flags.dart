@@ -24,6 +24,12 @@ class ConfigFlags implements WireReadable {
   /// A themed canvas keeps the hue of the application's saturated fills; null is on.
   bool? canvas_keep_data_colors;
 
+  /// Draws CTabFolder tabs, and the dialog pages' tab strip, as folder tabs instead of rounded
+  /// buttons; null is off.
+  bool? disable_pill_tabs;
+  bool? translucent_window;
+  bool? disable_appearance_toggles;
+
   /// Drops what an application paints over a control through its GC, so only what the control draws
   /// for itself shows. Controls whose GC content is the control (Canvas, StyledText) ignore it.
   bool? disable_control_gc_overlay;
@@ -136,6 +142,12 @@ class ConfigFlags implements WireReadable {
         disable_swt_canvas_colors = r.boolean();
       case WireKey.k_ConfigFlags_canvas_keep_data_colors:
         canvas_keep_data_colors = r.boolean();
+      case WireKey.k_ConfigFlags_disable_pill_tabs:
+        disable_pill_tabs = r.boolean();
+      case WireKey.k_ConfigFlags_translucent_window:
+        translucent_window = r.boolean();
+      case WireKey.k_ConfigFlags_disable_appearance_toggles:
+        disable_appearance_toggles = r.boolean();
       case WireKey.k_ConfigFlags_disable_control_gc_overlay:
         disable_control_gc_overlay = r.boolean();
       case WireKey.k_ConfigFlags_use_swt_fonts:

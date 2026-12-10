@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import '../gen/color.dart';
+import 'utils/theme_mode_override.dart';
 import 'widget_config.dart';
 
 Color colorFromVColor(VColor? vColor, {Color? defaultColor}) {
   if (vColor == null) return defaultColor ?? Colors.transparent;
-  return Color.fromARGB(vColor.alpha, vColor.red, vColor.green, vColor.blue);
+  final color = Color.fromARGB(vColor.alpha, vColor.red, vColor.green, vColor.blue);
+  return remapAppColor(color);
 }
 
 /// [vColor] as a colour, or null when there is none.

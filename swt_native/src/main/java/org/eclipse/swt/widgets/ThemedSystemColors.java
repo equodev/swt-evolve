@@ -30,7 +30,8 @@ public final class ThemedSystemColors {
     /** Whether {@code id} is one of the theme-dependent system colours this class hands out. */
     static boolean follows(int id) {
         return id == SWT.COLOR_WIDGET_FOREGROUND || id == SWT.COLOR_WIDGET_BACKGROUND
-                || id == SWT.COLOR_LIST_FOREGROUND || id == SWT.COLOR_LIST_BACKGROUND;
+                || id == SWT.COLOR_LIST_FOREGROUND || id == SWT.COLOR_LIST_BACKGROUND
+                || id == SWT.COLOR_WIDGET_LIGHT_SHADOW || id == SWT.COLOR_WIDGET_HIGHLIGHT_SHADOW;
     }
 
     /** {@code display}'s instance of a theme-dependent system colour id. */
@@ -52,6 +53,10 @@ public final class ThemedSystemColors {
         boolean dark = Config.systemColorsAreDark(display.darkTheme());
         RGB named = ThemeSystemColors.rgb(id, dark);
         if (named != null) return named;
+        // The light shadows are filled as grounds (Eclipse Forms' header gradients and section title
+        // bars), which Evolve shows flat on the content they head.
+        if (id == SWT.COLOR_WIDGET_LIGHT_SHADOW || id == SWT.COLOR_WIDGET_HIGHLIGHT_SHADOW)
+            return rgb(display, SWT.COLOR_LIST_BACKGROUND);
         boolean foreground = id == SWT.COLOR_WIDGET_FOREGROUND || id == SWT.COLOR_LIST_FOREGROUND;
         if (!dark) {
             if (foreground) return new RGB(0, 0, 0);

@@ -182,6 +182,11 @@ final class DisplayBridgePlatform {
         return OS.objc_msgSend(OS.objc_getClass("NSEvent"), OS.sel_registerName("pressedMouseButtons")) != 0;
     }
 
+    /** Whether the main window can let the desktop show through its chrome. */
+    static boolean supportsTranslucentWindow() {
+        return true;
+    }
+
     /**
      * The language tag of the user's regional format ({@code es_AR}, without its {@code @} keywords),
      * which Cocoa's own calendars follow whatever locale the JVM runs in; null without the native library.

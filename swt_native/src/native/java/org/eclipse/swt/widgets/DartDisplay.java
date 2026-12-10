@@ -1587,10 +1587,6 @@ public class DartDisplay extends DartDevice implements Executor, IDisplay {
                 return new Color(this.getApi(), 64, 64, 64);
             case SWT.COLOR_WIDGET_NORMAL_SHADOW:
                 return new Color(this.getApi(), 128, 128, 128);
-            case SWT.COLOR_WIDGET_LIGHT_SHADOW:
-                return new Color(this.getApi(), 192, 192, 192);
-            case SWT.COLOR_WIDGET_HIGHLIGHT_SHADOW:
-                return new Color(this.getApi(), 224, 224, 224);
             case SWT.COLOR_WIDGET_BORDER:
                 return new Color(this.getApi(), 0, 0, 0);
             case SWT.COLOR_LIST_SELECTION:

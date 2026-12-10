@@ -52,26 +52,25 @@ TextThemeExtension _getTextTheme({
 }) {
   final baseTextStyle = textTheme.bodyMedium ?? const TextStyle();
   
-  final backgroundColor = isDark ? colorScheme.surfaceContainer : colorScheme.surface;
+  final backgroundColor = isDark ? colorScheme.surfaceContainer : colorScheme.surfaceContainerLow;
 
   return TextThemeExtension(
     textColor: colorSchemeExtension.labelInputDefault,
     disabledTextColor: colorSchemeExtension.labelInputDisabled,
-    placeholderColor: colorSchemeExtension.surfacePlaceholder,
+    placeholderColor: legibleOn(colorSchemeExtension.surfacePlaceholder, backgroundColor,
+        minRatio: kMinTextContrast),
     helperTextColor: colorScheme.onSurfaceVariant,
     errorTextColor: colorScheme.error,
     backgroundColor: backgroundColor,
     disabledBackgroundColor: colorScheme.surfaceVariant,
     hoverBackgroundColor: colorSchemeExtension.surfaceFocused,
     focusedBackgroundColor: colorSchemeExtension.surfaceFocused,
-    // A dark theme's outline is too dim to frame a field on its own: an empty one would vanish.
-    borderColor: isDark
-        ? boundaryOn(colorScheme.outline, backgroundColor)
-        : colorSchemeExtension.surfaceBorderEnabled,
+    // A field stands out by its fill and shows a frame only while it has focus.
+    borderColor: Colors.transparent,
     hoverBorderColor: colorSchemeExtension.surfaceBorderHovered,
     focusedBorderColor: colorSchemeExtension.surfaceBorderFocused,
     errorBorderColor: colorScheme.error,
-    disabledBorderColor: colorSchemeExtension.surfaceBorderDisabled,    
+    disabledBorderColor: Colors.transparent,
     
     // Border properties
     borderRadius: 4.0,

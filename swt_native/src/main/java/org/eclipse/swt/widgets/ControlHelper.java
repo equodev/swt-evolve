@@ -719,7 +719,7 @@ public class ControlHelper {
     }
 
     // CompositeThemeExtension.panelChildGap: the margin a main composite leaves around each panel.
-    private static final int PANEL_CHILD_GAP = 5;
+    private static final int PANEL_CHILD_GAP = 3;
 
     private static Control walkToSwtAncestor(Control control, List<Step> steps) {
         Control current = control;
@@ -774,7 +774,7 @@ public class ControlHelper {
             // A main composite paints each child as a panel: inset by the gap on every side, with the
             // child's content scaled into what is left (NoLayout._wrapAsPanel). Its bounds alone put
             // every point inside it up to a gap off from where it is painted.
-            if (parent != null && laysOutChildrenAsPanels(parent)) {
+            if (laysOutChildrenAsPanels(parent)) {
                 x += PANEL_CHILD_GAP;
                 y += PANEL_CHILD_GAP;
                 scaleX = panelScale(bounds.width);
@@ -784,6 +784,25 @@ public class ControlHelper {
             current = parent;
         }
         return current;
+    }
+
+    /**
+     * {@code bounds}, in display coordinates, cut to what is painted of the panel {@code control} sits
+     * in. {@code toDisplay} already lands on the panel's painted origin; its size is the bounds' less
+     * the gap on either side.
+     */
+    static Rectangle insideOwnPanel(Control control, Rectangle bounds) {
+        for (Control c = control; !(c instanceof Shell); c = c.getParent()) {
+            Composite parent = c.getParent();
+            if (laysOutChildrenAsPanels(parent)) {
+                Point at = c.toDisplay(0, 0);
+                Point size = c.getSize();
+                Rectangle panel = new Rectangle(at.x, at.y,
+                    Math.max(0, size.x - 2 * PANEL_CHILD_GAP), Math.max(0, size.y - 2 * PANEL_CHILD_GAP));
+                return bounds.intersection(panel);
+            }
+        }
+        return bounds;
     }
 
     private static double panelScale(int size) {

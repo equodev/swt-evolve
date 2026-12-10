@@ -1238,10 +1238,9 @@ abstract class ControlImpl<T extends ControlSwt, V extends VControl>
     }
 
     if (state.style.has(SWT.BORDER)) {
+      // A control stands out by its fill; the frame keeps its inset so the layout does not move.
       widget = Container(
-        decoration: BoxDecoration(
-          border: Border.all(width: 0.5, color: Colors.grey),
-        ),
+        decoration: BoxDecoration(border: Border.all(width: 0.5, color: Colors.transparent)),
         child: widget,
       );
     }

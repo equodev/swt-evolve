@@ -30,6 +30,7 @@ import '../impl/colordialog_evolve.dart';
 import '../impl/decorations_evolve.dart';
 import '../impl/dialog_evolve.dart';
 import 'dialog_frame.dart';
+import '../theme/theme_extensions/composite_theme_extension.dart';
 import 'notification_card.dart';
 import '../theme/theme_extensions/toast_theme_extension.dart';
 import '../theme/theme_settings/dialog_frame_theme_settings.dart';
@@ -367,7 +368,8 @@ class ShellImpl<T extends ShellSwt, V extends VShell> extends DecorationsImpl<T,
             ..height = b.height);
     }
 
-    Widget clipped = ClipRect(clipper: _BandClipper(top - offset.dy, bottom - offset.dy), child: page);
+    final radius = Theme.of(context).extension<CompositeThemeExtension>()?.panelBorderRadius ?? 0;
+    Widget clipped = ClipRRect(clipper: _BandClipper(top - offset.dy, bottom - offset.dy, radius), child: page);
     if (scrollMax <= 0) return clipped;
     final thumbH = math.max(24.0, visible * visible / height);
     return Listener(
@@ -1384,14 +1386,16 @@ enum _ResizeEdge { top, bottom, left, right, nw, ne, sw, se }
 
 
 /// The horizontal band of a page that its editor area shows.
-class _BandClipper extends CustomClipper<Rect> {
-  final double top, bottom;
+/// The band of a page under its strip, its bottom corners rounded as the panel it covers.
+class _BandClipper extends CustomClipper<RRect> {
+  final double top, bottom, radius;
 
-  _BandClipper(this.top, this.bottom);
-
-  @override
-  Rect getClip(Size size) => Rect.fromLTRB(-1e5, top, size.width + 1e5, bottom);
+  _BandClipper(this.top, this.bottom, this.radius);
 
   @override
-  bool shouldReclip(_BandClipper old) => old.top != top || old.bottom != bottom;
+  RRect getClip(Size size) => RRect.fromLTRBAndCorners(0, top, size.width, bottom,
+      bottomLeft: Radius.circular(radius), bottomRight: Radius.circular(radius));
+
+  @override
+  bool shouldReclip(_BandClipper old) => old.top != top || old.bottom != bottom || old.radius != radius;
 }

@@ -160,14 +160,14 @@ class DialogPagesNativeTest {
     }
 
     @Test
-    @DisplayName("a page opens over the editor area, below its tab strip, no wider than a readable column")
+    @DisplayName("a page opens over the whole editor area, below its tab strip")
     void placedOverTheEditorArea() {
         Shell page = page();
         page.open();
         Rectangle area = area();
         Rectangle b = page.getBounds();
-        assertThat(b.width).isEqualTo(DialogPages.MAX_WIDTH);
-        assertThat(b.x).isEqualTo(area.x + (area.width - DialogPages.MAX_WIDTH) / 2);
+        assertThat(b.width).isEqualTo(area.width);
+        assertThat(b.x).isEqualTo(area.x);
         assertThat(b.y).isEqualTo(area.y + DialogPages.TAB_STRIP);
         assertThat(b.y + b.height).isEqualTo(area.y + area.height);
         assertThat(DialogPresentation.pageHost(page)).isEqualTo(area);
@@ -194,7 +194,7 @@ class DialogPagesNativeTest {
         assertThat(page.getBounds().y + page.getBounds().height).isEqualTo(area().y + 600);
         assertThat(DialogPresentation.pageHost(page)).isEqualTo(area());
         page.setSize(640, 480);
-        assertThat(page.getBounds().width).isEqualTo(DialogPages.MAX_WIDTH);
+        assertThat(page.getBounds().width).isEqualTo(1200);
         assertThat(page.getBounds().height).isEqualTo(600 - DialogPages.TAB_STRIP);
     }
 

@@ -305,7 +305,7 @@ class FlutterDisplayWindowController: FlutterSurface, NSWindowDelegate {
     /// of its parent's: it moves with it, stays above it and is miniaturized with it.
     private weak var ownerWindow: NSWindow?
 
-    func initialize(port: Int32, owner: NSWindow?, displayId: Int64, widgetName: String, theme: String, backgroundColor: Int32, width: Int32, height: Int32, csdEnabled: Bool) {
+    func initialize(port: Int32, owner: NSWindow?, displayId: Int64, widgetName: String, theme: String, backgroundColor: Int32, width: Int32, height: Int32, csdEnabled: Bool, translucentCapable: Bool) {
         print("FlutterDisplayWindowController.initialize port:\(port) id:\(displayId) name:\(widgetName) \(width)x\(height)")
 
         let app = bootStep("NSApplication.shared") { NSApplication.shared }
@@ -374,6 +374,22 @@ class FlutterDisplayWindowController: FlutterSurface, NSWindowDelegate {
         // here, and a window that small never reports a viewport worth having, which is the
         // handshake that would otherwise have corrected it. Restore the size that was asked for.
         win.setContentSize(NSSize(width: CGFloat(width), height: CGFloat(height)))
+        // The system rounds a window's corners only while it is opaque, and shapes its surface when
+        // the window is created: one that may turn translucent is made non-opaque now, keeping its
+        // ground, and cut to the system's rounded corners itself.
+        if translucentCapable {
+            win.opaqueBackground = win.backgroundColor
+            win.opaqueFlutterBackground = fvc.backgroundColor
+            win.isOpaque = false
+            win.roundedCornerRadius = windowCornerRadius(win)
+            if let frame = win.contentView?.superview {
+                frame.wantsLayer = true
+                frame.layer?.cornerRadius = win.roundedCornerRadius
+                frame.layer?.masksToBounds = true
+            }
+            let maskChanged = NSSelectorFromString("_cornerMaskChanged")
+            if win.responds(to: maskChanged) { win.perform(maskChanged) }
+        }
         win.delegate = self
         NotificationCenter.default.addObserver(self, selector: #selector(screenParametersChanged(_:)),
                                                name: NSApplication.didChangeScreenParametersNotification, object: nil)
@@ -611,6 +627,28 @@ class FlutterDisplayWindowController: FlutterSurface, NSWindowDelegate {
                     return
                 }
                 switch call.method {
+                case "setTranslucent":
+                    // The Flutter view paints the chrome's translucent ground; the window behind it
+                    // must paint nothing for the desktop to show through.
+                    // Only a window created able to turn translucent (its shape is set then).
+                    guard let display = win as? FlutterDisplayWindow, display.roundedCornerRadius > 0 else {
+                        result(false)
+                        return
+                    }
+                    let on = ((call.arguments as? [String: Any])?["translucent"] as? Bool) ?? false
+                    win.backgroundColor = on ? .clear : display.opaqueBackground
+                    (win.contentViewController as? FlutterViewController)?.backgroundColor =
+                        on ? .clear : display.opaqueFlutterBackground
+                    // Blurs what shows through, without a view of its own in the window's hierarchy.
+                    _ = CGSSetWindowBackgroundBlurRadius(CGSMainConnectionID(), win.windowNumber, on ? 24 : 0)
+                    // The shadow follows the window's shape once the clip has been drawn.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                        win.hasShadow = false
+                        win.hasShadow = true
+                        win.invalidateShadow()
+                    }
+                    result(true)
+                    return
                 case "minimize":
                     win.miniaturize(nil)
                 case "maximize":
@@ -836,6 +874,8 @@ private func surfaceFrom(_ context: jlong) -> FlutterSurface? {
 
 @MainActor @_cdecl("Java_dev_equo_swt_FlutterNative_Initialize")
 public func FlutterNative_initialize(env: UnsafeMutablePointer<JNIEnv?>, cls: jclass, port: jint, parent: jlong, widget_id: jlong, widget_name: jstring, theme: jstring, background_color: jint, parent_background_color: jint, width: jint, height: jint, csd_enabled: jboolean, impeller_enabled: jboolean) -> jlong {
+    // The main window ("Display") is created able to turn translucent: the system shapes a window when
+    // it is created, not when the toolbar button later makes it stop being opaque.
     // impeller_enabled is the renderer choice Java makes for Windows and Linux both; the macOS engine always renders with Impeller.
     cacheEngineLookups()
     let name = jstringToSwift(env, widget_name)
@@ -845,7 +885,7 @@ public func FlutterNative_initialize(env: UnsafeMutablePointer<JNIEnv?>, cls: jc
         let c = FlutterDisplayWindowController()
         // For a window, |parent| is the surface of the window that owns this one, or 0 for none.
         let owner = surfaceFrom(parent)?.getView()?.window
-        c.initialize(port: port, owner: owner, displayId: Int64(widget_id), widgetName: name, theme: themeString, backgroundColor: background_color, width: width, height: height, csdEnabled: csd_enabled == 1)
+        c.initialize(port: port, owner: owner, displayId: Int64(widget_id), widgetName: name, theme: themeString, backgroundColor: background_color, width: width, height: height, csdEnabled: csd_enabled == 1, translucentCapable: name == "Display")
         surface = c
     } else {
         let parentView = parent != 0 ? unsafeBitCast(UInt(parent), to: NSView.self) : nil
@@ -1057,6 +1097,30 @@ final class LifecycleFlutterViewController: FlutterViewController {
 final class FlutterDisplayWindow: NSWindow {
 
     private var keyDownInFlight: NSEvent?
+
+    /// While set, the window's shape: the system stops rounding a window that is not opaque, and its
+    /// blur, border and shadow then cover the square corners.
+    var roundedCornerRadius: CGFloat = 0
+
+    /// The grounds the window and its Flutter view paint while not translucent.
+    var opaqueBackground: NSColor = .windowBackgroundColor
+    var opaqueFlutterBackground: NSColor? = nil
+
+    @objc func _shouldRoundCornersForSurface() -> Bool {
+        if roundedCornerRadius > 0 { return true }
+        let selector = NSSelectorFromString("_shouldRoundCornersForSurface")
+        guard let method = class_getInstanceMethod(NSWindow.self, selector) else { return false }
+        typealias RoundsCorners = @convention(c) (AnyObject, Selector) -> Bool
+        return unsafeBitCast(method_getImplementation(method), to: RoundsCorners.self)(self, selector)
+    }
+
+    @objc func _cornerMask() -> NSImage? {
+        if roundedCornerRadius > 0 { return roundedCornerMask(roundedCornerRadius) }
+        let selector = NSSelectorFromString("_cornerMask")
+        guard let method = class_getInstanceMethod(NSWindow.self, selector) else { return nil }
+        typealias CornerMask = @convention(c) (AnyObject, Selector) -> NSImage?
+        return unsafeBitCast(method_getImplementation(method), to: CornerMask.self)(self, selector)
+    }
 
     override func keyDown(with event: NSEvent) {
         if let inFlight = keyDownInFlight, inFlight === event || (inFlight.timestamp == event.timestamp
@@ -1382,4 +1446,32 @@ public func GLNative_destroy(env: UnsafeMutablePointer<JNIEnv?>, cls: jclass, ha
     } else {
         DispatchQueue.main.async { assumingMainActor(free) }
     }
+}
+
+@_silgen_name("CGSMainConnectionID")
+private func CGSMainConnectionID() -> UInt32
+
+@_silgen_name("CGSSetWindowBackgroundBlurRadius")
+private func CGSSetWindowBackgroundBlurRadius(_ connection: UInt32, _ window: Int, _ radius: Int) -> Int32
+
+/// The radius the system rounds [window]'s corners with.
+private func windowCornerRadius(_ window: NSWindow) -> CGFloat {
+    if window.responds(to: NSSelectorFromString("_cornerRadius")),
+       let radius = window.value(forKey: "_cornerRadius") as? CGFloat, radius > 0 {
+        return radius
+    }
+    return 10
+}
+
+/// A stretchable mask with corners of [radius].
+private func roundedCornerMask(_ radius: CGFloat) -> NSImage {
+    let side = radius * 2 + 1
+    let image = NSImage(size: NSSize(width: side, height: side), flipped: false) { rect in
+        NSColor.black.setFill()
+        NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius).fill()
+        return true
+    }
+    image.capInsets = NSEdgeInsets(top: radius, left: radius, bottom: radius, right: radius)
+    image.resizingMode = .stretch
+    return image
 }

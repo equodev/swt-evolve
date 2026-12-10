@@ -34,7 +34,7 @@ public final class CanvasTheme {
     public int blue() { return blue; }
 
     public static CanvasTheme getDarkSurface() {
-        return new CanvasTheme(30, 32, 35);
+        return new CanvasTheme(30, 31, 34);
     }
 
     public static CanvasTheme getDarkOnSurface() {

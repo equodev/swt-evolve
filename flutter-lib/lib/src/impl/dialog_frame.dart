@@ -4,8 +4,11 @@ import 'dart:ui' show FontFeature;
 import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
 import 'package:flutter/material.dart';
 
+import '../theme/theme_extensions/composite_theme_extension.dart';
 import '../theme/theme_extensions/display_theme_extension.dart';
 import '../theme/theme_settings/dialog_frame_theme_settings.dart';
+import 'utils/pill_tab.dart';
+import '../theme/theme_extensions/ctabfolder_theme_extension.dart';
 import 'utils/test_anchors.dart';
 
 import '../gen/shell.dart';
@@ -393,8 +396,9 @@ class PageBackdrop extends StatelessWidget {
       return tagSemantics(
         null,
         id: anchor,
-        InkWell(
+        GestureDetector(
           key: key,
+          behavior: HitTestBehavior.opaque,
           // A double click is told apart by hand: a double-tap recognizer would hold every single click
           // back until it knows no second one is coming.
           onTap: () {
@@ -409,43 +413,79 @@ class PageBackdrop extends StatelessWidget {
               onTap();
             }
           },
-          child: Container(
-            height: stripHeight,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: on ? accent : Colors.transparent, width: 2)),
-            ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              icon,
-              const SizedBox(width: 6),
-              Text(label, style: on ? base.copyWith(fontWeight: FontWeight.w600) : muted),
-              if (onClose != null) ...[
-                const SizedBox(width: 6),
-                tagSemantics(
-                  null,
-                  id: closeAnchor!,
-                  InkWell(
-                    key: closeKey,
-                    borderRadius: BorderRadius.circular(4),
-                    onTap: onClose,
-                    child: Icon(Icons.close, size: 13, color: muted.color),
+          child: pillTabs
+              ? PillTab(
+                  height: stripHeight,
+                  selected: on,
+                  icon: icon,
+                  label: label,
+                  close: onClose == null
+                      ? null
+                      : tagSemantics(
+                          null,
+                          id: closeAnchor!,
+                          GestureDetector(
+                            key: closeKey,
+                            onTap: onClose,
+                            child: MouseRegion(
+                              cursor: SystemMouseCursors.click,
+                              child: TabCloseIcon(size: 14, color: muted.color ?? accent),
+                            ),
+                          ),
+                        ),
+                )
+              : Container(
+                  height: stripHeight,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(
+                    border: Border(bottom: BorderSide(color: on ? accent : Colors.transparent, width: 2)),
                   ),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    IconTheme.merge(data: IconThemeData(color: on ? accent : muted.color), child: icon),
+                    const SizedBox(width: 6),
+                    Text(label, style: on ? base.copyWith(fontWeight: FontWeight.w600) : muted),
+                    if (onClose != null) ...[
+                      const SizedBox(width: 6),
+                      tagSemantics(
+                        null,
+                        id: closeAnchor!,
+                        GestureDetector(
+                          key: closeKey,
+                          onTap: onClose,
+                          child: MouseRegion(
+                            cursor: SystemMouseCursors.click,
+                            child: Icon(Icons.close, size: 13, color: muted.color),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ]),
                 ),
-              ],
-            ]),
-          ),
         ),
       );
     }
 
     final shownPage = pages.where((p) => p.shellId == shown).firstOrNull;
-    return Material(
+    final radius = Theme.of(context).extension<CompositeThemeExtension>()?.panelBorderRadius ?? 0;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: Material(
       color: theme.dialogBackgroundColor,
       child: Align(
         alignment: Alignment.topLeft,
         child: Container(
           height: stripHeight,
-          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: theme.dialogBorderColor))),
+          decoration: pillTabs
+              ? null
+              : BoxDecoration(border: Border(bottom: BorderSide(color: theme.dialogBorderColor))),
+          foregroundDecoration: pillTabs
+              ? BoxDecoration(
+                  border: Border(
+                      bottom: BorderSide(
+                          color: Theme.of(context).extension<CTabFolderThemeExtension>()?.tabBarBorderColor ??
+                              theme.dialogBorderColor,
+                          width: pillStripLineWidth)))
+              : null,
           child: Row(children: [
             Expanded(child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -453,7 +493,7 @@ class PageBackdrop extends StatelessWidget {
               tab(
                 key: const ValueKey('dialogFrame.editors'),
                 anchor: 'DialogFrame/editors',
-                icon: Icon(Icons.description_outlined, size: 14, color: muted.color),
+                icon: const Icon(Icons.description_outlined, size: 14),
                 label: 'Editors',
                 on: shown == null,
                 onTap: onEditors,
@@ -462,7 +502,7 @@ class PageBackdrop extends StatelessWidget {
                 tab(
                   key: ValueKey('dialogFrame.pageTab.${p.shellId}'),
                   anchor: 'DialogFrame/pageTab/${p.shellId}',
-                  icon: Icon(Icons.web_asset_outlined, size: 14, color: p.shellId == shown ? accent : muted.color),
+                  icon: const Icon(Icons.web_asset_outlined, size: 14),
                   label: p.title,
                   on: p.shellId == shown,
                   onTap: () => onSelect(p.shellId),
@@ -498,6 +538,7 @@ class PageBackdrop extends StatelessWidget {
           ]),
         ),
       ),
+    ),
     );
   }
 }

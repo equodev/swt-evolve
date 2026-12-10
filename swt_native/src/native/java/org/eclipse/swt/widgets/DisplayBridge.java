@@ -161,6 +161,11 @@ public abstract class DisplayBridge extends FlutterBridge implements WindowBridg
         return ConfigFlags.isDesktopMode();
     }
 
+    /** Whether the main window can be made translucent: a desktop window on an OS that supports it. */
+    public static boolean supportsTranslucentWindow() {
+        return isDesktopMode() && DisplayBridgePlatform.supportsTranslucentWindow();
+    }
+
     /**
      * Starts a desktop Display's bridge as soon as the Display can paint its window background, before
      * the rest of {@code Display.init()}: the native window and its engine are created on this thread,

@@ -19,6 +19,7 @@ import 'package:swtflutter/src/gen/swt.dart';
 import 'package:swtflutter/src/gen/widgets.dart' show WireKey;
 import 'package:swtflutter/src/impl/config_flags.dart';
 import 'package:swtflutter/src/impl/dialog_frame.dart';
+import 'package:swtflutter/src/impl/utils/pill_tab.dart';
 import 'package:swtflutter/src/theme/theme_settings/dialog_frame_theme_settings.dart';
 import 'package:swtflutter/src/impl/display_evolve.dart';
 import 'package:swtflutter/src/impl/widget_config.dart';
@@ -355,6 +356,25 @@ void main() {
           .toList();
       expect(moved, isNotEmpty);
       expect(moved.last, 74 - 120);
+    });
+
+    testWidgets('a page tab is a rounded button by default', (tester) async {
+      await _show(tester, [page(2, 'New Java Project')]);
+      expect(find.descendant(of: find.byKey(const ValueKey('dialogFrame.pageTab.2')), matching: find.byType(PillTab)),
+          findsOneWidget);
+    });
+
+    testWidgets('disable_pill_tabs underlines the shown page tab instead', (tester) async {
+      applyConfigFlags(ConfigFlags()
+        ..modern_dialogs = true
+        ..disable_pill_tabs = true);
+      await _show(tester, [page(2, 'New Java Project')]);
+      final tab = find.byKey(const ValueKey('dialogFrame.pageTab.2'));
+      expect(find.descendant(of: tab, matching: find.byType(PillTab)), findsNothing);
+      final body = tester.widget<Container>(find.descendant(of: tab, matching: find.byType(Container)).first);
+      final underline = (body.decoration! as BoxDecoration).border!.bottom;
+      expect(underline.width, 2);
+      expect(underline.color, Theme.of(tester.element(tab)).colorScheme.primary);
     });
 
     testWidgets("a page tab's close closes the page through its own close", (tester) async {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../impl/utils/widget_utils.dart';
+import '../../impl/utils/pill_tab.dart' show pillTabs;
 import '../../impl/widget_config.dart';
 import '../theme_extensions/ctabfolder_theme_extension.dart';
 import '../theme_extensions/color_scheme_extension.dart';
@@ -44,16 +45,15 @@ CTabFolderThemeExtension _getCTabFolderTheme({
 
   return CTabFolderThemeExtension(
     // Tab bar colors
-    tabBarBackgroundColor: unselectedColor,
-    tabBarBorderColor: colorSchemeExtension.surfaceBorderEnabled,
+    tabBarBackgroundColor: pillTabs ? colorScheme.surface : unselectedColor,
+    tabBarBorderColor: pillTabs ? colorSchemeExtension.toolbarDivider : colorSchemeExtension.surfaceBorderEnabled,
     
     // Tab colors
-    tabBackgroundColor: unselectedColor,
+    tabBackgroundColor: pillTabs ? colorScheme.surface : unselectedColor,
     tabSelectedBackgroundColor: colorScheme.surface,
-    tabHoverBackgroundColor: Color.alphaBlend(
-      colorScheme.onSurface.withOpacity(0.08),
-      unselectedColor,
-    ),
+    tabHoverBackgroundColor: pillTabs
+        ? colorScheme.surface
+        : Color.alphaBlend(colorScheme.onSurface.withOpacity(0.08), unselectedColor),
     tabDisabledBackgroundColor: colorScheme.surfaceVariant,
 
     // Tab border colors
@@ -97,7 +97,7 @@ CTabFolderThemeExtension _getCTabFolderTheme({
     
     // Tab content area
     tabContentBackgroundColor: colorScheme.surface,
-    tabContentBorderColor: colorSchemeExtension.surfaceBorderEnabled,
+    tabContentBorderColor: pillTabs ? colorScheme.surface : colorSchemeExtension.surfaceBorderEnabled,
     outlineColor: colorScheme.outlineVariant,
     
     // Tab sizes

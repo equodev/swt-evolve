@@ -1,6 +1,6 @@
-// On a dark theme a text field's border and a check box's or radio's outline read on their ground,
-// so an empty field and an unselected box stay visible. The boundary is lifted only as far as it
-// takes, so it keeps the theme's shade.
+// A text field stands out by its fill and shows a frame only while it has focus; on a dark theme a
+// check box's or radio's outline reads on its ground, so an unselected box stays visible. A boundary
+// is lifted only as far as it takes, so it keeps the theme's shade.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,14 +15,17 @@ void main() {
   final dark = kStandardTheme.build(null, dark: true);
   final light = kStandardTheme.build(null, dark: false);
 
-  test('a dark text field border reads on the field and on the surface', () {
-    final text = dark.extension<TextThemeExtension>()!;
-    expect(text.borderColor.a, 1.0);
-    expect(contrastRatio(text.borderColor, text.backgroundColor),
-        greaterThanOrEqualTo(kMinBoundaryContrast));
-    expect(contrastRatio(text.borderColor, dark.colorScheme.surface),
-        greaterThanOrEqualTo(kMinBoundaryContrast));
-  });
+  for (final (name, theme) in [('dark', dark), ('light', light)]) {
+    test('a $name text field is framed only while it has focus, and its fill sets it apart', () {
+      final text = theme.extension<TextThemeExtension>()!;
+      expect(text.borderColor.a, 0.0);
+      expect(text.disabledBorderColor.a, 0.0);
+      expect(text.backgroundColor, isNot(theme.colorScheme.surface));
+      expect(text.focusedBorderColor.a, 1.0);
+      expect(contrastRatio(text.focusedBorderColor, text.backgroundColor),
+          greaterThanOrEqualTo(kMinBoundaryContrast));
+    });
+  }
 
   test('a dark check box and radio outline reads on the surface', () {
     final button = dark.extension<ButtonThemeExtension>()!;
@@ -32,14 +35,12 @@ void main() {
     }
   });
 
-  test('the light theme keeps its own borders', () {
-    expect(light.extension<TextThemeExtension>()!.borderColor,
-        light.extension<ColorSchemeExtension>()!.surfaceBorderEnabled);
+  test('the light theme keeps its own check box outline', () {
     expect(light.extension<ButtonThemeExtension>()!.checkboxBorderColor, light.colorScheme.outline);
   });
 
   group('boundaryOn', () {
-    const ground = Color(0xFF1E2023);
+    const ground = Color(0xFF1E1F22);
 
     test('keeps a colour that already reads', () {
       const bright = Color(0xFF9AA0A8);

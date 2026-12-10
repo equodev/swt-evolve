@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../impl/config_flags.dart';
+import '../impl/utils/theme_mode_override.dart';
+import '../impl/utils/translucent_chrome.dart' show translucentChrome, translucentOverride;
+import '../impl/utils/translucent_window_native.dart'
+    if (dart.library.js_interop) '../impl/utils/translucent_window_web.dart' show translucentWindowSupported;
 import '../impl/widget_config.dart';
 import '../theme/theme_extensions/scaling_scale_theme_extension.dart';
 import 'scaling_control.dart';
@@ -80,7 +84,11 @@ class _ToolbarOptionalControlsRowState extends State<ToolbarOptionalControlsRow>
     final showScalingControl = widget.useBoundsLayout &&
         (configFlags.show_scaling_control == true);
 
-    if (added.isEmpty && !showScalingControl) {
+    final showThemeMode = widget.useBoundsLayout && configFlags.disable_appearance_toggles != true;
+    final showTranslucency = showThemeMode && translucentWindowSupported;
+    final hasChevron = added.isNotEmpty || showScalingControl;
+
+    if (!hasChevron && !showThemeMode) {
       return const SizedBox.shrink();
     }
 
@@ -89,6 +97,7 @@ class _ToolbarOptionalControlsRowState extends State<ToolbarOptionalControlsRow>
     final chevronIconSize = chevronTheme?.chevronIconSize ?? 16.0;
     final chevronIconColor = chevronTheme?.chevronIconColor ?? Theme.of(context).iconTheme.color;
     final chevronRadius = chevronTheme?.buttonRadius ?? 4.0;
+    final dark = Theme.of(context).brightness == Brightness.dark;
 
     return Material(
       type: MaterialType.transparency,
@@ -100,15 +109,36 @@ class _ToolbarOptionalControlsRowState extends State<ToolbarOptionalControlsRow>
             for (final control in added) control.builder(context),
             if (showScalingControl) const ScalingScaleControl(),
           ],
-          ToolbarIconButton(
-            icon: _expanded ? Icons.chevron_right : Icons.chevron_left,
-            tooltip: _expanded ? 'Collapse controls' : 'Expand controls',
-            onTap: () => setState(() => _expanded = !_expanded),
-            iconSize: chevronIconSize,
-            padding: chevronPadding,
-            color: chevronIconColor,
-            radius: chevronRadius,
-          ),
+          if (hasChevron)
+            ToolbarIconButton(
+              icon: _expanded ? Icons.chevron_right : Icons.chevron_left,
+              tooltip: _expanded ? 'Collapse controls' : 'Expand controls',
+              onTap: () => setState(() => _expanded = !_expanded),
+              iconSize: chevronIconSize,
+              padding: chevronPadding,
+              color: chevronIconColor,
+              radius: chevronRadius,
+            ),
+          if (showThemeMode)
+            ToolbarIconButton(
+              icon: dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+              tooltip: dark ? 'Switch to light theme' : 'Switch to dark theme',
+              onTap: () => themeModeOverride.value = dark ? ThemeMode.light : ThemeMode.dark,
+              iconSize: chevronIconSize,
+              padding: chevronPadding,
+              color: chevronIconColor,
+              radius: chevronRadius,
+            ),
+          if (showTranslucency)
+            ToolbarIconButton(
+              icon: translucentChrome ? Icons.blur_off : Icons.blur_on,
+              tooltip: translucentChrome ? 'Make the window opaque' : 'Make the window translucent',
+              onTap: () => translucentOverride.value = !translucentChrome,
+              iconSize: chevronIconSize,
+              padding: chevronPadding,
+              color: chevronIconColor,
+              radius: chevronRadius,
+            ),
         ],
       ),
     );

@@ -47,11 +47,11 @@ class ControlToDisplayPanelInsetTest extends SerializeTestBase {
 
         Point mapped = folder.toDisplay(0, 51);
 
-        assertThat(mapped.x).isEqualTo(358);
+        assertThat(mapped.x).isEqualTo(356);
         assertThat(mapped.y)
                 .as("the panel starts a gap below the main area and its content is scaled into the "
                         + "height left after both gaps")
-                .isEqualTo(95);
+                .isEqualTo(94);
     }
 
     @Test
@@ -62,7 +62,7 @@ class ControlToDisplayPanelInsetTest extends SerializeTestBase {
         CTabFolder folder = new CTabFolder(inner, SWT.NONE);
         folder.setBounds(1087, 0, 313, MAIN_H);
 
-        assertThat(folder.toDisplay(0, 0)).isEqualTo(new Point(1084, 45));
+        assertThat(folder.toDisplay(0, 0)).isEqualTo(new Point(1085, 43));
     }
 
     @Test
@@ -78,7 +78,7 @@ class ControlToDisplayPanelInsetTest extends SerializeTestBase {
         CTabFolder folder = new CTabFolder(inner, SWT.NONE);
         folder.setBounds(0, 0, MAIN_W, 792);
 
-        assertThat(folder.toDisplay(0, 0)).isEqualTo(new Point(10, 82));
+        assertThat(folder.toDisplay(0, 0)).isEqualTo(new Point(6, 78));
     }
 
     @Test
@@ -94,9 +94,9 @@ class ControlToDisplayPanelInsetTest extends SerializeTestBase {
     void displayMapAgreesWithToControl() {
         CTabFolder folder = partStack(mainArea(shell(), MAIN_Y, MAIN_H));
 
-        assertThat(DisplayHelper.mapOrigin(null, folder, 358, 440))
+        assertThat(DisplayHelper.mapOrigin(null, folder, 356, 440))
                 .as("Display.map(null, control, p) is documented as control.toControl(p)")
-                .isEqualTo(folder.toControl(358, 440))
+                .isEqualTo(folder.toControl(356, 440))
                 .isEqualTo(new Point(0, 400));
     }
 
@@ -105,7 +105,7 @@ class ControlToDisplayPanelInsetTest extends SerializeTestBase {
         CTabFolder folder = partStack(mainArea(shell(), MAIN_Y, MAIN_H));
 
         assertThat(DisplayHelper.mapRectangle(folder, null, 0, 0, 730, MAIN_H))
-                .isEqualTo(new Rectangle(358, 45, 720, 814));
+                .isEqualTo(new Rectangle(356, 43, 724, 818));
     }
 
     @Test
@@ -123,7 +123,7 @@ class ControlToDisplayPanelInsetTest extends SerializeTestBase {
         when(shell.getBounds()).thenReturn(new Rectangle(0, 0, MAIN_W, 900));
         when(shell.getChildren()).thenReturn(new Control[] {main});
 
-        assertThat(DisplayInput.controlAt(display, 356, 43))
+        assertThat(DisplayInput.controlAt(display, 354, 41))
                 .as("the gap around a panel is painted by the main area, not by the part")
                 .isSameAs(main);
         assertThat(DisplayInput.controlAt(display, 400, 100)).isSameAs(folder);
@@ -137,5 +137,37 @@ class ControlToDisplayPanelInsetTest extends SerializeTestBase {
         folder.setBounds(353, 0, 730, MAIN_H);
 
         assertThat(folder.toDisplay(0, 51)).isEqualTo(new Point(353, MAIN_Y + 51));
+    }
+
+    @Test
+    void anAreaInsideAPanelIsCutToWhatThePanelPaints() {
+        CTabFolder folder = partStack(mainArea(shell(), MAIN_Y, MAIN_H));
+        Point at = folder.toDisplay(0, 0);
+
+        assertThat(ControlHelper.insideOwnPanel(folder, new Rectangle(at.x, at.y, 730, MAIN_H)))
+                .as("the panel's painted origin, its size less the gap on either side")
+                .isEqualTo(new Rectangle(356, 43, 724, 818));
+    }
+
+    @Test
+    void aControlDeeperInAPanelIsCutToThatPanel() {
+        CTabFolder folder = partStack(mainArea(shell(), MAIN_Y, MAIN_H));
+        Composite page = new Composite(folder, SWT.NONE);
+        page.setBounds(0, 32, 730, 792);
+        Point at = page.toDisplay(0, 0);
+
+        Rectangle cut = ControlHelper.insideOwnPanel(page, new Rectangle(at.x, at.y, 730, 792));
+
+        assertThat(cut.x + cut.width).isEqualTo(356 + 724);
+        assertThat(cut.y + cut.height).isEqualTo(43 + 818);
+    }
+
+    @Test
+    void anAreaOutsideAnyPanelIsLeftAsItIs() {
+        Composite plain = new Composite(shell(), SWT.NONE);
+        plain.setBounds(0, MAIN_Y, MAIN_W, MAIN_H);
+        Rectangle area = new Rectangle(0, MAIN_Y, MAIN_W, MAIN_H);
+
+        assertThat(ControlHelper.insideOwnPanel(plain, area)).isEqualTo(area);
     }
 }

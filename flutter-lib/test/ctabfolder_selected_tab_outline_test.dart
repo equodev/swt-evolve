@@ -136,18 +136,18 @@ void main() {
   testWidgets('with use_swt_border off, a bordered folder draws no outline', (tester) async {
     resetConfigFlags();
     final shot = await _render(tester, _folder());
-    final page = _inFolder(tester, find.byType(IndexedStack).first);
     final tab = _selectedTab(tester);
-    final frameInk = shot.at(0, page.center.dy);
+    // The strip's own ground, past the last tab.
+    final stripGround = shot.at(_folderWidth - 8, tab.center.dy);
 
     expect(
       shot.at(0, tab.center.dy),
-      isNot(_sameInk(frameInk)),
-      reason: 'the frame stops at the tab strip',
+      _sameInk(stripGround),
+      reason: 'no frame climbs the folder\'s side past the tab strip',
     );
     expect(
       shot.at(tab.center.dx, tab.top),
-      isNot(_sameInk(frameInk)),
+      _sameInk(stripGround),
       reason: 'no outline runs over the selected tab',
     );
   });

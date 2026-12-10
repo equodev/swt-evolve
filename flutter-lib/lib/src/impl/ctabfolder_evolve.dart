@@ -1,3 +1,5 @@
+import '../theme/theme_extensions/composite_theme_extension.dart';
+import 'utils/translucent_chrome.dart' show TranslucentChrome;
 import 'utils/at_least.dart';
 import 'utils/test_anchors.dart';
 import 'dart:async';
@@ -45,6 +47,7 @@ import 'utils/timed_layout_builder.dart';
 import 'utils/tracker_session.dart';
 import 'utils/image_utils.dart';
 import 'utils/out_of_sight.dart';
+import 'utils/pill_tab.dart';
 import 'utils/widget_utils.dart';
 import 'color_utils.dart';
 import 'utils/quiet_animations.dart';
@@ -286,13 +289,32 @@ class CTabFolderImpl<T extends CTabFolderSwt, V extends VCTabFolder>
   }
 
 
+  /// Over a translucent strip the panel's rounded edge is the page's, on the strip's side, and the
+  /// folder has a ground of its own while it has no page to show.
+  Widget _roundUnderTranslucentStrip(BuildContext context, bool isTabBottom, bool empty, Widget page) {
+    if (!TranslucentChrome.of(context)) return page;
+    final radius = Radius.circular(Theme.of(context).extension<CompositeThemeExtension>()!.panelBorderRadius);
+    return ClipRRect(
+      borderRadius: isTabBottom
+          ? BorderRadius.vertical(bottom: radius)
+          : BorderRadius.vertical(top: radius),
+      child: empty
+          ? ColoredBox(color: Theme.of(context).colorScheme.surface, child: TranslucentChrome.folderPage(page))
+          : TranslucentChrome.folderPage(page),
+    );
+  }
+
+  /// What the folder lays out over its pages keeps its own ground, as the pages do.
+  Widget _keepsOwnGround(BuildContext context, Widget child) =>
+      TranslucentChrome.of(context) ? TranslucentChrome.folderPage(child) : child;
+
   /// A strip height of 0 leaves no strip at all; any other fixed height is fitted by [_CTabBar].
   Widget _fitTabStrip(double height, Widget strip) =>
       height == 0 ? const SizedBox.shrink() : strip;
 
   @override
-  Widget build(BuildContext context) =>
-      keepBrowserOutOfSight(state, hidden, () => _buildShown(context));
+  Widget build(BuildContext context) => TranslucentChrome.opaqueInsideFolder(
+      context, (context) => keepBrowserOutOfSight(state, hidden, () => _buildShown(context)));
 
   Widget _buildShown(BuildContext context) {
     builtAtBounds();
@@ -384,7 +406,7 @@ class CTabFolderImpl<T extends CTabFolderSwt, V extends VCTabFolder>
         // gets a tab-strip-height bounds (Expanded → ~0 height); an E4 minimized-stack
         // fly-out gets a full client area and must show its content.
         Expanded(
-          child: Container(
+          child: _roundUnderTranslucentStrip(context, isTabBottom, tabBodies.isEmpty, Container(
             // The outline is a line inside the frame Java reserves, painted over the band that fills
             // the rest of it.
             decoration: outline != null
@@ -416,7 +438,7 @@ class CTabFolderImpl<T extends CTabFolderSwt, V extends VCTabFolder>
               ],
               children: tabBodies,
             ),
-          ),
+          )),
         ),
         if (isTabBottom)
           _fitTabStrip(stripHeight, _CTabBar(
@@ -451,7 +473,8 @@ class CTabFolderImpl<T extends CTabFolderSwt, V extends VCTabFolder>
       column,
       if (loose.isNotEmpty)
         Positioned.fill(
-          child: SashPanelMarker(active: false, child: NoLayout(children: loose, composite: state)),
+          child: _keepsOwnGround(
+              context, SashPanelMarker(active: false, child: NoLayout(children: loose, composite: state))),
         ),
     ]);
     if (outline != null) {
@@ -921,6 +944,10 @@ class _CTabBarState extends State<_CTabBar> {
   bool _isChevronHovered = false;
   int? _hoveredTabIndex;
 
+  /// The pointer over the hovered tab, in global coordinates, for its glow.
+  final _tabPointer = ValueNotifier<Offset?>(null);
+  final _noPointer = ValueNotifier<Offset?>(null);
+
   final GlobalKey _overlaidControlsKey = GlobalKey();
   final GlobalKey _tabAreaKey = GlobalKey();
 
@@ -1098,6 +1125,8 @@ class _CTabBarState extends State<_CTabBar> {
     _scrollbarHideTimer?.cancel();
     _scrollbarVisible.dispose();
     _hoveringTopBar.dispose();
+    _tabPointer.dispose();
+    _noPointer.dispose();
     _overflowHovered.dispose();
     _minimizeHovered.dispose();
     _maximizeHovered.dispose();
@@ -1590,39 +1619,33 @@ class _CTabBarState extends State<_CTabBar> {
           : BorderSide.none,
     );
 
-    return tagSemantics(tab.vItem, MouseRegion(
-      cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
-      // A held button keeps the mouse with the control it was pressed on, so a drag passing over
-      // the tabs lights none of them; the first move after release does.
-      onEnter: (_) {
-        if (!ActiveDragTracker.isSuppressingHover) onHoverEnter();
-      },
-      onHover: (_) {
-        if (!isHovered && !ActiveDragTracker.isSuppressingHover) onHoverEnter();
-      },
-      onExit: (_) => onHoverExit(),
-      child: GestureDetector(
-        onTap: onTap,
-        child: CustomPaint(
-          foregroundPainter: _RectangularSides(
-            border,
-            clipped: outline == null ? EdgeInsets.zero : _clippedEdge(isTabBottom),
-            ring: getCTabFocusRingSide(
-              widgetTheme,
-              selected: isSelected,
-              enabled: enabled,
-              active: active,
-            ),
-          ),
-          child: QuietAnimatedContainer(
+    final pill = pillTabs && outline == null;
+    final colorScheme = Theme.of(context).colorScheme;
+    final pillStrong = active || !showHighlight;
+    final Decoration? pillDecoration = !pill
+        ? null
+        : pillTabDecoration(
+            colorScheme,
+            selected: isSelected,
+            strong: pillStrong,
+            hovered: isHovered,
+            enabled: enabled,
+            selectionFill: widget.state.selectionBackground == null ? null : resolvedSelectionBackground,
+            selectionImage: _buildSelectionBgImage(),
+          );
+    final tabBorder = pill ? const Border() : border;
+
+    Widget tabBody = QuietAnimatedContainer(
           duration: widgetTheme.hoverRevealDuration,
           curve: Curves.easeOut,
           height: double.infinity,
           padding: EdgeInsets.symmetric(
             horizontal: widgetTheme.tabHorizontalPadding,
             vertical: widgetTheme.tabVerticalPadding,
-          ).add(border.dimensions),
-          decoration: BoxDecoration(
+          ).add(tabBorder.dimensions),
+          decoration: pill
+              ? const BoxDecoration()
+              : BoxDecoration(
             color: backgroundColor,
             borderRadius: isTabBottom
                 ? BorderRadius.only(
@@ -1635,11 +1658,26 @@ class _CTabBarState extends State<_CTabBar> {
                   ),
             image: isSelected && enabled ? _buildSelectionBgImage() : null,
           ),
-          // Centred on the whole tab, which a border on one edge only would push off, and on the
-          // part of it left on screen once the row is cut to the strip's height.
-          child: Transform.translate(
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              if (pill)
+                Positioned.fill(
+                  left: -widgetTheme.tabHorizontalPadding + pillTabInset.left,
+                  right: -widgetTheme.tabHorizontalPadding + pillTabInset.right,
+                  top: pillTabInset.top,
+                  bottom: pillTabInset.bottom,
+                  child: QuietAnimatedContainer(
+                    duration: widgetTheme.hoverRevealDuration,
+                    curve: Curves.easeOut,
+                    decoration: pillDecoration,
+                    child: enabled ? PillGlow(pointer: isHovered ? _tabPointer : _noPointer) : null,
+                  ),
+                ),
+              Transform.translate(
             offset: _clippedEdgeShift(isTabBottom) +
-                Offset(0, (border.bottom.width - border.top.width) / 2),
+                Offset(0, (tabBorder.bottom.width - tabBorder.top.width) / 2),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -1719,8 +1757,40 @@ class _CTabBarState extends State<_CTabBar> {
                 ],
               ],
             ),
+              ),
+            ],
           ),
+        );
+
+    return tagSemantics(tab.vItem, MouseRegion(
+      cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
+      // A held button keeps the mouse with the control it was pressed on, so a drag passing over
+      // the tabs lights none of them; the first move after release does.
+      onEnter: (e) {
+        if (ActiveDragTracker.isSuppressingHover) return;
+        _tabPointer.value = e.position;
+        onHoverEnter();
+      },
+      onHover: (e) {
+        if (ActiveDragTracker.isSuppressingHover) return;
+        _tabPointer.value = e.position;
+        if (!isHovered) onHoverEnter();
+      },
+      onExit: (_) => onHoverExit(),
+      child: GestureDetector(
+        onTap: onTap,
+        child: CustomPaint(
+          foregroundPainter: _RectangularSides(
+            tabBorder,
+            clipped: outline == null ? EdgeInsets.zero : _clippedEdge(isTabBottom),
+            ring: pill ? null : getCTabFocusRingSide(
+              widgetTheme,
+              selected: isSelected,
+              enabled: enabled,
+              active: active,
+            ),
           ),
+          child: tabBody,
         ),
       ),
     ));
@@ -1975,13 +2045,15 @@ class _CTabBarState extends State<_CTabBar> {
     final decoration = BoxDecoration(
       // The band the tabs sit on is the folder's own ground: an application that coloured the
       // CTabFolder expects it here, not just behind the selected tab.
-      color: getBackgroundColor(
-            background: _rowBackground,
-            defaultColor: widgetTheme.tabBarBackgroundColor,
-            context: context,
-          ) ??
-          widgetTheme.tabBarBackgroundColor,
-      border: borderVisible && outline == null
+      color: TranslucentChrome.of(context)
+          ? Colors.transparent
+          : getBackgroundColor(
+                background: _rowBackground,
+                defaultColor: widgetTheme.tabBarBackgroundColor,
+                context: context,
+              ) ??
+              widgetTheme.tabBarBackgroundColor,
+      border: borderVisible && !pillTabs && outline == null
           ? (isTabBottom
                 ? Border(
                     top: BorderSide(
@@ -1998,6 +2070,14 @@ class _CTabBarState extends State<_CTabBar> {
           : null,
     );
 
+    // Pill tabs sit on a strip a line separates from the page, painted over it so the tabs keep
+    // the height Java measured.
+    final stripLineSide = BorderSide(color: widgetTheme.tabBarBorderColor, width: pillStripLineWidth);
+    final Decoration? stripLine = pillTabs && outline == null
+        ? BoxDecoration(
+            border: isTabBottom ? Border(top: stripLineSide) : Border(bottom: stripLineSide))
+        : null;
+
     // Painted under the tabs, so the selected tab's own ground leaves it open into its page.
     if (outline != null) {
       child = CustomPaint(
@@ -2013,11 +2093,12 @@ class _CTabBarState extends State<_CTabBar> {
     }
 
     if (height != null) {
-      return Container(height: height, decoration: decoration, child: child);
+      return Container(
+          height: height, decoration: decoration, foregroundDecoration: stripLine, child: child);
     }
 
     return IntrinsicHeight(
-      child: Container(decoration: decoration, child: child),
+      child: Container(decoration: decoration, foregroundDecoration: stripLine, child: child),
     );
   }
 
@@ -2984,6 +3065,26 @@ class _CloseOrDirtyState extends State<_CloseOrDirty> {
             )
           : Icon(Icons.close, size: widget.iconSize, color: widget.closeColor),
     );
+    if (closes && pillTabs) {
+      return MouseRegion(
+        cursor: widget.enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
+        child: MetaData(
+          metaData: _tabCloseButton,
+          behavior: HitTestBehavior.opaque,
+          child: GestureDetector(
+            onTap: widget.onClose,
+            child: Padding(
+              padding: EdgeInsets.only(bottom: widget.bottomPadding),
+              child: TabCloseIcon(
+                size: widget.iconSize,
+                color: widget.closeColor,
+                child: widget.dirty ? mark : null,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     if (!closes) return mark;
     return MouseRegion(
       cursor: widget.enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,

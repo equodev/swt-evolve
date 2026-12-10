@@ -29,6 +29,7 @@ import '../theme/theme_extensions/canvas_theme_extension.dart';
 import 'assets_manager.dart';
 import 'color_utils.dart';
 import 'utils/font_utils.dart';
+import 'utils/theme_mode_override.dart';
 import 'utils/glyph_tone.dart';
 import 'utils/svg_tint.dart';
 import 'utils/image_utils.dart';
@@ -261,6 +262,9 @@ class GCDrawer extends GCDrawerBase {
   // The Canvas theme the last full-area cycle resolved its colors from.
   CanvasThemeExtension? _sceneTheme;
 
+  // Whether the last full-area cycle resolved the application's colors for the other variant.
+  bool _sceneRemapped = false;
+
   /// Embedded mode: registers comm listeners for state + all draw ops + gcDispose.
   /// onShapesUpdated triggers GCImpl.setState().
   GCDrawer.embedded(VGC state,
@@ -370,6 +374,7 @@ class GCDrawer extends GCDrawerBase {
       if (fullRepaint) {
         _fullRepaintRequested = false;
         _sceneTheme = cycleTheme;
+        _sceneRemapped = appColorsInverted;
         disposeShapeImages(shapes, keep: keep);
         shapes.clear();
       } else {
@@ -584,9 +589,12 @@ class GCDrawer extends GCDrawerBase {
   // window is invalidated when the system theme changes. A switch animates, so an answer drawn
   // mid-animation asks again until one is drawn under the final theme.
   void _repaintIfThemeChanged() {
-    if (_fullRepaintRequested || shapes.isEmpty || !_useThemeColors) return;
-    final painted = _sceneTheme;
-    if (painted == null || painted == _canvasTheme) return;
+    if (_fullRepaintRequested || shapes.isEmpty) return;
+    if (_sceneRemapped == appColorsInverted) {
+      if (!_useThemeColors) return;
+      final painted = _sceneTheme;
+      if (painted == null || painted == _canvasTheme) return;
+    }
     _fullRepaintRequested = true;
     WidgetsBinding.instance.addPostFrameCallback((_) => onFullRepaintNeeded?.call());
   }
@@ -630,6 +638,10 @@ class GCDrawer extends GCDrawerBase {
   Color _themed(VColor? swtColor, Color? themeColor, Color fallback) {
     if (_useThemeColors) return themeColor ?? fallback;
     if (swtColor == null) return fallback;
+    if (_slotsRemapped != appColorsInverted) {
+      _slotsRemapped = appColorsInverted;
+      _themedArgb.fillRange(0, _ColorSlots.count, -1);
+    }
     // Every op asks for its colour, and a paint draws with a handful: the last few made are kept,
     // by value.
     final argb = swtColor.alpha * 0x1000000 + (swtColor.red << 16) + (swtColor.green << 8) + swtColor.blue;
@@ -641,13 +653,16 @@ class GCDrawer extends GCDrawerBase {
     _themedNext = (slot + 1) % _ColorSlots.count;
     _themedArgb[slot] = argb;
     _themedColor[slot] = color;
-    _argbOfKnown(color, argb);
+    // Under the light/dark button the colour painted is not the application's, and the styles and
+    // vertices built from _argbOf must be built for the one painted.
+    _argbOfKnown(color, appColorsInverted ? color.toARGB32() : argb);
     return color;
   }
 
   final List<int> _themedArgb = List.filled(_ColorSlots.count, -1);
   final List<Color?> _themedColor = List.filled(_ColorSlots.count, null);
   int _themedNext = 0;
+  bool _slotsRemapped = false;
 
   // Used until a theme is resolved: the standalone image drawer renders offscreen, never builds,
   // and so never gets a context (_canvasTheme stays null). Falls back to the global dark/light
@@ -1732,7 +1747,8 @@ class GCDrawer extends GCDrawerBase {
     final ref = vImage.remoteRef;
     final render = ref == null ? null : ImageUtils.remoteRender(ref);
     final picture = render?.picture;
-    if (render != null && picture != null && !render.hasPixels && render.depth < _maxBaseDepth) {
+    if (render != null && picture != null && !render.hasPixels && !render.stale &&
+        render.depth < _maxBaseDepth) {
       _adoptBasePicture(picture, render.depth);
     } else {
       _adoptBaseImage(await ImageUtils.decodeVImageToUIImage(vImage));
@@ -1870,7 +1886,10 @@ class GCDrawer extends GCDrawerBase {
                 _imgWidth > 0 ? _imgWidth : 1, _imgHeight > 0 ? _imgHeight : 1)))
         : null;
     if (wantPixels) {
-      final pngBytes = await ImageUtils.toBytes(image!, ui.ImageByteFormat.png);
+      // Java reads the application's own colours, whichever variant this client paints.
+      final render = ref == 0 ? null : ImageUtils.remoteRender(ref);
+      final forJava = render == null ? image! : await render.rasterise(inverted: false);
+      final pngBytes = await ImageUtils.toBytes(forJava, ui.ImageByteFormat.png);
       // Binary path: raw PNG bytes, no base64 (the comm channel carries them verbatim).
       if (pngBytes != null) {
         EquoCommService.sendTo(state.wireType, state.id, WireChannel.imageResult, pngBytes);
@@ -6304,8 +6323,9 @@ class ImageShape extends Shape {
 
       // Plain blits only: a tint, an alpha or a bundled-icon replacement needs a real image.
       final remoteRef = vImage.remoteRef;
-      if (replacement == null && remoteRef != null && !useThemeColors) {
-        final render = ImageUtils.remoteRender(remoteRef);
+      final fresh = remoteRef == null ? null : ImageUtils.remoteRender(remoteRef);
+      if (replacement == null && remoteRef != null && !useThemeColors && !(fresh?.stale ?? false)) {
+        final render = fresh;
         // Once rasterised, blit the texture: replaying the list re-runs every op on every frame.
         final asPicture = render == null || render.hasPixels ? null : render.picture;
         if (render != null && asPicture != null) {

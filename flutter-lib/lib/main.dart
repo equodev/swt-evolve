@@ -1,3 +1,5 @@
+import 'src/impl/utils/translucent_chrome.dart';
+import 'src/impl/utils/theme_mode_override.dart';
 import 'package:flutter/material.dart';
 import 'src/impl/widget_ops.dart';
 import 'package:swtflutter/src/impl/config_flags.dart';
@@ -220,6 +222,7 @@ void main(List<String> args) async {
       theme: theme,
       backgroundColor: backgroundColor,
       isMainWindow: isWindowRoot,
+      mayBeTranslucent: widgetName == "Display",
     ),
   );
   BootTrace.step('runApp', runAppStart);
@@ -538,12 +541,16 @@ class EvolveApp extends StatelessWidget {
   /// Flutter clients (size bridges, child browser views) must not grow resize edges.
   final bool isMainWindow;
 
+  /// The Display's window, the one Java creates able to turn translucent.
+  final bool mayBeTranslucent;
+
   const EvolveApp({
     Key? key,
     required this.contentWidget,
     required this.theme,
     this.backgroundColor,
     this.isMainWindow = false,
+    this.mayBeTranslucent = false,
   }) : super(key: key);
 
   /// Wraps the main window's body with CSD chrome (resize edges, optional title strip /
@@ -555,11 +562,12 @@ class EvolveApp extends StatelessWidget {
   Widget build(BuildContext context) {
     registerWidgetOps();
     return AnimatedBuilder(
-      animation: configFlagsVersion,
+      animation: Listenable.merge([configFlagsVersion, themeModeOverride, translucentOverride]),
       builder: (context, _) {
         final flags = getConfigFlags();
         final forcedThemeMode = parseForcedThemeMode(flags.force_theme);
-        final effectiveThemeMode = forcedThemeMode ?? theme;
+        final appThemeMode = forcedThemeMode ?? theme;
+        final effectiveThemeMode = themeModeOverride.value ?? appThemeMode;
         setCurrentTheme(effectiveThemeMode == ThemeMode.dark);
         final themeName = flags.theme_name?.trim();
         final themeConfig = 'Theme config -> theme_name=$themeName, '
@@ -570,8 +578,8 @@ class EvolveApp extends StatelessWidget {
           print(themeConfig);
         }
         final unnamed = (themeName == null || themeName.isEmpty) ? unnamedThemeBuilder : null;
-        final ThemeData lightTheme;
-        final ThemeData darkTheme;
+        ThemeData lightTheme;
+        ThemeData darkTheme;
         if (unnamed != null) {
           lightTheme = unnamed(backgroundColor, dark: false);
           darkTheme = unnamed(backgroundColor, dark: true);
@@ -581,12 +589,20 @@ class EvolveApp extends StatelessWidget {
           lightTheme = namedTheme.build(backgroundColor, dark: false);
           darkTheme = namedTheme.build(backgroundColor, dark: true);
         }
+        final translucent = mayBeTranslucent && translucentChrome;
+        if (translucent) {
+          lightTheme = translucentChromeTheme(lightTheme);
+          darkTheme = translucentChromeTheme(darkTheme);
+        }
+        if (mayBeTranslucent) applyTranslucentWindow(translucent);
 
         // Publish the scheme the app is actually rendering with, so the static helpers that have
         // no BuildContext (AppColors, the icon pipeline) resolve disabled against the same token
         // the widgets do.
         final activeTheme =
             effectiveThemeMode == ThemeMode.dark ? darkTheme : lightTheme;
+        final chosenFor = appThemeMode == ThemeMode.dark ? darkTheme : lightTheme;
+        setAppColorRemap(effectiveThemeMode == appThemeMode ? null : chosenFor, activeTheme);
         setCurrentColorSchemeExtension(
           activeTheme.extension<ColorSchemeExtension>(),
         );

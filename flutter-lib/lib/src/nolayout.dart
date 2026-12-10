@@ -1,3 +1,4 @@
+import 'impl/utils/translucent_chrome.dart' show PanelContent;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show PipelineOwner, RenderProxyBox;
 import '../main.dart';
@@ -97,7 +98,7 @@ class NoLayout extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: radius,
-        child: FittedBox(fit: BoxFit.fill, child: child),
+        child: PanelContent(child: FittedBox(fit: BoxFit.fill, child: child)),
       ),
     );
   }
