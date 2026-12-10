@@ -180,7 +180,10 @@ static bool RegisterBundledPlugin(FlView *view, const std::string &lib_dir, cons
       *errors += plugin_path + ": not found";
       continue;
     }
-    handle = dlopen(plugin_path.c_str(), RTLD_NOW | RTLD_GLOBAL);
+    // Local, so the plugin's WebKitGTK stays out of the global symbol scope: a JavaFX WebView
+    // loaded later carries its own WebKit, and any of its symbols bound to the system one aborts
+    // it in WebKit's allocator.
+    handle = dlopen(plugin_path.c_str(), RTLD_NOW | RTLD_LOCAL);
     if (handle != nullptr)
       break;
     *errors += dlerror();
