@@ -2734,10 +2734,21 @@ public abstract class FlutterBridge {
     }
 
     /**
-     * The client moved its focus to {@code control}, which is hidden and so cannot hold it: the
-     * client's focus goes back to the focus control.
+     * Whether the client's report that it focused {@code control} is a closing popup menu giving
+     * back the focus it took from that control, after the focus control changed: natively the
+     * control kept the focus under the menu and lost it to the new holder, so it does not take it
+     * again.
      */
-    public void clientFocusedHidden(DartControl control) {
+    public boolean returnsMenuLoanAfterFocusMoved(DartControl control) {
+        return false;
+    }
+
+    /**
+     * The client moved its focus to {@code control}, which cannot hold it: it is hidden, blocked by a
+     * modal shell, or was given back a focus that has moved on. The client's focus goes back to the
+     * focus control.
+     */
+    public void clientFocusedUnfocusable(DartControl control) {
     }
 
     /**

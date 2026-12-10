@@ -1479,13 +1479,17 @@ public class ControlHelper {
     public static void clientFocusIn(DartControl control) {
         // Only a whole-tree control's client reports its focus, and its bridge is never null.
         FlutterBridge bridge = control.getBridge();
+        // Read for every report: any focus the client reports ends the loan to a menu.
+        boolean movedOn = bridge.returnsMenuLoanAfterFocusMoved(control);
         if (bridge.staleFocusReport(control))
             return;
-        // A report sent before the client applied a hide names a control Java hid (the content of a
-        // part whose tab was deselected). A hidden control never holds the focus in SWT, so it activates nothing.
+        // A report sent before the client applied what Java did since names a control that cannot hold
+        // the focus in SWT: one Java hid (the content of a part whose tab was deselected), one a modal
+        // shell blocks, or one a closing menu gives the focus back to after it moved on (the menu's
+        // item opened a shell). It activates nothing.
         // The caller dropped the report of a disposed control.
-        if (!control.getApi().isVisible()) {
-            bridge.clientFocusedHidden(control);
+        if (movedOn || !control.getApi().isVisible() || !control.isActive()) {
+            bridge.clientFocusedUnfocusable(control);
             return;
         }
         boolean announce = !bridge.hasFocus(control);

@@ -2004,6 +2004,7 @@ public abstract class DisplayBridge extends FlutterBridge implements WindowBridg
         super.destroy(control);
         if (focusRequested == control) focusRequested = null;
         unansweredFocusRequests.remove(control);
+        if (lentToMenu == control) lentToMenu = null;
         if (echoedUnreported == control) echoedUnreported = null;
         if (clientActivated == control) clientActivated = null;
         if (focused == control) focused = null;
@@ -2178,7 +2179,7 @@ public abstract class DisplayBridge extends FlutterBridge implements WindowBridg
     }
 
     @Override
-    public void clientFocusedHidden(DartControl widget) {
+    public void clientFocusedUnfocusable(DartControl widget) {
         // The client left the focus control, so the request back to it is a real move to send.
         focusRequested = null;
         // Natively the keys go to the focus control, not to a control nobody sees.
@@ -2617,8 +2618,20 @@ public abstract class DisplayBridge extends FlutterBridge implements WindowBridg
         clear(widget);
     }
 
+    /** The focus control the client's focus left for a shown popup menu, until the client reports a focus again. */
+    private DartControl lentToMenu;
+
+    @Override
+    public boolean returnsMenuLoanAfterFocusMoved(DartControl widget) {
+        boolean lent = widget == lentToMenu;
+        lentToMenu = null;
+        return lent && focused != null && focused != widget;
+    }
+
     /** Clear the tracked focus if it points at the given control. */
     private void clear(DartControl widget) {
+        if (focused == widget && popupMenuShown())
+            lentToMenu = widget;
         // A shown popup menu takes the keyboard without moving the focus control, as natively.
         if (focused == widget && !popupMenuShown()) {
             focused = null;
