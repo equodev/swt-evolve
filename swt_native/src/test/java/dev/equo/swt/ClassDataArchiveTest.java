@@ -181,6 +181,18 @@ class ClassDataArchiveTest {
         assertThat(archive).exists();
     }
 
+    /**
+     * A JVM not started by a launcher (a test, a server, a short-lived tool) has no .ini to keep, so no
+     * thread may still be reading jars when it exits: OpenJ9 can crash in a thread left in native code.
+     */
+    @Test
+    void notStartedByALauncherStartsNoThread() {
+        assumeTrue(System.getProperty(ClassDataArchive.LAUNCHER) == null);
+        ClassDataArchive.configureOnce();
+        assertThat(Thread.getAllStackTraces().keySet()).extracting(Thread::getName)
+                .doesNotContain("evolve-class-data-archive");
+    }
+
     @Test
     void turnedOffActsOnAStartWithAnAgentToo(@TempDir Path dir) throws IOException {
         Path root = product(dir.resolve("app"), INI);

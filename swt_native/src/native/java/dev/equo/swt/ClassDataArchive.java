@@ -40,6 +40,8 @@ import java.util.jar.Manifest;
 public final class ClassDataArchive {
 
     public static final String PROPERTY = "dev.equo.swt.classDataArchive";
+    /** The executable the Eclipse launcher started this JVM from; unset in a JVM started otherwise. */
+    static final String LAUNCHER = "eclipse.launcher";
     static final String AUTO_CREATE = "-XX:+AutoCreateSharedArchive";
     static final String ARCHIVE_FILE = "-XX:SharedArchiveFile=";
     static final String QUIET = "-Xlog:cds*=error";
@@ -56,6 +58,9 @@ public final class ClassDataArchive {
      * creates), off the calling thread; never throws.
      */
     public static void configureOnce() {
+        // Without a launcher there is no .ini to keep. The thread would still read every jar's manifest,
+        // and a JVM that exits meanwhile can crash on OpenJ9, which tears down under a thread in native code.
+        if (System.getProperty(LAUNCHER) == null) return;
         Once.started();
     }
 
@@ -72,7 +77,7 @@ public final class ClassDataArchive {
 
     static void configure() {
         try {
-            configure(System.getProperty("eclipse.launcher"), System.getProperty("osgi.configuration.area"),
+            configure(System.getProperty(LAUNCHER), System.getProperty("osgi.configuration.area"),
                     ManagementFactory.getRuntimeMXBean().getInputArguments(),
                     evolveVersion(ClassDataArchive.class.getClassLoader()),
                     System.getProperty("java.specification.version"), System.getProperty("java.vm.name"),
