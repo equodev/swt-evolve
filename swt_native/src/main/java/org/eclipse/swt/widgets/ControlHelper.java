@@ -637,6 +637,23 @@ public class ControlHelper {
         bar.notifyListeners(SWT.Selection, scrolled);
     }
 
+    /**
+     * A right-click from the client. A control a modal shell covers gets no MenuDetect, but the client
+     * still holds its menu for the verdict, so it is answered with a veto.
+     */
+    public static void menuDetect(DartControl control, Event e) {
+        if (!control.isActive()) {
+            e.doit = false;
+            sendMenuDetectVerdict(control, e);
+            return;
+        }
+        org.eclipse.swt.graphics.Point displayPt = control.toDisplay(e.x, e.y);
+        e.x = displayPt.x;
+        e.y = displayPt.y;
+        control.sendEvent(SWT.MenuDetect, e);
+        sendMenuDetectVerdict(control, e);
+    }
+
     /** Answers the client's held context menu after the MenuDetect listeners have run. */
     public static void sendMenuDetectVerdict(DartWidget widget, Event e) {
         dev.equo.swt.FlutterBridge.send(widget, dev.equo.swt.WireTable.CHANNEL_MENU_VERDICT, dev.equo.swt.Java8.map("doit", e.doit));

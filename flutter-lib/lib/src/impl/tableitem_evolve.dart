@@ -18,7 +18,6 @@ import '../theme/theme_settings/table_theme_settings.dart';
 import '../impl/color_utils.dart';
 import '../impl/widget_config.dart';
 import 'utils/column_order.dart';
-import 'utils/menu_detect_gate.dart';
 import 'utils/font_utils.dart';
 import 'utils/viewport_clip.dart';
 import 'utils/widget_utils.dart';
@@ -257,14 +256,11 @@ class TableItemImpl<T extends TableItemSwt, V extends VTableItem>
 
     // A secondary press is sent from the raw down, as the primary one is, so it is reported ahead
     // of the Table's focus and where the pointer is; MenuDetect follows it.
-    void menuPress(int button, Offset globalPosition) {
+    void menuPress(int button, PointerDownEvent press) {
+      final globalPosition = press.position;
       sendMouseDown(button, 1, globalPosition);
       if (enabled && _context?.tableImpl != null) {
-        MenuDetectGate.withhold(
-          _context!.parentTableValue.wireType,
-          _context!.parentTableValue.id,
-          () => _context!.tableImpl!.openContextMenu(globalPosition),
-        );
+        _context!.tableImpl!.withholdContextMenu(globalPosition, pointer: press.pointer);
         _context!.parentTable.sendMenuDetectMenuDetect(
           _context!.parentTableValue,
           pointedEvent(globalPosition),
@@ -300,7 +296,7 @@ class TableItemImpl<T extends TableItemSwt, V extends VTableItem>
         _context?.tableImpl?.takePress(e);
         final button = ControlImpl.swtButtonOf(e.buttons);
         if (ControlImpl.isMenuDetectTrigger(button)) {
-          menuPress(button, e.position);
+          menuPress(button, e);
           return;
         }
         if (e.buttons != kPrimaryButton) return;

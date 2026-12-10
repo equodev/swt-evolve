@@ -32,6 +32,7 @@ import 'utils/perf_marks.dart';
 import 'utils/round_trip_timing.dart';
 import 'utils/text_utils.dart';
 import 'utils/hosted_context_menu.dart';
+import 'utils/menu_detect_gate.dart';
 import '../custom/rich_tooltip.dart';
 import '../theme/theme_extensions/display_theme_extension.dart';
 import '../theme/theme_extensions/tooltip_theme_extension.dart';
@@ -458,6 +459,7 @@ abstract class ControlImpl<T extends ControlSwt, V extends VControl>
     if (identical(_rawMoveTarget, this)) _rawMoveTarget = null;
     FocusRequests.instance.unregister(state.id, context);
     HoverExclusivityArbiter.instance.unregister(this);
+    MenuDetectGate.forget(state.id);
     _mounted.remove(this);
     super.dispose();
     _blockNode?.dispose();
@@ -558,11 +560,41 @@ abstract class ControlImpl<T extends ControlSwt, V extends VControl>
     // The press a control's own parts report (a Table's cells and header, which carry the
     // coordinates of the part that was hit) gets its MenuDetect from them too.
     if (!forwardsMouseDownOf(press)) return;
+    withholdContextMenu(press.position, pointer: press.pointer);
     widget.sendMenuDetectMenuDetect(
       state,
       VEvent()
         ..x = press.localPosition.dx.round()
         ..y = press.localPosition.dy.round(),
+    );
+  }
+
+  /// The pointer of the last press this control sent MenuDetect for.
+  int? _menuDetectPointer;
+
+  /// Whether the Menu of the press of [pointer] opens on Java's MenuDetect verdict
+  /// ([withholdContextMenu]), so its release must not open it a second time.
+  bool menuOpensOnVerdict(int pointer) => pointer == _menuDetectPointer;
+
+  /// Opens the control's Menu at [globalPosition] once Java has answered the MenuDetect about to be
+  /// sent for the press of [pointer], unless a listener vetoed it. Call before sending it.
+  ///
+  /// The Menu is the one the control holds after the listeners ran, as natively: applications set
+  /// or replace it from MenuDetect. Their change reaches the client ahead of the verdict, and builds
+  /// the new Menu in the next frame. Should Java not answer in time, the Menu the control holds
+  /// then opens; one it has none to open waits for the late answer.
+  void withholdContextMenu(Offset globalPosition, {required int pointer}) {
+    _menuDetectPointer = pointer;
+    MenuDetectGate.withhold(
+      state.wireType,
+      state.id,
+      () {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) openContextMenu(globalPosition);
+        });
+        WidgetsBinding.instance.ensureVisualUpdate();
+      },
+      canOpenEarly: () => mounted && state.menu != null,
     );
   }
 
@@ -1306,7 +1338,8 @@ abstract class ControlImpl<T extends ControlSwt, V extends VControl>
         }
         // After MouseDown, never before: a tool that tracks the secondary press picks the
         // item under the cursor there, and a menu built ahead of it describes the previous
-        // selection. Still ahead of the menu opening, which applyMenu does on the release.
+        // selection. Still ahead of the menu, which opens on Java's MenuDetect answer
+        // (withholdContextMenu).
         if (isMenuDetectTrigger(swtButton)) {
           handleMenuDetect(e);
         }
@@ -1499,8 +1532,9 @@ abstract class ControlImpl<T extends ControlSwt, V extends VControl>
     }
 
     void openMenuAt(Offset localPosition) {
-      // macOS is left as it was: there a parent's Menu still opens over a child that has none.
-      if (defaultTargetPlatform != TargetPlatform.macOS && !identical(_ownPress, _menuPress)) return;
+      if (!identical(_ownPress, _menuPress)) return;
+      final press = _menuPress;
+      if (press != null && menuOpensOnVerdict(press.pointer)) return;
       final menuState = _menuKey.currentState;
       if (menuState != null && menuState is MenuImpl) {
         menuState.openContextMenuAt(context, localPosition);

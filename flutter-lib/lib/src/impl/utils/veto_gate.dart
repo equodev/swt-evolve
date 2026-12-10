@@ -150,6 +150,12 @@ class VetoGate {
   /// How many actions have been withheld so far.
   int get proposed => _proposed;
 
+  /// How many verdicts the gate still waits for.
+  int get unanswered => _queue.length;
+
+  /// The number of the kind of widget the gate listens for, -1 while detached.
+  int get wireType => _type;
+
   /// Runs [action] once the first [count] withheld actions have their answer applied, a microtask
   /// after the last of them: a focus that answer moves is applied in one. Actions run in the order
   /// they were given.

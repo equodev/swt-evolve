@@ -16,6 +16,7 @@ import 'package:swtflutter/src/gen/point.dart';
 import 'package:swtflutter/src/gen/rectangle.dart';
 import 'package:swtflutter/src/gen/swt.dart';
 
+import 'support/menu_detect_ack.dart';
 import 'support/menu_shown_ack.dart';
 
 const _menuId = 4100;
@@ -73,6 +74,7 @@ void main() {
     await tester.pump();
     await tester.tapAt(const Offset(150, 150), buttons: kSecondaryButton);
     await tester.pump();
+    await ackHeldMenuDetects(tester);
     expect(find.text('Properties...'), findsNothing, reason: 'the menu waits for Java to fill it');
 
     deliverMenuShown(_menuId);

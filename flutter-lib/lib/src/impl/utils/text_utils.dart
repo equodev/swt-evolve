@@ -242,7 +242,8 @@ class _DoubleClickWordSelectorState extends State<DoubleClickWordSelector> {
 
   void _secondaryClick(PointerUpEvent e) {
     final control = context.findAncestorStateOfType<ControlImpl>();
-    if (control != null && control.state.menu != null) control.openContextMenu(e.position);
+    if (control == null || control.menuOpensOnVerdict(e.pointer)) return;
+    if (control.state.menu != null) control.openContextMenu(e.position);
   }
 
   @override

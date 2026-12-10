@@ -21,7 +21,6 @@ import '../gen/droptarget.dart';
 import '../gen/font.dart';
 import 'utils/column_order.dart';
 import 'utils/column_tooltip.dart';
-import 'utils/menu_detect_gate.dart';
 import 'utils/text_utils.dart';
 import 'utils/widget_utils.dart';
 import 'utils/font_utils.dart';
@@ -381,7 +380,6 @@ class TableImpl<T extends TableSwt, V extends VTable>
   @override
   void dispose() {
     OwnerDrawnRowOverlay.removeShownListener(_overlayShownChanged);
-    MenuDetectGate.forget(state.id);
     _verticalScrollController.dispose();
     _horizontalScrollController.dispose();
     super.dispose();
@@ -664,11 +662,7 @@ class TableImpl<T extends TableSwt, V extends VTable>
           : null,
       onHorizontalDragCancel: moveable ? () => _columnDragPosition = null : null,
       onSecondaryTapDown: (details) {
-        MenuDetectGate.withhold(
-          state.wireType,
-          state.id,
-          () => openContextMenu(details.globalPosition),
-        );
+        withholdContextMenu(details.globalPosition, pointer: _partPress!.pointer);
         final e = VEvent();
         e.x = _computeHeaderCellCenterX(columnIndex);
         e.y = ((_cachedHeaderOffset ?? 20.0) / 2).round();

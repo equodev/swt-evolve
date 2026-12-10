@@ -89,17 +89,7 @@ void main() {
     expect(find.text('Parent item'), findsNothing,
         reason: 'the request is the child\'s: the parent is never offered it, so a menu the '
             'child\'s MenuDetect listener shows is the only one on screen');
-  });
-
-  testWidgets('on macOS right-clicking a child control still opens the composite\'s context menu',
-      (tester) async {
-    await tester.pumpWidget(_wrap(_parent()));
-    await tester.pump();
-
-    await _rightClick(tester, const Offset(100, 100));
-
-    expect(find.text('Parent item'), findsOneWidget);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+  }, variant: TargetPlatformVariant.all());
 
   testWidgets('right-clicking a disabled child opens the composite\'s context menu',
       (tester) async {

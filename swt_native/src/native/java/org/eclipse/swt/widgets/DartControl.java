@@ -4307,13 +4307,7 @@ public abstract class DartControl extends DartWidget implements Drawable, IContr
                     getDisplay().asyncExec(() -> {
                         if (isDisposed())
                             return;
-                        if (!isActive())
-                            return;
-                        org.eclipse.swt.graphics.Point displayPt = toDisplay(e.x, e.y);
-                        e.x = displayPt.x;
-                        e.y = displayPt.y;
-                        sendEvent(SWT.MenuDetect, e);
-                        ControlHelper.sendMenuDetectVerdict(this, e);
+                        ControlHelper.menuDetect(this, e);
                     });
                     return;
                 }

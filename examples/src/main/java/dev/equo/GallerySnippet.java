@@ -708,13 +708,25 @@ public class GallerySnippet {
             }));
         }
         clabel.setMenu(popup);
-        // Programmatic opener for MANUAL exploration: right-click (MenuDetect) does not open a
-        // control's popup on web yet, and closing a popup can leave an intercepting semantics
-        // node — both documented product gaps, which is why no automated scenario drives this
-        // menu (see the coverage table in e2e/README.md).
+        // Programmatic opener for manual exploration.
         Button openMenu = new Button(menuGroup, SWT.PUSH);
         openMenu.setText("Open Menu");
         openMenu.addSelectionListener(widgetSelectedAdapter(e -> popup.setVisible(true)));
+        // A Menu built by the MenuDetect listener on every right-click, as the SWT ControlExample
+        // does: the control has no Menu until the first one, and each replaces the last.
+        Label detectLabel = new Label(menuGroup, SWT.BORDER);
+        detectLabel.setText("Menu on detect");
+        int[] detectMenus = {0};
+        detectLabel.addListener(SWT.MenuDetect, e -> {
+            Menu old = detectLabel.getMenu();
+            if (old != null) old.dispose();
+            Menu menu = new Menu(detectLabel);
+            String action = "Detected Action " + ++detectMenus[0];
+            MenuItem mi = new MenuItem(menu, SWT.PUSH);
+            mi.setText(action);
+            mi.addSelectionListener(widgetSelectedAdapter(s -> status.setText(action + " clicked")));
+            detectLabel.setMenu(menu);
+        });
         Canvas canvas = new Canvas(menuGroup, SWT.BORDER);
         canvas.setLayoutData(new org.eclipse.swt.layout.RowData(120, 60));
         canvas.addPaintListener(e -> {
@@ -1051,6 +1063,10 @@ public class GallerySnippet {
             sashEventsLabel.setText("Sash events: 0");
             linkClicks[0] = 0;
             canvasClicks[0] = 0;
+            Menu detectMenu = detectLabel.getMenu(); // a failed scenario may leave it up
+            detectLabel.setMenu(null);
+            if (detectMenu != null) detectMenu.dispose();
+            detectMenus[0] = 0;
             status.setText("Status: (no interaction yet)");
         }));
 

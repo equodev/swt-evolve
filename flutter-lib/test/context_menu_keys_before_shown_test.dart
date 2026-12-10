@@ -21,6 +21,7 @@ import 'package:swtflutter/src/gen/swt.dart';
 import 'package:swtflutter/src/impl/display_evolve.dart';
 import 'package:swtflutter/src/impl/menu_evolve.dart';
 
+import 'support/menu_detect_ack.dart';
 import 'support/menu_shown_ack.dart';
 
 const _displayId = 5;
@@ -84,6 +85,7 @@ Future<void> _rightClickWithoutAnswer(WidgetTester tester) async {
   await tester.pump();
   await tester.tapAt(const Offset(150, 150), buttons: kSecondaryButton);
   await tester.pump();
+  await ackHeldMenuDetects(tester);
   _from = EquoCommService.commForTesting.sentFrames.length;
 }
 

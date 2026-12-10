@@ -42,6 +42,9 @@ class TreeItemImpl<T extends TreeItemSwt, V extends VTreeItem>
   int? _secondaryPressPointer;
   Offset? _secondaryPressAt;
 
+  /// The pointer of the last context-menu press on this row, a macOS Ctrl+Click included.
+  int? _menuPressPointer;
+
   /// Whether the press under way landed on the row's check box.
   bool _pressOnCheckbox = false;
 
@@ -215,6 +218,7 @@ class TreeItemImpl<T extends TreeItemSwt, V extends VTreeItem>
           if (!ControlImpl.isMenuDetectTrigger(button)) return;
           _context?.treeImpl?.selectBeforeMenuDetect =
               () => _selectForContextMenu(button: button);
+          _menuPressPointer = e.pointer;
           if (button != 3) return;
           _secondaryPressPointer = e.pointer;
           _secondaryPressAt = e.position;
@@ -225,7 +229,9 @@ class TreeItemImpl<T extends TreeItemSwt, V extends VTreeItem>
           if (e.pointer != _secondaryPressPointer) return;
           _secondaryPressPointer = null;
           if ((e.position - _secondaryPressAt!).distance > kTouchSlop) return;
-          if (ControlImpl.claimMenuRelease(e)) _openContextMenu();
+          if (!ControlImpl.claimMenuRelease(e)) return;
+          if (_context?.treeImpl?.menuOpensOnVerdict(e.pointer) ?? false) return;
+          _openContextMenu();
         },
         onPointerCancel: (PointerCancelEvent e) {
           if (e.pointer == _secondaryPressPointer) _secondaryPressPointer = null;
@@ -1204,7 +1210,11 @@ class TreeItemImpl<T extends TreeItemSwt, V extends VTreeItem>
                 // macOS treats Ctrl+Click as a secondary click (it neither
                 // toggles multi-selection — that's Cmd — nor counts toward a
                 // double-click): the press already selected the item, so only
-                // open the context menu.
+                // open the context menu, unless it opens on Java's MenuDetect answer.
+                final pointer = _menuPressPointer;
+                if (pointer != null && (_context?.treeImpl?.menuOpensOnVerdict(pointer) ?? false)) {
+                  return;
+                }
                 _openContextMenu();
               }
             },

@@ -1,10 +1,12 @@
 package org.eclipse.swt.widgets;
 
+import dev.equo.swt.harness.RecordingComm;
 import org.eclipse.swt.SWT;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -58,6 +60,31 @@ class ButtonEventsFromFlutterNativeTest extends EventsFromFlutterNativeTestBase 
         runQueued();
 
         assertThat(events).isEmpty();
+    }
+
+    @Test
+    @DisplayName("a right-click behind a modal shell reaches no MenuDetect listener and vetoes the held menu")
+    void menuDetectBehindAModalShellIsVetoed() {
+        Shell shell = DartMocks.dartShell(display);
+        Shell modal = mock(Shell.class);
+        when(((DartShell) shell.getImpl()).getModalShell()).thenReturn(modal);
+        Button button = new Button(shell, SWT.PUSH);
+        List<Event> events = record(button, SWT.MenuDetect);
+
+        fromFlutter(button, "MenuDetect/MenuDetect");
+        runQueued();
+
+        assertThat(events).isEmpty();
+        assertThat(menuVerdicts()).containsExactly(false);
+    }
+
+    /** The {@code doit} of each MenuDetect verdict sent, in order. */
+    private List<Object> menuVerdicts() {
+        List<Object> verdicts = new ArrayList<>();
+        for (RecordingComm.Frame frame : bridge.comm.sent) {
+            if (frame.event.contains("menu/verdict")) verdicts.add(frame.state().get("doit"));
+        }
+        return verdicts;
     }
 
     @Test
