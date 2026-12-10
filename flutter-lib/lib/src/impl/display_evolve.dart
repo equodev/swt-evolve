@@ -1,4 +1,5 @@
 import 'utils/composed_text_input.dart';
+import 'utils/tooltip_showings.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -360,7 +361,10 @@ class _DisplaySwtState extends State<DisplaySwt> {
       VRegistry.instance.register(value);
     }
     VRegistry.instance.holdsAt(_holderKey, held);
+    _tooltipShowings.update(_display.tooltips);
   }
+
+  final _tooltipShowings = TooltipShowings();
 
   /// The registry's application menu: the object whose items are the widgets themselves rather
   /// than the copy of them this payload happened to carry. Read after [_publishHoldings], which is
@@ -690,7 +694,7 @@ class _DisplaySwtState extends State<DisplaySwt> {
         // Above the shells: one of them can be the tooltip's own.
         for (final tooltip in (_display.tooltips ?? []))
           KeyedSubtree(
-            key: ValueKey('tooltip_${tooltip.id}'),
+            key: _tooltipShowings.keyOf(tooltip),
             child: Positioned.fill(child: gen.mapWidgetFromValue(tooltip)),
           ),
       ]),

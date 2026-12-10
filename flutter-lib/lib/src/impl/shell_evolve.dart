@@ -42,6 +42,7 @@ import '../impl/utils/dnd_utils.dart';
 import '../impl/utils/region_clip.dart';
 import '../impl/utils/swt_zoom_scale.dart';
 import '../impl/utils/tracker_session.dart';
+import '../impl/utils/tooltip_showings.dart';
 import '../impl/utils/window_origin.dart';
 import '../impl/utils/widget_utils.dart';
 import '../theme/theme_extensions/display_theme_extension.dart';
@@ -297,9 +298,11 @@ class ShellImpl<T extends ShellSwt, V extends VShell> extends DecorationsImpl<T,
 
   /// Tooltips of the shells this window draws, sent with [_popups] for the same reason.
   List<VToolTip> _tooltips = const [];
+  final _tooltipShowings = TooltipShowings();
 
   void _showPopups(List<VMenu> menus, List<VToolTip> tooltips) {
     VRegistry.instance.holdsAt(_popupsKey, [...menus, ...tooltips]);
+    _tooltipShowings.update(tooltips);
     if (!mounted) return;
     setState(() {
       _popups = menus;
@@ -616,7 +619,7 @@ class ShellImpl<T extends ShellSwt, V extends VShell> extends DecorationsImpl<T,
           // Above the shells: one of them can be the tooltip's own.
           for (final tooltip in _tooltips)
             KeyedSubtree(
-              key: ValueKey(tooltip.id),
+              key: _tooltipShowings.keyOf(tooltip),
               child: Positioned.fill(child: gen.mapWidgetFromValue(tooltip)),
             ),
         ]),

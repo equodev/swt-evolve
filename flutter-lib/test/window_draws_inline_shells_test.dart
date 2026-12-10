@@ -202,6 +202,19 @@ void main() {
     expect(find.text('Saved').hitTestable(), findsOneWidget);
   });
 
+  testWidgets('a pressed tooltip hidden and shown again before a frame is drawn again', (tester) async {
+    final window = _window(5165);
+    await pumpWindow(tester, window);
+    await showTooltips(tester, window, [tip(5265, 360, 250)]);
+    await tester.tap(find.text('Saved'));
+    await tester.pumpAndSettle();
+
+    VRegistry.instance.deliverHolderForTesting('ShellPopups', window.id!, VShellPopups()..tooltips = const []);
+    await showTooltips(tester, window, [tip(5265, 360, 250)]);
+
+    expect(find.text('Saved').hitTestable(), findsOneWidget);
+  });
+
   testWidgets('a tooltip of another window draws nothing here', (tester) async {
     final window = _window(5180);
     await pumpWindow(tester, window);
