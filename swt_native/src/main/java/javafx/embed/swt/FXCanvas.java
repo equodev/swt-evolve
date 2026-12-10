@@ -491,6 +491,11 @@ public class FXCanvas extends Canvas {
             // screen is 1280x800 unless told otherwise: on a larger display every pop-up past that
             // edge would open away from what it belongs to.
             setIfAbsent("headless.geometry", headlessGeometry(display == null ? null : display.getBounds()));
+        } else if (gtkGlassSharesSwtThread(System.getProperty("os.name", ""), dev.equo.swt.ConfigFlags.isDesktopMode())) {
+            // The SWT thread already runs the process's GTK main loop. Glass Gtk on a thread of its
+            // own would run a second loop on the same default main context, and the two block each
+            // other; on the SWT thread, as upstream FXCanvas runs it, SWT's loop dispatches its work.
+            setIfAbsent("javafx.embed.isEventThread", "true");
         }
         setIfAbsent("prism.vsync", "false");
         try {
@@ -520,9 +525,10 @@ public class FXCanvas extends Canvas {
      * achieves by running JavaFX on that thread and what a host in single-UI-thread mode relies
      * on.
      *
-     * <p>Evolve keeps JavaFX on its own thread (see {@link #needsMonocle()} — running it on the
-     * SWT thread is a measured dead end, Glass posts to a native run loop this display never
-     * services). But a host's AWT/SWT bridge does not ask where JavaFX runs; it asks
+     * <p>Except on a Linux desktop without Monocle, Evolve keeps JavaFX on its own thread (see
+     * {@link #needsMonocle()} — running it on the SWT thread is a measured dead end, Glass posts to a
+     * native run loop this display never services). But a host's AWT/SWT bridge does not ask where
+     * JavaFX runs; it asks
      * {@code SwingUtilities.isEventDispatchThread()}, and on that answer it chooses between
      * running its work inline on the SWT thread and posting it to whichever thread the dispatcher
      * names. Measured in a host RCP product: answered "no", it posts to the JavaFX thread, that
@@ -560,12 +566,17 @@ public class FXCanvas extends Canvas {
         if (os.startsWith("windows")) {
             return false;
         }
-        // Linux: the host Glass backend is Gtk, and Gtk's <clinit> matches the SWT-GTK version.
-        // Evolve renders via Flutter and never initialises native GTK, so SWT reports GTK major
-        // version 0 and GtkApplication throws "SWT-GTK uses unsupported major GTK version 0".
-        // The Gtk backend can therefore never drive this canvas under Evolve — display or not —
-        // so Monocle (headless, offscreen snapshot) is the only viable backend on Linux.
+        // Linux: Monocle wherever the host carries it. Without it, the Gtk backend serves only on
+        // the desktop, where it shares the SWT thread (see gtkGlassSharesSwtThread).
         return true;
+    }
+
+    /**
+     * Whether JavaFX's Gtk Glass has to run on the SWT thread: true on a Linux desktop, whose SWT
+     * thread runs the process's GTK main loop.
+     */
+    static boolean gtkGlassSharesSwtThread(String osName, boolean desktopMode) {
+        return desktopMode && osName.toLowerCase(java.util.Locale.ROOT).startsWith("linux");
     }
 
     /**

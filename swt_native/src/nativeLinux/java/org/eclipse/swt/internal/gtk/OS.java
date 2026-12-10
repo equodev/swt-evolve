@@ -1196,7 +1196,8 @@ public class OS extends C {
         }
         isGNOME = gnomeDetected;
         if (System.getProperty("org.eclipse.swt.internal.gtk.version") == null) {
-            System.setProperty("org.eclipse.swt.internal.gtk.version", (GTK.GTK_VERSION >>> 16) + "." + (GTK.GTK_VERSION >>> 8 & 0xFF) + "." + (GTK.GTK_VERSION & 0xFF));
+            int gtkVersion = VERSION(GTK.gtk_get_major_version(), GTK.gtk_get_minor_version(), GTK.gtk_get_micro_version());
+            System.setProperty("org.eclipse.swt.internal.gtk.version", (gtkVersion >>> 16) + "." + (gtkVersion >>> 8 & 0xFF) + "." + (gtkVersion & 0xFF));
         }
     }
 
