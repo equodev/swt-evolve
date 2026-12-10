@@ -93,11 +93,11 @@ class ToastThemeExtension extends ThemeExtension<ToastThemeExtension>
 
 /// The toast's card and motion, shared by a toast and a notification shell.
 extension ToastCardLook on ToastThemeExtension {
-  /// The card's rounded border and shadow over [color].
-  BoxDecoration cardDecoration(Color color) => BoxDecoration(
+  /// The card's rounded border and shadow over [color]; [borderWidth] replaces the toast's own width.
+  BoxDecoration cardDecoration(Color color, {double? borderWidth}) => BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(borderRadius),
-        border: Border.all(color: borderColor, width: borderWidth),
+        border: Border.all(color: borderColor, width: borderWidth ?? this.borderWidth),
         boxShadow: [BoxShadow(color: shadowColor, blurRadius: shadowBlurRadius, offset: Offset(0, shadowOffsetY))],
       );
 

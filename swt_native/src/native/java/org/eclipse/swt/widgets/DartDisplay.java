@@ -1593,10 +1593,6 @@ public class DartDisplay extends DartDevice implements Executor, IDisplay {
                 return new Color(this.getApi(), 51, 153, 255);
             case SWT.COLOR_LIST_SELECTION_TEXT:
                 return new Color(this.getApi(), 255, 255, 255);
-            case SWT.COLOR_INFO_FOREGROUND:
-                return new Color(this.getApi(), 0, 0, 0);
-            case SWT.COLOR_INFO_BACKGROUND:
-                return new Color(this.getApi(), 255, 255, 225);
             case SWT.COLOR_TITLE_FOREGROUND:
                 return new Color(this.getApi(), 255, 255, 255);
             case SWT.COLOR_TITLE_BACKGROUND:
@@ -1605,14 +1601,8 @@ public class DartDisplay extends DartDevice implements Executor, IDisplay {
                 return new Color(this.getApi(), 102, 153, 255);
             case SWT.COLOR_TITLE_INACTIVE_FOREGROUND:
                 return new Color(this.getApi(), 128, 128, 128);
-            case SWT.COLOR_TITLE_INACTIVE_BACKGROUND:
-                return new Color(this.getApi(), 192, 192, 192);
-            case SWT.COLOR_TITLE_INACTIVE_BACKGROUND_GRADIENT:
-                return new Color(this.getApi(), 213, 213, 213);
             case SWT.COLOR_LINK_FOREGROUND:
                 return new Color(this.getApi(), 0, 102, 204);
-            case SWT.COLOR_TEXT_DISABLED_BACKGROUND:
-                return new Color(this.getApi(), 240, 240, 240);
             case SWT.COLOR_WIDGET_DISABLED_FOREGROUND:
                 return new Color(this.getApi(), 128, 128, 128);
             // Device.getSystemColor falls back to black for any id it does not map; throwing here would escape into the caller's listener.

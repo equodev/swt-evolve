@@ -62,7 +62,13 @@ DisplayThemeExtension _getDisplayTheme({
     dialogShadowOffsetX: 0.0,
     dialogShadowOffsetY: 4.0,
     dialogBackgroundColor: colorScheme.surface,
-    tooltipShellBackgroundColor: isDark ? const Color(0xFF3D3A00) : const Color(0xFFFFFFCC),
+    // A tooltip card is a tone apart from the surface it floats over, which Tree and Table paint:
+    // the surface moved toward its text. Java answers COLOR_INFO_BACKGROUND with it (CanvasTheme.java),
+    // so it is kept to 8 bits a channel.
+    tooltipShellBackgroundColor: Color(Color.alphaBlend(
+      colorScheme.onSurface.withValues(alpha: isDark ? 0.07 : 0.04),
+      colorScheme.surface,
+    ).toARGB32()),
 
     modalOverlayColor: colorScheme.scrim.withOpacity(0.32),
 

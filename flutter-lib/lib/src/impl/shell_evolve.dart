@@ -959,6 +959,11 @@ class ShellImpl<T extends ShellSwt, V extends VShell> extends DecorationsImpl<T,
     // border, a shadow or a rounded corner would be drawn around the full rectangle the region
     // carves that frame out of, not around the frame.
     final isShaped = state.region != null;
+    // An untitled tooltip popup (a JFace ToolTip, a hover) has the notification card's look in the
+    // tooltip colour, with no padding: its content fills the size Java gave it.
+    final tooltipCard = modern && shellBg != null && _showFloatingBorder && !_showTitleBar && !isShaped
+        ? Theme.of(context).extension<ToastThemeExtension>()
+        : null;
     // The card's edge around the body, so the body stays where Java placed it.
     final cardInset = toast == null
         ? Offset.zero
@@ -970,6 +975,14 @@ class ShellImpl<T extends ShellSwt, V extends VShell> extends DecorationsImpl<T,
             padding: toast.notificationPadding,
             decoration: toast.cardDecoration(theme.dialogBackgroundColor),
             child: NotificationCardScope(child: framed),
+          )
+        : tooltipCard != null
+        ? Container(
+            key: ValueKey('tooltipCard.${state.id}'),
+            clipBehavior: Clip.antiAlias,
+            // The frame's border width, which chromeEdge leaves around the body.
+            decoration: tooltipCard.cardDecoration(shellBg!, borderWidth: theme.dialogBorderWidth),
+            child: framed,
           )
         : Container(
       clipBehavior: Clip.none,

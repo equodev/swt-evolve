@@ -22,6 +22,28 @@ import java.util.Map;
  */
 public final class ThemedSystemColors {
 
+    /** {@code SWT.COLOR_TEXT_DISABLED_BACKGROUND}, which SWT before 3.112 does not declare. */
+    static final int COLOR_TEXT_DISABLED_BACKGROUND = 38;
+
+    /** The light-variant value of a theme-dependent system colour id this class hands out, else null. */
+    private static RGB lightRgb(int id) {
+        switch (id) {
+            case SWT.COLOR_WIDGET_FOREGROUND:
+            case SWT.COLOR_LIST_FOREGROUND:
+                return new RGB(0, 0, 0);
+            case SWT.COLOR_WIDGET_BACKGROUND:
+            case COLOR_TEXT_DISABLED_BACKGROUND:
+                return new RGB(240, 240, 240);
+            case SWT.COLOR_LIST_BACKGROUND: return new RGB(255, 255, 255);
+            case SWT.COLOR_INFO_BACKGROUND:
+            case SWT.COLOR_INFO_FOREGROUND:
+                return infoRgb(id, false);
+            case SWT.COLOR_TITLE_INACTIVE_BACKGROUND: return new RGB(192, 192, 192);
+            case SWT.COLOR_TITLE_INACTIVE_BACKGROUND_GRADIENT: return new RGB(213, 213, 213);
+            default: return null;
+        }
+    }
+
     private final Map<Integer, Color> colors = new HashMap<>();
 
     private ThemedSystemColors() {
@@ -29,9 +51,11 @@ public final class ThemedSystemColors {
 
     /** Whether {@code id} is one of the theme-dependent system colours this class hands out. */
     static boolean follows(int id) {
-        return id == SWT.COLOR_WIDGET_FOREGROUND || id == SWT.COLOR_WIDGET_BACKGROUND
-                || id == SWT.COLOR_LIST_FOREGROUND || id == SWT.COLOR_LIST_BACKGROUND
-                || id == SWT.COLOR_WIDGET_LIGHT_SHADOW || id == SWT.COLOR_WIDGET_HIGHLIGHT_SHADOW;
+        return lightRgb(id) != null || isLightShadow(id);
+    }
+
+    private static boolean isLightShadow(int id) {
+        return id == SWT.COLOR_WIDGET_LIGHT_SHADOW || id == SWT.COLOR_WIDGET_HIGHLIGHT_SHADOW;
     }
 
     /** {@code display}'s instance of a theme-dependent system colour id. */
@@ -55,15 +79,38 @@ public final class ThemedSystemColors {
         if (named != null) return named;
         // The light shadows are filled as grounds (Eclipse Forms' header gradients and section title
         // bars), which Evolve shows flat on the content they head.
-        if (id == SWT.COLOR_WIDGET_LIGHT_SHADOW || id == SWT.COLOR_WIDGET_HIGHLIGHT_SHADOW)
-            return rgb(display, SWT.COLOR_LIST_BACKGROUND);
-        boolean foreground = id == SWT.COLOR_WIDGET_FOREGROUND || id == SWT.COLOR_LIST_FOREGROUND;
-        if (!dark) {
-            if (foreground) return new RGB(0, 0, 0);
-            return id == SWT.COLOR_WIDGET_BACKGROUND ? new RGB(240, 240, 240) : new RGB(255, 255, 255);
+        if (isLightShadow(id)) return rgb(display, SWT.COLOR_LIST_BACKGROUND);
+        return dark ? darkRgb(id) : lightRgb(id);
+    }
+
+    private static RGB darkRgb(int id) {
+        CanvasTheme surface = CanvasTheme.getDarkSurface();
+        CanvasTheme text = CanvasTheme.getDarkOnSurface();
+        switch (id) {
+            case SWT.COLOR_WIDGET_FOREGROUND:
+            case SWT.COLOR_LIST_FOREGROUND:
+                return new RGB(text.red(), text.green(), text.blue());
+            case SWT.COLOR_INFO_BACKGROUND:
+            case SWT.COLOR_INFO_FOREGROUND:
+                return infoRgb(id, true);
+            // As far from the surface toward the text as the light greys are from white toward black.
+            case SWT.COLOR_TITLE_INACTIVE_BACKGROUND: return mix(surface, text, 0.25);
+            case SWT.COLOR_TITLE_INACTIVE_BACKGROUND_GRADIENT: return mix(surface, text, 0.165);
+            default: return new RGB(surface.red(), surface.green(), surface.blue());
         }
-        CanvasTheme t = foreground ? CanvasTheme.getDarkOnSurface() : CanvasTheme.getDarkSurface();
-        return new RGB(t.red(), t.green(), t.blue());
+    }
+
+    /** The default theme's tooltip card: its fill for the info background, its text for the foreground. */
+    private static RGB infoRgb(int id, boolean dark) {
+        CanvasTheme c = id == SWT.COLOR_INFO_BACKGROUND
+                ? CanvasTheme.getInfoBackground(dark) : CanvasTheme.getInfoForeground(dark);
+        return new RGB(c.red(), c.green(), c.blue());
+    }
+
+    private static RGB mix(CanvasTheme from, CanvasTheme to, double t) {
+        return new RGB((int) Math.round(from.red() + (to.red() - from.red()) * t),
+                (int) Math.round(from.green() + (to.green() - from.green()) * t),
+                (int) Math.round(from.blue() + (to.blue() - from.blue()) * t));
     }
 
     /**
@@ -148,6 +195,7 @@ public final class ThemedSystemColors {
         switch (backgroundId) {
             case SWT.COLOR_LIST_BACKGROUND: return SWT.COLOR_LIST_FOREGROUND;
             case SWT.COLOR_WIDGET_BACKGROUND: return SWT.COLOR_WIDGET_FOREGROUND;
+            case SWT.COLOR_INFO_BACKGROUND: return SWT.COLOR_INFO_FOREGROUND;
             default: return 0;
         }
     }

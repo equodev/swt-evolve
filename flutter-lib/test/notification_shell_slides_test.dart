@@ -72,7 +72,10 @@ class _Session {
 
   /// The popup; with [notification] false it is a plain ON_TOP | TOOL shell, as a tooltip is.
   Uint8List popupWhole(int stamp,
-          {Rect bounds = const Rect.fromLTWH(900, 640, 360, 120), int? alpha, bool notification = true}) =>
+          {Rect bounds = const Rect.fromLTWH(900, 640, 360, 120),
+          int? alpha,
+          bool notification = true,
+          int style = SWT.ON_TOP | SWT.TOOL | SWT.NO_TRIM}) =>
       encodeRecord(wireWhole, (w) {
         w
           ..varint(WireType.shell * 2 + 1)
@@ -90,7 +93,7 @@ class _Session {
           ..key(WireKey.k_Decorations_text)
           ..string('Updates Available')
           ..key(WireKey.k_Widget_style)
-          ..int32(SWT.ON_TOP | SWT.TOOL | SWT.NO_TRIM);
+          ..int32(style);
         if (notification) {
           w
             ..key(WireKey.k_Shell_presentation)
@@ -176,14 +179,18 @@ void main() {
   });
 
   Future<void> open(WidgetTester tester, _Session s,
-      {Rect? bounds, ThemeMode theme = ThemeMode.light, int? alpha, bool notification = true}) async {
+      {Rect? bounds,
+      ThemeMode theme = ThemeMode.light,
+      int? alpha,
+      bool notification = true,
+      int style = SWT.ON_TOP | SWT.TOOL | SWT.NO_TRIM}) async {
     tester.view.physicalSize = _viewport;
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final popup = bounds == null
-        ? s.popupWhole(11, alpha: alpha, notification: notification)
-        : s.popupWhole(11, bounds: bounds, alpha: alpha, notification: notification);
+        ? s.popupWhole(11, alpha: alpha, notification: notification, style: style)
+        : s.popupWhole(11, bounds: bounds, alpha: alpha, notification: notification, style: style);
     VRegistry.instance.applyWire(encodeFrame([s.mainWhole(10), popup, s.display(12, [s.mainId, s.popupId])]));
     await tester.pumpWidget(EvolveApp(
       theme: theme,
@@ -236,6 +243,90 @@ void main() {
     expect(tip.card, findsNothing);
     expect(scopeOn(display.tooltipShellBackgroundColor), findsOneWidget, reason: 'a tooltip shell keeps its colour');
   });
+
+  testWidgets('a JFace ToolTip shell is drawn as the notification card in the tooltip colour', (tester) async {
+    const jfaceToolTip = SWT.ON_TOP | SWT.TOOL | SWT.NO_FOCUS;
+    Finder tooltipCard(_Session s) => find.byKey(ValueKey('tooltipCard.${s.popupId}'));
+
+    for (final (mode, id) in [(ThemeMode.light, 50), (ThemeMode.dark, 51)]) {
+      final s = _Session(id);
+      await open(tester, s, theme: mode, notification: false, style: jfaceToolTip);
+      await tester.pumpAndSettle();
+      final theme = Theme.of(tester.element(tooltipCard(s)));
+      final toast = theme.extension<ToastThemeExtension>()!;
+      final look = tester.widget<Container>(tooltipCard(s)).decoration! as BoxDecoration;
+      expect(look.color, theme.extension<DisplayThemeExtension>()!.tooltipShellBackgroundColor, reason: '$mode');
+      expect(look.borderRadius, BorderRadius.circular(toast.borderRadius), reason: '$mode: the card corners');
+      expect((look.border! as Border).top.color, toast.borderColor, reason: '$mode: the card border');
+      expect(look.boxShadow!.single.color, toast.shadowColor, reason: '$mode: the card shadow');
+      await tester.pumpWidget(const SizedBox());
+    }
+
+    final trimless = _Session(52);
+    await open(tester, trimless, notification: false);
+    await tester.pumpAndSettle();
+    expect(tooltipCard(trimless), findsNothing, reason: 'a NO_TRIM shell draws no frame of its own');
+    await tester.pumpWidget(const SizedBox());
+
+    applyConfigFlags(ConfigFlags()..modern_dialogs = false);
+    final classic = _Session(53);
+    await open(tester, classic, notification: false, style: jfaceToolTip);
+    await tester.pumpAndSettle();
+    expect(tooltipCard(classic), findsNothing, reason: 'without modern dialogs a shell keeps its frame');
+  });
+
+  testWidgets('a JFace ToolTip card draws the border width the shell frame leaves around its body',
+      (tester) async {
+    const jfaceToolTip = SWT.ON_TOP | SWT.TOOL | SWT.NO_FOCUS;
+    final s = _Session(54);
+    tester.view.physicalSize = _viewport;
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    VRegistry.instance.applyWire(encodeFrame([
+      s.mainWhole(10),
+      s.popupWhole(11, notification: false, style: jfaceToolTip),
+      s.display(12, [s.mainId, s.popupId]),
+    ]));
+    await tester.pumpWidget(EvolveApp(
+      theme: ThemeMode.light,
+      contentWidget: Builder(builder: (context) {
+        final theme = Theme.of(context);
+        final display = theme.extension<DisplayThemeExtension>()!;
+        final toast = theme.extension<ToastThemeExtension>()!;
+        return Theme(
+          data: theme.copyWith(extensions: [
+            ...theme.extensions.values.where((e) => e is! DisplayThemeExtension),
+            display.copyWith(dialogBorderWidth: toast.borderWidth + 2),
+          ]),
+          child: DisplaySwt(value: VDisplay()..id = s.displayId),
+        );
+      }),
+    ));
+    await tester.pumpAndSettle();
+    final card = find.byKey(ValueKey('tooltipCard.${s.popupId}'));
+    final display = Theme.of(tester.element(card)).extension<DisplayThemeExtension>()!;
+    final look = tester.widget<Container>(card).decoration! as BoxDecoration;
+    expect((look.border! as Border).top.width, display.dialogBorderWidth);
+  });
+
+  for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+    testWidgets('the default theme fills a tooltip a tone apart from its surface, ${mode.name}', (tester) async {
+      late ThemeData theme;
+      await tester.pumpWidget(EvolveApp(
+        theme: mode,
+        contentWidget: Builder(builder: (context) {
+          theme = Theme.of(context);
+          return const SizedBox();
+        }),
+      ));
+      // Java's twin is COLOR_INFO_BACKGROUND, which a hover page fills its content with.
+      const fill = {ThemeMode.light: Color(0xFFF6F6F6), ThemeMode.dark: Color(0xFF2C2D30)};
+      const surface = {ThemeMode.light: Color(0xFFFFFFFF), ThemeMode.dark: Color(0xFF1E1F22)};
+      expect(theme.extension<DisplayThemeExtension>()!.tooltipShellBackgroundColor, fill[mode]);
+      expect(theme.colorScheme.surface, surface[mode]);
+    });
+  }
 
   testWidgets('a Display builds under a theme with no toast look', (tester) async {
     final s = _Session(41);
