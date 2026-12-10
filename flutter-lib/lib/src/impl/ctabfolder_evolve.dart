@@ -19,6 +19,7 @@ import '../comm/comm.dart';
 import '../comm/channel_header.dart';
 import '../comm/tagged_values.dart';
 import '../comm/v_registry.dart';
+import '../testing/render_facts.dart';
 import '../gen/composite.dart';
 import '../gen/control.dart';
 import '../gen/ctabfolder.dart';
@@ -69,7 +70,7 @@ const double _ctabFolderHighlightMargin = 2;
 const double _defaultTabStripHeight = 32;
 
 class CTabFolderImpl<T extends CTabFolderSwt, V extends VCTabFolder>
-    extends CompositeImpl<T, V> {
+    extends CompositeImpl<T, V> implements RenderFactsSource {
   /// The widget holding the tabs, one keyed subtree per tab: where measure_ctabfolder reads a tab.
   static const tabRow = 'TabDragRow';
 
@@ -97,6 +98,62 @@ class CTabFolderImpl<T extends CTabFolderSwt, V extends VCTabFolder>
       WidgetsBinding.instance.ensureVisualUpdate();
     }
     super.setValue(value);
+    _watchItems();
+  }
+
+  @override
+  void didUpdateWidget(covariant T oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _watchItems();
+  }
+
+  /// The tabs as the strip last drew them: per item, whether it shows the dirty dot and whether it
+  /// has a close button.
+  List<CTabItem> _builtTabs = const [];
+
+  @override
+  Map<String, dynamic> debugRenderFacts() => {
+        'tabs': [
+          for (final tab in _builtTabs) {'id': tab.vItem.id, 'dirty': tab.showDirty, 'close': tab.showCloseButton},
+        ],
+      };
+
+  /// The item properties the folder draws itself: a tab's dirty dot and close button, and its page.
+  /// A change on the item's own channel reaches the folder only while nothing listens to the item,
+  /// and the item's label does, so the folder listens to its items too.
+  static const _itemKeysTheFolderDraws = {
+    WireKey.k_CTabItem_showDirty,
+    WireKey.k_CTabItem_showClose,
+    WireKey.k_CTabItem_control,
+  };
+  final Map<int, void Function(VChange change)> _itemListeners = {};
+
+  void _watchItems() {
+    final items = state.items ?? const <VCTabItem>[];
+    if (items.length == _itemListeners.length &&
+        items.every((item) => _itemListeners.containsKey(VRegistry.keyOf(item)))) {
+      return;
+    }
+    _unwatchItems();
+    for (final item in items) {
+      final key = VRegistry.keyOf(item);
+      void listener(VChange change) => _itemChanged(key, change);
+      _itemListeners[key] = listener;
+      VRegistry.instance.watchAt(key, listener);
+    }
+  }
+
+  void _unwatchItems() {
+    _itemListeners.forEach(VRegistry.instance.unwatchAt);
+    _itemListeners.clear();
+  }
+
+  /// An item whose label is not mounted (a tab a view stack's header leaves out) is drawn by the folder alone,
+  /// so any change to it rebuilds the folder, as the registry does for a widget nobody listens to.
+  void _itemChanged(int key, VChange change) {
+    if (!mounted) return;
+    final rendered = (VRegistry.instance.nodeAt(key)?.mounts ?? 0) > 0;
+    if (!rendered || _itemKeysTheFolderDraws.any(change.touches)) setState(() {});
   }
 
   /// The widget the chevron is drawn in: where measure_ctabfolder reads its width.
@@ -145,6 +202,7 @@ class CTabFolderImpl<T extends CTabFolderSwt, V extends VCTabFolder>
     ViewRails.current.removeListener(_viewRailsChanged);
     _viewHovered.dispose();
     VRegistry.instance.forgetDrawsHeldAt(_heldKey, _drawsHeld);
+    _unwatchItems();
     _stripReportAsked.dispose();
     final popup = _chevronPopupRoute;
     if (popup != null && popup.isActive) {
@@ -215,6 +273,7 @@ class CTabFolderImpl<T extends CTabFolderSwt, V extends VCTabFolder>
     // not reopened.
     _lastShowListPopupSeq = state.showListPopupSeq ?? 0;
     ViewRails.current.addListener(_viewRailsChanged);
+    _watchItems();
   }
 
   /// Whether this folder is a view stack the rails list: it then draws its selected view only, under
@@ -573,9 +632,9 @@ class CTabFolderImpl<T extends CTabFolderSwt, V extends VCTabFolder>
 
   List<CTabItem> getTabItems() {
     if (state.items == null) {
-      return [];
+      return _builtTabs = const [];
     }
-    return state.items!
+    return _builtTabs = state.items!
         .whereType<VCTabItem>()
         .map((tabItem) => getWidgetForTabItem(tabItem))
         .toList();
