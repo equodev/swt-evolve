@@ -26,6 +26,10 @@ import 'utils/enter_to_the_shell.dart';
 import 'utils/timed_layout_builder.dart';
 import 'dart:ui';
 
+/// The largest icon a ToolItem shows in the main toolbar, as Java measures it there
+/// (`Sizes.MAIN_TOOLBAR_ICON_SIZE`): an Eclipse toolbar image's size.
+const double mainToolbarIconSize = 16.0;
+
 class ToolItemImpl<T extends ToolItemSwt, V extends VToolItem>
     extends ItemImpl<T, V> {
   bool _isHovered = false;
@@ -541,10 +545,14 @@ class ToolItemImpl<T extends ToolItemSwt, V extends VToolItem>
       baseTextStyle: widgetTheme.fontStyle,
     );
 
-    // Java measures the item from `image` alone, so the hot or disabled image is drawn at that size.
-    final iconSize = _imageSize(state.image) ??
-        _imageSize(_getImageForState(enabled)) ??
-        widgetTheme.defaultIconSize;
+    // Java measures the item from `image` alone, so the hot or disabled image is drawn at that size,
+    // and at most at the main toolbar's icon size in that bar (Sizes.MAIN_TOOLBAR_ICON_SIZE).
+    final imageSize = _imageSize(state.image) ?? _imageSize(_getImageForState(enabled));
+    final iconSize = imageSize == null
+        ? widgetTheme.defaultIconSize
+        : MainToolbarScope.of(context)
+            ? math.min(imageSize, mainToolbarIconSize)
+            : imageSize;
     final effectiveDefaultIconSize =
         constraints != null ? _calculateIconSize(constraints, iconSize) : iconSize;
 

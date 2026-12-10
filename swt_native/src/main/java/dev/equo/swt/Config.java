@@ -933,6 +933,25 @@ public class Config {
         return null;
     }
 
+    /**
+     * A relative {@code assets_path} that names a folder beside the launcher's ini, absolute; any
+     * other is kept, and a relative one is then read from the working directory. The folder ships
+     * with the application, while the working directory is wherever the process started: {@code /}
+     * for a macOS application opened from the Finder. {@code home} is the launcher's folder as a
+     * URI ({@code eclipse.home.location}), or null outside an Eclipse application.
+     */
+    static String resolveAssetsPath(String assetsPath, String home) {
+        if (assetsPath == null || assetsPath.trim().isEmpty()) return assetsPath;
+        java.io.File path = new java.io.File(assetsPath.replace("\"", ""));
+        if (path.isAbsolute() || home == null) return assetsPath;
+        try {
+            java.io.File beside = new java.io.File(new java.io.File(java.net.URI.create(home.replace(" ", "%20"))), path.getPath());
+            return beside.isDirectory() ? beside.getPath() : assetsPath;
+        } catch (IllegalArgumentException e) {
+            return assetsPath;
+        }
+    }
+
     /** Whether {@code product} is an Eclipse IDE: an EPP package, the SDK or the Platform. */
     public static boolean isEclipseIde(String product) {
         return product != null && (product.startsWith("org.eclipse.epp.package.")
@@ -949,7 +968,7 @@ public class Config {
             configFlags.translucent_window = Boolean.getBoolean("swt.evolve.translucent_window");
             configFlags.disable_appearance_toggles = Boolean.getBoolean("swt.evolve.disable_appearance_toggles");
             configFlags.image_disable_icons_replacement = Boolean.getBoolean("swt.evolve.image_disable_icons_replacement");
-            configFlags.assets_path = System.getProperty("swt.evolve.assets_path");
+            configFlags.assets_path = resolveAssetsPath(System.getProperty("swt.evolve.assets_path"), System.getProperty("eclipse.home.location"));
             configFlags.disable_evolve_icons = Boolean.getBoolean("swt.evolve.disable_evolve_icons");
             configFlags.gc_icons_replacement = Boolean.getBoolean("swt.evolve.gc_icons_replacement");
             // Evolve's theme is the source of colors and fonts; an application that wants its own

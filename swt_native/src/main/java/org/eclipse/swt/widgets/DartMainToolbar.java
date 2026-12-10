@@ -43,6 +43,14 @@ public class DartMainToolbar extends DartComposite {
         return Config.trimSide(getApi().getParent(), getApi()) == SWT.BOTTOM;
     }
 
+    /** Whether {@code control} is drawn in the main toolbar's row: it or an ancestor is that bar. */
+    static boolean holds(Control control) {
+        for (Control c = control; c != null; c = c.getParent()) {
+            if (c.getImpl() instanceof DartMainToolbar) return !((DartMainToolbar) c.getImpl()).isStatusSide();
+        }
+        return false;
+    }
+
     @Override
     public Point computeSize(int wHint, int hHint, boolean changed) {
         if (isStatusSide()) return DartStatusBar.statusSize(this, wHint, hHint, changed);

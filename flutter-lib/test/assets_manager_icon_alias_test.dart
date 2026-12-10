@@ -944,10 +944,52 @@ const _chartAppImages = [
 /// shows a pack icon in the set's style.
 const _embeddedIdeToolbarImages = ['informationcenter', 'tutorialVideo'];
 
+/// The image names of a recipe manager's own bundle, which its views and toolbars load by file. Each
+/// shows a pack icon in the set's style. Brand logos are left out.
+const _recipeAppImages = [
+  '002_editor_recipe_editor_16', 'Search', 'add', 'arrow-down', 'arrow-left', 'arrow-right',
+  'arrow-up', 'cancel icon', 'cancel-icon', 'capture-medium', 'capture-small', 'checked',
+  'delete icon', 'icon_add_photo', 'icon_add_video', 'icon_auto16', 'icon_back_32',
+  'icon_back_32_11', 'icon_book_default', 'icon_brands_16', 'icon_brands_16_11',
+  'icon_capture_32_11', 'icon_catagories_16_11', 'icon_catagories_32_11', 'icon_change_theme_13',
+  'icon_chapter_16', 'icon_chapter_16_11', 'icon_clipboard_16', 'icon_close_16',
+  'icon_close_16_11', 'icon_close_32', 'icon_close_32_11', 'icon_collapse_all_16',
+  'icon_collapse_all_16_11', 'icon_convert_to_volume', 'icon_convert_to_weight',
+  'icon_cookbook_16', 'icon_cookbook_16_11', 'icon_copy_16', 'icon_copy_16_11', 'icon_crop',
+  'icon_delete_16', 'icon_delete_16_11', 'icon_edit_16', 'icon_edit_recipe', 'icon_email_13',
+  'icon_email_16', 'icon_email_32', 'icon_email_64', 'icon_embed', 'icon_embed_13',
+  'icon_export_16', 'icon_favorites_16', 'icon_favorites_32', 'icon_foods_16', 'icon_foods_16_11',
+  'icon_forward_32', 'icon_forward_32_11', 'icon_go_16', 'icon_groups_16', 'icon_help_13',
+  'icon_home_16', 'icon_home_32', 'icon_home_32_11', 'icon_home_64', 'icon_imperial_16',
+  'icon_info_16', 'icon_kitchenview_16', 'icon_kitchenview_20', 'icon_label_16', 'icon_library_16',
+  'icon_library_16_11', 'icon_library_32_11', 'icon_link', 'icon_list_32_11', 'icon_menus_16',
+  'icon_menus_16_11', 'icon_menus_32', 'icon_menus_32_11', 'icon_metric_16', 'icon_newrecipe_16',
+  'icon_newrecipe_16_11', 'icon_newrecipe_32', 'icon_newrecipe_32_11', 'icon_newtab_32',
+  'icon_next_16', 'icon_nutrition_16', 'icon_nutrition_32', 'icon_nutrition_32_11',
+  'icon_parital_20', 'icon_paste_16', 'icon_paste_16_11', 'icon_print_16', 'icon_print_32',
+  'icon_print_32_11', 'icon_private_20', 'icon_publish_20', 'icon_publish_partial_20',
+  'icon_publish_private_20', 'icon_publish_share_20', 'icon_recipe_20', 'icon_recipes_16',
+  'icon_recipes_16_11', 'icon_recipes_16_photo', 'icon_recipes_16_video', 'icon_recipes_32',
+  'icon_recipes_32_11', 'icon_rotate_left', 'icon_rotate_right', 'icon_save_16', 'icon_save_32',
+  'icon_save_32_11', 'icon_save_new_16', 'icon_scan_16', 'icon_search_16', 'icon_search_32',
+  'icon_search_32_11', 'icon_settings', 'icon_share_20', 'icon_shopping-list_16',
+  'icon_shopping-list_32', 'icon_shopping_list_settings', 'icon_shopping_list_sync',
+  'icon_smart_folder_16', 'icon_smart_folder_root_16', 'icon_sort', 'icon_store_32',
+  'icon_sync_16_11', 'icon_sync_32_11', 'icon_tab_32_11', 'icon_units_16', 'icon_units_16_11',
+  'icon_update', 'icon_web_16', 'star_icons02', 'star_icons03', 'subtract5', 'unchecked',
+  'user_profile_75',
+  '000_16', '000_action__32', 'form_banner', 'generic-cookbook', 'icon_dummy', 'icon_tool_clear',
+  'icon_tool_cooktime', 'icon_tool_description', 'icon_tool_directions', 'icon_tool_done',
+  'icon_tool_editimage', 'icon_tool_ingredients', 'icon_tool_name', 'icon_tool_photo',
+  'icon_tool_preptime', 'icon_tool_servings', 'icon_tool_yield',
+  'recipe-thumbnail-placeholder_320', 'transparent_black_256',
+];
+
 /// The image lists loaded by bare name, keyed by what each test calls its images.
 const _bareImageNames = {
   'a charting application image': _chartAppImages,
   'an embedded IDE toolbar image': _embeddedIdeToolbarImages,
+  'a recipe manager image': _recipeAppImages,
 };
 
 /// Read from the asset manifest: a case-insensitive file system would also find `moveToLowerList`

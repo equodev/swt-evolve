@@ -491,6 +491,12 @@ public class Sizes {
     /** A separator's thickness across the bar when the application set no width of its own. */
     private static final int TOOL_ITEM_SEPARATOR = 8;
 
+    /**
+     * The largest icon a ToolItem shows in the main toolbar: an Eclipse toolbar image's size. The
+     * render side draws at most this size there too ({@code toolitem_evolve.dart}).
+     */
+    public static final int MAIN_TOOLBAR_ICON_SIZE = 16;
+
     public static Point computeSize(DartToolItem w) {
         int width = 0, height = 0;
         boolean isSeparator = (w.getApi().style & SWT.SEPARATOR) != 0;
@@ -521,6 +527,13 @@ public class Sizes {
                 Rectangle imageBounds = w.image.getBounds();
                 int imageWidth = imageBounds.width;
                 int imageHeight = imageBounds.height;
+                // The main toolbar's compact row is laid out for Eclipse's toolbar images; a
+                // larger one would make the bar taller than the row, which then clips it.
+                int longest = Math.max(imageWidth, imageHeight);
+                if (longest > MAIN_TOOLBAR_ICON_SIZE && DartMainToolbar.holds(w.parent)) {
+                    imageWidth = imageWidth * MAIN_TOOLBAR_ICON_SIZE / longest;
+                    imageHeight = imageHeight * MAIN_TOOLBAR_ICON_SIZE / longest;
+                }
 
                 if (hasText) {
                     Point textSize = toolItemTextSize(w);
