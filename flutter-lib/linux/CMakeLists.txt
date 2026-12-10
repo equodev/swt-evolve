@@ -76,6 +76,11 @@ set_target_properties(${BINARY_NAME}
 # them to the application.
 include(flutter/generated_plugins.cmake)
 
+# The bundle's plugins by name, for a bridge that runs this bundle as an external one
+# (dev.equo.ewt.bundleDir): it registers those it does not ship itself (flutter_bridge.cc).
+string(REPLACE ";" "\n" FLUTTER_PLUGIN_NAMES "${FLUTTER_PLUGIN_LIST}")
+file(WRITE "${PROJECT_BINARY_DIR}/flutter_plugins.txt" "${FLUTTER_PLUGIN_NAMES}\n")
+
 # Do NOT link the plugins into flutter_bridge: that would make webview_all (and its
 # libwebkit2gtk-4.1 dependency) a hard NEEDED of the bridge, so it fails to load where
 # WebKitGTK is absent. The bridge dlopens the plugin lazily (see flutter_bridge.cc);
@@ -104,6 +109,9 @@ install(FILES "${FLUTTER_ICU_DATA_FILE}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}
   COMPONENT Runtime)
 
 install(FILES "${FLUTTER_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+  COMPONENT Runtime)
+
+install(FILES "${PROJECT_BINARY_DIR}/flutter_plugins.txt" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
   COMPONENT Runtime)
 
 foreach(bundled_library ${PLUGIN_BUNDLED_LIBRARIES})

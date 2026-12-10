@@ -17,9 +17,11 @@
 #include <cstring>    // strcmp
 #include <dlfcn.h>    // dladdr
 #include <filesystem> // std::filesystem
+#include <fstream>    // std::ifstream
 #include <stdlib.h>   // setenv
 #include <string>     // std::string
 #include <type_traits>
+#include <vector>
 
 // The webview_all Browser backend on Linux is WebKitGTK, which defaults to a
 // hardware GL renderer (accelerated compositing / DMABUF). Now that the FlView
@@ -114,41 +116,78 @@ static const char *const kWebviewPlugins[] = {
     "libwebview_all_linux_plugin_webkit40.so",
 };
 
-// Registers the bundled plugins. webview_all is dlopen'd here rather than linked, so no
-// WebKitGTK is required to start: if no build of the plugin loads, the Browser is inactive and
-// the app keeps running.
-static void EquoRegisterPlugins(FlView *view) {
-  // Plugins always come from beside the bridge; an external bundle supplies only the app.
-  std::string lib_dir = GetOwnLibraryPath() + "/bundle/lib/";
+// The list an external bundle carries of the plugins it was built with, one Flutter plugin name per
+// line (CMakeLists.txt writes it). Plugin `name` is lib<name>_plugin.so with the entry point
+// <name>_plugin_register_with_registrar, as Flutter's plugin template names them.
+static const char *const kBundlePluginList = "flutter_plugins.txt";
+
+// dlopens the first build in `files` that loads from `lib_dir` and registers it with `view` as
+// `plugin_name`. On failure, `errors` says why for each build tried.
+static bool RegisterBundledPlugin(FlView *view, const std::string &lib_dir, const std::vector<std::string> &files,
+                                  const std::string &entry_point, const char *plugin_name, std::string *errors) {
   void *handle = nullptr;
-  std::string errors;
-  for (const char *plugin : kWebviewPlugins) {
+  for (const std::string &plugin : files) {
     std::string plugin_path = lib_dir + plugin;
-    errors += errors.empty() ? "" : "; ";
+    *errors += errors->empty() ? "" : "; ";
     if (!std::filesystem::exists(plugin_path)) {
-      errors += plugin_path + ": not found";
+      *errors += plugin_path + ": not found";
       continue;
     }
     handle = dlopen(plugin_path.c_str(), RTLD_NOW | RTLD_GLOBAL);
     if (handle != nullptr)
       break;
-    errors += dlerror();
+    *errors += dlerror();
   }
-  if (handle == nullptr) {
-    g_warning("Evolve: Browser unavailable - webview plugin not loaded (%s). "
-              "Desktop mode continues without Browser support.", errors.c_str());
-    return;
-  }
+  if (handle == nullptr)
+    return false;
   using RegisterFn = void (*)(FlPluginRegistrar *);
-  RegisterFn register_with_registrar = reinterpret_cast<RegisterFn>(
-      dlsym(handle, "webview_all_linux_plugin_register_with_registrar"));
+  RegisterFn register_with_registrar = reinterpret_cast<RegisterFn>(dlsym(handle, entry_point.c_str()));
   if (register_with_registrar == nullptr) {
-    g_warning("Evolve: webview plugin missing register entry point: %s", dlerror());
-    return;
+    *errors += std::string("missing register entry point: ") + dlerror();
+    return false;
   }
   g_autoptr(FlPluginRegistrar) registrar =
-      fl_plugin_registry_get_registrar_for_plugin(FL_PLUGIN_REGISTRY(view), "WebviewAllLinuxPlugin");
+      fl_plugin_registry_get_registrar_for_plugin(FL_PLUGIN_REGISTRY(view), plugin_name);
   register_with_registrar(registrar);
+  return true;
+}
+
+// Registers the plugins an external bundle adds to the bridge's own: those its list names and the
+// bridge does not ship. A plugin the bridge ships still comes from beside the bridge, whatever the
+// bundle has of it, so a bundle built without it or with another build of it does not change it.
+static void RegisterExternalBundlePlugins(FlView *view, const std::string &own_lib_dir) {
+  if (g_bundle_override.empty())
+    return;
+  std::string lib_dir = g_bundle_override + "/bundle/lib/";
+  std::ifstream list(lib_dir + kBundlePluginList);
+  std::string name;
+  while (std::getline(list, name)) {
+    if (!name.empty() && name.back() == '\r')
+      name.pop_back();
+    if (name.empty())
+      continue;
+    std::string file = "lib" + name + "_plugin.so";
+    if (std::filesystem::exists(own_lib_dir + file))
+      continue;
+    std::string errors;
+    if (!RegisterBundledPlugin(view, lib_dir, {file}, name + "_plugin_register_with_registrar", name.c_str(),
+                               &errors))
+      g_warning("Evolve: plugin %s of the external bundle not loaded (%s)", name.c_str(), errors.c_str());
+  }
+}
+
+// Registers the plugins. They are dlopen'd here rather than linked (generated_plugin_registrant is
+// not compiled in), so no WebKitGTK is required to start: if no build of webview_all loads, the
+// Browser is inactive and the app keeps running.
+static void EquoRegisterPlugins(FlView *view) {
+  std::string lib_dir = GetOwnLibraryPath() + "/bundle/lib/";
+  std::string errors;
+  if (!RegisterBundledPlugin(view, lib_dir, {std::begin(kWebviewPlugins), std::end(kWebviewPlugins)},
+                             "webview_all_linux_plugin_register_with_registrar", "WebviewAllLinuxPlugin", &errors)) {
+    g_warning("Evolve: Browser unavailable - webview plugin not loaded (%s). "
+              "Desktop mode continues without Browser support.", errors.c_str());
+  }
+  RegisterExternalBundlePlugins(view, lib_dir);
 }
 
 // The UI isolate gets a thread of its own. On the platform thread every task the engine posts it (a
