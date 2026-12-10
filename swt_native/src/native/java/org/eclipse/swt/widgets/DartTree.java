@@ -2420,6 +2420,8 @@ public class DartTree extends DartComposite implements ITree {
         if (expanded)
             loadVirtualPage(item);
         TreeHelper.redrawChildren(this);
+        if (!expanded)
+            TreeHelper.selectCollapsedItem(this, item);
     }
 
     public void _addEditor(TreeEditor value) {

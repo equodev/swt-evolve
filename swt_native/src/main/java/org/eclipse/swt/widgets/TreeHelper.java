@@ -295,6 +295,33 @@ public class TreeHelper {
         event.count = 0;
     }
 
+    /**
+     * Collapsing {@code item} drops the selected descendants it hides, as GTK does. When that leaves nothing
+     * selected, the collapsed item becomes the selection and a Selection event names it, as on Win32 and GTK.
+     */
+    public static void selectCollapsedItem(DartTree tree, TreeItem item) {
+        java.util.List<TreeItem> shown = new java.util.ArrayList<>();
+        for (TreeItem selected : tree.selection) {
+            if (!isUnder(selected, item)) shown.add(selected);
+        }
+        if (shown.size() == tree.selection.length) return;
+        if (!shown.isEmpty()) {
+            setSelection(tree, shown.toArray(new TreeItem[0]));
+            return;
+        }
+        setSelection(tree, new TreeItem[] {item});
+        Event event = new Event();
+        event.item = item;
+        tree.sendSelectionEvent(SWT.Selection, event, true);
+    }
+
+    private static boolean isUnder(TreeItem item, TreeItem ancestor) {
+        for (TreeItem parent = item.getParentItem(); parent != null; parent = parent.getParentItem()) {
+            if (parent == ancestor) return true;
+        }
+        return false;
+    }
+
     /** Whether {@code item} is being described for the client while one of its ancestors is collapsed. */
     public static boolean isHiddenWhileSerializing(TreeItem item) {
         if (!Serializer.isWriting()) return false;
