@@ -8,11 +8,21 @@ class FakeWebViewPlatform extends WebViewPlatform {
   final List<String> scripts = [];
   final List<WebViewUserScript> userScripts = [];
   final Map<String, void Function(JavaScriptMessage)> channels = {};
-  PageEventCallback? onPageStarted;
-  PageEventCallback? onPageFinished;
+
+  /// The URLs given to `loadRequest`, and 'html' for each `loadHtmlString`.
+  final List<String> loads = [];
+
+  /// Runs in each `loadRequest` once it is recorded: what it throws, the load throws.
+  Future<void> Function(LoadRequestParams params)? onLoadRequest;
 
   /// What runJavaScript throws, as the platform does for a script that throws; null runs it.
   Object? scriptError;
+
+  /// The navigation delegate the last controller was given.
+  FakeNavigationDelegate? delegate;
+
+  PageEventCallback? get onPageStarted => delegate?.onPageStarted;
+  PageEventCallback? get onPageFinished => delegate?.onPageFinished;
 
   /// The channel registered for title changes: the one that is not BrowserFunction's.
   String? get titleChannel =>
@@ -26,7 +36,7 @@ class FakeWebViewPlatform extends WebViewPlatform {
   @override
   PlatformNavigationDelegate createPlatformNavigationDelegate(
           PlatformNavigationDelegateCreationParams params) =>
-      _FakeNavigationDelegate(params, this);
+      FakeNavigationDelegate(params);
 
   @override
   PlatformWebViewWidget createPlatformWebViewWidget(
@@ -42,14 +52,19 @@ class _FakeController extends PlatformWebViewController {
   @override
   Future<void> setJavaScriptMode(JavaScriptMode javaScriptMode) async {}
   @override
-  Future<void> setPlatformNavigationDelegate(PlatformNavigationDelegate handler) async {}
+  Future<void> setPlatformNavigationDelegate(PlatformNavigationDelegate handler) async =>
+      platform.delegate = handler as FakeNavigationDelegate;
   @override
   Future<void> addJavaScriptChannel(JavaScriptChannelParams params) async =>
       platform.channels[params.name] = params.onMessageReceived;
   @override
-  Future<void> loadRequest(LoadRequestParams params) async {}
+  Future<void> loadRequest(LoadRequestParams params) async {
+    platform.loads.add('${params.uri}');
+    await platform.onLoadRequest?.call(params);
+  }
+
   @override
-  Future<void> loadHtmlString(String html, {String? baseUrl}) async {}
+  Future<void> loadHtmlString(String html, {String? baseUrl}) async => platform.loads.add('html');
   @override
   Future<String?> currentUrl() async => null;
   @override
@@ -76,23 +91,27 @@ class _FakeController extends PlatformWebViewController {
   }
 }
 
-class _FakeNavigationDelegate extends PlatformNavigationDelegate {
-  _FakeNavigationDelegate(super.params, this.platform) : super.implementation();
+/// Keeps the callbacks the Browser registers, for a test to call.
+class FakeNavigationDelegate extends PlatformNavigationDelegate {
+  FakeNavigationDelegate(super.params) : super.implementation();
 
-  final FakeWebViewPlatform platform;
+  PageEventCallback? onPageStarted;
+  PageEventCallback? onPageFinished;
+  WebResourceErrorCallback? onWebResourceError;
 
   @override
   Future<void> setOnNavigationRequest(NavigationRequestCallback onNavigationRequest) async {}
   @override
   Future<void> setOnPageStarted(PageEventCallback onPageStarted) async =>
-      platform.onPageStarted = onPageStarted;
+      this.onPageStarted = onPageStarted;
   @override
   Future<void> setOnPageFinished(PageEventCallback onPageFinished) async =>
-      platform.onPageFinished = onPageFinished;
+      this.onPageFinished = onPageFinished;
   @override
   Future<void> setOnProgress(ProgressCallback onProgress) async {}
   @override
-  Future<void> setOnWebResourceError(WebResourceErrorCallback onWebResourceError) async {}
+  Future<void> setOnWebResourceError(WebResourceErrorCallback onWebResourceError) async =>
+      this.onWebResourceError = onWebResourceError;
   @override
   Future<void> setOnUrlChange(UrlChangeCallback onUrlChange) async {}
   @override

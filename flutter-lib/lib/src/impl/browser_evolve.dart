@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:developer' as developer;
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart'
@@ -46,11 +47,16 @@ class BrowserImpl<T extends BrowserSwt, V extends VBrowser>
     extends CompositeImpl<T, V> {
 
   late final WebViewController _controller;
+  late final NavigationDelegate _navigationDelegate;
+  // Whether the webview took [_navigationDelegate]; see [_ensureNavigationDelegate].
+  late Future<bool> _navigationDelegateSet;
   String? _loadedUrl;
   String? _loadedText;
   Completer<bool>? _locationChangingCompleter;
   // Counts the navigations started here, so one still waiting to start knows it was replaced.
   int _navigations = 0;
+  // The last navigation a completed was sent for, so it is not reported twice.
+  int _endedNavigation = 0;
   // The Windows webview answers a navigation request by cancelling the navigation and restarting it
   // from its URL, which turns a form POST into a GET without its body. There only the loads started
   // here ask Java (see [_load]).
@@ -112,14 +118,13 @@ class BrowserImpl<T extends BrowserSwt, V extends VBrowser>
         : WebViewController();
     // setJavaScriptMode / setNavigationDelegate are not implemented on web.
     // if (!kIsWeb) {
-      controller
-        ..setJavaScriptMode(
-          (state.javascriptEnabled ?? true)
-              ? JavaScriptMode.unrestricted
-              : JavaScriptMode.disabled,
-        )
-        ..setNavigationDelegate(
-          NavigationDelegate(
+      // Fails only with a webview that could not start, which the first load reports.
+      controller.setJavaScriptMode(
+        (state.javascriptEnabled ?? true)
+            ? JavaScriptMode.unrestricted
+            : JavaScriptMode.disabled,
+      ).ignore();
+      _navigationDelegate = NavigationDelegate(
             onProgress: (p) {
               if (!_navigationRequested) return;
               widget.sendProgresschanged(state, VEvent()..x = p..y = 100);
@@ -136,6 +141,7 @@ class BrowserImpl<T extends BrowserSwt, V extends VBrowser>
               if (!_documentIsLive()) return;
               final real = _resolveReportedUrl(url);
               widget.sendLocationchanged(state, VEvent()..text = real);
+              _endedNavigation = _navigations;
               widget.sendProgresscompleted(state, null);
               _emitTitle();
               _watchTitle();
@@ -163,6 +169,7 @@ class BrowserImpl<T extends BrowserSwt, V extends VBrowser>
             },
             onWebResourceError: (error) {
               if (!_navigationRequested) return;
+              _endedNavigation = _navigations;
               widget.sendProgresscompleted(state, null);
             },
             onNavigationRequest: _asksNavigationRequests
@@ -170,10 +177,10 @@ class BrowserImpl<T extends BrowserSwt, V extends VBrowser>
                     ? NavigationDecision.navigate
                     : NavigationDecision.prevent
                 : null,
-          ),
-        );
+          );
     // }
     _controller = controller;
+    _navigationDelegateSet = _setNavigationDelegate();
 
     // Web: the underlying iframe's native `load` event fires for every new
     // document (navigation, back/forward, reload), so re-inject every
@@ -290,7 +297,8 @@ class BrowserImpl<T extends BrowserSwt, V extends VBrowser>
       _controller.goForward();
     });
     _onOp(WireChannel.reload, (_) {
-      _controller.reload();
+      final navigation = ++_navigations;
+      _controller.reload().catchError((Object e) => _loadFailed(navigation, e));
     });
     // Java waits for the reply: execute() is false when the script threw.
     _onOp(WireChannel.execute, (args) async {
@@ -406,10 +414,37 @@ class BrowserImpl<T extends BrowserSwt, V extends VBrowser>
     final navigation = ++_navigations;
     _followedLinkUrl = null;
     if (!_asksNavigationRequests && !await _locationChanging(uri.toString())) return;
-    // A navigation started while Java was being asked replaces this one.
+    await _ensureNavigationDelegate();
+    // A navigation started meanwhile replaces this one.
     if (navigation != _navigations) return;
     _awaitedFrameUrl = _expectSameOrigin ? uri : null;
-    await _controller.loadRequest(uri, method: method, headers: headers, body: body);
+    await _controller
+        .loadRequest(uri, method: method, headers: headers, body: body)
+        .catchError((Object e) => _loadFailed(navigation, e));
+  }
+
+  Future<bool> _setNavigationDelegate() => _controller
+      .setNavigationDelegate(_navigationDelegate)
+      .then((_) => true, onError: (Object _) => false);
+
+  /// Gives the webview the handler of its page events again if it turned it down. The Windows plugin
+  /// fails a call for its caller alone, so a later load can still go through, and its page would
+  /// then never report completed.
+  Future<void> _ensureNavigationDelegate() async {
+    if (await _navigationDelegateSet) return;
+    _navigationDelegateSet = _setNavigationDelegate();
+    await _navigationDelegateSet;
+  }
+
+  /// A load the webview refuses (WebView2 failed to start, or turned the request down) is over all
+  /// the same: completed says so, as for a page that fails to load. Not when a page event already
+  /// reported it (the web plugin reports a failed request, then throws) or a newer navigation
+  /// replaced it.
+  void _loadFailed(int navigation, Object error) {
+    developer.log('Browser ${state.id}: load failed', name: 'swt.browser', error: error);
+    if (!mounted || navigation != _navigations || navigation == _endedNavigation) return;
+    _endedNavigation = navigation;
+    widget.sendProgresscompleted(state, null);
   }
 
   /// Loads a `setText` document. On web it is served from a same-origin URL so the page is
@@ -417,14 +452,18 @@ class BrowserImpl<T extends BrowserSwt, V extends VBrowser>
   /// loaded from a file — see `browserInlineDocumentUrl`; otherwise the native webviews render the
   /// string directly.
   Future<void> _loadText(String html, {String? baseUrl}) async {
-    _navigations++;
+    final navigation = ++_navigations;
     _followedLinkUrl = null;
     // False when a later setText or setUrl replaced this document while its URL was being made.
     if (!await _inlineDocuments.make(html, baseUrl)) return;
     final url = _inlineDocuments.current;
     if (url == null) {
+      await _ensureNavigationDelegate();
+      if (navigation != _navigations) return;
       _expectSameOrigin = false;
-      _controller.loadHtmlString(html, baseUrl: baseUrl);
+      _controller
+          .loadHtmlString(html, baseUrl: baseUrl)
+          .catchError((Object e) => _loadFailed(navigation, e));
       return;
     }
     _expectSameOrigin = true;
