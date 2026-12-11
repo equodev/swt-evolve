@@ -10,7 +10,7 @@ public final class WireTable {
     }
 
     /** The table's fingerprint, which the client compares with its own when it connects. */
-    public static final int FINGERPRINT = 279868867;
+    public static final int FINGERPRINT = 1289156718;
 
     /** Channel names by number: a global name, or what follows a widget's type and id. */
     public static final String[] CHANNELS = {
@@ -929,10 +929,11 @@ public final class WireTable {
             "disable_pill_tabs",
             "translucent_window",
             "disable_appearance_toggles",
+            "drop",
     };
 
     /** Properties as `Class.name`, by number; null where no property has the number. */
-    public static final String[] PROPERTIES = new String[6406];
+    public static final String[] PROPERTIES = new String[6407];
 
     /** Each property's encoding, by number; null where nothing writes it. */
     public static final String[] KINDS = new String[PROPERTIES.length];
@@ -1646,6 +1647,7 @@ public final class WireTable {
         property(6403, "ViewRails.trims", "ref[]");
         property(6404, "ViewRails.railSides", "long[]");
         property(6405, "ViewRails.size", "long");
+        property(6406, "ViewRails.drop", "long[]");
     }
 
     private static void property(int number, String name, String kind) {
@@ -2855,6 +2857,9 @@ public final class WireTable {
 
     /** The view rails' `size`. */
     public static final int VIEW_RAILS_SIZE = 6405;
+
+    /** The view rails' `drop`. */
+    public static final int VIEW_RAILS_DROP = 6406;
 
     /** The flag `assets_path`. */
     public static final int CONFIG_FLAGS_ASSETS_PATH = 1088;

@@ -692,9 +692,13 @@ public class Sizes {
      */
     static boolean drawsWindowControls(Decorations decorations) {
         if (!(decorations instanceof Shell) || decorations.isDisposed()) return false;
-        if (decorations.getParent() != null) return false;
         dev.equo.swt.WindowBridge bridge = windowBridge(decorations);
-        if (bridge != null && bridge.rootsAWindow(decorations)) return true;
+        // A titled child shell in a window of its own, such as a detached workbench view, has a
+        // title bar natively. Without the strip its window has none, and macOS takes a drag on
+        // whatever lies under the hidden title bar for a window move.
+        if (bridge != null && bridge.rootsAWindow(decorations))
+            return decorations.getParent() == null || (decorations.getStyle() & SWT.TITLE) != 0;
+        if (decorations.getParent() != null) return false;
         if (!Config.isMainShellLayout(decorations.getLayout())) return false;
         Display display = decorations.getDisplay();
         Shell[] shells = display == null ? null : display.getShells();

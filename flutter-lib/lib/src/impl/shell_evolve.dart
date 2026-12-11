@@ -40,6 +40,7 @@ import '../impl/messagebox_evolve.dart';
 import '../impl/utils/image_utils.dart';
 import '../impl/utils/dnd_utils.dart';
 import '../impl/utils/region_clip.dart';
+import 'drop_feedback.dart';
 import '../impl/utils/swt_zoom_scale.dart';
 import '../impl/utils/tracker_session.dart';
 import '../impl/utils/tooltip_showings.dart';
@@ -1109,7 +1110,9 @@ class ShellImpl<T extends ShellSwt, V extends VShell> extends DecorationsImpl<T,
           sendBoundsToJava();
         },
         child: RepaintBoundary(
-          child: pointerInterceptor(RegionClip.maybe(state.region, opacityWrapped)),
+          child: state.presentation == DialogPresentation.dragFeedback && state.region != null
+              ? DropFeedback(rects: state.region!.rects ?? const [], size: Size(rawW, rawH))
+              : pointerInterceptor(RegionClip.maybe(state.region, opacityWrapped)),
         ),
       ),
     );

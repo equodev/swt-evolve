@@ -353,6 +353,22 @@ class DialogPresentationNativeTest {
     }
 
     @Test
+    @DisplayName("the workbench's drop feedback is drawn as drag feedback, with dialog presentations on or off")
+    void dropFeedbackShell() {
+        Shell feedback = new Shell(main, SWT.NO_TRIM | SWT.ON_TOP);
+        feedback.setData("ignore_as_drop_target", true);
+        assertThat(DialogPresentation.of(feedback)).isEqualTo(DialogPresentation.DRAG_FEEDBACK);
+        Config.getConfigFlags().modern_dialogs = false;
+        assertThat(DialogPresentation.of(feedback)).isEqualTo(DialogPresentation.DRAG_FEEDBACK);
+
+        Shell plain = new Shell(main, SWT.NO_TRIM | SWT.ON_TOP);
+        assertThat(DialogPresentation.of(plain)).as("only the shells the workbench marks").isEqualTo(DialogPresentation.NONE);
+        Shell titled = new Shell(main, DIALOG);
+        titled.setData("ignore_as_drop_target", true);
+        assertThat(DialogPresentation.of(titled)).as("a trimmed shell is a window").isEqualTo(DialogPresentation.NONE);
+    }
+
+    @Test
     @DisplayName("turned off while running, every shell is described again as a window")
     void switchedAtRuntime() {
         when(display.getShells()).thenReturn(new Shell[0]);

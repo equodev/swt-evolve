@@ -21,6 +21,14 @@ public final class DialogPresentation {
     public static final int PROGRESS = 4;
     /** A popup that tells the user something, drawn as a card that slides in from the window's side. */
     public static final int NOTIFICATION = 5;
+    /**
+     * Not a dialog: the drop feedback a drag and drop draws over the window, a trimless shell whose
+     * region marks the drop target. Drawn as tinted boxes over that target, whatever its colours.
+     */
+    public static final int DRAG_FEEDBACK = 6;
+
+    /** Shell data the workbench's drag and drop sets on the shells it draws its feedback with. */
+    private static final String DROP_FEEDBACK_KEY = "ignore_as_drop_target";
 
     /** Shell data an application sets to pin its Shell: {@code alert}, {@code sheet}, {@code page}, {@code progress}, {@code notification} or {@code window}. */
     public static final String DATA_KEY = "swt.evolve.presentation";
@@ -67,7 +75,9 @@ public final class DialogPresentation {
 
     /** The presentation of {@code shell}; {@link #NONE} with {@code swt.evolve.modern_dialogs} off. */
     public static int of(Shell shell) {
-        if (shell == null || shell.isDisposed() || !enabled(shell.getDisplay())) return NONE;
+        if (shell == null || shell.isDisposed()) return NONE;
+        if ((shell.getStyle() & SWT.NO_TRIM) != 0 && shell.getData(DROP_FEEDBACK_KEY) != null) return DRAG_FEEDBACK;
+        if (!enabled(shell.getDisplay())) return NONE;
         boolean owned = shell.getParent() instanceof Shell;
         int style = shell.getStyle();
         // A notification with no parent shell (JFace's) is drawn in the main window when it is a trimless popup.
@@ -152,7 +162,7 @@ public final class DialogPresentation {
      */
     static void opening(Shell shell) {
         int presentation = of(shell);
-        if (presentation == NONE || presentation == NOTIFICATION) return;
+        if (presentation == NONE || presentation == NOTIFICATION || presentation == DRAG_FEEDBACK) return;
         follow(shell.getDisplay());
         Object acted = DialogPages.window(shell).getData(ACTED_KEY);
         Composite parent = shell.getParent();

@@ -8,6 +8,7 @@ import dev.equo.swt.WireTable;
 import dev.equo.swt.comm.CommService;
 import dev.equo.swt.size.ViewRailsSizes;
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
@@ -16,6 +17,7 @@ import org.eclipse.swt.widgets.DartWidget;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Shell;
+import org.eclipse.swt.widgets.Tracker;
 import org.eclipse.swt.widgets.Widget;
 
 import java.lang.reflect.Method;
@@ -72,10 +74,14 @@ public final class ViewRails implements FlutterBridge.DirtyState {
     private static final int[] WIRE_KEYS = {
             WireTable.VIEW_RAILS_STACKS, WireTable.VIEW_RAILS_PLACES, WireTable.VIEW_RAILS_RAILS,
             WireTable.VIEW_RAILS_RAIL_SIDES, WireTable.VIEW_RAILS_TRIMS, WireTable.VIEW_RAILS_SIZE,
+            WireTable.VIEW_RAILS_DROP,
     };
 
     /** The display data key a session's rails are kept under. */
     private static final String DATA_KEY = ViewRails.class.getName();
+
+    /** Display data holding the value {@link #setEnabled} gave it. */
+    private static final String ENABLED_KEY = "swt.evolve.viewRails";
 
     private final Display display;
     final Model model = new Model();
@@ -104,10 +110,9 @@ public final class ViewRails implements FlutterBridge.DirtyState {
      * Nothing is read here: the widget may still be under construction.
      */
     public static void touched(DartWidget widget) {
-        if (!Config.getConfigFlags().view_rails) return;
         Widget api = widget.getApi();
         Display display = api == null ? null : api.getDisplay();
-        if (display == null || display.isDisposed()) return;
+        if (display == null || display.isDisposed() || !enabled(display)) return;
         if (display.getThread() != Thread.currentThread()) {
             display.asyncExec(() -> {
                 if (!display.isDisposed()) of(display).toCheck(api);
@@ -115,6 +120,24 @@ public final class ViewRails implements FlutterBridge.DirtyState {
             return;
         }
         of(display).toCheck(api);
+    }
+
+    /** Whether {@code display} draws the rails: {@code swt.evolve.view_rails}, unless {@link #setEnabled} changed it. */
+    public static boolean enabled(Display display) {
+        Object on = display.getData(ENABLED_KEY);
+        return on instanceof Boolean ? (Boolean) on : Config.getConfigFlags().view_rails;
+    }
+
+    /**
+     * Turns the rails on or off while {@code display} runs, as {@code swt.evolve.view_rails} does at
+     * startup: the view stacks get their tabs back, or lose them to the rails. On the display's thread.
+     */
+    public static void setEnabled(Display display, boolean on) {
+        if (on == enabled(display)) return;
+        display.setData(ENABLED_KEY, on);
+        ViewRails rails = of(display);
+        rails.seen.clear();
+        rails.refresh();
     }
 
     /** What the record reads of each folder and side bar, as last seen. */
@@ -179,7 +202,7 @@ public final class ViewRails implements FlutterBridge.DirtyState {
      */
     public static int railWidth(DartSideBar sideBar) {
         Widget api = sideBar.getApi();
-        if (api == null || !Config.getConfigFlags().view_rails) return -1;
+        if (api == null || !enabled(api.getDisplay())) return -1;
         Object held = api.getDisplay().getData(DATA_KEY);
         if (!(held instanceof ViewRails)) return -1;
         ViewRails rails = (ViewRails) held;
@@ -212,10 +235,22 @@ public final class ViewRails implements FlutterBridge.DirtyState {
         }
     }
 
+    /**
+     * The view a stack the rails list shows on its header, whose title is all the header draws of its
+     * tabs: what the header answers for a point on it. Null for a stack the rails do not list.
+     */
+    static CTabItem headerItem(DartCTabFolder folder) {
+        CTabFolder api = folder.getApi();
+        if (api == null || !enabled(api.getDisplay())) return null;
+        Object held = api.getDisplay().getData(DATA_KEY);
+        if (!(held instanceof ViewRails) || ((ViewRails) held).current.placeOf(api) < 0) return null;
+        return api.getSelection();
+    }
+
     /** The widened bounds of each header control, null where it stays; null when they all fit. */
     static Rectangle[] headerControlBounds(DartCTabFolder folder, Rectangle[] rects, boolean[] overflow) {
-        if (!Config.getConfigFlags().view_rails || folder.controls == null) return null;
         CTabFolder api = folder.getApi();
+        if (folder.controls == null || !enabled(api.getDisplay())) return null;
         Object held = api.getDisplay().getData(DATA_KEY);
         if (!(held instanceof ViewRails)) return null;
         int place = ((ViewRails) held).current.placeOf(api);
@@ -276,6 +311,7 @@ public final class ViewRails implements FlutterBridge.DirtyState {
         if (held instanceof ViewRails) return (ViewRails) held;
         ViewRails rails = new ViewRails(display);
         display.setData(DATA_KEY, rails);
+        display.addFilter(SWT.Move, rails::trackerMoved);
         return rails;
     }
 
@@ -295,17 +331,20 @@ public final class ViewRails implements FlutterBridge.DirtyState {
         Shell shell = mainShell();
         if (shell == null || !(shell.getImpl() instanceof DartWidget)) return;
         stale = false;
-        Record record = compute(shell);
+        Record record = enabled(display) ? compute(shell) : Record.empty();
         Record before = current;
         current = record;
         for (CTabFolder folder : record.stacks) listen(folder);
         for (Control rail : record.rails) listenRail(rail);
         keepToolbarsInHeaders(record.stacks);
+        headerControlsTakeNoDrop(record.stacks);
         CommService comm = FlutterBridge.commFor(shell.getImpl());
         FlutterBridge.writeTape(comm, tape -> tape.describeHolder("ViewRails", FlutterBridge.id(shell.getImpl()),
-                WIRE_KEYS, record::writeWire, sent));
+                WIRE_KEYS, (w, key) -> key == WireTable.VIEW_RAILS_DROP ? writeDrop(w) : record.writeWire(w, key), sent));
         // A rail that starts or stops hosting icons changes width.
-        if (before.railWidthsDiffer(record)) shell.layout(null, SWT.ALL | SWT.CHANGED | SWT.DEFER);
+        if (before.railWidthsDiffer(record) || before.stacks.isEmpty() != record.stacks.isEmpty()) {
+            shell.layout(null, SWT.ALL | SWT.CHANGED | SWT.DEFER);
+        }
     }
 
     @Override
@@ -449,6 +488,121 @@ public final class ViewRails implements FlutterBridge.DirtyState {
             if (!impl.isDisposed() && impl.topRight != null && !impl.topRight.isDisposed()
                     && impl.topRightAlignment == SWT.RIGHT) {
                 impl.getApi().setTopRight(impl.topRight, SWT.RIGHT | SWT.WRAP);
+            }
+        }
+    }
+
+    /**
+     * Where a view the workbench is dragging would go if dropped now: the id of the listed stack whose
+     * header is under the pointer, then the index among that stack's items it would take. Empty for
+     * none. The client shows it on the stack and on its rail.
+     */
+    private long[] dropTarget = new long[0];
+
+    /** The Tracker {@link #dropTarget} was worked out for, cleared with it once it is disposed. */
+    private Widget dropTracker;
+
+    /**
+     * The workbench drags a view with a Tracker and reads the pointer on each of its moves: run
+     * before that, from the position the Tracker has just reported.
+     */
+    private void trackerMoved(Event event) {
+        if (!(event.widget instanceof Tracker) || event.widget.isDisposed()) return;
+        if (dropTracker != event.widget) {
+            dropTracker = event.widget;
+            event.widget.addListener(SWT.Dispose, disposed -> {
+                if (dropTracker != disposed.widget) return;
+                dropTracker = null;
+                setDropTarget(new long[0]);
+            });
+        }
+        setDropTarget(dropTargetAt(display.getCursorLocation()));
+    }
+
+    private void setDropTarget(long[] target) {
+        if (java.util.Arrays.equals(target, dropTarget)) return;
+        dropTarget = target;
+        stale = true;
+        FlutterBridge.dirty(this);
+    }
+
+    /** The {@link #dropTarget} for the pointer at {@code cursor}, in display coordinates. */
+    long[] dropTargetAt(Point cursor) {
+        Shell shell = mainShell();
+        for (CTabFolder folder : current.stacks) {
+            if (folder.isDisposed() || folder.getShell() != shell || !folder.isVisible()) continue;
+            Rectangle header = folder.getBounds();
+            header.height = folder.getTabHeight();
+            if (!display.map(folder.getParent(), null, header).contains(cursor)) continue;
+            int index = insertionItem(folder, display.map(null, folder, cursor));
+            return index < 0 ? new long[0] : new long[] { FlutterBridge.id(folder.getImpl()), index };
+        }
+        return new long[0];
+    }
+
+    /**
+     * Where the workbench docks a view dropped at {@code at} on the header of {@code folder}, as the
+     * index among its items the view takes, worked out as it does: the first shown tab's left half
+     * goes before that tab, each span from one shown tab's centre to the next one's goes before the
+     * next, and the rest of the header goes last, as does a header with no tab shown. -1 where
+     * nothing is docked.
+     */
+    static int insertionItem(CTabFolder folder, Point at) {
+        List<CTabItem> shown = new ArrayList<>();
+        for (CTabItem item : folder.getItems()) if (item.isShowing()) shown.add(item);
+        if (shown.isEmpty()) return folder.getItemCount();
+        Rectangle span = null;
+        int from = 0;
+        for (int i = 0; i < shown.size(); i++) {
+            Rectangle bounds = shown.get(i).getBounds();
+            int centre = bounds.x + bounds.width / 2;
+            span = i == 0 ? new Rectangle(bounds.x, bounds.y, centre - bounds.x, bounds.height)
+                    : new Rectangle(from, bounds.y, centre - from, bounds.height);
+            if (span.contains(at)) return folder.indexOf(shown.get(i));
+            from = centre;
+        }
+        span.x = from;
+        span.width = folder.getBounds().width - from;
+        return span.contains(at) ? folder.getItemCount() : -1;
+    }
+
+    private boolean writeDrop(WidgetWire w) {
+        w.write(dropTarget);
+        return true;
+    }
+
+    /**
+     * The workbench's drag and drop leaves out a control carrying this key when it looks for the drop
+     * target under the pointer.
+     */
+    static final String IGNORE_AS_DROP_TARGET = "ignore_as_drop_target";
+
+    /** The header controls marked {@link #IGNORE_AS_DROP_TARGET} here, to unmark once their stack leaves. */
+    private final Map<Control, Boolean> undroppable = new WeakHashMap<>();
+
+    /**
+     * A listed stack's header takes a view dropped anywhere on it, its tool bar included: the
+     * workbench refuses a drop over a view tool bar, and on a header with no tabs the tool bar covers
+     * most of it. Marked so the drop finds the stack instead.
+     */
+    void headerControlsTakeNoDrop(List<CTabFolder> stacks) {
+        java.util.Set<Control> marked = Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        for (CTabFolder folder : stacks) {
+            Control[] controls = ((DartCTabFolder) folder.getImpl()).controls;
+            if (controls == null) continue;
+            for (Control control : controls) {
+                if (control == null || control.isDisposed()) continue;
+                marked.add(control);
+                if (undroppable.containsKey(control) || control.getData(IGNORE_AS_DROP_TARGET) != null) continue;
+                control.setData(IGNORE_AS_DROP_TARGET, Boolean.TRUE);
+                undroppable.put(control, Boolean.TRUE);
+            }
+        }
+        for (Control control : new ArrayList<>(undroppable.keySet())) {
+            if (marked.contains(control)) continue;
+            undroppable.remove(control);
+            if (!control.isDisposed() && Boolean.TRUE.equals(control.getData(IGNORE_AS_DROP_TARGET))) {
+                control.setData(IGNORE_AS_DROP_TARGET, null);
             }
         }
     }

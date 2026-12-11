@@ -316,7 +316,10 @@ class DecorationsImpl<T extends DecorationsSwt, V extends VDecorations>
           ? ValueListenableBuilder<int?>(
               valueListenable: csdMainShellId,
               builder: (context, mainShellId, _) {
-                final strip = _ownStrip(context, hostsWindowControls: mainShellId == state.id);
+                // A shell drawn as the root of a window of its own is that window's main shell.
+                final strip = _ownStrip(context,
+                    hostsWindowControls: mainShellId == state.id ||
+                        CsdWindow.of(context).widgetId == state.id);
                 if (strip == null) return content;
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,

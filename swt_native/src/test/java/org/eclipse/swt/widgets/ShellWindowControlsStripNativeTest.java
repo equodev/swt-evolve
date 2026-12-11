@@ -179,6 +179,42 @@ class ShellWindowControlsStripNativeTest {
     }
 
     @Test
+    void a_titled_child_shell_in_a_window_of_its_own_holds_its_controls_in_a_strip() {
+        Shell detached = childShellInItsOwnWindow(SWT.TITLE | SWT.CLOSE | SWT.MAX | SWT.RESIZE);
+        DartShell detachedImpl = (DartShell) detached.getImpl();
+
+        assertThat(Sizes.drawsWindowControls(detached)).isTrue();
+        assertThat(Sizes.getClientArea(detachedImpl))
+                .isEqualTo(new Rectangle(0, 0, 800, 600 - MenuSizes.MENU_BAR_HEIGHT));
+    }
+
+    @Test
+    void an_untitled_child_shell_in_a_window_of_its_own_has_no_controls() {
+        Shell detached = childShellInItsOwnWindow(SWT.BORDER);
+
+        assertThat(Sizes.drawsWindowControls(detached)).isFalse();
+        assertThat(Sizes.getClientArea((DartShell) detached.getImpl())).isEqualTo(new Rectangle(0, 0, 800, 600));
+    }
+
+    private Shell childShellInItsOwnWindow(int style) {
+        Shell child = DartMocks.dartShell(shell.getDisplay());
+        DartShell childImpl = (DartShell) child.getImpl();
+        when(childImpl.getApi()).thenReturn(child);
+        when(childImpl.getBounds()).thenReturn(SHELL_BOUNDS);
+        VShell childValue = mock(VShell.class);
+        when(childValue.wireKeys()).thenReturn(new int[] { OWN_MENU_STRIP });
+        when(childImpl.getValue()).thenReturn(childValue);
+        when(child.getParent()).thenReturn(shell);
+        when(child.getStyle()).thenReturn(style);
+        when(child.getLayout()).thenReturn(new TrimmedPartLayout());
+        when(child.getChildren()).thenReturn(new Control[0]);
+        DisplayBridge bridge = mock(DisplayBridge.class);
+        when(bridge.rootsAWindow(child)).thenReturn(true);
+        when(childImpl.getBridge()).thenReturn(bridge);
+        return child;
+    }
+
+    @Test
     void the_title_strip_placement_draws_the_controls_itself_so_the_shell_takes_no_strip() {
         Config.getConfigFlags().csd_placement = "overlay";
 

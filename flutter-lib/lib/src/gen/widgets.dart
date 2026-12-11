@@ -163,7 +163,7 @@ Widget mapWidget(String swt, int id) {
 }
 
 /// The table's fingerprint, which Java compares with its own when this client connects.
-const int wireFingerprint = 279868867;
+const int wireFingerprint = 1289156718;
 
 /// Property numbers, for code that reads a frame by hand.
 abstract final class WireKey {
@@ -866,6 +866,7 @@ abstract final class WireKey {
   static const int k_ViewForm_borderVisible = 6336;
   static const int k_ViewForm_highlight = 6337;
   static const int k_ViewForm_separator = 6338;
+  static const int k_ViewRails_drop = 6406;
   static const int k_ViewRails_places = 6400;
   static const int k_ViewRails_railSides = 6404;
   static const int k_ViewRails_rails = 6401;
@@ -1871,6 +1872,7 @@ const Map<int, String> wireMapKeyNames = {
   128: 'dragImage',
   129: 'dragSource',
   130: 'dragSourceId',
+  511: 'drop',
   131: 'dropTargetId',
   132: 'echoCharacter',
   133: 'editTexts',

@@ -41,7 +41,7 @@ VCTabFolder _folder(int id, List<String> views, {int selection = 0}) => VCTabFol
 
 /// The Java perspective: Package Explorer at the left's top, Outline at the right's top, Problems
 /// and Console under the editor, which is the left rail's bottom, and a minimized stack.
-void _deliver({int? minimized, int? size}) {
+void _deliver({int? minimized, int? size, List<int>? drop}) {
   final explorer = VRegistry.instance.register(_folder(1, ['Package Explorer', 'Git'])) as VCTabFolder;
   final outline = VRegistry.instance.register(_folder(2, ['Outline'])) as VCTabFolder;
   final bottom = VRegistry.instance.register(_folder(3, ['Problems', 'Console'], selection: 1)) as VCTabFolder;
@@ -60,7 +60,8 @@ void _deliver({int? minimized, int? size}) {
       ]
       ..rails = [left, right]
       ..railSides = [50, SWT.LEFT, 51, SWT.RIGHT]
-      ..size = size,
+      ..size = size
+      ..drop = drop,
   );
 }
 
@@ -100,6 +101,7 @@ void main() {
   tearDown(() {
     VRegistry.instance.clear();
     ViewRails.current.value = ViewRails.empty;
+    ViewRails.drop.value = null;
   });
 
   testWidgets('the left rail lists the left stacks at its top and the stacks under the editor at its bottom',
@@ -256,6 +258,57 @@ void main() {
 
     expect(find.text('Console'), findsOneWidget, reason: 'the selected view titles the stack');
     expect(find.text('Problems'), findsNothing, reason: 'the rail lists the other views');
+  });
+
+  testWidgets('a view dragged onto a stack\'s header takes room on the rail where its button will go',
+      (tester) async {
+    _deliver();
+    await _pumpRail(tester, SWT.LEFT);
+    final gitBefore = tester.getCenter(_icon('Git')).dy;
+    final explorerBefore = tester.getCenter(_icon('Package Explorer')).dy;
+
+    _deliver(drop: [1, 1]);
+    await tester.pump();
+
+    expect(ViewRails.drop.value, const RailDrop(1, 1));
+    expect(tester.getCenter(_icon('Package Explorer')).dy, explorerBefore,
+        reason: 'the view before the drop stays');
+    expect(tester.getCenter(_icon('Git')).dy, greaterThan(gitBefore),
+        reason: 'the room opens before the view the dragged one goes before');
+  });
+
+  testWidgets('a record that only moves the drop leaves the rails as they are', (tester) async {
+    _deliver();
+    final rails = ViewRails.current.value;
+
+    _deliver(drop: [3, 2]);
+
+    expect(identical(ViewRails.current.value, rails), isTrue);
+    expect(ViewRails.drop.value, const RailDrop(3, 2));
+
+    _deliver();
+    expect(ViewRails.drop.value, isNull, reason: 'a record with no drop ends the feedback');
+  });
+
+  testWidgets('the stack a view is dragged onto is tinted', (tester) async {
+    _deliver(drop: [3, 2]);
+    final folder = VRegistry.instance.valueAt(VRegistry.keyOf(_folder(3, const []))) as VCTabFolder;
+    await tester.pumpWidget(EvolveApp(
+      theme: ThemeMode.light,
+      contentWidget: SizedBox(width: 600, height: 240, child: CTabFolderSwt(value: folder)),
+    ));
+    await tester.pump();
+    while (tester.takeException() != null) {}
+
+    final theme = Theme.of(tester.element(find.byType(CTabFolderSwt))).extension<ViewRailsThemeExtension>()!;
+    bool tinted() => tester
+        .widgetList<DecoratedBox>(find.byType(DecoratedBox))
+        .any((b) => b.decoration is BoxDecoration && (b.decoration as BoxDecoration).color == theme.dropBackground);
+    expect(tinted(), isTrue);
+
+    _deliver();
+    await tester.pump();
+    expect(tinted(), isFalse);
   });
 
   testWidgets('a stack the rails do not list keeps its tabs', (tester) async {

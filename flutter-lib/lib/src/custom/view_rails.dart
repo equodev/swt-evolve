@@ -80,6 +80,10 @@ class VViewRails implements WireReadable {
   /// A [ViewRailSize].
   int? size;
 
+  /// Where a view the workbench is dragging would go: a listed stack's id and the index it would take
+  /// among that stack's views; empty for none.
+  List<int>? drop;
+
   @override
   bool readWire(int key, WidgetWireReader r) {
     switch (key) {
@@ -95,6 +99,8 @@ class VViewRails implements WireReadable {
         trims = r.refs<VControl>();
       case WireKey.k_ViewRails_size:
         size = r.int64();
+      case WireKey.k_ViewRails_drop:
+        drop = r.longs();
       default:
         return false;
     }
@@ -113,6 +119,9 @@ class ViewRails {
 
   /// The rails now. A view stack listed here draws only its selected view, under a header.
   static final ValueNotifier<ViewRails> current = ValueNotifier(empty);
+
+  /// Where a view the workbench is dragging would go if dropped now; null for nowhere on a rail.
+  static final ValueNotifier<RailDrop?> drop = ValueNotifier(null);
 
   /// The folder holding the active part, as Java's activation tells it; null for none.
   static final ValueNotifier<int?> activeFolder = ValueNotifier(null);
@@ -162,10 +171,21 @@ class ViewRails {
     for (var i = 0; i + 1 < railPairs.length; i += 2) {
       sides[railPairs[i]] = railPairs[i + 1];
     }
-    current.value = ViewRails._(order, places, sides, {
+    final rails = ViewRails._(order, places, sides, {
       for (final t in record.trims ?? const <VControl>[]) t.id,
     }, record.size ?? ViewRailSize.medium);
+    // A record that only moved the drop target leaves the rails as they are.
+    if (!rails._sameAs(current.value)) current.value = rails;
+    final target = record.drop ?? const [];
+    drop.value = target.length < 2 ? null : RailDrop(target[0], target[1]);
   }
+
+  bool _sameAs(ViewRails other) =>
+      size == other.size &&
+      listEquals(order, other.order) &&
+      mapEquals(places, other.places) &&
+      mapEquals(railSides, other.railSides) &&
+      setEquals(trims, other.trims);
 
   /// Called with each activation Java reports for a folder.
   static void folderActivated(int id, bool active) {
@@ -290,6 +310,7 @@ class _ViewRailState extends State<ViewRail> {
     super.initState();
     ViewRails.current.addListener(_railsChanged);
     ViewRails.activeFolder.addListener(_changed);
+    ViewRails.drop.addListener(_changed);
     _watch();
   }
 
@@ -297,6 +318,7 @@ class _ViewRailState extends State<ViewRail> {
   void dispose() {
     ViewRails.current.removeListener(_railsChanged);
     ViewRails.activeFolder.removeListener(_changed);
+    ViewRails.drop.removeListener(_changed);
     for (final hover in _gapHover) {
       hover.dispose();
     }
@@ -438,8 +460,12 @@ class _ViewRailState extends State<ViewRail> {
     final minimized = place & ViewRailPlace.minimized != 0;
     final selection = folder.selection ?? 0;
     final active = ViewRails.activeFolder.value == folder.id;
+    final drop = ViewRails.drop.value;
+    final dropAt = drop != null && drop.stack == folder.id ? drop.index.clamp(0, items.length) : -1;
+    final slot = _RailDropSlot(size: ViewRails.current.value.size);
     return [
-      for (var i = 0; i < items.length; i++)
+      for (var i = 0; i < items.length; i++) ...[
+        if (i == dropAt) slot,
         _RailButton(
           key: ValueKey('${folder.id}/${items[i].id}'),
           drag: _RailDrag(folder, i),
@@ -461,7 +487,49 @@ class _ViewRailState extends State<ViewRail> {
           },
           onPressed: () => ViewRails.send(folder, ViewRailAction.press, i),
         ),
+      ],
+      if (dropAt == items.length) slot,
     ];
+  }
+}
+
+/// Where a dragged view would go: into the listed stack [stack], at [index] among its views.
+@immutable
+class RailDrop {
+  const RailDrop(this.stack, this.index);
+
+  final int stack;
+  final int index;
+
+  @override
+  bool operator ==(Object other) => other is RailDrop && other.stack == stack && other.index == index;
+
+  @override
+  int get hashCode => Object.hash(stack, index);
+}
+
+/// The room a view dragged onto a stack's header takes on the rail, where its button will be.
+class _RailDropSlot extends StatelessWidget {
+  const _RailDropSlot({required this.size});
+
+  final int size;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context).extension<ViewRailsThemeExtension>()!;
+    final side = ViewRailSize.button(theme, size);
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: theme.dropLineWidth),
+      child: Container(
+        width: side,
+        height: side,
+        decoration: BoxDecoration(
+          color: theme.dropBackground,
+          border: Border.all(color: theme.indicatorColor, width: theme.dropLineWidth),
+          borderRadius: BorderRadius.circular(theme.buttonRadius),
+        ),
+      ),
+    );
   }
 }
 

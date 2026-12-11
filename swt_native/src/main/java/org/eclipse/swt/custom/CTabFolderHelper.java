@@ -99,9 +99,18 @@ public class CTabFolderHelper {
      * next input can be dispatched ahead of it, and upstream's press ignores a tab that layout has not
      * marked showing again, so the second press of a double click on a tab neither selects nor
      * focuses it. Then keeps the selection a primary press found, for the tab click that ends it.
+     *
+     * <p>A view header the rails draw shows only its selected view's title, where this side still
+     * lays out every tab: a point on the header is moved onto that tab, which upstream tests
+     * against the bounds it laid out.
      */
     static void beforeMouse(DartCTabFolder folder, Event event) {
         folder.runUpdate();
+        CTabItem titled = ViewRails.headerItem(folder);
+        if (titled != null && event.y >= 0 && event.y < folder.getApi().getTabHeight()) {
+            Rectangle bounds = titled.getBounds();
+            if (bounds.width > 0 && !bounds.contains(event.x, event.y)) event.x = bounds.x + bounds.width / 2;
+        }
         if (event.type == SWT.MouseDown && event.button == 1) folder.selectionAtPress = folder.selectedIndex;
     }
 
@@ -231,14 +240,16 @@ public class CTabFolderHelper {
     }
 
     /**
-     * With the tab scroll off, lays each tab where the render side drew it: a showing tab at its drawn
-     * x and width, the others off the folder as upstream parks them. The render side picks which tabs
-     * fit by its own priority, and the workbench opens the chevron's list at the last showing tab's
-     * bounds, which upstream then places the chevron right after. The priority order is left as it is:
-     * with MRU on, a close selects from it. Returns whether a tab moved.
+     * With the tab scroll off, or on a view header the rails draw, lays each tab where the render side
+     * drew it: a showing tab at its drawn x and width, the others off the folder as upstream parks
+     * them. The render side picks which tabs fit by its own priority, and the workbench opens the
+     * chevron's list at the last showing tab's bounds, which upstream then places the chevron right
+     * after. A rails header draws only its selected view's title, at the left, and the workbench
+     * takes a view dropped on the header only within the showing tabs' bounds. The priority order is
+     * left as it is: with MRU on, a close selects from it. Returns whether a tab moved.
      */
     static boolean followDrawnStrip(DartCTabFolder folder) {
-        if (!chevronAfterTabs()) return false;
+        if (!followsDrawnStrip(folder)) return false;
         int[] drawn = drawnTabs(folder);
         if (drawn == null) return false;
         int parkedX = folder.getDisplay().getBounds().width + 10;
@@ -256,6 +267,10 @@ public class CTabFolderHelper {
             changed = true;
         }
         return changed;
+    }
+
+    private static boolean followsDrawnStrip(DartCTabFolder folder) {
+        return chevronAfterTabs() || ViewRails.headerItem(folder) != null;
     }
 
     /** {@code ctabfolder_chevron_after_tabs} with the tab scroll off. */
@@ -409,17 +424,18 @@ public class CTabFolderHelper {
     /**
      * Upstream's rule that a drag starting on a close button is not a drag, tested against the close
      * buttons as they are drawn. This side's own close rectangles come from a layout that does not
-     * match the drawing: a narrow folder puts one under the middle of a tab drawn without it.
+     * match the drawing: a narrow folder puts one under the middle of a tab drawn without it. A drag
+     * that starts first clears its view's hidden placeholders ({@link ViewPlaceholders}).
      */
     public static void onDragDetect(DartCTabFolder folder, Event event) {
         int[] close = folder.drawnCloseButtons;
-        if (close == null) return;
-        for (int i = 0; i + 3 < close.length; i += 4) {
+        for (int i = 0; close != null && i + 3 < close.length; i += 4) {
             if (onDrawnCloseButton(close, i, event.x, event.y)) {
                 event.type = SWT.None;
                 return;
             }
         }
+        ViewPlaceholders.dragStarting(folder, event.x, event.y);
     }
 
     /**
@@ -442,6 +458,8 @@ public class CTabFolderHelper {
         int tabHeight = folder.getApi().getTabHeight();
         int top = folder.onBottom ? size.y - tabHeight : 0;
         if (pt.y < top || pt.y >= top + tabHeight) return null;
+        CTabItem titled = ViewRails.headerItem(folder);
+        if (titled != null) return titled;
         int[] drawn = drawnTabs(folder);
         if (drawn == null) {
             // Nothing drawn at this width yet, or nothing that reports where: upstream's own answer,
@@ -723,7 +741,7 @@ public class CTabFolderHelper {
         changed |= obj.setItemLocation(gc);
         // A strip still drawn as this layout was keeps its tabs where they are drawn; only what then
         // differs from before is a change the render side has to lay out again.
-        if (chevronAfterTabs() && drawnTabs(obj) != null) {
+        if (followsDrawnStrip(obj) && drawnTabs(obj) != null) {
             followDrawnStrip(obj);
             changed = !Arrays.equals(oldLayout, tabLayout(obj));
         }

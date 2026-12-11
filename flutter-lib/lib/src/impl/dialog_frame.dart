@@ -23,6 +23,9 @@ abstract final class DialogPresentation {
   static const progress = 4;
   static const notification = 5;
 
+  /// Not a dialog: a drag and drop's feedback over the window, drawn by [DropFeedback].
+  static const dragFeedback = 6;
+
   /// A card in the window's corner over whatever is shown, the window not dimmed.
   static bool cornerCard(int? p) => p == progress;
 
@@ -30,7 +33,7 @@ abstract final class DialogPresentation {
   static bool isNotification(int? p) => p == notification;
 
   /// Drawn in the window's dialog frame. A notification is not: it stays where it was placed.
-  static bool presented(int? p) => p != null && p != none && p != notification;
+  static bool presented(int? p) => p != null && p != none && p != notification && p != dragFeedback;
 
   /// A page Java placed over the editor area: drawn there, under the tab strip, blocking nothing.
   static bool hostedPage(VShell s) => s.presentation == page && s.pageHost != null;

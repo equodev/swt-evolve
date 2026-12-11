@@ -56,6 +56,13 @@ dependency_overrides:
   # over-released the observed WKWebView, so the macOS Browser crashed on its next use of it.
   webview_all_wkwebview:
     path: third_party/webview_all_wkwebview
+  # webview_all_linux 1.4.4 from pub.dev (github.com/abandoft/webview_all), without its docs and
+  # tests, and with two changes: a WebView is shown in the window of the Flutter view it is drawn in
+  # (setFrame's viewId) instead of always the engine's first one, so a Browser in a second window of
+  # a multi-view engine shows there; and one drawn scaled, or under a rounded clip, as a workbench
+  # panel draws its views, is shown at the rect it is drawn in instead of hidden.
+  webview_all_linux:
+    path: third_party/webview_all_linux
 
 dev_dependencies:
   flutter_test:

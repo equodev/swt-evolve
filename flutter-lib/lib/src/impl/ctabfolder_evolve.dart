@@ -35,6 +35,7 @@ import '../gen/image.dart';
 import '../gen/rectangle.dart';
 import '../custom/toolbar_composite.dart';
 import '../custom/view_rails.dart';
+import '../theme/theme_extensions/view_rails_theme_extension.dart';
 import 'composite_evolve.dart';
 import 'control_evolve.dart';
 import 'ctab_tab_compression.dart';
@@ -558,6 +559,30 @@ class CTabFolderImpl<T extends CTabFolderSwt, V extends VCTabFolder>
       onExit: (_) => _viewHovered.value = false,
       child: column,
     );
+
+    // A view the workbench drags onto this stack's header lands here: the stack shows where.
+    if (viewHeader) {
+      final railsTheme = Theme.of(context).extension<ViewRailsThemeExtension>()!;
+      final id = state.id;
+      column = Stack(children: [
+        column,
+        Positioned.fill(
+          child: IgnorePointer(
+            child: ValueListenableBuilder<RailDrop?>(
+              valueListenable: ViewRails.drop,
+              builder: (context, drop, _) => drop?.stack != id
+                  ? const SizedBox.shrink()
+                  : DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: railsTheme.dropBackground,
+                        border: Border.all(color: railsTheme.indicatorColor, width: railsTheme.dropLineWidth),
+                      ),
+                    ),
+            ),
+          ),
+        ),
+      ]);
+    }
 
     // Tab stops on the folder itself (VControl.tabStop: it hooks KeyDown, as natively), before its
     // pages; Java's FocusIn selects the first tab when none is.
@@ -1124,13 +1149,14 @@ class _CTabBarState extends State<_CTabBar> {
       _hasOverflow;
 
   // An application hit-tests a Tracker drop against this block whether it is drawn or not (the
-  // Eclipse workbench refuses one over a view tool bar), so it is drawn while a Tracker is open.
+  // Eclipse workbench refuses one over a view tool bar), so it is drawn while a Tracker is open. A
+  // view header's block takes the drop for its stack (ViewRails), so it stays as hover leaves it.
   bool get _controlsShown =>
       _controlsAlwaysVisible ||
       _hoveringTopBar.value ||
       (widget.viewHovered?.value ?? false) ||
       _overflowHovered.value ||
-      TrackerSession.tracking.value;
+      (TrackerSession.tracking.value && !widget.viewHeader);
 
   /// Which way a view header's controls run past the folder, as Java laid them out: -1 to the left
   /// (a stack on the right rail), 1 to the right (on the left rail), 0 when they fit.
@@ -1298,6 +1324,7 @@ class _CTabBarState extends State<_CTabBar> {
       onStripLayout: widget.onStripLayout,
       dragPointFor: widget.dragPointFor,
       folderPointFor: widget.folderPointFor,
+      marksDrop: !widget.viewHeader,
       children: tabChildren,
       tabs: displayTabs,
       folderState: widget.state,
@@ -2594,6 +2621,10 @@ class TabDragRow extends StatefulWidget {
   /// in the row's, which the strip offsets and scrolls.
   final Offset? Function(Offset global)? folderPointFor;
 
+  /// Whether the strip tints itself and marks the gap a dragged tab lands at. A view header the
+  /// rails draw does not: the view stack and its rail show the drop.
+  final bool marksDrop;
+
   const TabDragRow({
     super.key,
     required this.children,
@@ -2610,6 +2641,7 @@ class TabDragRow extends StatefulWidget {
     this.onStripLayout,
     this.dragPointFor,
     this.folderPointFor,
+    this.marksDrop = true,
   });
 
   @override
@@ -2818,7 +2850,7 @@ class _TabDragRowState extends State<TabDragRow> {
       alwaysResolves: true,
       resolveIndex: (details) {
         final index = _insertIndexAt(details.offset);
-        _insertHover.update(index);
+        if (widget.marksDrop) _insertHover.update(index);
         return index;
       },
       resolveItemId: (details) => _itemIdAt(details.offset) ?? 0,

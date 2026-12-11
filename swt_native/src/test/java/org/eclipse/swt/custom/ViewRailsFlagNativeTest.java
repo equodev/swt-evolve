@@ -29,6 +29,7 @@ class ViewRailsFlagNativeTest {
     private static final String PRODUCT = "eclipse.product";
     private static final String SIZE_PROPERTY = "swt.evolve.view_rails_size";
     private static final String SESSION_KEY = ViewRails.class.getName();
+    private static final String ENABLED_KEY = "swt.evolve.viewRails";
 
     private ConfigFlags savedFlags;
     private String savedProperty;
@@ -61,6 +62,7 @@ class ViewRailsFlagNativeTest {
         System.clearProperty(SIZE_PROPERTY);
         Config.setConfigFlags(savedFlags);
         display.setData(SESSION_KEY, null);
+        display.setData(ENABLED_KEY, null);
         FlutterBridge.set(null);
     }
 
@@ -120,6 +122,154 @@ class ViewRailsFlagNativeTest {
         ViewRails.touched(changed);
 
         assertThat(display.getData(SESSION_KEY)).isNull();
+    }
+
+    @Test
+    void turned_on_while_running_the_rails_start_for_that_session_only() {
+        System.setProperty(PROPERTY, "false");
+
+        ViewRails.setEnabled(display, true);
+        ViewRails.touched(changed);
+
+        assertThat(ViewRails.enabled(display)).isTrue();
+        assertThat(Config.getConfigFlags().view_rails).as("the JVM's flag, shared by every session").isFalse();
+        assertThat(display.getData(SESSION_KEY)).isInstanceOf(ViewRails.class);
+    }
+
+    @Test
+    void turned_off_while_running_a_rail_takes_its_trim_bar_room_back() {
+        System.setProperty(PROPERTY, "true");
+        ViewRails.touched(changed);
+        ViewRails rails = (ViewRails) display.getData(SESSION_KEY);
+        org.eclipse.swt.widgets.Composite right = trim();
+        rails.current = new ViewRails.Record(java.util.List.of(org.mockito.Mockito.mock(CTabFolder.class)),
+                java.util.List.of((long) ViewRails.RIGHT_TOP), java.util.List.of(right),
+                java.util.List.of((long) org.eclipse.swt.SWT.RIGHT), java.util.List.of(), ViewRails.SMALL);
+        assertThat(ViewRails.railWidth(sideBar(right))).isPositive();
+
+        ViewRails.setEnabled(display, false);
+
+        assertThat(ViewRails.enabled(display)).isFalse();
+        assertThat(ViewRails.railWidth(sideBar(right))).isEqualTo(-1);
+    }
+
+    @Test
+    void a_view_dropped_on_a_header_is_docked_where_the_workbench_docks_it() {
+        CTabFolder folder = org.mockito.Mockito.mock(CTabFolder.class);
+        doReturn(new org.eclipse.swt.graphics.Rectangle(0, 0, 300, 200)).when(folder).getBounds();
+        CTabItem first = tab(folder, 0, 0, true), second = tab(folder, 1, 100, true);
+        doReturn(new CTabItem[] {first, second}).when(folder).getItems();
+        doReturn(2).when(folder).getItemCount();
+
+        assertThat(ViewRails.insertionItem(folder, new org.eclipse.swt.graphics.Point(30, 5))).isEqualTo(0);
+        assertThat(ViewRails.insertionItem(folder, new org.eclipse.swt.graphics.Point(70, 5))).isEqualTo(1);
+        assertThat(ViewRails.insertionItem(folder, new org.eclipse.swt.graphics.Point(120, 5))).isEqualTo(1);
+        assertThat(ViewRails.insertionItem(folder, new org.eclipse.swt.graphics.Point(290, 5))).isEqualTo(2);
+        assertThat(ViewRails.insertionItem(folder, new org.eclipse.swt.graphics.Point(170, 40)))
+                .as("below the tabs").isEqualTo(-1);
+    }
+
+    @Test
+    void a_view_dropped_on_a_header_with_no_tabs_shown_goes_last() {
+        CTabFolder folder = org.mockito.Mockito.mock(CTabFolder.class);
+        doReturn(new CTabItem[] {tab(folder, 0, 0, false), tab(folder, 1, 100, false)}).when(folder).getItems();
+        doReturn(2).when(folder).getItemCount();
+
+        assertThat(ViewRails.insertionItem(folder, new org.eclipse.swt.graphics.Point(30, 5))).isEqualTo(2);
+    }
+
+    @Test
+    void a_listed_stacks_header_controls_take_no_drop_of_their_own_until_it_leaves_the_rails() {
+        System.setProperty(PROPERTY, "true");
+        ViewRails.touched(changed);
+        ViewRails rails = (ViewRails) display.getData(SESSION_KEY);
+        CTabFolder folder = org.mockito.Mockito.mock(CTabFolder.class);
+        DartCTabFolder impl = org.mockito.Mockito.mock(DartCTabFolder.class);
+        doReturn(impl).when(folder).getImpl();
+        org.eclipse.swt.widgets.Control toolbar = org.mockito.Mockito.mock(org.eclipse.swt.widgets.Control.class);
+        impl.controls = new org.eclipse.swt.widgets.Control[] {toolbar};
+
+        rails.headerControlsTakeNoDrop(java.util.List.of(folder));
+        org.mockito.Mockito.verify(toolbar).setData("ignore_as_drop_target", Boolean.TRUE);
+
+        doReturn(Boolean.TRUE).when(toolbar).getData("ignore_as_drop_target");
+        rails.headerControlsTakeNoDrop(java.util.List.of());
+        org.mockito.Mockito.verify(toolbar).setData("ignore_as_drop_target", null);
+    }
+
+    @Test
+    void a_view_dropped_past_the_last_shown_tab_goes_after_the_hidden_ones_too() {
+        CTabFolder folder = org.mockito.Mockito.mock(CTabFolder.class);
+        doReturn(new org.eclipse.swt.graphics.Rectangle(0, 0, 300, 200)).when(folder).getBounds();
+        CTabItem outline = tab(folder, 0, 0, true), tasks = tab(folder, 1, 1930, false);
+        doReturn(new CTabItem[] {outline, tasks}).when(folder).getItems();
+        doReturn(2).when(folder).getItemCount();
+
+        assertThat(ViewRails.insertionItem(folder, new org.eclipse.swt.graphics.Point(30, 5))).isEqualTo(0);
+        assertThat(ViewRails.insertionItem(folder, new org.eclipse.swt.graphics.Point(85, 5))).isEqualTo(2);
+    }
+
+    /** Tab {@code index} of {@code folder}, 100 pixels wide from {@code x}. */
+    private static CTabItem tab(CTabFolder folder, int index, int x, boolean showing) {
+        CTabItem item = org.mockito.Mockito.mock(CTabItem.class);
+        doReturn(showing).when(item).isShowing();
+        doReturn(new org.eclipse.swt.graphics.Rectangle(x, 0, 100, 24)).when(item).getBounds();
+        doReturn(index).when(folder).indexOf(item);
+        return item;
+    }
+
+    @Test
+    void a_point_on_a_listed_stacks_header_is_its_selected_view() {
+        System.setProperty(PROPERTY, "true");
+        ViewRails.touched(changed);
+        ViewRails rails = (ViewRails) display.getData(SESSION_KEY);
+        CTabFolder listed = org.mockito.Mockito.mock(CTabFolder.class), other = org.mockito.Mockito.mock(CTabFolder.class);
+        doReturn(display).when(listed).getDisplay();
+        doReturn(display).when(other).getDisplay();
+        CTabItem selected = org.mockito.Mockito.mock(CTabItem.class);
+        doReturn(selected).when(listed).getSelection();
+        rails.current = new ViewRails.Record(java.util.List.of(listed), java.util.List.of((long) ViewRails.LEFT_TOP),
+                java.util.List.of(), java.util.List.of(), java.util.List.of(), ViewRails.SMALL);
+
+        assertThat(ViewRails.headerItem(impl(listed))).isSameAs(selected);
+        assertThat(ViewRails.headerItem(impl(other))).as("a stack the rails do not list").isNull();
+        ViewRails.setEnabled(display, false);
+        assertThat(ViewRails.headerItem(impl(listed))).as("with the rails off").isNull();
+    }
+
+    @Test
+    void a_press_on_a_listed_stacks_header_lands_on_its_selected_view() {
+        System.setProperty(PROPERTY, "true");
+        ViewRails.touched(changed);
+        ViewRails rails = (ViewRails) display.getData(SESSION_KEY);
+        CTabFolder listed = org.mockito.Mockito.mock(CTabFolder.class);
+        doReturn(display).when(listed).getDisplay();
+        doReturn(25).when(listed).getTabHeight();
+        CTabItem selected = org.mockito.Mockito.mock(CTabItem.class);
+        doReturn(new org.eclipse.swt.graphics.Rectangle(275, 1, 213, 25)).when(selected).getBounds();
+        doReturn(selected).when(listed).getSelection();
+        rails.current = new ViewRails.Record(java.util.List.of(listed), java.util.List.of((long) ViewRails.LEFT_BOTTOM),
+                java.util.List.of(), java.util.List.of(), java.util.List.of(), ViewRails.SMALL);
+        DartCTabFolder folder = impl(listed);
+
+        org.eclipse.swt.widgets.Event press = new org.eclipse.swt.widgets.Event();
+        press.type = org.eclipse.swt.SWT.MouseDown;
+        press.x = 103;
+        press.y = 15;
+        CTabFolderHelper.beforeMouse(folder, press);
+        assertThat(press.x).as("on the title, where another view's tab is laid out").isEqualTo(381);
+
+        org.eclipse.swt.widgets.Event below = new org.eclipse.swt.widgets.Event();
+        below.x = 103;
+        below.y = 40;
+        CTabFolderHelper.beforeMouse(folder, below);
+        assertThat(below.x).as("below the header").isEqualTo(103);
+    }
+
+    private static DartCTabFolder impl(CTabFolder api) {
+        DartCTabFolder folder = org.mockito.Mockito.mock(DartCTabFolder.class);
+        doReturn(api).when(folder).getApi();
+        return folder;
     }
 
     @Test

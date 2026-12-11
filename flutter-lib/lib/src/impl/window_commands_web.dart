@@ -27,6 +27,9 @@ external JSNumber? get _availWidth;
 @JS('window.screen.availHeight')
 external JSNumber? get _availHeight;
 
+@JS('window')
+external JSObject get _self;
+
 /// The handful of window members this needs. Same-origin, so they are all reachable.
 extension type _BrowserWindow(JSObject _) implements JSObject {
   external bool get closed;
@@ -34,6 +37,12 @@ extension type _BrowserWindow(JSObject _) implements JSObject {
   external void moveTo(int x, int y);
   external void resizeTo(int width, int height);
   external void focus();
+  external num get screenX;
+  external num get screenY;
+  external num get outerWidth;
+  external num get outerHeight;
+  external num get innerWidth;
+  external num get innerHeight;
   external _BrowserDocument get document;
   external void addEventListener(String type, JSFunction listener);
 }
@@ -53,6 +62,16 @@ final Map<int, _BrowserWindow> _windows = <int, _BrowserWindow>{};
 const Duration _closePollInterval = Duration(seconds: 1);
 
 Timer? _closePoll;
+
+/// How often each window's position is read. A browser has no event for a window being moved, and
+/// a drop onto a window is resolved against where Java thinks it is.
+const Duration _positionPollInterval = Duration(milliseconds: 200);
+
+Timer? _positionPoll;
+
+/// Each window's origin as last reported to Java.
+final Map<int, (int, int)> _reportedOrigins = <int, (int, int)>{};
+
 int? _displayId;
 final List<Object> _tokens = <Object>[];
 
@@ -76,6 +95,9 @@ void registerWindowCommands(int displayId) {
 void disposeWindowCommands() {
   _closePoll?.cancel();
   _closePoll = null;
+  _positionPoll?.cancel();
+  _positionPoll = null;
+  _reportedOrigins.clear();
   final displayId = _displayId;
   if (displayId != null) {
     for (final (channel, _) in _commands) {
@@ -161,8 +183,7 @@ bool _openOne(int shellId, Map<String, dynamic> data) {
   final url = data['url'] as String;
   final width = (data['width'] as num?)?.toInt() ?? 640;
   final height = (data['height'] as num?)?.toInt() ?? 480;
-  final x = (data['x'] as num?)?.toInt() ?? 0;
-  final y = (data['y'] as num?)?.toInt() ?? 0;
+  final (x, y) = _toScreen((data['x'] as num?)?.toInt() ?? 0, (data['y'] as num?)?.toInt() ?? 0, null);
   // `popup=yes` is what makes a browser open a window rather than a tab; without it the shell
   // would land in a tab, which cannot be positioned or sized and reads as a different app.
   final features =
@@ -175,6 +196,7 @@ bool _openOne(int shellId, Map<String, dynamic> data) {
   // The window's page brings a title of its own when it loads, replacing any set before.
   window.addEventListener('load', (() => _applyTitle(shellId)).toJS);
   _startClosePoll();
+  _startPositionPoll();
   return true;
 }
 
@@ -198,8 +220,53 @@ void _onCloseWindow(Object? raw) {
   final shellId = _shellIdOf(raw);
   if (shellId == null) return;
   _titles.remove(shellId);
+  _reportedOrigins.remove(shellId);
   final window = _windows.remove(shellId);
   if (window != null && !window.closed) window.close();
+}
+
+/// Where [window]'s page starts on screen: below its title bar and toolbar, which a browser draws
+/// above the page, with what is left of its width split between the two sides.
+(double, double) _contentOrigin(_BrowserWindow window) => (
+      window.screenX + (window.outerWidth - window.innerWidth) / 2,
+      (window.screenY + window.outerHeight - window.innerHeight).toDouble(),
+    );
+
+/// Java's coordinates are this page's: the Display's origin is where the page starts on screen.
+(double, double) _pageOrigin() => _contentOrigin(_BrowserWindow(_self));
+
+/// The screen position to move a window to for its page to start at [x], [y] of this page. A window
+/// not open yet has no frame to measure, so it is placed by its outer corner.
+(int, int) _toScreen(int x, int y, _BrowserWindow? window) {
+  final (pageX, pageY) = _pageOrigin();
+  var (left, top) = (x + pageX, y + pageY);
+  if (window != null) {
+    final (contentX, contentY) = _contentOrigin(window);
+    left -= contentX - window.screenX;
+    top -= contentY - window.screenY;
+  }
+  return (left.round(), top.round());
+}
+
+void _startPositionPoll() {
+  _positionPoll ??= Timer.periodic(_positionPollInterval, (_) {
+    if (_windows.isEmpty) {
+      _positionPoll?.cancel();
+      _positionPoll = null;
+      return;
+    }
+    final (pageX, pageY) = _pageOrigin();
+    _windows.forEach((shellId, window) {
+      if (window.closed) return;
+      final (contentX, contentY) = _contentOrigin(window);
+      final origin = ((contentX - pageX).round(), (contentY - pageY).round());
+      if (_reportedOrigins[shellId] == origin) return;
+      _reportedOrigins[shellId] = origin;
+      EquoCommService.sendWritten(WidgetWireWriter.startTo(WireType.shell, shellId, WireChannel.windowBounds)
+        ..int32(origin.$1)
+        ..int32(origin.$2));
+    });
+  });
 }
 
 void _onWindowBounds(Object? raw) {
@@ -212,7 +279,10 @@ void _onWindowBounds(Object? raw) {
   final y = (data['y'] as num?)?.toInt();
   final width = (data['width'] as num?)?.toInt();
   final height = (data['height'] as num?)?.toInt();
-  if (x != null && y != null) window.moveTo(x, y);
+  if (x != null && y != null) {
+    final (left, top) = _toScreen(x, y, window);
+    window.moveTo(left, top);
+  }
   if (width != null && height != null && width > 0 && height > 0) {
     window.resizeTo(width, height);
   }
@@ -255,6 +325,7 @@ void _startClosePoll() {
     });
     for (final shellId in gone) {
       _windows.remove(shellId);
+      _reportedOrigins.remove(shellId);
       EquoCommService.sendTo(WireType.shell, shellId, WireChannel.winUnload);
     }
   });

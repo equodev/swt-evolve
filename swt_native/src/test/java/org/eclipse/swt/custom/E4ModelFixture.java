@@ -38,8 +38,10 @@ public final class E4ModelFixture {
         public final List<Object> children = new ArrayList<>();
         public Object selectedElement;
         public Object ref;
+        public Object parent;
 
         public String getElementId() { return elementId; }
+        public Object getParent() { return parent; }
         public String getContainerData() { return containerData; }
         public boolean isToBeRendered() { return toBeRendered; }
         public boolean isVisible() { return visible; }
