@@ -58,7 +58,10 @@ import com.sun.javafx.stage.EmbeddedWindow;
  *       not ship with {@code javafx.graphics} and is absent from most host
  *       applications. It is asked for only where the host's backend cannot work at
  *       all: macOS, whose Glass seizes the main thread SWT runs its loop on, and a
- *       machine with no display server. See {@code needsMonocle()}.</li>
+ *       machine with no display server. See {@code needsMonocle()}. On Linux it is also
+ *       taken wherever the host carries it; without it, on a desktop, Gtk Glass runs on
+ *       the SWT thread, as upstream, since that thread already runs the process's GTK
+ *       main loop. See {@code gtkGlassSharesSwtThread}.</li>
  *   <li><b>snapshot() rendering.</b> Under headless Monocle the embedded scene's
  *       {@code repaint()}/{@code getPixels()} pulse does not deliver frames, so we
  *       render with the synchronous {@link Scene#snapshot} API instead and cache
@@ -525,10 +528,11 @@ public class FXCanvas extends Canvas {
      * achieves by running JavaFX on that thread and what a host in single-UI-thread mode relies
      * on.
      *
-     * <p>Except on a Linux desktop without Monocle, Evolve keeps JavaFX on its own thread (see
-     * {@link #needsMonocle()} — running it on the SWT thread is a measured dead end, Glass posts to a
-     * native run loop this display never services). But a host's AWT/SWT bridge does not ask where
-     * JavaFX runs; it asks
+     * <p>Evolve keeps JavaFX on its own thread except on a Linux desktop without Monocle, where it
+     * shares the SWT thread (see {@link #gtkGlassSharesSwtThread(String, boolean)}). Elsewhere
+     * running it on the SWT thread is a measured dead end: Glass posts to a native run loop this
+     * display never services (see {@link #needsMonocle()}). But a host's AWT/SWT bridge does not
+     * ask where JavaFX runs; it asks
      * {@code SwingUtilities.isEventDispatchThread()}, and on that answer it chooses between
      * running its work inline on the SWT thread and posting it to whichever thread the dispatcher
      * names. Measured in a host RCP product: answered "no", it posts to the JavaFX thread, that
