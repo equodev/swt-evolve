@@ -23,6 +23,7 @@ import 'csd/csd_state.dart';
 import 'csd/window_controls.dart';
 import 'main_toolbar_scope.dart';
 import 'toast.dart';
+import '../comm/v_registry.dart';
 import '../nolayout.dart';
 import '../theme/theme_extensions/composite_theme_extension.dart';
 import '../theme/theme_extensions/toolbar_theme_extension.dart';
@@ -87,6 +88,24 @@ class MainToolbarCompositeImpl extends CompositeImpl<ToolbarComposite, VComposit
     if (mounted) setState(() {});
   }
 
+  // The bounds layout places each child at the bounds it holds, and a child's bounds can change
+  // with nothing changing on this toolbar: a contribution the trim lays out after the bar was built.
+  Listenable? _childBounds;
+  List<int> _childBoundsKeys = const [];
+
+  void _watchChildBounds(List<VControl> children) {
+    final keys = [for (final child in children) VRegistry.keyOf(child)];
+    if (listEquals(keys, _childBoundsKeys)) return;
+    _childBounds?.removeListener(_onChildBounds);
+    _childBoundsKeys = keys;
+    _childBounds = keys.isEmpty ? null : VRegistry.instance.boundsChangesAt(keys);
+    _childBounds?.addListener(_onChildBounds);
+  }
+
+  void _onChildBounds() {
+    if (mounted) setState(() {});
+  }
+
   /// Whether this main toolbar's Shell is the one its window shows the controls of: the window's main
   /// shell, or any while the client has not been told which that is. A workbench window drawn inside
   /// another one's window has none, as they would act on that window.
@@ -99,6 +118,7 @@ class MainToolbarCompositeImpl extends CompositeImpl<ToolbarComposite, VComposit
   @override
   void dispose() {
     csdMainShellId.removeListener(_onMainShellChanged);
+    _childBounds?.removeListener(_onChildBounds);
     if (_tracked) trackMainToolbar(this, mounted: false);
     if (_isRootToolbar) ToastHost.reset();
     super.dispose();
@@ -119,6 +139,7 @@ class MainToolbarCompositeImpl extends CompositeImpl<ToolbarComposite, VComposit
     if (state.visible == false) return const SizedBox.shrink();
 
     final children = state.children ?? const <VControl>[];
+    _watchChildBounds(widget.useBoundsLayout ? children : const []);
 
     // An empty main toolbar still hosts the menu bar: the Shell leaves it to any visible one.
     if (children.isEmpty &&
