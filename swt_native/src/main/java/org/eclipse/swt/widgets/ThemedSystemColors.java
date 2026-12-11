@@ -4,12 +4,16 @@ import dev.equo.swt.Config;
 import dev.equo.swt.ThemeSystemColors;
 import dev.equo.swt.size.CanvasTheme;
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.custom.DartCTabFolder;
+import org.eclipse.swt.custom.VCTabFolder;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.GraphicsUtils;
 import org.eclipse.swt.graphics.RGB;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The system colours that follow the theme's light/dark variant ({@link Config#systemColorsAreDark}).
@@ -121,17 +125,24 @@ public final class ThemedSystemColors {
     public static void followVariant(Display display) {
         if (display == null || display.isDisposed() || !(display.getImpl() instanceof DartDisplay)) return;
         DartDisplay impl = (DartDisplay) display.getImpl();
+        Set<Integer> moved = new HashSet<>();
         if (impl.themedSystemColors != null) {
             for (Map.Entry<Integer, Color> entry : impl.themedSystemColors.colors.entrySet()) {
-                if (!entry.getValue().isDisposed()) GraphicsUtils.setRGB(entry.getValue(), rgb(impl, entry.getKey()));
+                Color color = entry.getValue();
+                if (color.isDisposed()) continue;
+                RGB rgb = rgb(impl, entry.getKey());
+                if (rgb.equals(color.getRGB())) continue;
+                GraphicsUtils.setRGB(color, rgb);
+                moved.add(entry.getKey());
             }
         }
-        for (Shell shell : display.getShells()) retint(impl, shell);
+        for (Shell shell : display.getShells()) retint(impl, shell, moved);
         impl.runSettings = true;
         impl.runSettings();
     }
 
-    private static void retint(DartDisplay display, Control control) {
+    /** {@code moved}: the ids whose display instance {@link #followVariant} has just moved. */
+    private static void retint(DartDisplay display, Control control, Set<Integer> moved) {
         if (control.isDisposed()) return;
         if (control.getImpl() instanceof DartControl) {
             DartControl c = (DartControl) control.getImpl();
@@ -152,9 +163,30 @@ public final class ThemedSystemColors {
                 c.setForeground(foreground);
             }
         }
-        if (control instanceof Composite) {
-            for (Control child : ((Composite) control).getChildren()) retint(display, child);
+        if (control.getImpl() instanceof DartCTabFolder) {
+            // A folder's selection colours default to the display's instances, which the loop in
+            // followVariant has already moved: the value holds the new colour but was never marked.
+            DartCTabFolder folder = (DartCTabFolder) control.getImpl();
+            followSystemColor(display, folder, VCTabFolder.SELECTION_BACKGROUND, folder._selectionBackground(), moved);
+            followSystemColor(display, folder, VCTabFolder.SELECTION_FOREGROUND, folder._selectionForeground(), moved);
         }
+        if (control instanceof Composite) {
+            for (Control child : ((Composite) control).getChildren()) retint(display, child, moved);
+        }
+    }
+
+    /**
+     * Moves a control's field holding a theme-dependent system colour, and sends it again when it
+     * changed: either the field is a copy that moves here, or it is the display's instance, already moved.
+     */
+    private static void followSystemColor(DartDisplay display, DartControl control, int field, Color color,
+            Set<Integer> moved) {
+        if (color == null || color.isDisposed()) return;
+        int id = GraphicsUtils.systemColorId(color);
+        if (!follows(id)) return;
+        if (!retinted(display, color) && !moved.contains(id)) return;
+        control.getValue().markDirty(field);
+        ControlHelper.markDamaged(control);
     }
 
     private static boolean retinted(DartDisplay display, Color color) {
