@@ -50,7 +50,9 @@ TreeThemeExtension _getTreeTheme({
   final headerTextStyleWithCols =
       (textTheme.labelSmall ?? baseTextStyle).copyWith(color: colorScheme.onSurface);
 
-  final bodySmallWithCols = textTheme.bodySmall ?? baseTextStyle;
+  // No letter spacing: a native tree draws its cells in the font's own spacing, and the small body
+  // style's tracking, meant for Evolve's own chrome, reads as stretched text at this size.
+  final bodySmallWithCols = (textTheme.bodySmall ?? baseTextStyle).copyWith(letterSpacing: 0);
 
   return TreeThemeExtension(
     // Background colors
