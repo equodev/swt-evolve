@@ -18,6 +18,22 @@ import 'ctab_tab_compression.dart';
 
 class CTabItemImpl<T extends CTabItemSwt, V extends VCTabItem>
     extends ItemImpl<T, V> {
+  /// True when Evolve draws its own icon for [image]: an external pack's arrives from Java as SVG
+  /// content, and the bundled set and the icon map are resolved here by filename. That second answer
+  /// is asynchronous, so the first build may read false and draw at the image's size; the tab
+  /// rebuilds once the name is resolved.
+  bool _isReplaced(VImage image) {
+    if (image.svgContent?.isNotEmpty ?? false) return true;
+    final filename = image.filename;
+    if (filename == null || filename.isEmpty) return false;
+    final known = ImageUtils.replacedByName(filename);
+    if (known != null) return known;
+    ImageUtils.resolveReplacedByName(filename).then((replaced) {
+      if (replaced && mounted) setState(() {});
+    });
+    return false;
+  }
+
   Widget? _buildImageWidget(
     BuildContext context,
     CTabItemThemeExtension itemTheme,
@@ -27,7 +43,7 @@ class CTabItemImpl<T extends CTabItemSwt, V extends VCTabItem>
     bool enabled,
   ) {
     if (image == null) return null;
-    final iconSize = ctabIconSize(image, folderTheme.tabIconSize);
+    final iconSize = ctabIconSize(image, folderTheme.tabIconSize, replaced: _isReplaced(image));
     final render = ImageUtils.buildVImageAsync(
       image,
       size: iconSize,

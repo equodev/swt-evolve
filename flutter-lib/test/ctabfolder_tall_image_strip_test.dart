@@ -96,6 +96,15 @@ void main() {
     expect(ctabIconSize(null, iconSize), iconSize);
   });
 
+  test('a tab image Evolve draws its own icon for takes the icon size, however large the image', () {
+    const iconSize = 16.0;
+    final large = VImage()
+      ..width = 32
+      ..height = 32;
+    expect(ctabIconSize(large, iconSize, replaced: true), iconSize);
+    expect(ctabIconSize(large, iconSize), 32);
+  });
+
   test('a tab image rendered at a zoom of 200 is measured at its own size, not its pixels', () {
     const iconSize = 16.0;
     final zoomed = VImage()

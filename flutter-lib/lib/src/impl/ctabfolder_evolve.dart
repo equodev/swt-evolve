@@ -3077,9 +3077,12 @@ class _RenderPaintedAt extends RenderProxyBox {
 }
 
 /// Side of the square a tab image is drawn in: the theme's icon size, or the image's own height when
-/// it is taller.
-double ctabIconSize(VImage? image, double iconSize) =>
-    math.max(iconSize, ImageUtils.logicalSize(image)?.height ?? 0);
+/// it is taller. A [replaced] image is Evolve's own icon drawn in its place, so it takes the icon
+/// size whatever the size of the image it stands for: an outline drawn at a large image's size reads
+/// heavier than the label beside it.
+double ctabIconSize(VImage? image, double iconSize, {bool replaced = false}) => replaced
+    ? iconSize
+    : math.max(iconSize, ImageUtils.logicalSize(image)?.height ?? 0);
 
 class CTabItem {
   final String label;
