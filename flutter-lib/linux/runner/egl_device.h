@@ -7,4 +7,8 @@
 // the X11 display.
 bool EglDeviceInstall();
 
+// Releases whatever EGL context is current on this thread. A thread has one GL API current at a time
+// (libglvnd), so GDK's GLX contexts cannot be made current here while one of the engine's is.
+void EglReleaseCurrent();
+
 #endif // EGL_DEVICE_H_

@@ -22,13 +22,14 @@ class WindowControlActions {
     this.onFullScreen,
   });
 
-  /// Drives the real host window, keeping [csdMaximized] in sync. Maximize/close route
-  /// through the SWT bridge (see csd_state.dart) to avoid the mac window-pump deadlock.
-  factory WindowControlActions.equo() => WindowControlActions(
-    onMinimize: csdMinimize,
-    onMaxRestore: csdSetMaximized,
-    onClose: csdClose,
-    onFullScreen: csdSetFullScreen,
+  /// Drives [window], the real host window, keeping its [CsdWindow.maximized] in sync.
+  /// Maximize/close route through the SWT bridge (see csd_state.dart) to avoid the mac
+  /// window-pump deadlock.
+  factory WindowControlActions.equo([CsdWindow? window]) => WindowControlActions(
+    onMinimize: () => csdMinimize(window),
+    onMaxRestore: (maximize) => csdSetMaximized(maximize, window),
+    onClose: () => csdClose(window),
+    onFullScreen: (fullScreen) => csdSetFullScreen(fullScreen, window),
   );
 }
 
@@ -49,19 +50,21 @@ class WindowControls extends StatefulWidget {
 }
 
 class _WindowControlsState extends State<WindowControls> {
-  WindowControlActions get _actions =>
-      widget.actions ?? WindowControlActions.equo();
+  CsdWindow get _window => CsdWindow.of(context);
 
-  void _onMaxRestore() => _actions.onMaxRestore(!csdMaximized.value);
+  WindowControlActions get _actions =>
+      widget.actions ?? WindowControlActions.equo(_window);
+
+  void _onMaxRestore() => _actions.onMaxRestore(!_window.maximized.value);
 
   void _onFullScreen() =>
-      (_actions.onFullScreen ?? _actions.onMaxRestore)(!csdMaximized.value);
+      (_actions.onFullScreen ?? _actions.onMaxRestore)(!_window.maximized.value);
 
   @override
   Widget build(BuildContext context) {
     final os = widget.osOverride ?? getConfigFlags().csd_os ?? 'linux';
     return ValueListenableBuilder<bool>(
-      valueListenable: csdFullScreen,
+      valueListenable: _window.fullScreen,
       builder: (context, fullScreen, _) => fullScreen
           ? const SizedBox.shrink()
           : _controls(os),
@@ -70,7 +73,7 @@ class _WindowControlsState extends State<WindowControls> {
 
   Widget _controls(String os) {
     return ValueListenableBuilder<bool>(
-      valueListenable: csdMaximized,
+      valueListenable: _window.maximized,
       builder: (context, maximized, _) {
         switch (os) {
           case 'mac':
@@ -168,7 +171,7 @@ class _MacTrafficLightsState extends State<MacTrafficLights> {
     // Grey out when the window is inactive, like macOS — but reveal the colors + glyphs on
     // hover (matching macOS's behavior over a background window's traffic lights).
     return ValueListenableBuilder<bool>(
-      valueListenable: csdWindowActive,
+      valueListenable: CsdWindow.of(context).active,
       builder: (context, active, _) {
         final dark = Theme.of(context).brightness == Brightness.dark;
         final inactiveColor = dark
@@ -251,7 +254,7 @@ class WindowsControls extends StatelessWidget {
     final hover = dark ? const Color(0x14FFFFFF) : const Color(0x0D000000);
     // Like the Windows title bar, the glyphs lighten when the window is inactive.
     return ValueListenableBuilder<bool>(
-      valueListenable: csdWindowActive,
+      valueListenable: CsdWindow.of(context).active,
       builder: (context, active, _) {
         final glyph = active
             ? (dark ? Colors.white : const Color(0xFF1A1A1A))

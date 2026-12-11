@@ -28,14 +28,14 @@ class ClientReadyReporter {
   final String Function() _appearance;
 
   static String? _platformLocale() => kIsWeb ? PlatformDispatcher.instance.locale.toLanguageTag() : null;
-  bool _firstSent = false;
+  /// The last report sent on each window's channel. A channel with none has its next report
+  /// announce a fresh client: every window of a desktop client reports on its own channel, as the
+  /// Display's and each shell's own window.
   final Map<int, Map<String, Object>> _lastSent = {};
 
-  /// The next report announces a fresh client, which makes Java resync it.
-  void restart() {
-    _firstSent = false;
-    _lastSent.clear();
-  }
+  /// The next report on [type]/[widgetId]'s channel announces a fresh client, which makes Java
+  /// resync that window.
+  void restart(int type, int widgetId) => _lastSent.remove(WidgetKey.of(type, widgetId));
 
   void report(int type, int widgetId,
       {required int width,
@@ -46,9 +46,8 @@ class ClientReadyReporter {
       int insetTop = 0,
       bool touchEnabled = false,
       TargetPlatform? platform}) {
-    final isFirst = !_firstSent;
-    _firstSent = true;
     final key = WidgetKey.of(type, widgetId);
+    final isFirst = !_lastSent.containsKey(key);
     final locale = _locale();
     final Map<String, Object> payload = {
       'width': width,

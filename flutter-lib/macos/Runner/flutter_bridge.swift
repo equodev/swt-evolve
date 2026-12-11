@@ -301,6 +301,10 @@ class FlutterDisplayWindowController: FlutterSurface, NSWindowDelegate {
     /// The CSD window channel; held so it outlives initialize() and can push focus changes.
     private var windowChannel: FlutterMethodChannel?
 
+    /// This window's view of the one engine, when it is not the application's own window: it is
+    /// taken off the engine on dispose, and the engine keeps running for the other windows.
+    private var sharedViewId: Int64?
+
     /// The window this one is a child of, as native SWT makes a child shell's window a child window
     /// of its parent's: it moves with it, stays above it and is miniaturized with it.
     private weak var ownerWindow: NSWindow?
@@ -325,14 +329,32 @@ class FlutterDisplayWindowController: FlutterSurface, NSWindowDelegate {
             installIsRunningOverride()
         }
 
-        // Same Flutter bootstrap as the embedded path: load the precompiled Dart bundle next to the
-        // dylib and pass [port, id, name, theme, bg, parentBg] so main() connects to the comm port.
-        let bg = String(backgroundColor)
-        let arguments = [String(port), String(displayId), widgetName, theme, bg, bg]
-        let frameworkPath = bundleBase()! + "/Frameworks/App.framework"
-        let project = bootStep("FlutterDartProject") { FlutterDartProject(precompiledDartBundle: Bundle(path: frameworkPath)) }
-        project.dartEntrypointArguments = arguments
-        let fvc = bootStep("FlutterViewController (engine start)") { LifecycleFlutterViewController(project: project) }
+        let fvc: LifecycleFlutterViewController
+        if widgetName == "Shell", let engine = OneEngine.engine {
+            // A view of the one engine: its Dart side is running and connected already, and learns
+            // which shell this window draws from `opened`.
+            fvc = LifecycleFlutterViewController(engine: engine, nibName: nil, bundle: nil)
+            sharedViewId = fvc.viewIdentifier
+            OneEngine.views.add(fvc)
+        } else {
+            // Same Flutter bootstrap as the embedded path: load the precompiled Dart bundle next to
+            // the dylib and pass [port, id, name, theme, bg, parentBg] so main() connects to the
+            // comm port.
+            let bg = String(backgroundColor)
+            let arguments = [String(port), String(displayId), widgetName, theme, bg, bg]
+            let frameworkPath = bundleBase()! + "/Frameworks/App.framework"
+            let project = bootStep("FlutterDartProject") { FlutterDartProject(precompiledDartBundle: Bundle(path: frameworkPath)) }
+            project.dartEntrypointArguments = arguments
+            if widgetName == "Display", OneEngine.engine == nil,
+               let engine = bootStep("FlutterEngine (one engine)", { OneEngine.start(project: project) }) {
+                fvc = bootStep("FlutterViewController") {
+                    LifecycleFlutterViewController(engine: engine, nibName: nil, bundle: nil)
+                }
+                OneEngine.primary = fvc
+            } else {
+                fvc = bootStep("FlutterViewController (engine start)") { LifecycleFlutterViewController(project: project) }
+            }
+        }
         self.flutterViewController = fvc
         let windowStart = bootNowMicros()
 
@@ -401,8 +423,11 @@ class FlutterDisplayWindowController: FlutterSurface, NSWindowDelegate {
             bootSteps.append(["name": "NSWindow", "depth": 1, "startUs": windowStart, "endUs": bootNowMicros()])
         }
 
-        bootStep("RegisterGeneratedPlugins") { RegisterGeneratedPlugins(registry: fvc) }
-        setupWindowChannel(fvc)
+        // Plugins register once per engine: a view of the one engine shares its registry.
+        if sharedViewId == nil {
+            bootStep("RegisterGeneratedPlugins") { RegisterGeneratedPlugins(registry: fvc) }
+        }
+        setupWindowChannel(fvc, name: sharedViewId.map { "dev.equo.swt/window/\($0)" } ?? "dev.equo.swt/window")
 
         if firstWindow {
             // Bootstrap the app without entering the modal run loop (so this JNI call returns to
@@ -422,6 +447,10 @@ class FlutterDisplayWindowController: FlutterSurface, NSWindowDelegate {
         bootRecording = false
         fvc.completeLifecycle()
         attachToOwner()
+        if let viewId = sharedViewId {
+            OneEngine.opened(viewId: viewId, widgetName: widgetName, widgetId: displayId,
+                             channel: "dev.equo.swt/window/\(viewId)")
+        }
     }
 
     /// Cocoa only keeps a child window while both are on screen, so, as native SWT's
@@ -612,9 +641,9 @@ class FlutterDisplayWindowController: FlutterSurface, NSWindowDelegate {
     /// Registers the Client-Side-Decorations window channel the Flutter title bar drives. This is
     /// the desktop counterpart of the browser's injected `window.equo.*` host API: the Dart side
     /// (equo_window_stub.dart) calls in here when a window control is hit or the strip is dragged.
-    private func setupWindowChannel(_ fvc: FlutterViewController) {
+    private func setupWindowChannel(_ fvc: FlutterViewController, name: String) {
         let channel = FlutterMethodChannel(
-            name: "dev.equo.swt/window",
+            name: name,
             binaryMessenger: fvc.engine.binaryMessenger)
         channel.setMethodCallHandler { [weak self] call, result in
             assumingMainActor {
@@ -697,9 +726,21 @@ class FlutterDisplayWindowController: FlutterSurface, NSWindowDelegate {
         window?.delegate = nil
         detachFromOwner()
         window?.orderOut(nil)
+        if let viewId = sharedViewId {
+            // Out of the app before its view leaves the engine, which keeps running for the others.
+            OneEngine.closed(viewId: viewId)
+            // Out of the engine before out of the window, as Flutter's own window controller does. The
+            // engine may be waiting on this view's display link for the vsync of every view's next
+            // frame; out of its window, that link stops, and the engine would never draw again.
+            // Removing the view hands that vsync over first.
+            OneEngine.remove(flutterViewController)
+        }
         window?.contentViewController = nil
 
-        flutterViewController?.engine.shutDownEngine()
+        if sharedViewId == nil {
+            if flutterViewController === OneEngine.primary { OneEngine.stopped() }
+            flutterViewController?.engine.shutDownEngine()
+        }
         window?.close()
         window = nil
         flutterViewController = nil
@@ -817,9 +858,15 @@ class FlutterDisplayWindowController: FlutterSurface, NSWindowDelegate {
     /// `FlutterAppLifecycleProvider`, and nothing installs one here: this process bootstraps NSApp
     /// itself, and an embedding host (AWT) may own the delegate. Without it the lifecycle stays
     /// `resumed`, the FocusManager never parks the focus, and the shell never sends Deactivate.
-    /// Each window has its own engine, so its key state is forwarded to that engine directly.
+    /// A window with an engine of its own forwards its key state to that engine directly.
     private func deliverActive(_ active: Bool) {
         windowChannel?.invokeMethod("active", arguments: active)
+        // The one engine's lifecycle is the whole application's: one window giving the keyboard to
+        // another is not the application going inactive.
+        if OneEngine.engine != nil && (sharedViewId != nil || flutterViewController === OneEngine.primary) {
+            OneEngine.keyWindowChanged()
+            return
+        }
         guard let engine = flutterViewController?.engine as FlutterAppLifecycleDelegate? else { return }
         let notification = Notification(name: active ? NSApplication.willBecomeActiveNotification
                                                       : NSApplication.willResignActiveNotification)
@@ -856,11 +903,128 @@ class FlutterDisplayWindowController: FlutterSurface, NSWindowDelegate {
     }
 }
 
+/// The client is one engine, and every window a view of it: the Display's own window and each shell
+/// Java gives a window of its own. Several engines in one process each run a Dart isolate of their
+/// own, which is what a native callback bound to the first one (the EWT tiles) cannot be called from.
+@MainActor
+enum OneEngine {
+    /// The engine, once the Display's window has started it with room for several views.
+    static var engine: FlutterEngine?
+
+    /// The Display's own window's view.
+    static var primary: FlutterViewController?
+
+    /// The other windows' views, while their controllers live.
+    static let views = NSHashTable<FlutterViewController>.weakObjects()
+
+    /// The registry's channel: `multiView` from Dart, `opened`/`closed` to it.
+    private static var channel: FlutterMethodChannel?
+
+    /// The windows opened as views, besides the Display's, as Dart is told of them.
+    private static var windows: [Int64: [String: Any]] = [:]
+
+    private static var lastActive: Bool?
+    private static var activeCheckPending = false
+
+    /// Starts an engine that takes more than one view, or nil when this Flutter cannot.
+    ///
+    /// `-[FlutterEngine enableMultiView]` is framework-internal (`FlutterEngine_Internal.h`), the
+    /// call Flutter's own windowing makes before it opens a window. So it is asked for by name: an
+    /// engine that does not answer to it keeps one view, and every window gets an engine of its own.
+    static func start(project: FlutterDartProject) -> FlutterEngine? {
+        let candidate = FlutterEngine(name: "evolve", project: project, allowHeadlessExecution: true)
+        let selector = NSSelectorFromString("enableMultiView")
+        guard candidate.responds(to: selector) else {
+            NSLog("[evolve] this Flutter has no enableMultiView; an engine per window")
+            return nil
+        }
+        candidate.perform(selector)
+        guard candidate.run(withEntrypoint: nil) else { return nil }
+        engine = candidate
+        let registry = FlutterMethodChannel(name: "dev.equo.swt/views", binaryMessenger: candidate.binaryMessenger)
+        registry.setMethodCallHandler { call, result in
+            assumingMainActor {
+                guard call.method == "multiView" else { return result(FlutterMethodNotImplemented) }
+                guard let primary = OneEngine.primary, primary.attached() else { return result(nil) }
+                result(["primary": NSNumber(value: primary.viewIdentifier),
+                        "windows": Array(OneEngine.windows.values)])
+            }
+        }
+        channel = registry
+        return candidate
+    }
+
+    static func opened(viewId: Int64, widgetName: String, widgetId: Int64, channel name: String) {
+        let window: [String: Any] = ["viewId": NSNumber(value: viewId), "widgetName": widgetName,
+                                     "widgetId": NSNumber(value: widgetId), "channel": name]
+        windows[viewId] = window
+        channel?.invokeMethod("opened", arguments: window)
+    }
+
+    static func closed(viewId: Int64) {
+        guard windows.removeValue(forKey: viewId) != nil else { return }
+        channel?.invokeMethod("closed", arguments: ["viewId": NSNumber(value: viewId)])
+    }
+
+    /// Takes a window's view out of the engine. `-[FlutterViewController dispose]` is
+    /// framework-internal, like `enableMultiView`, so it is asked for by name; without it the view
+    /// leaves when its controller is released.
+    static func remove(_ controller: FlutterViewController?) {
+        guard engine != nil, let controller = controller, controller.attached() else { return }
+        let selector = NSSelectorFromString("dispose")
+        if controller.responds(to: selector) { controller.perform(selector) }
+    }
+
+    /// The Display's window is going, and the engine with it. A view still in the engine leaves it
+    /// first: once the engine is shut down, its controller still reads as attached, and taking it out
+    /// then, on close or on release, waits forever for an engine that no longer answers.
+    static func stopped() {
+        for controller in views.allObjects { remove(controller) }
+        views.removeAllObjects()
+        channel?.setMethodCallHandler(nil)
+        channel = nil
+        windows.removeAll()
+        primary = nil
+        engine = nil
+    }
+
+    /// The engine is `resumed` while one of its windows is key. Read once AppKit has finished moving
+    /// the key window: it resigns the old one before the new one becomes key.
+    static func keyWindowChanged() {
+        if activeCheckPending { return }
+        activeCheckPending = true
+        DispatchQueue.main.async {
+            assumingMainActor {
+                activeCheckPending = false
+                guard let lifecycle = engine as FlutterAppLifecycleDelegate? else { return }
+                let active = NSApp.keyWindow?.delegate is FlutterDisplayWindowController
+                if active == lastActive { return }
+                lastActive = active
+                let notification = Notification(name: active ? NSApplication.willBecomeActiveNotification
+                                                             : NSApplication.willResignActiveNotification)
+                if active {
+                    lifecycle.handleWillBecomeActive?(notification)
+                } else {
+                    lifecycle.handleWillResignActive?(notification)
+                }
+            }
+        }
+    }
+}
+
 private func jstringToSwift(_ env: UnsafeMutablePointer<JNIEnv?>, _ str: jstring) -> String {
     let cString = env.pointee!.pointee.GetStringUTFChars(env, str, nil)
     let result = String(cString: cString!)
     env.pointee?.pointee.ReleaseStringUTFChars(env, str, cString)
     return result
+}
+
+/// AppKit drains its autorelease pool once per event only inside -[NSApp run]. Evolve drives the
+/// event loop from Java over JNI instead, so every JNI entry point drains a pool of its own: without
+/// one, whatever AppKit autoreleases during the call, a closed window among it, lives as long as
+/// the process.
+@inline(__always) nonisolated func jniCall<T>(_ body: () -> T) -> T {
+    return autoreleasepool(invoking: body)
 }
 
 @MainActor
@@ -874,56 +1038,68 @@ private func surfaceFrom(_ context: jlong) -> FlutterSurface? {
 
 @MainActor @_cdecl("Java_dev_equo_swt_FlutterNative_Initialize")
 public func FlutterNative_initialize(env: UnsafeMutablePointer<JNIEnv?>, cls: jclass, port: jint, parent: jlong, widget_id: jlong, widget_name: jstring, theme: jstring, background_color: jint, parent_background_color: jint, width: jint, height: jint, csd_enabled: jboolean, impeller_enabled: jboolean) -> jlong {
-    // The main window ("Display") is created able to turn translucent: the system shapes a window when
-    // it is created, not when the toolbar button later makes it stop being opaque.
-    // impeller_enabled is the renderer choice Java makes for Windows and Linux both; the macOS engine always renders with Impeller.
-    cacheEngineLookups()
-    let name = jstringToSwift(env, widget_name)
-    let themeString = jstringToSwift(env, theme)
-    let surface: FlutterSurface
-    if width > 0 && height > 0 {
-        let c = FlutterDisplayWindowController()
-        // For a window, |parent| is the surface of the window that owns this one, or 0 for none.
-        let owner = surfaceFrom(parent)?.getView()?.window
-        c.initialize(port: port, owner: owner, displayId: Int64(widget_id), widgetName: name, theme: themeString, backgroundColor: background_color, width: width, height: height, csdEnabled: csd_enabled == 1, translucentCapable: name == "Display")
-        surface = c
-    } else {
-        let parentView = parent != 0 ? unsafeBitCast(UInt(parent), to: NSView.self) : nil
-        let c = FlutterBridgeController()
-        _ = c.initialize(parentView: parentView, port: port, widgetId: Int64(widget_id), widgetName: name, theme: themeString, backgroundColor: background_color, parentBackgroundColor: parent_background_color)
-        surface = c
+    return jniCall { () -> jlong in
+        // The main window ("Display") is created able to turn translucent: the system shapes a window when
+        // it is created, not when the toolbar button later makes it stop being opaque.
+        // impeller_enabled is the renderer choice Java makes for Windows and Linux both; the macOS engine always renders with Impeller.
+        cacheEngineLookups()
+        let name = jstringToSwift(env, widget_name)
+        let themeString = jstringToSwift(env, theme)
+        let surface: FlutterSurface
+        if width > 0 && height > 0 {
+            let c = FlutterDisplayWindowController()
+            // For a window, |parent| is the surface of the window that owns this one, or 0 for none.
+            let owner = surfaceFrom(parent)?.getView()?.window
+            c.initialize(port: port, owner: owner, displayId: Int64(widget_id), widgetName: name, theme: themeString, backgroundColor: background_color, width: width, height: height, csdEnabled: csd_enabled == 1, translucentCapable: name == "Display")
+            surface = c
+        } else {
+            let parentView = parent != 0 ? unsafeBitCast(UInt(parent), to: NSView.self) : nil
+            let c = FlutterBridgeController()
+            _ = c.initialize(parentView: parentView, port: port, widgetId: Int64(widget_id), widgetName: name, theme: themeString, backgroundColor: background_color, parentBackgroundColor: parent_background_color)
+            surface = c
+        }
+        return jlong(Int(bitPattern: Unmanaged.passRetained(surface).toOpaque()))
     }
-    return jlong(Int(bitPattern: Unmanaged.passRetained(surface).toOpaque()))
 }
 
 @MainActor @_cdecl("Java_dev_equo_swt_FlutterNative_GetView")
 public func FlutterNative_getView(env: UnsafeMutablePointer<JNIEnv?>, cls: jclass, context: jlong) -> jlong {
-    if let view = surfaceFrom(context)?.getView() {
-        return jlong(Int(bitPattern: Unmanaged.passRetained(view).toOpaque()))
+    return jniCall { () -> jlong in
+        if let view = surfaceFrom(context)?.getView() {
+            return jlong(Int(bitPattern: Unmanaged.passRetained(view).toOpaque()))
+        }
+        return 0
     }
-    return 0
 }
 
 @MainActor @_cdecl("Java_dev_equo_swt_FlutterNative_Dispose")
 public func FlutterNative_dispose(env: UnsafeMutablePointer<JNIEnv?>, cls: jclass, context: jlong) {
-    guard context != 0 else { return }
-    surfaceFrom(context)?.dispose()
-    Unmanaged<FlutterSurface>.fromOpaque(UnsafeMutableRawPointer(bitPattern: UInt(context))!).release()
+    jniCall {
+        guard context != 0 else { return }
+        surfaceFrom(context)?.dispose()
+        Unmanaged<FlutterSurface>.fromOpaque(UnsafeMutableRawPointer(bitPattern: UInt(context))!).release()
+    }
 }
 
 @MainActor @_cdecl("Java_dev_equo_swt_FlutterNative_SetBounds")
 public func FlutterNative_setBounds(env: UnsafeMutablePointer<JNIEnv?>, cls: jclass, context: jlong, x: jint, y: jint, width: jint, height: jint, vx: jint, vy: jint, vwidth: jint, vheight: jint) {
-    surfaceFrom(context)?.setBounds(x: x, y: y, w: width, h: height, vx: vx, vy: vy, vw: vwidth, vh: vheight)
+    jniCall {
+        surfaceFrom(context)?.setBounds(x: x, y: y, w: width, h: height, vx: vx, vy: vy, vw: vwidth, vh: vheight)
+    }
 }
 
 @MainActor @_cdecl("Java_dev_equo_swt_FlutterNative_Pump")
 public func FlutterNative_pump(env: UnsafeMutablePointer<JNIEnv?>, cls: jclass, context: jlong) -> jint {
-    return jint(surfaceFrom(context)?.pump() ?? 0)
+    return jniCall { () -> jint in
+        return jint(surfaceFrom(context)?.pump() ?? 0)
+    }
 }
 
 @MainActor @_cdecl("Java_dev_equo_swt_FlutterNative_WaitEvents")
 public func FlutterNative_waitEvents(env: UnsafeMutablePointer<JNIEnv?>, cls: jclass, context: jlong, millis: jint) {
-    surfaceFrom(context)?.waitForEvent(millis: millis)
+    jniCall {
+        surfaceFrom(context)?.waitForEvent(millis: millis)
+    }
 }
 
 /// The subtype that marks the events `FlutterNative_wake` posts, so the pump can drop them.
@@ -940,92 +1116,116 @@ private func isWakeEvent(_ event: NSEvent) -> Bool {
 /// one; a pump that already consumed the wake dispatches it harmlessly to no window.
 @_cdecl("Java_dev_equo_swt_FlutterNative_Wake")
 public func FlutterNative_wake(env: UnsafeMutablePointer<JNIEnv?>, cls: jclass, context: jlong) {
-    DispatchQueue.main.async {
-        // No application yet, no event loop to wake.
-        guard let app = NSApp,
-              let wakeEvent = NSEvent.otherEvent(with: .applicationDefined,
-                                                 location: .zero,
-                                                 modifierFlags: [],
-                                                 timestamp: ProcessInfo.processInfo.systemUptime,
-                                                 windowNumber: 0,
-                                                 context: nil,
-                                                 subtype: wakeEventSubtype,
-                                                 data1: 0,
-                                                 data2: 0) else { return }
-        app.postEvent(wakeEvent, atStart: true)
+    jniCall {
+        DispatchQueue.main.async {
+            // No application yet, no event loop to wake.
+            guard let app = NSApp,
+                  let wakeEvent = NSEvent.otherEvent(with: .applicationDefined,
+                                                     location: .zero,
+                                                     modifierFlags: [],
+                                                     timestamp: ProcessInfo.processInfo.systemUptime,
+                                                     windowNumber: 0,
+                                                     context: nil,
+                                                     subtype: wakeEventSubtype,
+                                                     data1: 0,
+                                                     data2: 0) else { return }
+            app.postEvent(wakeEvent, atStart: true)
+        }
     }
 }
 
 @MainActor @_cdecl("Java_dev_equo_swt_FlutterNative_SetTitle")
 public func FlutterNative_setTitle(env: UnsafeMutablePointer<JNIEnv?>, cls: jclass, context: jlong, title: jstring) {
-    surfaceFrom(context)?.setTitle(jstringToSwift(env, title))
+    jniCall {
+        surfaceFrom(context)?.setTitle(jstringToSwift(env, title))
+    }
 }
 
 @MainActor @_cdecl("Java_dev_equo_swt_FlutterNative_SetState")
 public func FlutterNative_setState(env: UnsafeMutablePointer<JNIEnv?>, cls: jclass, context: jlong, state: jint) {
-    surfaceFrom(context)?.setState(state)
+    jniCall {
+        surfaceFrom(context)?.setState(state)
+    }
 }
 
 @MainActor @_cdecl("Java_dev_equo_swt_FlutterNative_GetOrigin")
 public func FlutterNative_getOrigin(env: UnsafeMutablePointer<JNIEnv?>, cls: jclass, context: jlong) -> jlong {
-    guard let o = surfaceFrom(context)?.origin() else { return jlong(Int64.min) }
-    return (jlong(o.0) << 32) | jlong(UInt32(bitPattern: o.1))
+    return jniCall { () -> jlong in
+        guard let o = surfaceFrom(context)?.origin() else { return jlong(Int64.min) }
+        return (jlong(o.0) << 32) | jlong(UInt32(bitPattern: o.1))
+    }
 }
 
 @MainActor @_cdecl("Java_dev_equo_swt_FlutterNative_IsActive")
 public func FlutterNative_isActive(env: UnsafeMutablePointer<JNIEnv?>, cls: jclass, context: jlong) -> jboolean {
-    return (surfaceFrom(context)?.isActive() ?? false) ? jboolean(1) : jboolean(0)
+    return jniCall { () -> jboolean in
+        return (surfaceFrom(context)?.isActive() ?? false) ? jboolean(1) : jboolean(0)
+    }
 }
 
 /// The files the OS asked to open since the last call, or null when there are none.
 @MainActor @_cdecl("Java_dev_equo_swt_FlutterNative_TakeOpenedDocuments")
 public func FlutterNative_takeOpenedDocuments(env: UnsafeMutablePointer<JNIEnv?>, cls: jclass) -> jobjectArray? {
-    let paths = OpenDocuments.shared.take()
-    if paths.isEmpty { return nil }
-    let jni = env.pointee!.pointee
-    guard let stringClass = jni.FindClass(env, "java/lang/String"),
-          let array = jni.NewObjectArray(env, jsize(paths.count), stringClass, nil) else { return nil }
-    for (i, path) in paths.enumerated() {
-        let element = jni.NewStringUTF(env, path)
-        jni.SetObjectArrayElement(env, array, jsize(i), element)
-        jni.DeleteLocalRef(env, element)
+    return jniCall { () -> jobjectArray? in
+        let paths = OpenDocuments.shared.take()
+        if paths.isEmpty { return nil }
+        let jni = env.pointee!.pointee
+        guard let stringClass = jni.FindClass(env, "java/lang/String"),
+              let array = jni.NewObjectArray(env, jsize(paths.count), stringClass, nil) else { return nil }
+        for (i, path) in paths.enumerated() {
+            let element = jni.NewStringUTF(env, path)
+            jni.SetObjectArrayElement(env, array, jsize(i), element)
+            jni.DeleteLocalRef(env, element)
+        }
+        return array
     }
-    return array
 }
 
 // The work area, and reading or moving the pointer, are asked of the Windows runner only; here they
 // answer FlutterNative's "unknown".
 @_cdecl("Java_dev_equo_swt_FlutterNative_GetWorkAreaTop")
 public func FlutterNative_getWorkAreaTop(env: UnsafeMutablePointer<JNIEnv?>, cls: jclass, context: jlong, x: jint, y: jint, width: jint, height: jint) -> jint {
-    return jint(Int32.min)
+    return jniCall { () -> jint in
+        return jint(Int32.min)
+    }
 }
 
 @_cdecl("Java_dev_equo_swt_FlutterNative_GetCursorLocation")
 public func FlutterNative_getCursorLocation(env: UnsafeMutablePointer<JNIEnv?>, cls: jclass) -> jlong {
-    return jlong(Int64.min)
+    return jniCall { () -> jlong in
+        return jlong(Int64.min)
+    }
 }
 
 @_cdecl("Java_dev_equo_swt_FlutterNative_SetCursorLocation")
 public func FlutterNative_setCursorLocation(env: UnsafeMutablePointer<JNIEnv?>, cls: jclass, x: jint, y: jint) -> jboolean {
-    return jboolean(0)
+    return jniCall { () -> jboolean in
+        return jboolean(0)
+    }
 }
 
 @MainActor @_cdecl("Java_dev_equo_swt_FlutterNative_SetVisible")
 public func FlutterNative_setVisible(env: UnsafeMutablePointer<JNIEnv?>, cls: jclass, context: jlong, visible: jboolean) {
-    surfaceFrom(context)?.setVisible(visible != 0)
+    jniCall {
+        surfaceFrom(context)?.setVisible(visible != 0)
+    }
 }
 
 @MainActor @_cdecl("Java_dev_equo_swt_FlutterNative_SetOwner")
 public func FlutterNative_setOwner(env: UnsafeMutablePointer<JNIEnv?>, cls: jclass, context: jlong, owner: jlong) {
-    surfaceFrom(context)?.setOwner(surfaceFrom(owner))
+    jniCall {
+        surfaceFrom(context)?.setOwner(surfaceFrom(owner))
+    }
 }
 
 // Stores the external bundle base so bundleBase() points the engine at it.
 @_cdecl("Java_dev_equo_swt_FlutterNative_SetBundleDir")
 public func FlutterNative_setBundleDir(env: UnsafeMutablePointer<JNIEnv?>, cls: jclass, dir: jstring?) {
-    guard let dir = dir else { gBundleOverride = nil; return }
-    let s = jstringToSwift(env, dir)
-    gBundleOverride = s.isEmpty ? nil : s
+    jniCall {
+        guard let dir = dir else { gBundleOverride = nil; return }
+        let s = jstringToSwift(env, dir)
+        gBundleOverride = s.isEmpty ? nil : s
+    }
 }
 
 // Spin the main run loop briefly so the Flutter engine can make progress while a caller busy-waits
@@ -1035,8 +1235,10 @@ public func FlutterNative_setBundleDir(env: UnsafeMutablePointer<JNIEnv?>, cls: 
 // run loop; this matters only for callers that block the main thread themselves.
 @_cdecl("Java_dev_equo_swt_FlutterNative_PumpMessages")
 public func FlutterNative_pumpMessages(env: UnsafeMutablePointer<JNIEnv?>, cls: jclass, maxMessages: jint) -> jint {
-    RunLoop.current.run(mode: .default, before: Date(timeIntervalSinceNow: 0.002))
-    return 0
+    return jniCall { () -> jint in
+        RunLoop.current.run(mode: .default, before: Date(timeIntervalSinceNow: 0.002))
+        return 0
+    }
 }
 
 // External app-bundle base set from Java (dev.equo.ewt.bundleDir). When set it overrides
@@ -1335,116 +1537,128 @@ private func glPixelFormatAttributes(_ d: [jint]) -> [NSOpenGLPixelFormatAttribu
 /// Returns 0 when no pixel format matches |glData|, -1 when the main thread didn't create the drawable in time.
 @_cdecl("Java_dev_equo_swt_GLNative_Create")
 public func GLNative_create(env: UnsafeMutablePointer<JNIEnv?>, cls: jclass, glData: jintArray, share: jlong, width: jint, height: jint) -> jlong {
-    let jni = env.pointee!.pointee
-    var data = [jint](repeating: 0, count: 14)
-    jni.GetIntArrayRegion(env, glData, 0, min(jsize(data.count), jni.GetArrayLength(env, glData)), &data)
-    guard let format = NSOpenGLPixelFormat(attributes: glPixelFormatAttributes(data)),
-          let context = NSOpenGLContext(format: format, share: glSurfaceFrom(share)?.context) else { return 0 }
-    guard let surface = onMainThread({
-        GLSurface(context: context, width: Int(width), height: Int(height), doubleBuffer: data[0] != 0)
-    }) else { return -1 }
-    return jlong(Int(bitPattern: Unmanaged.passRetained(surface).toOpaque()))
+    return jniCall { () -> jlong in
+        let jni = env.pointee!.pointee
+        var data = [jint](repeating: 0, count: 14)
+        jni.GetIntArrayRegion(env, glData, 0, min(jsize(data.count), jni.GetArrayLength(env, glData)), &data)
+        guard let format = NSOpenGLPixelFormat(attributes: glPixelFormatAttributes(data)),
+              let context = NSOpenGLContext(format: format, share: glSurfaceFrom(share)?.context) else { return 0 }
+        guard let surface = onMainThread({
+            GLSurface(context: context, width: Int(width), height: Int(height), doubleBuffer: data[0] != 0)
+        }) else { return -1 }
+        return jlong(Int(bitPattern: Unmanaged.passRetained(surface).toOpaque()))
+    }
 }
 
 /// Returns false when the main thread didn't resize the drawable in time.
 @_cdecl("Java_dev_equo_swt_GLNative_SetSize")
 public func GLNative_setSize(env: UnsafeMutablePointer<JNIEnv?>, cls: jclass, handle: jlong, width: jint, height: jint) -> jboolean {
-    guard let surface = glSurfaceFrom(handle) else { return 0 }
-    let resized: Bool? = onMainThread {
-        surface.window.setContentSize(NSSize(width: max(1, Int(width)), height: max(1, Int(height))))
-        surface.context.update()
-        return true
+    return jniCall { () -> jboolean in
+        guard let surface = glSurfaceFrom(handle) else { return 0 }
+        let resized: Bool? = onMainThread {
+            surface.window.setContentSize(NSSize(width: max(1, Int(width)), height: max(1, Int(height))))
+            surface.context.update()
+            return true
+        }
+        return resized != nil ? 1 : 0
     }
-    return resized != nil ? 1 : 0
 }
 
 /// Makes the surface's context current on the calling thread; 0 clears the thread's context.
 @_cdecl("Java_dev_equo_swt_GLNative_MakeCurrent")
 public func GLNative_makeCurrent(env: UnsafeMutablePointer<JNIEnv?>, cls: jclass, handle: jlong) {
-    if let surface = glSurfaceFrom(handle) {
-        surface.context.makeCurrentContext()
-    } else {
-        NSOpenGLContext.clearCurrentContext()
+    jniCall {
+        if let surface = glSurfaceFrom(handle) {
+            surface.context.makeCurrentContext()
+        } else {
+            NSOpenGLContext.clearCurrentContext()
+        }
     }
 }
 
 @_cdecl("Java_dev_equo_swt_GLNative_IsCurrent")
 public func GLNative_isCurrent(env: UnsafeMutablePointer<JNIEnv?>, cls: jclass, handle: jlong) -> jboolean {
-    guard let surface = glSurfaceFrom(handle) else { return 0 }
-    return NSOpenGLContext.current === surface.context ? 1 : 0
+    return jniCall { () -> jboolean in
+        guard let surface = glSurfaceFrom(handle) else { return 0 }
+        return NSOpenGLContext.current === surface.context ? 1 : 0
+    }
 }
 
 /// Reads the frame about to be swapped into |pixels| (width * height 0xAARRGGBB, top row first),
 /// then swaps. The application's read framebuffer, read buffer and pixel-pack state are left as they were.
 @_cdecl("Java_dev_equo_swt_GLNative_Swap")
 public func GLNative_swap(env: UnsafeMutablePointer<JNIEnv?>, cls: jclass, handle: jlong, pixels: jintArray?, width: jint, height: jint) -> jboolean {
-    guard let surface = glSurfaceFrom(handle) else { return 0 }
-    var read = false
-    let jni = env.pointee!.pointee
-    if let pixels = pixels, width > 0, height > 0, jni.GetArrayLength(env, pixels) >= width * height {
-        let previous = NSOpenGLContext.current
-        if previous !== surface.context { surface.context.makeCurrentContext() }
-        var readFramebuffer: GLint = 0, readBuffer: GLint = 0, packBuffer: GLint = 0, alignment: GLint = 0
-        var rowLength: GLint = 0, skipRows: GLint = 0, skipPixels: GLint = 0
-        glGetIntegerv(GLenum(GL_READ_FRAMEBUFFER_BINDING_EXT), &readFramebuffer)
-        glBindFramebufferEXT(GLenum(GL_READ_FRAMEBUFFER_EXT), 0)
-        glGetIntegerv(GLenum(GL_READ_BUFFER), &readBuffer)
-        glGetIntegerv(GLenum(GL_PIXEL_PACK_BUFFER_BINDING), &packBuffer)
-        glGetIntegerv(GLenum(GL_PACK_ALIGNMENT), &alignment)
-        glGetIntegerv(GLenum(GL_PACK_ROW_LENGTH), &rowLength)
-        glGetIntegerv(GLenum(GL_PACK_SKIP_ROWS), &skipRows)
-        glGetIntegerv(GLenum(GL_PACK_SKIP_PIXELS), &skipPixels)
-        glBindBuffer(GLenum(GL_PIXEL_PACK_BUFFER), 0)
-        glPixelStorei(GLenum(GL_PACK_ALIGNMENT), 4)
-        glPixelStorei(GLenum(GL_PACK_ROW_LENGTH), 0)
-        glPixelStorei(GLenum(GL_PACK_SKIP_ROWS), 0)
-        glPixelStorei(GLenum(GL_PACK_SKIP_PIXELS), 0)
-        glReadBuffer(GLenum(surface.doubleBuffer ? GL_BACK : GL_FRONT))
-        let w = Int(width), h = Int(height)
-        var frame = [jint](repeating: 0, count: w * h)
-        frame.withUnsafeMutableBytes { bytes in
-            glReadPixels(0, 0, width, height, GLenum(GL_BGRA), GLenum(GL_UNSIGNED_INT_8_8_8_8_REV), bytes.baseAddress)
-        }
-        glReadBuffer(GLenum(readBuffer))
-        glPixelStorei(GLenum(GL_PACK_ALIGNMENT), alignment)
-        glPixelStorei(GLenum(GL_PACK_ROW_LENGTH), rowLength)
-        glPixelStorei(GLenum(GL_PACK_SKIP_ROWS), skipRows)
-        glPixelStorei(GLenum(GL_PACK_SKIP_PIXELS), skipPixels)
-        glBindBuffer(GLenum(GL_PIXEL_PACK_BUFFER), GLuint(packBuffer))
-        glBindFramebufferEXT(GLenum(GL_READ_FRAMEBUFFER_EXT), GLuint(readFramebuffer))
-        // GL rows run bottom-up.
-        frame.withUnsafeBufferPointer { buffer in
-            for row in 0..<h {
-                jni.SetIntArrayRegion(env, pixels, jsize(row * w), width, buffer.baseAddress! + (h - 1 - row) * w)
+    return jniCall { () -> jboolean in
+        guard let surface = glSurfaceFrom(handle) else { return 0 }
+        var read = false
+        let jni = env.pointee!.pointee
+        if let pixels = pixels, width > 0, height > 0, jni.GetArrayLength(env, pixels) >= width * height {
+            let previous = NSOpenGLContext.current
+            if previous !== surface.context { surface.context.makeCurrentContext() }
+            var readFramebuffer: GLint = 0, readBuffer: GLint = 0, packBuffer: GLint = 0, alignment: GLint = 0
+            var rowLength: GLint = 0, skipRows: GLint = 0, skipPixels: GLint = 0
+            glGetIntegerv(GLenum(GL_READ_FRAMEBUFFER_BINDING_EXT), &readFramebuffer)
+            glBindFramebufferEXT(GLenum(GL_READ_FRAMEBUFFER_EXT), 0)
+            glGetIntegerv(GLenum(GL_READ_BUFFER), &readBuffer)
+            glGetIntegerv(GLenum(GL_PIXEL_PACK_BUFFER_BINDING), &packBuffer)
+            glGetIntegerv(GLenum(GL_PACK_ALIGNMENT), &alignment)
+            glGetIntegerv(GLenum(GL_PACK_ROW_LENGTH), &rowLength)
+            glGetIntegerv(GLenum(GL_PACK_SKIP_ROWS), &skipRows)
+            glGetIntegerv(GLenum(GL_PACK_SKIP_PIXELS), &skipPixels)
+            glBindBuffer(GLenum(GL_PIXEL_PACK_BUFFER), 0)
+            glPixelStorei(GLenum(GL_PACK_ALIGNMENT), 4)
+            glPixelStorei(GLenum(GL_PACK_ROW_LENGTH), 0)
+            glPixelStorei(GLenum(GL_PACK_SKIP_ROWS), 0)
+            glPixelStorei(GLenum(GL_PACK_SKIP_PIXELS), 0)
+            glReadBuffer(GLenum(surface.doubleBuffer ? GL_BACK : GL_FRONT))
+            let w = Int(width), h = Int(height)
+            var frame = [jint](repeating: 0, count: w * h)
+            frame.withUnsafeMutableBytes { bytes in
+                glReadPixels(0, 0, width, height, GLenum(GL_BGRA), GLenum(GL_UNSIGNED_INT_8_8_8_8_REV), bytes.baseAddress)
             }
+            glReadBuffer(GLenum(readBuffer))
+            glPixelStorei(GLenum(GL_PACK_ALIGNMENT), alignment)
+            glPixelStorei(GLenum(GL_PACK_ROW_LENGTH), rowLength)
+            glPixelStorei(GLenum(GL_PACK_SKIP_ROWS), skipRows)
+            glPixelStorei(GLenum(GL_PACK_SKIP_PIXELS), skipPixels)
+            glBindBuffer(GLenum(GL_PIXEL_PACK_BUFFER), GLuint(packBuffer))
+            glBindFramebufferEXT(GLenum(GL_READ_FRAMEBUFFER_EXT), GLuint(readFramebuffer))
+            // GL rows run bottom-up.
+            frame.withUnsafeBufferPointer { buffer in
+                for row in 0..<h {
+                    jni.SetIntArrayRegion(env, pixels, jsize(row * w), width, buffer.baseAddress! + (h - 1 - row) * w)
+                }
+            }
+            if previous !== surface.context {
+                if let previous = previous { previous.makeCurrentContext() } else { NSOpenGLContext.clearCurrentContext() }
+            }
+            read = true
         }
-        if previous !== surface.context {
-            if let previous = previous { previous.makeCurrentContext() } else { NSOpenGLContext.clearCurrentContext() }
-        }
-        read = true
+        surface.context.flushBuffer()
+        return read ? 1 : 0
     }
-    surface.context.flushBuffer()
-    return read ? 1 : 0
 }
 
 @_cdecl("Java_dev_equo_swt_GLNative_Destroy")
 public func GLNative_destroy(env: UnsafeMutablePointer<JNIEnv?>, cls: jclass, handle: jlong) {
-    guard handle != 0 else { return }
-    let unmanaged = Unmanaged<GLSurface>.fromOpaque(UnsafeMutableRawPointer(bitPattern: UInt(handle))!)
-    if unmanaged._withUnsafeGuaranteedRef({ NSOpenGLContext.current === $0.context }) {
-        NSOpenGLContext.clearCurrentContext()
-    }
-    // The last reference goes on the main thread, which frees the window and view; nothing waits for it.
-    let free: @MainActor () -> Void = {
-        let surface = unmanaged.takeUnretainedValue()
-        surface.context.clearDrawable()
-        surface.window.close()
-        unmanaged.release()
-    }
-    if Thread.isMainThread {
-        assumingMainActor(free)
-    } else {
-        DispatchQueue.main.async { assumingMainActor(free) }
+    jniCall {
+        guard handle != 0 else { return }
+        let unmanaged = Unmanaged<GLSurface>.fromOpaque(UnsafeMutableRawPointer(bitPattern: UInt(handle))!)
+        if unmanaged._withUnsafeGuaranteedRef({ NSOpenGLContext.current === $0.context }) {
+            NSOpenGLContext.clearCurrentContext()
+        }
+        // The last reference goes on the main thread, which frees the window and view; nothing waits for it.
+        let free: @MainActor () -> Void = {
+            let surface = unmanaged.takeUnretainedValue()
+            surface.context.clearDrawable()
+            surface.window.close()
+            unmanaged.release()
+        }
+        if Thread.isMainThread {
+            assumingMainActor(free)
+        } else {
+            DispatchQueue.main.async { assumingMainActor(free) }
+        }
     }
 }
 

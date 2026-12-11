@@ -36,6 +36,27 @@ std::string EdgeArgument(const flutter::MethodCall<flutter::EncodableValue>& cal
 
 }  // namespace
 
+FlutterDesktopEngineRef FlutterWindow::one_engine_ = nullptr;
+FlutterWindow* FlutterWindow::one_engine_window_ = nullptr;
+std::map<int64_t, FlutterWindow*> FlutterWindow::views_;
+std::set<FlutterWindow*> FlutterWindow::waiting_for_frame_;
+
+namespace {
+
+// An engine id is a pointer's worth: read whole.
+std::optional<int64_t> Int64Argument(const flutter::MethodCall<flutter::EncodableValue>& call,
+                                     const char* key) {
+  const auto* args = std::get_if<flutter::EncodableMap>(call.arguments());
+  if (!args) return std::nullopt;
+  auto it = args->find(flutter::EncodableValue(key));
+  if (it == args->end()) return std::nullopt;
+  if (const auto* narrow = std::get_if<int32_t>(&it->second)) return *narrow;
+  if (const auto* wide = std::get_if<int64_t>(&it->second)) return *wide;
+  return std::nullopt;
+}
+
+}  // namespace
+
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
     : project_(project) {}
 
@@ -47,6 +68,9 @@ bool FlutterWindow::OnCreate() {
   }
 
   RECT frame = GetClientArea();
+  if (shares_engine_) {
+    return CreateView(frame.right - frame.left, frame.bottom - frame.top);
+  }
 
   // The size here must match the window dimensions to avoid unnecessary surface
   // creation / destruction in the startup path.
@@ -59,7 +83,11 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
   boot_trace::Step("RegisterPlugins", [&] { RegisterPlugins(flutter_controller_->engine()); });
-  SetupWindowChannel();
+  SetupWindowChannel(flutter_controller_->engine()->messenger(), "dev.equo.swt/window");
+  if (starts_one_engine_ && one_engine_window_ == nullptr) {
+    one_engine_window_ = this;
+    SetupViewsChannel();
+  }
   if (reports_assistive_technology_) {
     a11y_channel_ = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
         flutter_controller_->engine()->messenger(), "dev.equo.swt/accessibility",
@@ -68,9 +96,16 @@ bool FlutterWindow::OnCreate() {
   boot_trace::Step("SetChildContent",
                    [&] { SetChildContent(flutter_controller_->view()->GetNativeWindow()); });
 
-  flutter_controller_->engine()->SetNextFrameCallback([&]() {
-    this->Show();
-  });
+  if (one_engine_window_ == this) {
+    // The engine keeps one next-frame callback, which a shell view created before this window's
+    // first frame takes over: both wait in the same set.
+    waiting_for_frame_.insert(this);
+    flutter_controller_->engine()->SetNextFrameCallback([]() { ShowWaitingViews(nullptr); });
+  } else {
+    flutter_controller_->engine()->SetNextFrameCallback([&]() {
+      this->Show();
+    });
+  }
 
   // Flutter can complete the first frame before the "show window" callback is
   // registered. The following call ensures a frame is pending to ensure the
@@ -80,11 +115,108 @@ bool FlutterWindow::OnCreate() {
   return true;
 }
 
-void FlutterWindow::SetupWindowChannel() {
+bool FlutterWindow::CreateView(int width, int height) {
+  if (one_engine_ == nullptr || one_engine_window_ == nullptr) {
+    return false;
+  }
+  FlutterDesktopViewControllerProperties properties = {width, height};
+  view_controller_ = FlutterDesktopEngineCreateViewController(one_engine_, &properties);
+  if (view_controller_ == nullptr) {
+    return false;
+  }
+  view_id_ = FlutterDesktopViewControllerGetViewId(view_controller_);
+  SetupWindowChannel(one_engine_window_->flutter_controller_->engine()->messenger(),
+                     "dev.equo.swt/window/" + std::to_string(view_id_));
+  SetChildContent(FlutterDesktopViewGetHWND(FlutterDesktopViewControllerGetView(view_controller_)));
+  views_[view_id_] = this;
+  // Shown on its first frame, as the Display's window is.
+  waiting_for_frame_.insert(this);
+  FlutterDesktopEngineSetNextFrameCallback(one_engine_, &FlutterWindow::ShowWaitingViews, nullptr);
+  FlutterDesktopViewControllerForceRedraw(view_controller_);
+  if (one_engine_window_->views_channel_) {
+    one_engine_window_->views_channel_->InvokeMethod(
+        "opened", std::make_unique<flutter::EncodableValue>(ViewEntry()));
+  }
+  return true;
+}
+
+void FlutterWindow::ShowWaitingViews(void* /*user_data*/) {
+  std::set<FlutterWindow*> waiting;
+  waiting.swap(waiting_for_frame_);
+  for (FlutterWindow* window : waiting) {
+    window->Show();
+  }
+}
+
+flutter::EncodableValue FlutterWindow::ViewEntry() const {
+  return flutter::EncodableValue(flutter::EncodableMap{
+      {flutter::EncodableValue("viewId"), flutter::EncodableValue(view_id_)},
+      {flutter::EncodableValue("widgetName"), flutter::EncodableValue(widget_name_)},
+      {flutter::EncodableValue("widgetId"), flutter::EncodableValue(widget_id_)},
+      {flutter::EncodableValue("channel"),
+       flutter::EncodableValue("dev.equo.swt/window/" + std::to_string(view_id_))},
+  });
+}
+
+void FlutterWindow::ReleaseView() {
+  if (view_controller_ == nullptr) {
+    return;
+  }
+  waiting_for_frame_.erase(this);
+  views_.erase(view_id_);
+  // Out of the app before the view leaves the engine.
+  if (one_engine_window_ != nullptr && one_engine_window_->views_channel_) {
+    one_engine_window_->views_channel_->InvokeMethod(
+        "closed", std::make_unique<flutter::EncodableValue>(flutter::EncodableMap{
+                      {flutter::EncodableValue("viewId"), flutter::EncodableValue(view_id_)}}));
+  }
+  if (window_channel_) {
+    window_channel_->SetMethodCallHandler(nullptr);
+    window_channel_.reset();
+  }
+  // Destroying the view sends this window WM_PARENTNOTIFY; it must not reach a controller being
+  // destroyed.
+  FlutterDesktopViewControllerRef controller = view_controller_;
+  view_controller_ = nullptr;
+  FlutterDesktopViewControllerDestroy(controller);
+}
+
+void FlutterWindow::SetupViewsChannel() {
+  views_channel_ = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+      flutter_controller_->engine()->messenger(), "dev.equo.swt/views",
+      &flutter::StandardMethodCodec::GetInstance());
+  views_channel_->SetMethodCallHandler(
+      [this](const flutter::MethodCall<flutter::EncodableValue>& call,
+             std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result) {
+        if (call.method_name() != "multiView") {
+          result->NotImplemented();
+          return;
+        }
+        // Dart names its engine, and every window from here is a view of it. Answered with this
+        // window's view, the engine's implicit one.
+        auto engine_id = Int64Argument(call, "engineId");
+        FlutterDesktopEngineRef engine = engine_id ? FlutterDesktopEngineForId(*engine_id) : nullptr;
+        if (engine == nullptr) {
+          result->Success();
+          return;
+        }
+        one_engine_ = engine;
+        flutter::EncodableList windows;
+        for (const auto& [id, window] : views_) {
+          windows.push_back(window->ViewEntry());
+        }
+        result->Success(flutter::EncodableValue(flutter::EncodableMap{
+            {flutter::EncodableValue("primary"),
+             flutter::EncodableValue(static_cast<int64_t>(flutter_controller_->view_id()))},
+            {flutter::EncodableValue("windows"), flutter::EncodableValue(windows)},
+        }));
+      });
+}
+
+void FlutterWindow::SetupWindowChannel(flutter::BinaryMessenger* messenger, const std::string& name) {
   window_channel_ =
       std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
-          flutter_controller_->engine()->messenger(), "dev.equo.swt/window",
-          &flutter::StandardMethodCodec::GetInstance());
+          messenger, name, &flutter::StandardMethodCodec::GetInstance());
   window_channel_->SetMethodCallHandler(
       [this](const flutter::MethodCall<flutter::EncodableValue>& call,
              std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
@@ -134,6 +266,26 @@ void FlutterWindow::SetupWindowChannel() {
 }
 
 void FlutterWindow::OnDestroy() {
+  if (shares_engine_) {
+    ReleaseView();
+    Win32Window::OnDestroy();
+    return;
+  }
+  if (one_engine_window_ == this) {
+    waiting_for_frame_.erase(this);
+    // Every other window is a view of this window's engine, so their views go before it.
+    std::map<int64_t, FlutterWindow*> views;
+    views.swap(views_);
+    for (const auto& [id, window] : views) {
+      window->ReleaseView();
+    }
+    if (views_channel_) {
+      views_channel_->SetMethodCallHandler(nullptr);
+      views_channel_.reset();
+    }
+    one_engine_ = nullptr;
+    one_engine_window_ = nullptr;
+  }
   if (window_channel_) {
     window_channel_->SetMethodCallHandler(nullptr);
     window_channel_.reset();
@@ -157,6 +309,12 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                                                       lparam);
     if (result) {
       return *result;
+    }
+  } else if (view_controller_) {
+    LRESULT result;
+    if (FlutterDesktopViewControllerHandleTopLevelWindowProc(view_controller_, hwnd, message,
+                                                             wparam, lparam, &result)) {
+      return result;
     }
   }
 

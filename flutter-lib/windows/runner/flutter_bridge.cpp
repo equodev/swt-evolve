@@ -227,6 +227,11 @@ FlutterWindow* createDisplayWindow(int port, HWND owner, int64_t displayId, std:
 
     FlutterWindow* window = new FlutterWindow(project);
     window->SetReportsAssistiveTechnology(!assistive);
+    if (widgetName == "Display") {
+        window->SetStartsOneEngine();
+    } else if (widgetName == "Shell" && FlutterWindow::HasOneEngine()) {
+        window->ShareEngine(widgetName, displayId);
+    }
     if (!s_first_engine) {
         s_first_engine = window;
     }

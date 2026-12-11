@@ -18,6 +18,7 @@
 #include <dlfcn.h>    // dladdr
 #include <filesystem> // std::filesystem
 #include <fstream>    // std::ifstream
+#include <map>
 #include <stdlib.h>   // setenv
 #include <string>     // std::string
 #include <type_traits>
@@ -79,7 +80,53 @@ struct FlutterWindow {
   bool close_requested;        // Set when the user asked to close and the teardown was vetoed
   FlMethodChannel *window_channel;  // CSD window channel; top-level window only
   FlMethodChannel *a11y_channel;    // reports an assistive technology starting later; see WatchAssistiveTechnology
+  // This window's view of the one engine, when it is not the Display's own window; -1 otherwise.
+  int64_t shared_view_id = -1;
+  std::string widget_name;
+  int64_t widget_id = 0;
 };
+
+// The client is one engine, and every window a view of it: the Display's window starts it, and a
+// shell's window of its own is a view of it (fl_view_new_for_engine).
+static FlEngine *g_one_engine = nullptr;
+static FlutterWindow *g_one_engine_window = nullptr;
+// The registry's channel on that engine: `multiView` from Dart, `opened` and `closed` to it.
+static FlMethodChannel *g_views_channel = nullptr;
+static std::map<int64_t, FlutterWindow *> g_views;
+
+static gchar *ViewChannelName(int64_t view_id) {
+  return g_strdup_printf("dev.equo.swt/window/%ld", (long)view_id);
+}
+
+static FlValue *ViewEntry(FlutterWindow *w) {
+  FlValue *entry = fl_value_new_map();
+  g_autofree gchar *channel = ViewChannelName(w->shared_view_id);
+  fl_value_set_string_take(entry, "viewId", fl_value_new_int(w->shared_view_id));
+  fl_value_set_string_take(entry, "widgetName", fl_value_new_string(w->widget_name.c_str()));
+  fl_value_set_string_take(entry, "widgetId", fl_value_new_int(w->widget_id));
+  fl_value_set_string_take(entry, "channel", fl_value_new_string(channel));
+  return entry;
+}
+
+static void views_method_call_handler(FlMethodChannel * /*channel*/, FlMethodCall *method_call,
+                                      gpointer /*user_data*/) {
+  g_autoptr(FlMethodResponse) response = nullptr;
+  if (strcmp(fl_method_call_get_name(method_call), "multiView") != 0 || g_one_engine_window == nullptr) {
+    response = FL_METHOD_RESPONSE(fl_method_not_implemented_response_new());
+    fl_method_call_respond(method_call, response, nullptr);
+    return;
+  }
+  // Answered with the Display window's view, the engine's implicit one, and the windows already
+  // opened as views.
+  g_autoptr(FlValue) answer = fl_value_new_map();
+  fl_value_set_string_take(answer, "primary",
+                           fl_value_new_int(fl_view_get_id(FL_VIEW(g_one_engine_window->view))));
+  FlValue *windows = fl_value_new_list();
+  for (const auto &[id, w] : g_views) fl_value_append_take(windows, ViewEntry(w));
+  fl_value_set_string_take(answer, "windows", windows);
+  response = FL_METHOD_RESPONSE(fl_method_success_response_new(answer));
+  fl_method_call_respond(method_call, response, nullptr);
+}
 
 extern "C" void DummyExportedFunction() {
   // This function exists solely to provide an address within the shared library.
@@ -477,7 +524,11 @@ static void InstallXErrorHandler() {
 static gboolean destroy_window_idle(gpointer data) {
   GtkWidget *window = GTK_WIDGET(data);
   if (GTK_IS_WIDGET(window)) {
+    // Its view releases the engine's GL resources with the engine's EGL context current, which
+    // GDK's GLX one would refuse: see createDisplayWindow.
+    gdk_gl_context_clear_current();
     gtk_widget_destroy(window);
+    EglReleaseCurrent();
   }
   return G_SOURCE_REMOVE;
 }
@@ -650,6 +701,8 @@ FlutterWindow *createDisplayWindow(int port, int64_t displayId, const char *widg
   // Same arg layout as the embedded path: [port, id, name, theme, bg, parentBg, uiThread], then
   // a11y=off when no assistive technology listens.
   const bool assistive = boot_step("AssistiveTechnologyActive", [] { return AssistiveTechnologyActive(); });
+  // A shell's window is a view of the one engine, whose Dart side is running and connected already.
+  const bool shares_engine = strcmp(widget_name, "Shell") == 0 && g_one_engine != nullptr;
   char *args[9];
   args[0] = port_c;
   args[1] = id_c;
@@ -684,6 +737,8 @@ FlutterWindow *createDisplayWindow(int port, int64_t displayId, const char *widg
   ctx->close_requested = false;
   ctx->window_channel = nullptr;
   ctx->a11y_channel = nullptr;
+  ctx->widget_name = widget_name;
+  ctx->widget_id = displayId;
 
   GtkWidget *window = boot_step("gtk_window_new", [] { return gtk_window_new(GTK_WINDOW_TOPLEVEL); });
   GlxVisualSelect(window);
@@ -698,18 +753,20 @@ FlutterWindow *createDisplayWindow(int port, int64_t displayId, const char *widg
   g_signal_connect(window, "destroy", G_CALLBACK(on_display_window_destroy), ctx);
   g_signal_connect(window, "notify::is-active", G_CALLBACK(on_display_window_active), ctx);
 
-  // The engine's implicit view. Note for anyone tempted by fl_view_new_for_engine: a secondary view
-  // is the one an engine will actually remove on teardown -- an implicit view cannot be removed,
-  // which is what FlutterEngineRemoveView refuses by name when a window closes, and the raster
-  // thread then segfaults in fl_opengl_manager_make_current seconds later. But there is no public
-  // way to start an engine that has no view yet: fl_view_new_for_engine requires a non-headless
-  // engine, and fl_engine_new on its own leaves the renderer with no GL context, so the first frame
-  // fails GDK_IS_GL_CONTEXT and the process segfaults at startup. Tried; not possible with the
-  // public API as it stands.
+  // The Display's window starts the engine with its implicit view; a shell's window is another view
+  // of that engine, which is removable when the window closes (an implicit view is not).
   boot_step("EglDeviceInstall", [] { return EglDeviceInstall(); });
-  FlView *view = boot_step("fl_view_new", [&] { return fl_view_new(project); });
+  FlView *view;
+  if (shares_engine) {
+    view = fl_view_new_for_engine(g_one_engine);
+    g_object_unref(project);
+  } else {
+    view = boot_step("fl_view_new", [&] { return fl_view_new(project); });
+  }
   GtkWidget *view_widget = GTK_WIDGET(view);
-  boot_step("EngineVsyncInstall", [&] { return EngineVsyncInstall(fl_view_get_engine(view), window); });
+  // Once per engine, before it starts.
+  if (!shares_engine)
+    boot_step("EngineVsyncInstall", [&] { return EngineVsyncInstall(fl_view_get_engine(view), window); });
   // SWT cursors Flutter names differently, as GTK's SWT shows them (system_cursor.h).
   boot_step("SystemCursorInstall", [&] { return SystemCursorInstall(view); });
   // Flutter paints this window whole: its frames are drawn as they arrive (draw_on_arrival.cc).
@@ -730,20 +787,44 @@ FlutterWindow *createDisplayWindow(int port, int64_t displayId, const char *widg
   gtk_container_add(GTK_CONTAINER(window), overlay);
   // Flutter paints this window whole: present its frames opaque (opaque_present.cc).
   boot_step("OpaquePresentInstall", [] { return OpaquePresentInstall(); });
+  // Realizing a view of a running engine makes the engine's EGL context current on this thread, and
+  // a thread has one GL API current at a time (libglvnd). So GDK's GLX context, which stays current
+  // between frames (opaque_present.cc), is released before, and the EGL context after, as the engine
+  // does itself only for its implicit view. GDK binds its own again on the next frame.
+  if (shares_engine) gdk_gl_context_clear_current();
   boot_step("gtk_widget_show_all", [&] { gtk_widget_show_all(window); });
+  if (shares_engine) EglReleaseCurrent();
 
   ctx->view = view_widget;
   ctx->top_window = window;
 
-  boot_step("RegisterPlugins", [&] { EquoRegisterPlugins(view); });
+  // Plugins register once per engine.
+  if (!shares_engine) boot_step("RegisterPlugins", [&] { EquoRegisterPlugins(view); });
 
   g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
-  ctx->window_channel = fl_method_channel_new(
-      fl_engine_get_binary_messenger(fl_view_get_engine(view)), "dev.equo.swt/window",
-      FL_METHOD_CODEC(codec));
+  FlBinaryMessenger *messenger = fl_engine_get_binary_messenger(fl_view_get_engine(view));
+  if (shares_engine) {
+    ctx->shared_view_id = fl_view_get_id(view);
+    g_autofree gchar *name = ViewChannelName(ctx->shared_view_id);
+    ctx->window_channel = fl_method_channel_new(messenger, name, FL_METHOD_CODEC(codec));
+  } else {
+    ctx->window_channel = fl_method_channel_new(messenger, "dev.equo.swt/window", FL_METHOD_CODEC(codec));
+  }
   fl_method_channel_set_method_call_handler(ctx->window_channel, window_method_call_handler,
                                             ctx, nullptr);
-  if (!assistive) {
+  if (shares_engine) {
+    g_views[ctx->shared_view_id] = ctx;
+    g_autoptr(FlValue) entry = ViewEntry(ctx);
+    if (g_views_channel != nullptr)
+      fl_method_channel_invoke_method(g_views_channel, "opened", entry, nullptr, nullptr, nullptr);
+  } else if (strcmp(widget_name, "Display") == 0 && g_one_engine == nullptr) {
+    g_one_engine = fl_view_get_engine(view);
+    g_one_engine_window = ctx;
+    g_views_channel = fl_method_channel_new(messenger, "dev.equo.swt/views", FL_METHOD_CODEC(codec));
+    fl_method_channel_set_method_call_handler(g_views_channel, views_method_call_handler, nullptr,
+                                              nullptr);
+  }
+  if (!assistive && !shares_engine) {
     ctx->a11y_channel = fl_method_channel_new(
         fl_engine_get_binary_messenger(fl_view_get_engine(view)), "dev.equo.swt/accessibility",
         FL_METHOD_CODEC(codec));
@@ -809,10 +890,78 @@ Java_dev_equo_swt_FlutterNative_GetView(JNIEnv *env, jclass cls, jlong context) 
   return (jlong)(w ? w->view : nullptr);
 }
 
+// A shell window whose view is waiting for Dart to stop drawing into it. Destroying the view while
+// the engine still presents a frame to it clears a mutex the raster thread holds, which aborts.
+struct ClosingView {
+  GtkWidget *window;
+  int pending;  // the "closed" answer and the timeout, whichever comes first destroys the window
+};
+
+static gboolean destroy_closed_view_idle(gpointer data) {
+  destroy_window_idle(data);
+  g_object_unref(data);
+  return G_SOURCE_REMOVE;
+}
+
+// Shell windows still waiting, and the Display's window when it was closed while they were. Its
+// view is the engine's implicit view, which Dart keeps drawing as long as a shell's view keeps the
+// engine running, so it goes only after the last of them.
+static int g_closing_views = 0;
+static GtkWidget *g_display_window_after_views = nullptr;
+
+static void ClosingViewDone(ClosingView *c) {
+  if (c->window != nullptr) {
+    g_idle_add(destroy_closed_view_idle, c->window);
+    c->window = nullptr;
+    if (--g_closing_views == 0 && g_display_window_after_views != nullptr) {
+      g_idle_add(destroy_closed_view_idle, g_display_window_after_views);
+      g_display_window_after_views = nullptr;
+    }
+  }
+  if (--c->pending == 0) delete c;
+}
+
+static void on_view_closed_answered(GObject * /*channel*/, GAsyncResult * /*result*/, gpointer data) {
+  ClosingViewDone(static_cast<ClosingView *>(data));
+}
+
+// Dart answers once two frames without the view are out; an engine that never answers still lets
+// the window go.
+static gboolean on_view_closed_timeout(gpointer data) {
+  ClosingViewDone(static_cast<ClosingView *>(data));
+  return G_SOURCE_REMOVE;
+}
+
 JNIEXPORT void JNICALL
 Java_dev_equo_swt_FlutterNative_Dispose(JNIEnv *env, jclass cls, jlong context) {
   FlutterWindow *w = reinterpret_cast<FlutterWindow *>(context);
   if (!w) return;
+  const bool engine_window = w == g_one_engine_window;
+  ClosingView *closing = nullptr;
+  if (w->shared_view_id >= 0 && g_views.erase(w->shared_view_id) > 0 && g_views_channel != nullptr) {
+    // Out of the app before its view leaves the engine.
+    g_autoptr(FlValue) args = fl_value_new_map();
+    fl_value_set_string_take(args, "viewId", fl_value_new_int(w->shared_view_id));
+    if (w->top_window && GTK_IS_WIDGET(w->top_window)) {
+      closing = new ClosingView{GTK_WIDGET(g_object_ref(w->top_window)), 2};
+      g_closing_views++;
+      fl_method_channel_invoke_method(g_views_channel, "closed", args, nullptr, on_view_closed_answered,
+                                      closing);
+      g_timeout_add(2000, on_view_closed_timeout, closing);
+    } else {
+      fl_method_channel_invoke_method(g_views_channel, "closed", args, nullptr, nullptr, nullptr);
+    }
+  }
+  if (engine_window) {
+    // The engine goes with this window. Java closes the shells' windows, its views, first.
+    g_views.clear();
+    if (g_views_channel != nullptr) {
+      fl_method_channel_set_method_call_handler(g_views_channel, nullptr, nullptr, nullptr);
+      g_clear_object(&g_views_channel);
+    }
+    g_one_engine = nullptr;
+    g_one_engine_window = nullptr;
+  }
   if (w->window_channel) {
     fl_method_channel_set_method_call_handler(w->window_channel, nullptr, nullptr, nullptr);
     g_clear_object(&w->window_channel);
@@ -820,31 +969,23 @@ Java_dev_equo_swt_FlutterNative_Dispose(JNIEnv *env, jclass cls, jlong context) 
   ReleaseA11yChannel(w);
   if (w->top_window) {
     EngineHoldAtExit();
-    // window surface: destroying the toplevel destroys the FlView and shuts the engine down.
+    // window surface: destroying the toplevel destroys the FlView, and the Display's window shuts
+    // the engine down with it. A shell's window is a view of that engine, which the engine removes.
     //
     // Destroyed from the main loop rather than inline, because inline can be inside the engine's own
-    // dispatch: a shell closed by a button *inside* it arrives as a platform message from that
-    // window's engine. The handlers carry this struct, which is freed at the end of this call, so
-    // they are disconnected first -- the destroy they would answer now happens later.
+    // dispatch: a shell closed by a button *inside* it arrives as a platform message from the
+    // engine. The handlers carry this struct, which is freed at the end of this call, so they are
+    // disconnected first -- the destroy they would answer now happens later.
     //
-    // KNOWN BROKEN, and not by an ordering this side can fix: with window-manager decorations
-    // (-Ddev.equo.swt.csd=false), closing a detached window by that same in-shell button segfaults
-    // in fl_opengl_manager_make_current a few seconds after this call has returned, on the engine's
-    // raster thread. Flutter refuses to detach the view first -- "FlutterEngineRemoveView ... The
-    // implicit view cannot be removed" -- and there is no public way to stop the engine before its
-    // view goes: fl_engine.h offers neither a start nor a shutdown, and fl_view_new_for_engine (the
-    // call that would give a *removable* view) needs an engine already running. Deferring, hiding,
-    // reordering and unrealizing were all tried and none of them reach another thread. With CSD on
-    // the same close is fine. Left to crash deliberately rather than gated; revisit on a newer
-    // Flutter, where the removable-view path may become reachable.
-    //
-    // Separately, destroying the view raises BadAccess on glXMakeContextCurrent from inside
-    // Flutter's own unrealize handler for any window that had been drawn into. That one IS handled:
-    // see equo_x_error_handler.
+    // Destroying the view raises BadAccess on glXMakeContextCurrent from inside Flutter's own
+    // unrealize handler for any window that had been drawn into: see equo_x_error_handler.
     if (GTK_IS_WIDGET(w->top_window)) {
       g_signal_handlers_disconnect_by_data(w->top_window, w);
       gtk_widget_hide(w->top_window);
-      g_idle_add(destroy_window_idle, w->top_window);
+      if (engine_window && g_closing_views > 0)
+        g_display_window_after_views = GTK_WIDGET(g_object_ref(w->top_window));
+      else if (closing == nullptr)
+        g_idle_add(destroy_window_idle, w->top_window);
     }
   } else {
     // embedded surface: detach the view from its SWT parent (keeping it alive).

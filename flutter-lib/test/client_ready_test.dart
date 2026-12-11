@@ -74,11 +74,32 @@ void main() {
 
   test('after a restart the same area is reported again, as a fresh client', () {
     report(1280, 800);
-    reporter.restart();
+    reporter.restart(WireType.display, 1);
     report(1280, 800);
 
     expect(sent, hasLength(2));
     expect(sent.last.$3['isFirst'], isTrue);
+  });
+
+  // On the desktop one client draws every window, and Java resyncs each on its own first report.
+  test('each window\'s first report announces it, whatever the others sent', () {
+    report(1280, 800);
+    reporter.report(WireType.shell, 7,
+        width: 640, height: 480, displayWidth: 1920, displayHeight: 1080, zoom: 150);
+
+    expect(sent.map((s) => (s.$1, s.$3['isFirst'])), [(WireType.display, true), (WireType.shell, true)]);
+  });
+
+  test('a restart of one window announces only that one again', () {
+    report(1280, 800);
+    reporter.report(WireType.shell, 7,
+        width: 640, height: 480, displayWidth: 1920, displayHeight: 1080, zoom: 150);
+    reporter.restart(WireType.shell, 7);
+    report(1300, 800);
+    reporter.report(WireType.shell, 7,
+        width: 640, height: 480, displayWidth: 1920, displayHeight: 1080, zoom: 150);
+
+    expect(sent.skip(2).map((s) => (s.$1, s.$3['isFirst'])), [(WireType.display, false), (WireType.shell, true)]);
   });
 
   // The report is written in the comm's own writer, which also frames it: it must reach the wire whole.

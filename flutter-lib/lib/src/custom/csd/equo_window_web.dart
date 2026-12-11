@@ -51,19 +51,22 @@ class EquoWindow {
   /// Whether the host CSD API is present (re-checked every call — never cached).
   static bool get available => _equo != null;
 
-  static void minimize() => _api?.minimize();
-  static void maximize() => _api?.maximize();
-  static void restore() => _api?.restore();
-  static void close() => _api?.close();
+  /// Present for the stub's API: a page has one window, so a call never names another [channel].
+  static const String channelName = 'dev.equo.swt/window';
+
+  static void minimize({String? channel}) => _api?.minimize();
+  static void maximize({String? channel}) => _api?.maximize();
+  static void restore({String? channel}) => _api?.restore();
+  static void close({String? channel}) => _api?.close();
 
   /// Begins an OS-native window move. [screenX]/[screenY] must be absolute screen
   /// coordinates (see [screenOriginX]/[screenOriginY]).
-  static void beginMove(double screenX, double screenY) =>
+  static void beginMove(double screenX, double screenY, {String? channel}) =>
       _api?.beginMove(screenX.toJS, screenY.toJS);
 
   /// Begins an OS-native window resize from [edge] (one of TOP_LEFT, TOP,
   /// TOP_RIGHT, RIGHT, BOTTOM_RIGHT, BOTTOM, BOTTOM_LEFT, LEFT).
-  static void beginResize(double screenX, double screenY, String edge) =>
+  static void beginResize(double screenX, double screenY, String edge, {String? channel}) =>
       _api?.beginResize(screenX.toJS, screenY.toJS, edge.toJS);
 
   /// The window's top-left position on the screen. The frameless Flutter view fills
@@ -94,6 +97,7 @@ class EquoWindow {
   static void installWindowStateListeners(
     void Function(bool active) onActive, {
     void Function(bool fullScreen)? onFullScreen,
+    String? channel,
   }) {
     web.window.addEventListener(
       'focus',
@@ -104,4 +108,7 @@ class EquoWindow {
       ((web.Event _) => onActive(false)).toJS,
     );
   }
+
+  /// The page's own window is never released.
+  static void removeWindowStateListeners({String? channel}) {}
 }

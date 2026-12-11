@@ -138,3 +138,8 @@ bool EglDeviceInstall() {
   }();
   return installed;
 }
+
+void EglReleaseCurrent() {
+  EGLDisplay display = eglGetCurrentDisplay();
+  if (display != EGL_NO_DISPLAY) eglMakeCurrent(display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+}

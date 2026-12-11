@@ -240,6 +240,16 @@ public class DeskDisplayBridge extends DisplayBridge {
         return hasNativeWindow();
     }
 
+    /**
+     * Once the Display's client has reported. A shell's window is a view of the Display window's
+     * engine, which the client names to the runner before its first report: a window opened earlier
+     * would find no engine to be a view of.
+     */
+    @Override
+    protected boolean shellWindowsCanOpen() {
+        return clientReady.isDone();
+    }
+
     @Override
     protected ShellWindow createShellWindow(Shell shell) {
         Rectangle bounds = shell.getBounds();
@@ -800,6 +810,10 @@ public class DeskDisplayBridge extends DisplayBridge {
 
     @Override
     public void destroyDisplay() {
+        // A shell's window is a view of the main window's engine, so it goes before that engine does:
+        // here, ahead of disposeNativeWindow(), rather than in the base class's call, which then finds
+        // none left.
+        closeShellWindows();
         disposeNativeWindow();
         super.destroyDisplay();
     }

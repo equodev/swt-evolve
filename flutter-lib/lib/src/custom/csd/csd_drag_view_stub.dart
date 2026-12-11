@@ -57,7 +57,8 @@ class _CsdDragViewState extends State<CsdDragView> {
     if (origin == null || _moving) return;
     if ((event.position - origin).distance < _dragSlop) return;
     _moving = true;
-    EquoWindow.beginMove(event.position.dx, event.position.dy);
+    EquoWindow.beginMove(event.position.dx, event.position.dy,
+        channel: CsdWindow.of(context).channel);
   }
 
   void _onPointerUp(PointerUpEvent event) {
@@ -65,7 +66,7 @@ class _CsdDragViewState extends State<CsdDragView> {
     _moving = false;
     if (_pendingToggle) {
       _pendingToggle = false;
-      csdToggleMaximize();
+      csdToggleMaximize(CsdWindow.of(context));
     }
   }
 

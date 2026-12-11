@@ -1297,6 +1297,14 @@ public abstract class DisplayBridge extends FlutterBridge implements WindowBridg
         return false;
     }
 
+    /**
+     * Whether a window opened now would have a client to draw it. Asked again on every sync, so a
+     * shell that has to wait gets its window on the first sync after this turns true.
+     */
+    protected boolean shellWindowsCanOpen() {
+        return true;
+    }
+
     /** Creates the window hosting {@code shell}, or null when the surface could not. */
     protected ShellWindow createShellWindow(Shell shell) {
         return null;
@@ -1369,7 +1377,7 @@ public abstract class DisplayBridge extends FlutterBridge implements WindowBridg
             return false;
         });
 
-        if (!supportsShellWindows()) {
+        if (!supportsShellWindows() || !shellWindowsCanOpen()) {
             if (changed) notifyShellWindowListeners();
             return leftOwnWindow;
         }

@@ -34,6 +34,7 @@ import 'src/impl/client_ready.dart';
 import 'src/impl/menu_key_trace.dart';
 import 'src/impl/display_evolve.dart';
 import 'src/impl/focus_requests.dart';
+import 'src/impl/window_views.dart';
 import 'src/impl/utils/perf_inspect.dart';
 import 'fontSize.dart' as font_size;
 import 'imageSize.dart' as image_size;
@@ -67,7 +68,6 @@ final Map<String, void Function(String bridge, int id)> clientBridges = {};
 
 Completer<void>? _swtEvolvePropertiesCompleter;
 bool _swtEvolvePropertiesListenerRegistered = false;
-_WindowMetricsReporter? _windowMetricsReporter;
 
 void main(List<String> args) async {
   BootTrace.mark('main');
@@ -189,18 +189,18 @@ void main(List<String> args) async {
   FocusRequests.listen();
 
   if (isWindowRoot) {
-    csdMainWindowId = widgetId;
-    // Track window focus so the macOS controls grey out when the window is inactive.
-    EquoWindow.installWindowStateListeners(
-      (active) => csdWindowActive.value = active,
-      onFullScreen: csdReportWindowFullScreen,
-    );
-    csdListenFullScreenState(widgetId);
+    CsdWindow.primary
+      ..widgetId = widgetId
+      ..attach();
   }
   if (widgetName == "Display") {
     // Display-scoped, as GC/create is: one channel for the whole session, so a detached window
     // listening too would race this one to open every window.
     registerWindowCommands(widgetId);
+    // Before the handshake: the view this window reports is the runner's own window's, which on one
+    // engine is not the engine's first, and Java opens no other window until it has heard from it.
+    await WindowViews.instance.ask();
+    if (WindowViews.instance.multiView) await WindowViews.instance.primaryViewAppeared();
   }
 
   Widget contentWidget = createContentWidget(widgetName!, widgetId!);
@@ -216,21 +216,129 @@ void main(List<String> args) async {
   final runAppStart = BootTrace.nowMicros();
   WidgetsBinding.instance.waitUntilFirstFrameRasterized
       .then((_) => BootTrace.mark('firstFrameRasterized'));
-  runApp(
-    EvolveApp(
-      contentWidget: contentWidget,
-      theme: theme,
-      backgroundColor: backgroundColor,
-      isMainWindow: isWindowRoot,
-      mayBeTranslucent: widgetName == "Display",
-    ),
+  final app = EvolveApp(
+    contentWidget: contentWidget,
+    theme: theme,
+    backgroundColor: backgroundColor,
+    isMainWindow: isWindowRoot,
+    mayBeTranslucent: widgetName == "Display",
   );
+  if (WindowViews.instance.multiView) {
+    // Every window a view of this engine, the application's own included.
+    runWidget(_DesktopWindows(
+        primary: app, theme: theme, backgroundColor: backgroundColor));
+  } else {
+    runApp(app);
+  }
   BootTrace.step('runApp', runAppStart);
 
   if (isWindowRoot) {
-    _windowMetricsReporter ??= _WindowMetricsReporter(widgetName, widgetId);
+    _WindowMetricsReporter(widgetName, widgetId,
+        () => WindowViews.appView(WidgetsBinding.instance.platformDispatcher));
   } else {
     sendClientReady(widgetName, widgetId);
+  }
+}
+
+/// The windows of a desktop client that draws them all, each in its view of the one engine: the
+/// application's own, and every shell the runner opened a window for (`WindowViews`).
+///
+/// Each shell window has its shell as the root, its own title bar state and channel ([CsdWindow])
+/// and its own viewport handshake.
+class _DesktopWindows extends StatefulWidget {
+  const _DesktopWindows(
+      {required this.primary, required this.theme, required this.backgroundColor});
+
+  final Widget primary;
+  final ThemeMode theme;
+  final int? backgroundColor;
+
+  @override
+  State<_DesktopWindows> createState() => _DesktopWindowsState();
+}
+
+class _DesktopWindowsState extends State<_DesktopWindows> with WidgetsBindingObserver {
+  final Map<int, _ShellWindow> _shown = {};
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WindowViews.instance.addListener(_changed);
+    _changed();
+  }
+
+  void _changed() {
+    final open = {for (final w in WindowViews.instance.windows) w.viewId: w};
+    for (final viewId in [..._shown.keys]) {
+      if (!open.containsKey(viewId)) _shown.remove(viewId)!.dispose();
+    }
+    for (final window in open.values) {
+      _shown.putIfAbsent(window.viewId, () => _ShellWindow(window));
+    }
+    if (mounted) setState(() {});
+  }
+
+  /// A view added or taken away is a change of the engine's metrics.
+  @override
+  void didChangeMetrics() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    WindowViews.instance.removeListener(_changed);
+    WidgetsBinding.instance.removeObserver(this);
+    for (final window in _shown.values) {
+      window.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dispatcher = PlatformDispatcher.instance;
+    final primary = WindowViews.instance.primaryView;
+    return ViewCollection(views: [
+      if (primary != null) View(view: primary, child: widget.primary),
+      for (final shown in _shown.values)
+        if (dispatcher.view(id: shown.window.viewId) case final view?)
+          View(
+            key: ValueKey<int>(shown.window.viewId),
+            view: view,
+            child: CsdWindowScope(
+              window: shown.csd,
+              child: EvolveApp(
+                // A new window is a new app: nothing of the last one's state carries over.
+                key: ValueKey<int>(shown.window.widgetId),
+                contentWidget: createContentWidget(shown.window.widgetName, shown.window.widgetId),
+                theme: widget.theme,
+                backgroundColor: widget.backgroundColor,
+                isMainWindow: true,
+              ),
+            ),
+          ),
+    ]);
+  }
+}
+
+/// One window of a shell drawn in a view of the one engine: its title bar state and the handshake
+/// that slaves the shell to the window, as the Display's window has them.
+class _ShellWindow {
+  _ShellWindow(this.window) : csd = CsdWindow(channel: window.channel, widgetId: window.widgetId) {
+    csd.attach();
+    _reporter = _WindowMetricsReporter(window.widgetName, window.widgetId,
+        () => WidgetsBinding.instance.platformDispatcher.view(id: window.viewId));
+  }
+
+  final WindowView window;
+  final CsdWindow csd;
+  late final _WindowMetricsReporter _reporter;
+
+  void dispose() {
+    _reporter.dispose();
+    csd.detach();
+    csd.dispose();
   }
 }
 
@@ -321,7 +429,7 @@ void _registerImageReleaseListener() {
 void sendClientReady(String widgetName, int widgetId, {bool sendWindowSize = false}) {
   if (sendWindowSize) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _sendWindowSizedClientReady(widgetName, widgetId);
+      _sendWindowSizedClientReady(widgetName, widgetId, null);
     });
   } else {
     EquoCommService.sendTo(WidgetKey.typeOf(widgetName), widgetId, gen.WireChannel.clientReady);
@@ -335,11 +443,30 @@ void sendClientReady(String widgetName, int widgetId, {bool sendWindowSize = fal
 /// to it, because that is the widget whose geometry this window reports and whose teardown its
 /// closing means.
 class _WindowMetricsReporter {
-  _WindowMetricsReporter(this.widgetName, this.widgetId) {
-    observeViewportChanges(_sendCurrentSize);
-    observeWindowClose(_sendWindowClose);
-    if (widgetName == 'Display' && getConfirmClose()) confirmLeavingPage();
-    EquoCommService.onReconnect(_resyncAfterReconnect);
+  _WindowMetricsReporter(this.widgetName, this.widgetId, this.view) {
+    _live.add(this);
+    if (!_observing) {
+      _observing = true;
+      // Once for every window: the platform's viewport and reconnect hooks take one listener each.
+      observeViewportChanges(() {
+        for (final reporter in [..._live]) {
+          reporter._sendCurrentSize();
+        }
+      });
+      EquoCommService.onReconnect(() {
+        for (final reporter in [..._live]) {
+          reporter._resyncAfterReconnect();
+        }
+      });
+    } else {
+      // The hook above reported the windows there were when it was set; this one is new.
+      _sendCurrentSize();
+      WidgetsBinding.instance.addPostFrameCallback((_) => _sendCurrentSize());
+    }
+    if (widgetName == 'Display') {
+      observeWindowClose(_sendWindowClose);
+      if (getConfirmClose()) confirmLeavingPage();
+    }
     // Config flags land after the first frame, so the first report is made before
     // csd_placement is known. Re-report when they arrive, or the inset above is missed.
     configFlagsVersion.addListener(_sendCurrentSize);
@@ -347,9 +474,23 @@ class _WindowMetricsReporter {
     appScaleNotifier.addListener(_sendCurrentSize);
   }
 
+  /// The windows reporting now, the application's own and every shell's of its own.
+  static final Set<_WindowMetricsReporter> _live = {};
+  static bool _observing = false;
+
   final String widgetName;
   final int widgetId;
+
+  /// The view this window is drawn in, null while the engine has none.
+  final FlutterView? Function() view;
   bool _windowCloseSent = false;
+
+  /// The window is gone: it reports nothing more.
+  void dispose() {
+    _live.remove(this);
+    configFlagsVersion.removeListener(_sendCurrentSize);
+    appScaleNotifier.removeListener(_sendCurrentSize);
+  }
 
   // The comm socket dropped and came back (an idle timeout, sleep/resume, a network blip).
   // Everything Java pushed meanwhile went nowhere, so this client's tree is arbitrarily
@@ -357,8 +498,8 @@ class _WindowMetricsReporter {
   // properties and re-serialize the whole Display — the same resync a page refresh gets —
   // and cancels any tab-close it had deferred.
   void _resyncAfterReconnect() {
-    _clientReady.restart();
-    _sendWindowSizedClientReady(widgetName, widgetId);
+    _clientReady.restart(WidgetKey.typeOf(widgetName), widgetId);
+    _sendWindowSizedClientReady(widgetName, widgetId, view());
   }
 
   // The window/tab is tearing down (pagehide): ask Java to close the SWT shells (no-op on
@@ -378,9 +519,10 @@ class _WindowMetricsReporter {
     // A metrics change can be a move to a monitor at another zoom. When the scale moves, its
     // listener above has already reported the area it leaves.
     if (refreshAppScale()) return;
-    final rounded = currentSwtViewSize();
+    final drawnIn = view();
+    final rounded = currentSwtViewSize(drawnIn);
     if (rounded == null) return;
-    _sendWindowSizedClientReady(widgetName, widgetId, sizeOverride: rounded);
+    _sendWindowSizedClientReady(widgetName, widgetId, drawnIn, sizeOverride: rounded);
   }
 }
 
@@ -403,20 +545,17 @@ Size _withoutCsdChrome(double width, double height) {
 
 /// The area the app lays out in, which is what SWT is told. In SWT units rather than the view's
 /// own: the whole tree is drawn at [appScaleNotifier]'s factor, so it lays out in the view over it.
+/// [view] is the window's, the application's own by default.
 @visibleForTesting
-Size? currentSwtViewSize() {
+Size? currentSwtViewSize([FlutterView? view]) {
   final viewportSize = getViewportSize();
   if (viewportSize != null &&
       _isFinitePositiveSize(viewportSize.width, viewportSize.height)) {
     final size = logicalToSwtSize(viewportSize);
     return _withoutCsdChrome(size.width, size.height);
   }
-  final dispatcher = WidgetsBinding.instance.platformDispatcher;
-  if (dispatcher.views.isEmpty) {
-    return null;
-  }
-  final view = dispatcher.views.first;
-  if (view.devicePixelRatio <= 0) {
+  view ??= WindowViews.appView(WidgetsBinding.instance.platformDispatcher);
+  if (view == null || view.devicePixelRatio <= 0) {
     return null;
   }
   final size = logicalToSwtSize(view.physicalSize / view.devicePixelRatio);
@@ -426,19 +565,19 @@ Size? currentSwtViewSize() {
   return _withoutCsdChrome(size.width, size.height);
 }
 
-/// The logical size of the monitor the window is currently on. Drives the SWT
+/// The logical size of the monitor [view]'s window is currently on. Drives the SWT
 /// `Display`/`Monitor` bounds on desktop (where the Display is the screen, not the
 /// window). Uses the window's own [FlutterView.display] — not `displays.first` —
 /// so it stays correct on multi-monitor setups. On web this is the (synthetic)
 /// browser display, which the Java web bridge ignores (there the viewport IS the
 /// Display). Returns null when no plausible display size is available.
-Size? _currentLogicalMonitorSize() {
-  final dispatcher = WidgetsBinding.instance.platformDispatcher;
-  if (dispatcher.views.isEmpty) {
+Size? _currentLogicalMonitorSize(FlutterView? view) {
+  view ??= WindowViews.appView(WidgetsBinding.instance.platformDispatcher);
+  if (view == null) {
     return null;
   }
-  final display = dispatcher.views.first.display;
-  if (display.devicePixelRatio <= 0) {
+  final display = _displayOf(view) ?? _displayOf(WindowViews.appView(view.platformDispatcher));
+  if (display == null || display.devicePixelRatio <= 0) {
     return null;
   }
   final size = logicalToSwtSize(display.size / display.devicePixelRatio);
@@ -448,12 +587,23 @@ Size? _currentLogicalMonitorSize() {
   return Size(size.width.roundToDouble(), size.height.roundToDouble());
 }
 
+/// The display [view] is on. A view added to a running engine may have none until it is first
+/// placed, and [FlutterView.display] throws for it.
+Display? _displayOf(FlutterView? view) {
+  if (view == null) return null;
+  try {
+    return view.display;
+  } on TypeError {
+    return null;
+  }
+}
+
 final _clientReady = ClientReadyReporter();
 
-void _sendWindowSizedClientReady(String widgetName, int widgetId, {Size? sizeOverride}) {
-  final size = sizeOverride ?? currentSwtViewSize();
+void _sendWindowSizedClientReady(String widgetName, int widgetId, FlutterView? view, {Size? sizeOverride}) {
+  final size = sizeOverride ?? currentSwtViewSize(view);
   // The monitor the window is on (0 when unknown → Java keeps its default/viewport).
-  final monitor = _currentLogicalMonitorSize();
+  final monitor = _currentLogicalMonitorSize(view);
   _clientReady.report(WidgetKey.typeOf(widgetName), widgetId,
       width: size?.width.toInt() ?? 1280,
       height: size?.height.toInt() ?? 720,

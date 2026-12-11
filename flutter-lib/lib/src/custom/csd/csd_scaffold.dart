@@ -95,16 +95,18 @@ List<Widget> _csdWindowBorderEdges() {
       width: width,
       height: height,
       child: IgnorePointer(
-        child: ValueListenableBuilder<bool>(
-          valueListenable: csdMaximized,
-          builder: (context, maximized, _) {
-            // A translucent window's edge is the system's, drawn along its rounded shape.
-            if (maximized || TranslucentChrome.of(context)) return const SizedBox.shrink();
-            final dark = Theme.of(context).brightness == Brightness.dark;
-            final color =
-                dark ? const Color(0x40FFFFFF) : const Color(0x26000000);
-            return ColoredBox(color: color);
-          },
+        child: Builder(
+          builder: (context) => ValueListenableBuilder<bool>(
+            valueListenable: CsdWindow.of(context).maximized,
+            builder: (context, maximized, _) {
+              // A translucent window's edge is the system's, drawn along its rounded shape.
+              if (maximized || TranslucentChrome.of(context)) return const SizedBox.shrink();
+              final dark = Theme.of(context).brightness == Brightness.dark;
+              final color =
+                  dark ? const Color(0x40FFFFFF) : const Color(0x26000000);
+              return ColoredBox(color: color);
+            },
+          ),
         ),
       ),
     );
@@ -193,7 +195,7 @@ class CsdOverlayStrip extends StatelessWidget {
     );
 
     final title = ValueListenableBuilder<String>(
-      valueListenable: csdWindowTitle,
+      valueListenable: CsdWindow.of(context).title,
       builder: (context, text, _) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Text(
@@ -239,18 +241,20 @@ class CsdResizeEdges extends StatelessWidget {
 
   static const double _h = 8.0;
 
-  void _begin(PointerDownEvent e, String edge) {
+  void _begin(CsdWindow window, PointerDownEvent e, String edge) {
     if (e.buttons != kPrimaryButton) return;
     // No edge-resize while maximized — but the handles stay mounted (see build()).
-    if (csdMaximized.value) return;
+    if (window.maximized.value) return;
     EquoWindow.beginResize(
       EquoWindow.screenOriginX + e.position.dx,
       EquoWindow.screenOriginY + e.position.dy,
       edge,
+      channel: window.channel,
     );
   }
 
   Widget _handle(
+    CsdWindow window,
     MouseCursor cursor,
     String edge, {
     double? top,
@@ -271,7 +275,7 @@ class CsdResizeEdges extends StatelessWidget {
         cursor: cursor,
         child: Listener(
           behavior: HitTestBehavior.translucent,
-          onPointerDown: (e) => _begin(e, edge),
+          onPointerDown: (e) => _begin(window, e, edge),
         ),
       ),
     );
@@ -282,10 +286,12 @@ class CsdResizeEdges extends StatelessWidget {
     // Handles are ALWAYS mounted — never swapped to SizedBox.shrink on maximize. Tearing
     // these MouseRegions down while the window resizes corrupts Flutter-web's global mouse
     // tracker and kills input/hover. When maximized, _begin() no-ops instead.
+    final window = CsdWindow.of(context);
     return Positioned.fill(
       child: Stack(
         children: [
           _handle(
+            window,
             SystemMouseCursors.resizeUpDown,
             'TOP',
             top: 0,
@@ -294,6 +300,7 @@ class CsdResizeEdges extends StatelessWidget {
             h: _h,
           ),
           _handle(
+            window,
             SystemMouseCursors.resizeUpDown,
             'BOTTOM',
             bottom: 0,
@@ -302,6 +309,7 @@ class CsdResizeEdges extends StatelessWidget {
             h: _h,
           ),
           _handle(
+            window,
             SystemMouseCursors.resizeLeftRight,
             'LEFT',
             left: 0,
@@ -310,6 +318,7 @@ class CsdResizeEdges extends StatelessWidget {
             w: _h,
           ),
           _handle(
+            window,
             SystemMouseCursors.resizeLeftRight,
             'RIGHT',
             right: 0,
@@ -318,6 +327,7 @@ class CsdResizeEdges extends StatelessWidget {
             w: _h,
           ),
           _handle(
+            window,
             SystemMouseCursors.resizeUpLeftDownRight,
             'TOP_LEFT',
             left: 0,
@@ -326,6 +336,7 @@ class CsdResizeEdges extends StatelessWidget {
             h: _h,
           ),
           _handle(
+            window,
             SystemMouseCursors.resizeUpRightDownLeft,
             'TOP_RIGHT',
             right: 0,
@@ -334,6 +345,7 @@ class CsdResizeEdges extends StatelessWidget {
             h: _h,
           ),
           _handle(
+            window,
             SystemMouseCursors.resizeUpRightDownLeft,
             'BOTTOM_LEFT',
             left: 0,
@@ -342,6 +354,7 @@ class CsdResizeEdges extends StatelessWidget {
             h: _h,
           ),
           _handle(
+            window,
             SystemMouseCursors.resizeUpLeftDownRight,
             'BOTTOM_RIGHT',
             right: 0,

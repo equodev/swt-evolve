@@ -16,7 +16,10 @@ import org.eclipse.swt.internal.DPIUtil;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInfo;
 
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -36,8 +39,13 @@ class DeskOwnWindowBoundsTest {
     private Shell main;
     private int changes;
 
+    /** The test starts before the Display's client has reported. */
+    @Retention(RetentionPolicy.RUNTIME)
+    private @interface BeforeTheClientReports {
+    }
+
     @BeforeEach
-    void setUp() {
+    void setUp(TestInfo info) {
         for (String key : KEYS) saved.put(key, System.getProperty(key));
         savedZoom = DPIUtil.getDeviceZoom();
         desktop = new DesktopAppearanceStub("light");
@@ -52,6 +60,8 @@ class DeskOwnWindowBoundsTest {
         bridge = new WindowsBridge(dd);
         dd.setBridge(bridge);
         bridge.start(dd);
+        if (info.getTestMethod().map(m -> !m.isAnnotationPresent(BeforeTheClientReports.class)).orElse(true))
+            bridge.clientReported();
         main = new Shell(display, SWT.SHELL_TRIM);
         main.setBounds(0, 32, 1920, 1168);
         main.open();
@@ -88,6 +98,22 @@ class DeskOwnWindowBoundsTest {
 
     private static Rectangle own(WindowsBridge bridge, Shell shell) {
         return bridge.ownWindowBounds(shell);
+    }
+
+    @Test
+    @BeforeTheClientReports
+    void aShellOpenedBeforeTheClientReportsGetsItsWindowOnceItHas() {
+        Shell other = new Shell(display, SWT.SHELL_TRIM);
+        other.setBounds(100, 100, 1024, 768);
+        other.open();
+        drain();
+        assertThat(bridge.windowedShells()).as("its window would be a view of an engine the client has not named").isEmpty();
+
+        bridge.clientReported();
+        bridge.sendDisplayUpdate((DartDisplay) display.getImpl());
+        drain();
+
+        assertThat(bridge.windowedShells()).containsExactly(other);
     }
 
     @Test
@@ -319,6 +345,10 @@ class DeskOwnWindowBoundsTest {
 
         WindowsBridge(DartDisplay display) {
             super(display);
+        }
+
+        void clientReported() {
+            clientReady.complete(true);
         }
 
         void osClosedWindowOf(Shell shell) {

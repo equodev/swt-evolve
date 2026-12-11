@@ -8,6 +8,7 @@ import 'package:swtflutter/src/gen/menu.dart';
 import 'package:swtflutter/src/gen/menuitem.dart';
 import 'package:swtflutter/src/impl/config_flags.dart';
 import 'package:swtflutter/src/theme/theme_extensions/color_scheme_extension.dart';
+import 'window_views.dart';
 
 bool _useDarkTheme = false;
 int? _parentBackgroundColor;
@@ -82,9 +83,7 @@ double swtUiScale() => swtUiScaleFor(configFlags.ui_zoom ?? 0, monitorZoomPercen
 /// [applyConfigFlags], which a widget test reaches without one, and `WidgetsBinding.instance` throws
 /// rather than answering when no binding has been initialized.
 int monitorZoomPercent() {
-  final dispatcher = PlatformDispatcher.instance;
-  if (dispatcher.views.isEmpty) return 0;
-  final dpr = dispatcher.views.first.devicePixelRatio;
+  final dpr = WindowViews.appView()?.devicePixelRatio ?? 0;
   return dpr > 0 ? (dpr * 100).round() : 0;
 }
 
