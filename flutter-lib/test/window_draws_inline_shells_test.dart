@@ -24,6 +24,7 @@ import 'package:swtflutter/src/impl/display_evolve.dart';
 import 'package:swtflutter/src/impl/shell_evolve.dart';
 import 'package:swtflutter/src/impl/widget_config.dart';
 import 'package:swtflutter/src/theme/theme_extensions/display_theme_extension.dart';
+import 'package:swtflutter/src/theme/theme_extensions/tooltip_theme_extension.dart';
 
 import 'support/menu_shown_ack.dart';
 
@@ -211,6 +212,39 @@ void main() {
 
     VRegistry.instance.deliverHolderForTesting('ShellPopups', window.id!, VShellPopups()..tooltips = const []);
     await showTooltips(tester, window, [tip(5265, 360, 250)]);
+
+    expect(find.text('Saved').hitTestable(), findsOneWidget);
+  });
+
+  /// Java pushing the tooltip's own record, as a show or a hide reaches the client: the window's
+  /// popups record is not re-sent for either. No frame is pumped — the caller decides which one
+  /// takes it.
+  void javaSetsVisible(WidgetTester tester, bool visible) {
+    // ignore: avoid_dynamic_calls
+    final dynamic tip = tester.state(find.byType(ToolTipSwt<VToolTip>));
+    // ignore: avoid_dynamic_calls
+    tip.state.visible = visible;
+    // ignore: avoid_dynamic_calls
+    tip.setValue(tip.state);
+  }
+
+  testWidgets('a tooltip shown again as the fade of the press that dismissed it ends is drawn', (tester) async {
+    final window = _window(5167);
+    await pumpWindow(tester, window);
+    await showTooltips(tester, window, [tip(5267, 360, 250)]);
+    final fadeOut = Theme.of(tester.element(find.byType(Scaffold)))
+        .extension<TooltipThemeExtension>()!
+        .fadeOutDuration;
+    await tester.tap(find.text('Saved'));
+    await tester.pump();
+    // Java's hide and show both land in the last frame of the fade the press started, which then
+    // ends while the new showing is waiting for the frame that fades it in.
+    await tester.pump(fadeOut - const Duration(milliseconds: 10));
+    javaSetsVisible(tester, false);
+    await tester.pump();
+    javaSetsVisible(tester, true);
+    await tester.pump(const Duration(milliseconds: 20));
+    await tester.pumpAndSettle();
 
     expect(find.text('Saved').hitTestable(), findsOneWidget);
   });

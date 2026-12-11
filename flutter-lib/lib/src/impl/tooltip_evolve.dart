@@ -20,6 +20,9 @@ class ToolTipImpl<T extends ToolTipSwt, V extends VToolTip>
   TooltipThemeExtension get _theme =>
       Theme.of(context).extension<TooltipThemeExtension>()!;
 
+  /// Java has it shown and no press of this showing has dismissed it.
+  bool get _effectiveVisible => (state.visible ?? false) && !_dismissed;
+
   @override
   void initState() {
     super.initState();
@@ -35,9 +38,8 @@ class ToolTipImpl<T extends ToolTipSwt, V extends VToolTip>
   @override
   void extraSetState() {
     super.extraSetState();
-    final visible = state.visible ?? false;
-    if (!visible) _dismissed = false;
-    final effectiveVisible = visible && !_dismissed;
+    if (!(state.visible ?? false)) _dismissed = false;
+    final effectiveVisible = _effectiveVisible;
 
     if (effectiveVisible && !_prevEffectiveVisible) {
       _rendered = true;
@@ -75,7 +77,10 @@ class ToolTipImpl<T extends ToolTipSwt, V extends VToolTip>
           duration: _animVisible ? theme.fadeInDuration : theme.fadeOutDuration,
           curve: _animVisible ? Curves.easeOut : Curves.easeIn,
           onEnd: () {
-            if (!_animVisible && mounted) setState(() => _rendered = false);
+            // The fade ending here can belong to a showing that is already over: a new showing
+            // turns the animation back on only a frame after it arrives, and dropping the render
+            // on the strength of that flag leaves the tooltip undrawn for good.
+            if (!_effectiveVisible && mounted) setState(() => _rendered = false);
           },
           child: AnimatedSlide(
             offset: _animVisible ? Offset.zero : Offset(0, theme.slideOffsetY),
