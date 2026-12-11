@@ -1480,9 +1480,10 @@ class TableImpl<T extends TableSwt, V extends VTable>
         final overlayPaintsImage = (item.paintedImages?.contains(columnIndex) ?? false) &&
             OwnerDrawnRowOverlay.isShown(item.id);
         final hasImage = !overlayPaintsImage &&
-            (images != null
-                ? columnIndex < images.length && images[columnIndex] != null
-                : columnIndex == 0 && item.image != null);
+            ((columnIndex == 0 && (state.firstColumnImage ?? false)) ||
+                (images != null
+                    ? columnIndex < images.length && images[columnIndex] != null
+                    : columnIndex == 0 && item.image != null));
         final content = checkbox +
             (hasImage ? cellImageWidth(cellStyle, theme) : 0.0) +
             measureTableText(text, cellStyle);

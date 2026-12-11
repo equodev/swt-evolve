@@ -149,6 +149,10 @@ public class VTable extends VComposite {
         return ((DartTable) impl).wireCompactRows();
     }
 
+    public boolean getFirstColumnImage() {
+        return ((DartTable) impl).wireFirstColumnImage();
+    }
+
     public static final int COLUMN_ORDER = 5184;
 
     public static final int COLUMNS = 5185;
@@ -156,6 +160,8 @@ public class VTable extends VComposite {
     public static final int COMPACT_ROWS = 5198;
 
     public static final int EDITORS = 5186;
+
+    public static final int FIRST_COLUMN_IMAGE = 5199;
 
     public static final int HEADER_BACKGROUND = 5187;
 
@@ -212,6 +218,8 @@ public class VTable extends VComposite {
                 return "ownerDrawItemHeight";
             case COMPACT_ROWS:
                 return "compactRows";
+            case FIRST_COLUMN_IMAGE:
+                return "firstColumnImage";
         }
         return super.wireName(key);
     }
@@ -265,6 +273,9 @@ public class VTable extends VComposite {
                 return true;
             case 5198:
                 w.write(getCompactRows());
+                return true;
+            case 5199:
+                w.write(getFirstColumnImage());
                 return true;
         }
         return super.writeWire(w, key);
@@ -420,11 +431,20 @@ public class VTable extends VComposite {
                     w.write(v_);
                     return dev.equo.swt.WidgetWire.WRITTEN;
                 }
+            case 5199:
+                {
+                    boolean v_ = getFirstColumnImage();
+                    if (!v_)
+                        return dev.equo.swt.WidgetWire.AT_ZERO;
+                    w.key(5199);
+                    w.write(v_);
+                    return dev.equo.swt.WidgetWire.WRITTEN;
+                }
         }
         return super.writeWireWhole(w, key);
     }
 
-    private static final int[] wireKeys_ = dev.equo.swt.WidgetWire.concat(VComposite.allWireKeys_(), new int[] { 5184, 5185, 5186, 5187, 5188, 5189, 5191, 5192, 5194, 5196, 5197, 5195, 5190, 5193, 5198 });
+    private static final int[] wireKeys_ = dev.equo.swt.WidgetWire.concat(VComposite.allWireKeys_(), new int[] { 5184, 5185, 5186, 5187, 5188, 5189, 5191, 5192, 5194, 5196, 5197, 5195, 5190, 5193, 5198, 5199 });
 
     protected static int[] allWireKeys_() {
         return wireKeys_;

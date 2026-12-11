@@ -83,6 +83,8 @@ public final class TableColumnHelper {
         int content = text == null || text.isEmpty() ? 0 : measure(text, font);
         if (image != null)
             content += image.getBounds().width;
+        else if (index == 0 && TableHelper.keepsFirstColumnImageSlot(table.getApi()))
+            content += dev.equo.swt.size.TableSizes.getIconSize(cell.getApi());
         int width = withPadding(content);
         if (gc != null) {
             gc.setFont(font);

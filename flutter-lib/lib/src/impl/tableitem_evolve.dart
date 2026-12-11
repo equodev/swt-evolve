@@ -178,6 +178,14 @@ class TableItemImpl<T extends TableItemSwt, V extends VTableItem>
   bool _overlayDraws(List<int>? painted, int column) =>
       (painted?.contains(column) ?? false) && OwnerDrawnRowOverlay.isShown(state.id!);
 
+  /// An empty icon slot: once a row of the table has had a first-column image, the rows without
+  /// one keep its place, so every row starts its text at the same x (VTable.firstColumnImage).
+  bool _keepsEmptyImageSlot(int columnIndex, VImage? cellImage) =>
+      columnIndex == 0 &&
+      cellImage == null &&
+      (_context?.parentTableValue.firstColumnImage ?? false) &&
+      !_overlayDraws(state.paintedImages, columnIndex);
+
   VImage? _cellImageForColumn(int columnIndex) {
     if (_overlayDraws(state.paintedImages, columnIndex)) return null;
     final imgs = state.images;
@@ -325,7 +333,9 @@ class TableItemImpl<T extends TableItemSwt, V extends VTableItem>
                       children: [
                         if (showCheckbox) buildCheckbox(theme, enabled),
                         if (cellImage != null)
-                          buildImageIcon(cellImage, enabled, textStyle, theme),
+                          buildImageIcon(cellImage, enabled, textStyle, theme)
+                        else if (_keepsEmptyImageSlot(columnIndex, cellImage))
+                          SizedBox(width: cellImageWidth(textStyle, theme)),
                         Expanded(child: label),
                       ],
                     ),
@@ -430,16 +440,12 @@ class TableItemImpl<T extends TableItemSwt, V extends VTableItem>
         useBinaryImage: true,
         renderAsIcon: false,
       ),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.done &&
-            snapshot.data != null) {
-          return Padding(
-            padding: EdgeInsets.only(right: theme.cellPadding.left),
-            child: snapshot.data!,
-          );
-        }
-        return SizedBox(width: iconHeight, height: iconHeight);
-      },
+      builder: (context, snapshot) => Padding(
+        padding: EdgeInsets.only(right: theme.cellPadding.left),
+        child: snapshot.connectionState == ConnectionState.done && snapshot.data != null
+            ? snapshot.data!
+            : SizedBox(width: iconHeight, height: iconHeight),
+      ),
     );
   }
 

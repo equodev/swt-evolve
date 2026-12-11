@@ -1058,6 +1058,8 @@ public class DartTableItem extends DartItem implements ITableItem {
             dev.equo.swt.ChangeMarks.ifChanged(this, VTableItem.GRAYED, wasGrayed, self -> self.grayed);
             return;
         }
+        if (TableHelper.keepFirstColumnImageSlot(this, index, image))
+            ((DartTable) parent.getImpl()).getValue().markDirty(VTable.FIRST_COLUMN_IMAGE);
         if (index == 0) {
             ((DartTable) parent.getImpl()).setScrollWidth(this.getApi());
             getValue().markDirty(VTableItem.TEXTS);
@@ -1298,6 +1300,8 @@ public class DartTableItem extends DartItem implements ITableItem {
 
     public void setImages(Image[] value) {
         TableHelper.setImages(value, this);
+        if (value != null && value.length > 0 && TableHelper.keepFirstColumnImageSlot(this, 0, value[0]))
+            ((DartTable) parent.getImpl()).getValue().markDirty(VTable.FIRST_COLUMN_IMAGE);
     }
 
     @Override

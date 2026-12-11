@@ -1145,6 +1145,28 @@ public class TableHelper {
         return true;
     }
 
+    /** Whether every row of {@code table} keeps an icon slot in its first column. */
+    public static boolean keepsFirstColumnImageSlot(Table table) {
+        return ((DartTable) table.getImpl()).firstColumnImage;
+    }
+
+    /**
+     * Once a first-column image is set, every row of the table keeps that icon slot. Answers true
+     * when this call gave the table the slot, so the caller sends the table again.
+     */
+    public static boolean keepFirstColumnImageSlot(DartTableItem item, int index, Image image) {
+        DartTable table = (DartTable) item.parent.getImpl();
+        if (index != 0 || image == null || table.firstColumnImage)
+            return false;
+        table.firstColumnImage = true;
+        return true;
+    }
+
+    /** An empty table drops the first column's icon slot, as Win32 does. */
+    public static void dropFirstColumnImageSlot(DartTable table) {
+        table.firstColumnImage = false;
+    }
+
     private static Image dartImageOrNull(Image img) {
         if (img == null)
             return null;

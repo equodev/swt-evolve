@@ -65,6 +65,7 @@ class VTable extends VComposite {
 
   int? ownerDrawItemHeight;
   bool? compactRows;
+  bool? firstColumnImage;
 
   @override
   void copyFrom(VWidget other) {
@@ -85,6 +86,7 @@ class VTable extends VComposite {
       itemCount = other.itemCount;
       ownerDrawItemHeight = other.ownerDrawItemHeight;
       compactRows = other.compactRows;
+      firstColumnImage = other.firstColumnImage;
     }
   }
 
@@ -135,6 +137,9 @@ class VTable extends VComposite {
         return true;
       case 5198: // compactRows
         compactRows = r.boolean();
+        return true;
+      case 5199: // firstColumnImage
+        firstColumnImage = r.boolean();
         return true;
       default:
         return super.readWire(key, r);
@@ -241,6 +246,12 @@ class VTable extends VComposite {
         w.keyBoolean(5198, v_);
       }
     }
+    {
+      final v_ = firstColumnImage;
+      if (v_ != null) {
+        w.keyBoolean(5199, v_);
+      }
+    }
   }
 
   @override
@@ -261,6 +272,7 @@ class VTable extends VComposite {
     visit(5190, itemCount);
     visit(5193, ownerDrawItemHeight);
     visit(5198, compactRows);
+    visit(5199, firstColumnImage);
   }
 
   @override

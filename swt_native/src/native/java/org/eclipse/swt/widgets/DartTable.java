@@ -2206,9 +2206,12 @@ public class DartTable extends DartComposite implements ITable {
     }
 
     void setTableEmpty() {
+        boolean wasFirstColumnImage = dev.equo.swt.ChangeMarks.readBoolean(this, self -> self.getValue().getFirstColumnImage());
         itemCount = 0;
         items = new TableItem[4];
         imageBounds = null;
+        TableHelper.dropFirstColumnImageSlot(this);
+        dev.equo.swt.ChangeMarks.ifChanged(this, VTable.FIRST_COLUMN_IMAGE, wasFirstColumnImage, self -> self.getValue().getFirstColumnImage());
     }
 
     /**
@@ -2528,6 +2531,12 @@ public class DartTable extends DartComposite implements ITable {
 
     boolean wireCompactRows() {
         return DisplayHelper.compactRows(display);
+    }
+
+    boolean firstColumnImage;
+
+    boolean wireFirstColumnImage() {
+        return firstColumnImage;
     }
 
     Runnable ownerDrawRowsLeft;

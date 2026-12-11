@@ -894,7 +894,7 @@ public class Sizes {
             return cell;
         Image[] images = item._images();
         Image image = index == 0 ? item.getImage() : (images != null && index < images.length) ? images[index] : null;
-        int width = image != null ? dev.equo.swt.size.TableSizes.getIconSize(item.getApi()) : 0;
+        int width = hasImageSlot(item, index, image) ? dev.equo.swt.size.TableSizes.getIconSize(item.getApi()) : 0;
         return new Rectangle(cell.x, cell.y, width, cell.height);
     }
 
@@ -910,8 +910,13 @@ public class Sizes {
         Rectangle cellBounds = tableContentCell(item, index, getBounds(item, index));
         Image[] images = item._images();
         Image image = index == 0 ? item.getImage() : (images != null && index < images.length) ? images[index] : null;
-        int shift = image != null ? dev.equo.swt.size.TableSizes.getIconSpace(item.getApi()) : 0;
+        int shift = hasImageSlot(item, index, image) ? dev.equo.swt.size.TableSizes.getIconSpace(item.getApi()) : 0;
         return new Rectangle(cellBounds.x + shift, cellBounds.y, Math.max(0, cellBounds.width - shift), cellBounds.height);
+    }
+
+    /** A cell keeps an icon slot when it has an image, and in the first column once any row has had one. */
+    private static boolean hasImageSlot(DartTableItem item, int index, Image image) {
+        return image != null || (index == 0 && TableHelper.keepsFirstColumnImageSlot(item._parent()));
     }
 
     /** A column's cell past the padding Flutter starts its content at; the first cell's bounds include it already. */

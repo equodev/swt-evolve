@@ -81,7 +81,7 @@ public class TableSizes {
     /** The width the first cell's image and text take, without the cell's padding. */
     public static int getCellContentWidth(TableItem item) {
         int cellWidth = getTextWidth(item);
-        if (item.getImage() != null) {
+        if (item.getImage() != null || org.eclipse.swt.widgets.TableHelper.keepsFirstColumnImageSlot(item.getParent())) {
             cellWidth += getIconSpace(item);
         }
         return cellWidth;

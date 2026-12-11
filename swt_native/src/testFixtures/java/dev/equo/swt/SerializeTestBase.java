@@ -239,6 +239,7 @@ public class SerializeTestBase {
             "Tree.compactRows", "the display reads it once, when it is created (CompactItemHeightNativeTest)",
             "Table.ownerDrawItemHeight", "a MeasureItem listener sets it",
             "Tree.ownerDrawItemHeight", "a MeasureItem listener sets it",
+            "Table.firstColumnImage", "setting an image on the first column of any of its items sets it",
             "Table.compactRows", "follows the process-wide native item height switch, which no setter of the table changes",
             "Tree.compactRows", "follows the process-wide native item height switch, which no setter of the tree changes",
             "Caret.focused", "follows the focus of the control the caret belongs to",

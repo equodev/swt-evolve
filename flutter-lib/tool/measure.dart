@@ -4080,7 +4080,12 @@ public class CoolBarSizes {
         '    public static int getCellContentWidth($itemType item) {',
       );
       buffer.writeln('        int cellWidth = getTextWidth(item);');
-      buffer.writeln('        if (item.getImage() != null) {');
+      // A Table keeps the first column's icon slot on rows without an image once any row had one.
+      buffer.writeln(
+        widgetType == 'Table'
+            ? '        if (item.getImage() != null || org.eclipse.swt.widgets.TableHelper.keepsFirstColumnImageSlot(item.getParent())) {'
+            : '        if (item.getImage() != null) {',
+      );
       buffer.writeln('            cellWidth += getIconSpace(item);');
       buffer.writeln('        }');
       buffer.writeln('        return cellWidth;');
