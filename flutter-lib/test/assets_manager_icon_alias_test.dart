@@ -992,6 +992,32 @@ const _bareImageNames = {
   'a recipe manager image': _recipeAppImages,
 };
 
+/// Images a microcontroller IDE shows: its own bundles' (views, debug launch tabs, trace and register
+/// views) and the platform ones on its screens, loaded by path. Each shows a pack icon; brand logos
+/// are left out.
+const _mcuIdeIconFiles = [
+  '102', 'add_att', 'algorithm', 'alignheight', 'array_icon', 'arraypartition_obj', 'arrow_right',
+  'asm_icon', 'bitfield', 'capturescreen', 'chip', 'chip_erase', 'chip_program',
+  'chip_program_old', 'circulationarrows', 'clanbomber', 'clear', 'config', 'config-category',
+  'config-tool', 'configure', 'console', 'console_view', 'convert_c_cpp', 'convert_cpp_c', 'cpu',
+  'CPU', 'Datatrace_timeline', 'dead', 'debugger_tab', 'debugt_obj', 'debugts_obj', 'debugtt_obj',
+  'delete', 'delete_exc', 'dts_icon', 'duplicate', 'dynamic', 'error', 'error_icon', 'false',
+  'fault_not_set', 'fault_set', 'favorite_star', 'function', 'generatecode', 'gray_arrow',
+  'green_arrow', 'ihigh_obj', 'include_obj', 'info', 'info_icon', 'informationcenter',
+  'insp_sbook', 'interpretation', 'IO', 'kcmprocessor', 'ldscript_icon', 'led_off', 'led_on',
+  'lock_co', 'memory_mode', 'memory_view', 'monitorexpression_tsk', 'new', 'newmngc_app',
+  'newmngcc_app', 'nostackusage', 'object', 'periph', 'periph_group', 'pin', 'read_obj', 'rec16',
+  'rec32', 'refresh', 'refresh_icon', 'register', 'register_autoupdate', 'rem_all_co', 'rem_co',
+  'restart_wizban', 'rxBuffer_empty', 'sample', 'section_mode', 'selected_field',
+  'selected_peripheral_reggroup', 'selected_register', 'selected_restart', 'stackframe',
+  'startup_tab', 'static', 'SWV_Exception_spreadsheet', 'SWV_spreadsheet',
+  'SWV_statistical_profiling', 'taskrun', 'term_restart', 'time_obj', 'time_zoom_in',
+  'time_zoom_out', 'title_disable', 'title_enable', 'trace', 'true', 'tutorialVideo',
+  'unselected_field', 'unselected_peripheral_reggroup', 'unselected_register',
+  'unselected_restart', 'var_aggr', 'var_pointer', 'variable_view', 'view_icon', 'warning_icon',
+  'watch_exp', 'watchlist_view', 'x10', 'x16', 'x2', 'y_increase', 'y_reduce',
+];
+
 /// Read from the asset manifest: a case-insensitive file system would also find `moveToLowerList`
 /// under `movetolowerlist.svg`.
 Future<bool> _inPack(String name) async {
@@ -1126,6 +1152,12 @@ void main() {
         await _expectPackStyle(await AssetsManager.loadReplacement(name), name);
       });
     }
+  }
+
+  for (final name in _mcuIdeIconFiles) {
+    test('a microcontroller IDE image named $name shows a pack icon in the set\'s style', () async {
+      await _expectPackStyle(await AssetsManager.loadReplacement('icons/$name.gif'), name);
+    });
   }
 
   test('every alias names a drawing the pack has', () async {
