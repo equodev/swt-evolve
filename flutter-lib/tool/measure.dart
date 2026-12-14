@@ -4549,14 +4549,14 @@ public class CoolBarSizes {
     buffer.writeln('    }');
     buffer.writeln();
     buffer.writeln(
-      '    /** The gap at the left edge of a $param without columns. */',
+      '    /** The gap at the left edge of a $param without columns: a share of its width, rounded up to a whole unit as the client rounds it, so each row is drawn on whole pixels. */',
     );
     buffer.writeln(
       '    private static double getEdgeGap(Dart$widgetType $param) {',
     );
     buffer.writeln('        Rectangle bounds = $param.getBounds();');
     buffer.writeln(
-      '        return (bounds != null ? bounds.width : 0) * EDGE_GAP_FRACTION;',
+      '        return Math.ceil((bounds != null ? bounds.width : 0) * EDGE_GAP_FRACTION);',
     );
     buffer.writeln('    }');
     // x of the left edge of a level's expand/collapse arrow, relative to the widget's top-left.

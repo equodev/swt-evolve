@@ -1,5 +1,5 @@
 // A workbench's part stacks are a MainComposite's panels: a panel is laid out at the bounds Java
-// gives it and fitted into its slot. Resizing one, as a sash drag does on every step, lays it out
+// gives it. Resizing one, as a sash drag does on every step, lays it out
 // again without building it again, and it ends where a fresh mount at the new bounds draws it. A
 // hidden control, which draws nothing at any size, is not built again for new bounds either.
 

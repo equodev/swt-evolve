@@ -111,10 +111,10 @@ public class TreeSizes {
         return tree.getColumnCount() > 0 ? 0 : getEdgeGap(tree);
     }
 
-    /** The gap at the left edge of a tree without columns. */
+    /** The gap at the left edge of a tree without columns: a share of its width, rounded up to a whole unit as the client rounds it, so each row is drawn on whole pixels. */
     private static double getEdgeGap(DartTree tree) {
         Rectangle bounds = tree.getBounds();
-        return (bounds != null ? bounds.width : 0) * EDGE_GAP_FRACTION;
+        return Math.ceil((bounds != null ? bounds.width : 0) * EDGE_GAP_FRACTION);
     }
 
     /** Where an item's expander starts: inside the tree column, wherever the column order shows it. */

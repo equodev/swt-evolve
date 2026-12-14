@@ -2550,9 +2550,8 @@ RenderObject? _shownStrip(RenderBox tab) {
   return null;
 }
 
-/// Where [child] is drawn within [folder], mapped without going through global coordinates: a panel
-/// squeezed into a slot smaller than its margins has an empty FittedBox above the folder, whose
-/// all-zero paint transform maps every point to the global origin or to NaN.
+/// Where [child] is drawn within [folder], mapped without going through global coordinates, which a
+/// scale above the folder would distort.
 Rect _rectIn(RenderBox folder, RenderBox child) => Rect.fromPoints(
     child.localToGlobal(Offset.zero, ancestor: folder),
     child.localToGlobal(child.size.bottomRight(Offset.zero), ancestor: folder));

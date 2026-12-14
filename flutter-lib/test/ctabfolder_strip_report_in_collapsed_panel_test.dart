@@ -1,6 +1,6 @@
-// Where a tab sits in its folder does not depend on how a panel above the folder scales it: a slot
-// smaller than twice panelChildGap leaves the panel's FittedBox empty, with an all-zero paint
-// transform, and the strip measured through it must still be the one the folder draws.
+// Where a tab sits in its folder does not depend on what is above the folder: a slot smaller than
+// twice panelChildGap leaves the panel no height, and the strip measured in it must still be the one
+// the folder draws.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -59,7 +59,7 @@ VRectangle _rect(int x, int y, int w, int h) => VRectangle()
 
 const _labels = ['Project Explorer', 'Outline', 'Problems'];
 
-// Shorter than twice the theme's panelChildGap, so the panel's FittedBox gets no height at all.
+// Shorter than twice the theme's panelChildGap, so the panel gets no height at all.
 const _collapsedSlotHeight = 2;
 
 VCTabFolder _folder({VRectangle? bounds}) => VCTabFolder()
@@ -108,7 +108,7 @@ void main() {
       ..enabled = true
       ..visible = true
       ..bounds = _rect(0, 0, 199, _collapsedSlotHeight)
-      ..children = [_folder(bounds: _rect(0, 0, 199, _collapsedSlotHeight))];
+      ..children = [_folder(bounds: _rect(3, 3, 193, 0))];
 
     await tester.pumpWidget(EvolveApp(
       theme: ThemeMode.light,

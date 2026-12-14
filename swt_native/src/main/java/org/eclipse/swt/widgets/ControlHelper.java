@@ -728,26 +728,36 @@ public class ControlHelper {
         }
     }
 
-    /** One parent-ward step of the walk: a point p of the child lands at (x, y) + p * scale. */
-    private static final class Step {
-        final double x, y, scaleX, scaleY;
-
-        Step(double x, double y, double scaleX, double scaleY) {
-            this.x = x;
-            this.y = y;
-            this.scaleX = scaleX;
-            this.scaleY = scaleY;
-        }
-    }
-
-    // CompositeThemeExtension.panelChildGap: the margin a main composite leaves around each panel.
+    // CompositeThemeExtension.panelChildGap: what a main composite leaves around each of its panels.
     private static final int PANEL_CHILD_GAP = 3;
 
-    private static Control walkToSwtAncestor(Control control, List<Step> steps) {
+    /**
+     * The bounds {@code c} takes when its parent asks for {@code asked}. A main composite leaves a gap
+     * around each child and draws a panel in the rest, so the rest is the child's bounds: whatever
+     * lays out by them (a CTabFolder, a SashLayout) then fills exactly what is drawn. A place or a
+     * size read back and set again is kept, or each round would take the gap off once more.
+     */
+    static Rectangle boundsInPanel(DartControl c, Rectangle asked, boolean move, boolean resize) {
+        boolean empty = asked.width <= 0 || asked.height <= 0;
+        if (empty || c.parent == null || !(c.parent.getImpl() instanceof DartComposite) || !laysOutChildrenAsPanels(c.parent)) {
+            c.inPanel = false;
+            return asked;
+        }
+        boolean samePlace = !move || (asked.x == c.bounds.x && asked.y == c.bounds.y);
+        boolean sameSize = !resize || (asked.width == c.bounds.width && asked.height == c.bounds.height);
+        if (c.inPanel && samePlace && sameSize) return asked;
+        c.inPanel = true;
+        int at = move ? PANEL_CHILD_GAP : 0;
+        int off = resize ? 2 * PANEL_CHILD_GAP : 0;
+        return new Rectangle(asked.x + at, asked.y + at, Math.max(0, asked.width - off), Math.max(0, asked.height - off));
+    }
+
+    /** Adds to {@code offset} where {@code control}'s origin is in the native ancestor it answers, or on the display when there is none. */
+    private static Control walkToSwtAncestor(Control control, Point offset) {
         Control current = control;
         while (current != null && (current.getImpl() instanceof DartControl)) {
             Rectangle bounds = current.getBounds();
-            double x = bounds.x, y = bounds.y, scaleX = 1, scaleY = 1;
+            int x = bounds.x, y = bounds.y;
             // Plain cast, not a pattern: this source set is also compiled at -source 8 and -source 11
             // for the older SWT versions, where a binding instanceof is a compile error.
             if (current instanceof Shell) {
@@ -771,7 +781,8 @@ public class ControlHelper {
                     x += origin.x;
                     y += origin.y;
                 }
-                steps.add(new Step(x, y, 1, 1));
+                offset.x += x;
+                offset.y += y;
                 return null;
             }
             Composite parent = current.getParent();
@@ -793,25 +804,15 @@ public class ControlHelper {
             if (parent instanceof Decorations) {
                 y += Sizes.ownMenuStripHeight((Decorations) parent);
             }
-            // A main composite paints each child as a panel: inset by the gap on every side, with the
-            // child's content scaled into what is left (NoLayout._wrapAsPanel). Its bounds alone put
-            // every point inside it up to a gap off from where it is painted.
-            if (laysOutChildrenAsPanels(parent)) {
-                x += PANEL_CHILD_GAP;
-                y += PANEL_CHILD_GAP;
-                scaleX = panelScale(bounds.width);
-                scaleY = panelScale(bounds.height);
-            }
-            steps.add(new Step(x, y, scaleX, scaleY));
+            offset.x += x;
+            offset.y += y;
             current = parent;
         }
         return current;
     }
 
     /**
-     * {@code bounds}, in display coordinates, cut to what is painted of the panel {@code control} sits
-     * in. {@code toDisplay} already lands on the panel's painted origin; its size is the bounds' less
-     * the gap on either side.
+     * {@code bounds}, in display coordinates, cut to the panel {@code control} sits in.
      */
     static Rectangle insideOwnPanel(Control control, Rectangle bounds) {
         for (Control c = control; !(c instanceof Shell); c = c.getParent()) {
@@ -819,16 +820,10 @@ public class ControlHelper {
             if (laysOutChildrenAsPanels(parent)) {
                 Point at = c.toDisplay(0, 0);
                 Point size = c.getSize();
-                Rectangle panel = new Rectangle(at.x, at.y,
-                    Math.max(0, size.x - 2 * PANEL_CHILD_GAP), Math.max(0, size.y - 2 * PANEL_CHILD_GAP));
-                return bounds.intersection(panel);
+                return bounds.intersection(new Rectangle(at.x, at.y, size.x, size.y));
             }
         }
         return bounds;
-    }
-
-    private static double panelScale(int size) {
-        return size > 2 * PANEL_CHILD_GAP ? (size - 2.0 * PANEL_CHILD_GAP) / size : 1;
     }
 
     /** MainCompositeImpl.laysOutChildrenAsPanels: a main composite that is not inside a panel itself. */
@@ -893,15 +888,9 @@ public class ControlHelper {
     }
 
     static Point toDisplay(DartControl dartControl, int x, int y) {
-        List<Step> steps = new ArrayList<>();
-        Control ancestor = walkToSwtAncestor(dartControl.getApi(), steps);
-        double px = x, py = y;
-        for (Step step : steps) {
-            px = step.x + px * step.scaleX;
-            py = step.y + py * step.scaleY;
-        }
-        int rx = (int) Math.round(px), ry = (int) Math.round(py);
-        return ancestor != null ? ancestor.toDisplay(rx, ry) : new Point(rx, ry);
+        Point at = new Point(x, y);
+        Control ancestor = walkToSwtAncestor(dartControl.getApi(), at);
+        return ancestor != null ? ancestor.toDisplay(at.x, at.y) : at;
     }
 
     /**
@@ -947,20 +936,10 @@ public class ControlHelper {
     }
 
     static Point toControl(DartControl dartControl, int x, int y) {
-        List<Step> steps = new ArrayList<>();
-        Control ancestor = walkToSwtAncestor(dartControl.getApi(), steps);
-        double px = x, py = y;
-        if (ancestor != null) {
-            Point inAncestor = ancestor.toControl(x, y);
-            px = inAncestor.x;
-            py = inAncestor.y;
-        }
-        for (int i = steps.size() - 1; i >= 0; i--) {
-            Step step = steps.get(i);
-            px = (px - step.x) / step.scaleX;
-            py = (py - step.y) / step.scaleY;
-        }
-        return new Point((int) Math.round(px), (int) Math.round(py));
+        Point origin = new Point(0, 0);
+        Control ancestor = walkToSwtAncestor(dartControl.getApi(), origin);
+        Point at = ancestor != null ? ancestor.toControl(x, y) : new Point(x, y);
+        return new Point(at.x - origin.x, at.y - origin.y);
     }
 
     static PaintState paintState(DartControl c) {

@@ -465,20 +465,17 @@ class TreeItemImpl<T extends TreeItemSwt, V extends VTreeItem>
             key: ValueKey(state.id),
             child: DecoratedBox(
               decoration: background,
-              child: TreeOwnerDrawShift(
-                shift: _context?.treeImpl?.ownerDrawShift,
-                child: OwnerDrawnRowOverlay(
-                    itemId: state.id,
-                    clipped: _context?.treeImpl?.getTreeColumns().isEmpty ?? true,
-                    ground: ground,
-                    chosenOn: selected
-                        ? OwnerDrawnRowOverlay.listSelectionColor
-                        : colorFromVColor(state.background ?? _context?.parentTreeValue.background,
-                            defaultColor: Colors.white),
-                    background:
-                        colorOrNull(state.background ?? _context?.parentTreeValue.background),
-                    minContrast: minContrast),
-              ),
+              child: OwnerDrawnRowOverlay(
+                  itemId: state.id,
+                  clipped: _context?.treeImpl?.getTreeColumns().isEmpty ?? true,
+                  ground: ground,
+                  chosenOn: selected
+                      ? OwnerDrawnRowOverlay.listSelectionColor
+                      : colorFromVColor(state.background ?? _context?.parentTreeValue.background,
+                          defaultColor: Colors.white),
+                  background:
+                      colorOrNull(state.background ?? _context?.parentTreeValue.background),
+                  minContrast: minContrast),
             ),
           ),
         row,

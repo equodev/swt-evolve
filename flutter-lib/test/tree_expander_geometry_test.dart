@@ -28,8 +28,9 @@ const double itemPaddingLeft = 8.0;
 const double itemIndent = 16.0;
 const double expandIconSize = 12.0;
 
+/// The edge gap is a share of the width rounded up to a whole unit (TreeSizes.getEdgeGap).
 double expanderLeft(int level) =>
-    treeWidth * edgeGapFraction + itemPaddingLeft + itemIndent * level;
+    (treeWidth * edgeGapFraction).ceilToDouble() + itemPaddingLeft + itemIndent * level;
 
 class _CapturingTree extends TreeSwt<VTree> {
   _CapturingTree({required super.value});

@@ -48,17 +48,23 @@ const int _nested = 82;
 const double _bandLeft = 198;
 const double _y = 150;
 const int _mouse = 1;
+const int _panelChildGap = 3;
 
-// The outer container's band is 198..202. Its left child is a plain composite holding a nested
-// part sash container, which insets its two part stacks by panelChildGap, its own right edge too.
+/// The bounds Java gives a panel in this slot of its MainComposite: the gap around it left out.
+VRectangle _panel(int x, int y, int w, int h) =>
+    _rect(x + _panelChildGap, y + _panelChildGap, w - 2 * _panelChildGap, h - 2 * _panelChildGap);
+
+// The outer container's band is 198..202. Its left child is a plain composite, a panel 3..195, holding
+// a nested part sash container, whose two part stacks leave panelChildGap free around them, along its
+// own right edge too (192..195).
 VComposite _tree() => _composite('MainComposite', _outer, _rect(0, 0, 400, 300), [
-      _composite('Composite', _area, _rect(0, 0, _bandLeft.toInt(), 300), [
-        _composite('MainComposite', _nested, _rect(0, 0, _bandLeft.toInt(), 300), [
-          _part(83, _rect(0, 0, 96, 300)),
-          _part(84, _rect(100, 0, 98, 300)),
+      _composite('Composite', _area, _panel(0, 0, _bandLeft.toInt(), 300), [
+        _composite('MainComposite', _nested, _rect(0, 0, 192, 294), [
+          _part(83, _panel(0, 0, 94, 294)),
+          _part(84, _panel(98, 0, 94, 294)),
         ]),
       ]),
-      _part(85, _rect(202, 0, 198, 300)),
+      _part(85, _panel(202, 0, 198, 300)),
     ]);
 
 Future<List<(int, String, VEvent?)>> _mount(WidgetTester tester) async {
@@ -96,7 +102,7 @@ Future<TestGesture> _mouseAt(WidgetTester tester, Offset at) async {
 void main() {
   const onBand = Offset(_bandLeft + 2, _y);
   // Inside the nested container's bounds, in the gap it leaves along its right edge.
-  const inNestedGap = Offset(_bandLeft - 3, _y);
+  const inNestedGap = Offset(_bandLeft - 4, _y);
 
   testWidgets('hover in the nested container\'s edge gap reaches the outer container',
       (tester) async {
@@ -144,7 +150,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(sent.where((e) => e.$1 == _nested && e.$2.endsWith('MouseMove')).map((e) => e.$3?.x),
-        contains(betweenNestedParts.dx.round()));
+        contains(betweenNestedParts.dx.round() - _panelChildGap));
     expect(sent.where((e) => e.$1 == _outer && e.$2.endsWith('MouseMove')), isEmpty);
   });
 
@@ -152,7 +158,8 @@ void main() {
       (tester) async {
     await _mount(tester);
     final nested = (_tree().children!.first as VComposite).children!.first;
-    const inGap = Offset(_bandLeft - 3, _y);
+    // In the nested container's own coordinates, which start at the panel's.
+    const inGap = Offset(190, _y);
     expect(PanelEdge.gapAt(nested, inGap), isNotNull);
 
     await tester.pumpWidget(const SizedBox());

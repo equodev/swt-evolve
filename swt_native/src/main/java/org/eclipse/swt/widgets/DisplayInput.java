@@ -43,12 +43,9 @@ public final class DisplayInput {
             return false;
         if (control instanceof Shell)
             return control.getBounds().contains(x, y);
-        // The control's own corners, not its bounds mapped from the parent: a panel of the main
-        // workbench area is painted inset and scaled inside the bounds it was given.
         Point size = control.getSize();
         Point origin = control.toDisplay(0, 0);
-        Point far = control.toDisplay(size.x, size.y);
-        return new Rectangle(origin.x, origin.y, far.x - origin.x, far.y - origin.y).contains(x, y);
+        return new Rectangle(origin.x, origin.y, size.x, size.y).contains(x, y);
     }
 
     /** Records a pointer the OS moved itself, which posts no MouseMove, as a posted move would. */

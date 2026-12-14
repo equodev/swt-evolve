@@ -16,11 +16,9 @@ import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.when;
 
 /**
- * The client draws each child of the workbench's main sash area as a panel: inset by a gap on every
- * side and its content scaled into what is left. {@code toDisplay} has to land where that panel
- * paints, or a popup placed under a caret (content assist) covers the line it was opened for.
- *
- * <p>The expected numbers are the positions the client was measured painting at for this layout.
+ * The client draws each child of the workbench's main sash area as a panel, with a gap around it. The
+ * panel's area is the child's bounds, so its content is laid out for the size it is drawn at, and
+ * {@code toDisplay} lands where the panel paints.
  */
 class ControlToDisplayPanelInsetTest extends SerializeTestBase {
 
@@ -49,9 +47,60 @@ class ControlToDisplayPanelInsetTest extends SerializeTestBase {
 
         assertThat(mapped.x).isEqualTo(356);
         assertThat(mapped.y)
-                .as("the panel starts a gap below the main area and its content is scaled into the "
-                        + "height left after both gaps")
+                .as("the panel starts a gap below the main area, its content at scale 1")
                 .isEqualTo(94);
+        assertThat(folder.toDisplay(0, 800)).isEqualTo(new Point(356, 843));
+    }
+
+    @Test
+    void aPartStackTakesTheAreaItsPanelIsDrawnIn() {
+        CTabFolder folder = partStack(mainArea(shell(), MAIN_Y, MAIN_H));
+
+        assertThat(folder.getBounds()).isEqualTo(new Rectangle(356, 3, 724, MAIN_H - 6));
+        assertThat(folder.getClientArea().width).isLessThanOrEqualTo(724);
+    }
+
+    @Test
+    void layingOutAgainAtTheSameSlotLeavesThePanelAsItIs() {
+        CTabFolder folder = partStack(mainArea(shell(), MAIN_Y, MAIN_H));
+        Rectangle first = folder.getBounds();
+
+        folder.setBounds(353, 0, 730, MAIN_H);
+
+        assertThat(folder.getBounds()).isEqualTo(first);
+    }
+
+    @Test
+    void boundsReadBackAndSetAgainDoNotShrinkThePanel() {
+        CTabFolder folder = partStack(mainArea(shell(), MAIN_Y, MAIN_H));
+        Rectangle first = folder.getBounds();
+
+        folder.setBounds(folder.getBounds());
+        folder.setSize(folder.getSize());
+        folder.setLocation(folder.getLocation());
+
+        assertThat(folder.getBounds()).isEqualTo(first);
+    }
+
+    @Test
+    void aSizeAndAPlaceSetApartMakeTheSamePanel() {
+        Composite main = mainArea(shell(), MAIN_Y, MAIN_H);
+        Rectangle whole = partStack(main).getBounds();
+        CTabFolder folder = new CTabFolder(main, SWT.NONE);
+
+        folder.setSize(730, MAIN_H);
+        folder.setLocation(353, 0);
+
+        assertThat(folder.getBounds()).isEqualTo(whole);
+    }
+
+    @Test
+    void aSlotNoWiderThanItsGapsLeavesAnEmptyPanel() {
+        CTabFolder folder = new CTabFolder(mainArea(shell(), MAIN_Y, MAIN_H), SWT.NONE);
+
+        folder.setBounds(0, 0, 4, MAIN_H);
+
+        assertThat(folder.getSize()).isEqualTo(new Point(0, MAIN_H - 6));
     }
 
     @Test
@@ -62,7 +111,7 @@ class ControlToDisplayPanelInsetTest extends SerializeTestBase {
         CTabFolder folder = new CTabFolder(inner, SWT.NONE);
         folder.setBounds(1087, 0, 313, MAIN_H);
 
-        assertThat(folder.toDisplay(0, 0)).isEqualTo(new Point(1085, 43));
+        assertThat(folder.toDisplay(0, 0)).isEqualTo(new Point(1090, 43));
     }
 
     @Test
@@ -97,14 +146,14 @@ class ControlToDisplayPanelInsetTest extends SerializeTestBase {
         assertThat(DisplayHelper.mapOrigin(null, folder, 356, 440))
                 .as("Display.map(null, control, p) is documented as control.toControl(p)")
                 .isEqualTo(folder.toControl(356, 440))
-                .isEqualTo(new Point(0, 400));
+                .isEqualTo(new Point(0, 397));
     }
 
     @Test
-    void aMappedRectangleTakesThePanelScale() {
+    void aPanelMapsToTheDisplayAtItsOwnSize() {
         CTabFolder folder = partStack(mainArea(shell(), MAIN_Y, MAIN_H));
 
-        assertThat(DisplayHelper.mapRectangle(folder, null, 0, 0, 730, MAIN_H))
+        assertThat(DisplayHelper.mapRectangle(folder, null, 0, 0, folder.getSize().x, folder.getSize().y))
                 .isEqualTo(new Rectangle(356, 43, 724, 818));
     }
 
@@ -145,7 +194,7 @@ class ControlToDisplayPanelInsetTest extends SerializeTestBase {
         Point at = folder.toDisplay(0, 0);
 
         assertThat(ControlHelper.insideOwnPanel(folder, new Rectangle(at.x, at.y, 730, MAIN_H)))
-                .as("the panel's painted origin, its size less the gap on either side")
+                .as("the panel's own area")
                 .isEqualTo(new Rectangle(356, 43, 724, 818));
     }
 

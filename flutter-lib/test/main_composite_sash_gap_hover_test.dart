@@ -1,7 +1,7 @@
 // The e4 workbench sets the divider's resize cursor itself: SashLayout's MouseMove listener on the
 // sash container sets SIZEWE while the pointer is within 5px of the band between two part stacks,
-// and its MouseExit listener clears it. MainComposite paints each part stack inset by
-// panelChildGap, so the divider the user sees is the band plus one gap on each side. The
+// and its MouseExit listener clears it. Each part stack leaves panelChildGap
+// free around its panel, so the divider the user sees is the band plus one gap on each side. The
 // container has to hear the hover over all of it, or the resize cursor only shows on the band.
 
 import 'package:flutter/gestures.dart';
@@ -49,11 +49,15 @@ VLabel _part({required int id, required VRectangle bounds}) => VLabel()
 
 // SashLayout.tileSubNodes for two part stacks in a 400x300 container, sashWidth 4.
 const double _sashWidth = 4;
-const double _panelChildGap = 5;
+const int _panelChildGap = 3;
 const double _bandLeft = 198;
 const double _bandRight = _bandLeft + _sashWidth;
 const double _y = 150;
 const int _mouse = 1;
+
+/// The bounds Java gives a panel in this slot of its MainComposite: the gap around it left out.
+VRectangle _panel(int x, int y, int w, int h) =>
+    _rect(x + _panelChildGap, y + _panelChildGap, w - 2 * _panelChildGap, h - 2 * _panelChildGap);
 
 VComposite _sashContainer(int id, {VCursor? cursor}) => VComposite()
   ..swt = 'MainComposite'
@@ -64,8 +68,8 @@ VComposite _sashContainer(int id, {VCursor? cursor}) => VComposite()
   ..cursor = cursor
   ..bounds = _rect(0, 0, 400, 300)
   ..children = [
-    _part(id: id + 1, bounds: _rect(0, 0, _bandLeft.toInt(), 300)),
-    _part(id: id + 2, bounds: _rect(_bandRight.toInt(), 0, 198, 300)),
+    _part(id: id + 1, bounds: _panel(0, 0, _bandLeft.toInt(), 300)),
+    _part(id: id + 2, bounds: _panel(_bandRight.toInt(), 0, 198, 300)),
   ];
 
 Future<List<(String, VEvent?)>> _mount(WidgetTester tester, VComposite value) async {

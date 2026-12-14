@@ -195,10 +195,7 @@ class SwingIslandFrameLocationTest {
 
     /**
      * An island in a part-stack of the workbench's main sash area, which the client paints as a
-     * panel: inset by a gap and its content scaled into what is left
-     * ({@link org.eclipse.swt.widgets.ControlToDisplayPanelInsetTest}). The island is then neither
-     * at its view composite's unscaled position nor a fixed distance from its siblings, so the
-     * walk, not an offset read off one control, is what the frame has to follow.
+     * panel, with a gap around it ({@link org.eclipse.swt.widgets.ControlToDisplayPanelInsetTest}).
      */
     @Nested
     class InAPaintedPanel extends SerializeTestBase {
@@ -230,20 +227,18 @@ class SwingIslandFrameLocationTest {
             Point painted = islandInPanel.toDisplay(0, 0);
             verify(frame).setLocation(painted.x, painted.y);
             assertThat(painted)
-                    .as("a gap inside the stack's panel, and the view's own 3,32 scaled into it")
+                    .as("a gap inside the stack's slot, and the view's own 3,32")
                     .isEqualTo(new Point(774, 35));
         }
 
         @Test
-        void aSiblingIsNotAFixedNumberOfPixelsAway() {
+        void aSiblingIsAsFarAwayAsItsBoundsSay() {
             layOut();
             Composite sibling = new Composite(view, SWT.NONE);
             sibling.setBounds(336, 0, 25, 989);
 
             assertThat(sibling.toDisplay(0, 0).x - islandInPanel.toDisplay(0, 0).x)
-                    .as("336 units of the view are painted scaled into the stack's panel, so a "
-                            + "frame at the island's painted position is not at the sibling's less 336")
-                    .isEqualTo(331);
+                    .isEqualTo(336);
         }
     }
 }

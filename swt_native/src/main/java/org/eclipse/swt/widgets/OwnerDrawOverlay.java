@@ -256,17 +256,16 @@ public final class OwnerDrawOverlay {
 
     /**
      * Where the row's overlay draws from: a Tree row at the tree's edge with columns and from its edge
-     * gap rounded up to a whole unit without, a Table row from the table's edge.
+     * gap without, a Table row from the table's edge.
      *
-     * <p>A Tree's edge gap is a fraction of its width. Rounded up, as the cells are placed
-     * (TreeSizes.getContentLeft), a cell keeps its place in the painting however wide the tree, so a
-     * resize leaves the painting unchanged. The client lays the painting out from the same rounding
-     * ({@code ownerDrawShift} in tree_evolve.dart).
+     * <p>A Tree's edge gap is a share of its width in whole units (TreeSizes.getRowLeft), as the client
+     * lays the row out: a cell keeps its place in the painting however wide the tree, so a resize
+     * leaves the painting unchanged until the gap moves a unit.
      */
     private static float rowLeft(Control parent, Item row) {
         // A table's overlay scrolls sideways with its row, while the cell bounds are in the client area.
         if (row instanceof TableItem) return -TableHelper.scrollOffsetX((DartTable) parent.getImpl());
-        return (float) Math.ceil(dev.equo.swt.size.TreeSizes.getRowLeft((DartTree) parent.getImpl()));
+        return (float) dev.equo.swt.size.TreeSizes.getRowLeft((DartTree) parent.getImpl());
     }
 
     /**

@@ -33,13 +33,9 @@ import '../theme/theme_settings/composite_theme_settings.dart';
 /// not propagate to the parent composite. A disabled control takes no pointer: what lands on it is
 /// its parent's on every native.
 ///
-/// [childInset] is how far inside its own bounds a child is actually painted. It is zero for an
-/// ordinary composite, but a composite that lays its children out as panels (NoLayout's
-/// `_wrapAsPanel`) leaves a ring of parent background inside every child rectangle. The control
-/// the user sees under a pointer in that ring is the parent, so the ring must not read as child.
-/// So must the ring a panel composite nested in a child leaves along that child's edge
-/// ([PanelEdge]).
-bool _hitsAnyChild(VComposite state, Offset pos, [double childInset = 0]) {
+/// A panel ([asPanels]) takes the pointer anywhere inside its bounds. In any other child, the gap a
+/// panel composite nested in it leaves along its edge reads as the parent's ([PanelEdge]).
+bool _hitsAnyChild(VComposite state, Offset pos, {bool asPanels = false}) {
   final children = state.children;
   if (children == null || children.isEmpty) return false;
   for (final child in children) {
@@ -49,8 +45,8 @@ bool _hitsAnyChild(VComposite state, Offset pos, [double childInset = 0]) {
     final rect = Rect.fromLTWH(
       b.x.toDouble(), b.y.toDouble(),
       b.width.toDouble(), b.height.toDouble(),
-    ).deflate(childInset);
-    if (rect.contains(pos) && (childInset > 0 || PanelEdge.gapAt(child, pos - rect.topLeft) == null)) {
+    );
+    if (rect.contains(pos) && (asPanels || PanelEdge.gapAt(child, pos - rect.topLeft) == null)) {
       return true;
     }
   }
@@ -60,14 +56,7 @@ bool _hitsAnyChild(VComposite state, Offset pos, [double childInset = 0]) {
 Widget wrapCompositeInteractionChrome(CompositeImpl impl, Widget content) {
   final state = impl.state;
   final hoverDepth = ControlNestingScope.depthOf(impl.context);
-  // The e4 workbench divider is the ring of each child (see _hitsAnyChild) plus the band between two
-  // part stacks, and SashLayout sets its cursor and engages the resize from the container's own
-  // MouseMove and MouseDown, so the ring has to reach it.
-  final panelTheme = impl.laysOutChildrenAsPanels
-      ? Theme.of(impl.context).extension<CompositeThemeExtension>()
-      : null;
-  final childInset = panelTheme?.panelChildGap ?? 0.0;
-  bool hitsChild(Offset pos) => _hitsAnyChild(state, pos, childInset);
+  bool hitsChild(Offset pos) => _hitsAnyChild(state, pos, asPanels: impl.laysOutChildrenAsPanels);
 
   if (state.menu != null && (state.children?.isNotEmpty ?? false)) {
     content = impl.applyMenu(content);

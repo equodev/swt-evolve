@@ -3,12 +3,8 @@
 // out edge-to-edge around a sashWidth-wide band and, on MouseDown, engages the drag when the point
 // is within 5px of that band (SashLayout.getSashRects inflates by 5 on each side).
 //
-// MainComposite paints each child inset by panelChildGap, so the band the user SEES is the real
-// band plus one gap on each side -- while the guard that keeps a press on a child from reaching
-// the parent reads the child's un-inset SWT bounds. The gap ring is therefore painted as parent
-// background but hit-tested as child: a press there is dropped and SashLayout never hears it, so
-// the resize simply does not start. Only the narrow real band works, which is why grabbing the
-// divider engages only some of the time.
+// Each child leaves panelChildGap free around its panel, so the band the user SEES is the real band
+// plus one gap on each side. A press there has to reach SashLayout, or the resize does not start.
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -51,9 +47,13 @@ VLabel _part({required int id, required VRectangle bounds}) => VLabel()
 // The geometry SashLayout.tileSubNodes produces for two part stacks in a 400x300 container with
 // its default sashWidth of 4: the stacks abut the band, they never overlap it.
 const double _sashWidth = 4;
-const double _panelChildGap = 5;
+const int _panelChildGap = 3;
 const double _bandLeft = 198;
 const double _bandRight = _bandLeft + _sashWidth; // 202
+
+/// The bounds Java gives a panel in this slot of its MainComposite: the gap around it left out.
+VRectangle _panel(int x, int y, int w, int h) =>
+    _rect(x + _panelChildGap, y + _panelChildGap, w - 2 * _panelChildGap, h - 2 * _panelChildGap);
 
 VComposite _sashContainer() => VComposite()
   ..swt = 'MainComposite'
@@ -63,8 +63,8 @@ VComposite _sashContainer() => VComposite()
   ..visible = true
   ..bounds = _rect(0, 0, 400, 300)
   ..children = [
-    _part(id: 2, bounds: _rect(0, 0, _bandLeft.toInt(), 300)),
-    _part(id: 3, bounds: _rect(_bandRight.toInt(), 0, 198, 300)),
+    _part(id: 2, bounds: _panel(0, 0, _bandLeft.toInt(), 300)),
+    _part(id: 3, bounds: _panel(_bandRight.toInt(), 0, 198, 300)),
   ];
 
 Future<List<VEvent?>> _pressAt(WidgetTester tester, Offset at) async {
@@ -101,9 +101,9 @@ void main() {
 
   testWidgets('a press in the painted gap beside the band reaches the container',
       (tester) async {
-    // Inside the left part's SWT bounds, but in the ring MainComposite paints as its own
-    // background -- and within the 5px SashLayout needs to engage the drag.
-    const inGapRing = _bandLeft - _panelChildGap / 2; // 195.5
+    // Inside the left part's slot, but outside its panel, and within the 5px SashLayout needs to
+    // engage the drag.
+    const inGapRing = _bandLeft - _panelChildGap / 2; // 196.5
 
     final downs = await _pressAt(tester, const Offset(inGapRing, y));
 

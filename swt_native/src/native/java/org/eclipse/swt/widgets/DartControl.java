@@ -2622,6 +2622,7 @@ public abstract class DartControl extends DartWidget implements Drawable, IContr
         int finalWidth = resize ? width : this.bounds.width;
         int finalHeight = resize ? height : this.bounds.height;
         Rectangle newValue = new Rectangle(finalX, finalY, finalWidth, finalHeight);
+        newValue = ControlHelper.boundsInPanel(this, newValue, move, resize);
         boolean boundsChanged = !this.bounds.equals(newValue);
         /*
 	* Bug in Cocoa. On Mac 10.8, a text control loses and gains focus
@@ -4110,6 +4111,8 @@ public abstract class DartControl extends DartWidget implements Drawable, IContr
     }
 
     boolean laidOut = false;
+
+    boolean inPanel = false;
 
     public String _displayedToolTipText() {
         return toolTipText;

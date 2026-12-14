@@ -4,7 +4,7 @@ import 'dart:async' show scheduleMicrotask;
 import 'package:flutter/foundation.dart' show listEquals, ValueListenable;
 import 'package:flutter/gestures.dart' show kPrimaryButton, kSecondaryButton;
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show BoxHitTestResult, OverflowBoxFit, PipelineOwner, RenderProxyBox;
+import 'package:flutter/rendering.dart' show OverflowBoxFit, PipelineOwner, RenderProxyBox;
 import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import '../theme/theme_settings/tree_theme_settings.dart';
 import 'package:flutter/services.dart';
@@ -78,11 +78,10 @@ class TreeImpl<T extends TreeSwt, V extends VTree> extends CompositeImpl<T, V> {
   /// every row again.
   final ValueNotifier<double?> rowWidth = ValueNotifier(null);
 
-  /// Where an owner-drawn row's painting sits from the row's left edge. Java draws it from the edge
-  /// gap rounded up to a whole unit (OwnerDrawOverlay.rowLeft): the gap is a fraction of the Tree's
-  /// width, and a painting drawn from the gap itself changed at every step of a resize, and was sent
-  /// and drawn again each time. Read when the overlay is painted ([TreeOwnerDrawShift]).
-  final ValueNotifier<double> ownerDrawShift = ValueNotifier(0);
+  /// The gap the rows keep from an edge of a Tree [width] wide: a share of it, rounded up to a whole
+  /// unit as Java rounds it (TreeSizes.getEdgeGap). A gap of a fraction of a unit put every row's
+  /// icon, text and highlight between pixels, drawn differently at each step of a resize.
+  static double edgeGap(double width, double fraction) => (width * fraction).ceilToDouble();
 
   /// The row height last laid out, honouring an owner-draw row's measured
   /// height (VTree.ownerDrawItemHeight); rows read it so every row matches the
@@ -903,7 +902,7 @@ class TreeImpl<T extends TreeSwt, V extends VTree> extends CompositeImpl<T, V> {
       // The rows start at the tree's left edge: only the right gap and padding are outside the columns.
       final rowPadding =
           (hasMultiColumn ? theme.itemPaddingWithCols : theme.itemPadding).right;
-      final inner = availableWidth * (1 - gapFraction) - rowPadding;
+      final inner = availableWidth - edgeGap(availableWidth, gapFraction) - rowPadding;
       final result = columns.map((c) => (c.width ?? 0).toDouble()).toList();
       final sum = result.reduce((a, b) => a + b);
       _columnsContentWidth = rowPadding + (sum > inner ? sum : inner);
@@ -940,9 +939,8 @@ class TreeImpl<T extends TreeSwt, V extends VTree> extends CompositeImpl<T, V> {
         ? widgetTheme.itemEdgeGapFractionWithCols
         : widgetTheme.itemEdgeGapFraction;
     // With columns, as natively, column 0 starts at the tree's left edge with no gap.
-    final leftGap = columns.isEmpty ? maxWidth * gapFraction : 0.0;
-    final rightGap = maxWidth * gapFraction;
-    ownerDrawShift.value = leftGap.ceilToDouble() - leftGap;
+    final leftGap = columns.isEmpty ? edgeGap(maxWidth, gapFraction) : 0.0;
+    final rightGap = edgeGap(maxWidth, gapFraction);
 
     Widget listViewWithLines = _buildListViewWithColumnLines(
       flatItems,
@@ -1285,8 +1283,7 @@ class TreeImpl<T extends TreeSwt, V extends VTree> extends CompositeImpl<T, V> {
     }
 
     if (hasMultiColumn) {
-      final gapFraction = widgetTheme.itemEdgeGapFractionWithCols;
-      final rightGap = maxWidth * gapFraction;
+      final rightGap = edgeGap(maxWidth, widgetTheme.itemEdgeGapFractionWithCols);
       headerContent = Row(
         children: [
           Expanded(child: headerContent),
@@ -2370,7 +2367,6 @@ class TreeImpl<T extends TreeSwt, V extends VTree> extends CompositeImpl<T, V> {
     _verticalController?.dispose();
     _focusNode.dispose();
     rowWidth.dispose();
-    ownerDrawShift.dispose();
     super.dispose();
   }
 }
@@ -2760,72 +2756,5 @@ class _RenderTreeRowWidth extends RenderProxyBox {
   Size computeDryLayout(BoxConstraints constraints) {
     final inner = _tight(constraints);
     return child?.getDryLayout(inner) ?? inner.constrain(Size.zero);
-  }
-}
-
-/// Paints [child] moved sideways by [shift], read when it paints: an owner-drawn row's painting,
-/// which Java draws from a whole unit near the row's left edge ([TreeImpl.ownerDrawShift]). A new
-/// shift paints it again without building or laying it out.
-class TreeOwnerDrawShift extends SingleChildRenderObjectWidget {
-  const TreeOwnerDrawShift({super.key, required this.shift, super.child});
-
-  final ValueListenable<double>? shift;
-
-  @override
-  RenderObject createRenderObject(BuildContext context) => _RenderTreeOwnerDrawShift(shift);
-
-  @override
-  void updateRenderObject(BuildContext context, _RenderTreeOwnerDrawShift renderObject) {
-    renderObject.shift = shift;
-  }
-}
-
-class _RenderTreeOwnerDrawShift extends RenderProxyBox {
-  _RenderTreeOwnerDrawShift(this._shift);
-
-  ValueListenable<double>? _shift;
-
-  set shift(ValueListenable<double>? value) {
-    if (identical(value, _shift)) return;
-    if (attached) _shift?.removeListener(markNeedsPaint);
-    _shift = value;
-    if (attached) _shift?.addListener(markNeedsPaint);
-    markNeedsPaint();
-  }
-
-  double get _dx => _shift?.value ?? 0;
-
-  @override
-  void attach(PipelineOwner owner) {
-    super.attach(owner);
-    _shift?.addListener(markNeedsPaint);
-  }
-
-  @override
-  void detach() {
-    _shift?.removeListener(markNeedsPaint);
-    super.detach();
-  }
-
-  @override
-  void paint(PaintingContext context, Offset offset) {
-    final child = this.child;
-    if (child != null) context.paintChild(child, offset.translate(_dx, 0));
-  }
-
-  @override
-  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
-    final child = this.child;
-    if (child == null) return false;
-    return result.addWithPaintOffset(
-      offset: Offset(_dx, 0),
-      position: position,
-      hitTest: (result, transformed) => child.hitTest(result, position: transformed),
-    );
-  }
-
-  @override
-  void applyPaintTransform(RenderBox child, Matrix4 transform) {
-    transform.translate(_dx, 0.0);
   }
 }
