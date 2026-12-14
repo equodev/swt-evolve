@@ -267,6 +267,12 @@ class TreeImpl<T extends TreeSwt, V extends VTree> extends CompositeImpl<T, V> {
 
   @override
   void setValue(V value) {
+    if (_expandsAwaitingJava.isNotEmpty) {
+      _expandsAwaitingJava.removeWhere((id) {
+        final item = _findTreeItemByIdRecursive(value.items ?? const [], id);
+        return item == null || item.expanded == true;
+      });
+    }
     // Where the Tree scrolls to does not change what its rows are: showing the selection is part of
     // selecting.
     final selectionOnly = lastChange?.isOnly(const {WireKey.k_Tree_selection, WireKey.k_Tree_topItem}) ?? false;
@@ -1426,12 +1432,37 @@ class TreeImpl<T extends TreeSwt, V extends VTree> extends CompositeImpl<T, V> {
     setState(() {});
   }
 
-  void setItemExpanded(Object itemId, bool expanded) {
+  /// Items a click or a key asked to open while the application's SWT.Expand listener has not
+  /// answered yet.
+  final Set<Object> _expandsAwaitingJava = {};
+
+  bool isExpandAwaitingJava(Object itemId) => _expandsAwaitingJava.contains(itemId);
+
+  /// Opens or closes the item for a click or a key, ahead of Java, and says whether to send the
+  /// Expand or Collapse. When the application listens for SWT.Expand the item opens with Java's
+  /// answer instead: the listener may make its children first, as a lazy viewer replaces the
+  /// placeholder it keeps under an item it has not opened.
+  bool expandFromInput(Object itemId, bool expand) {
     final item = _findTreeItemById(itemId);
-    if (item == null || (item.expanded ?? false) == expanded) return;
+    if (item == null || (item.expanded ?? false) == expand || _expandsAwaitingJava.contains(itemId)) {
+      return false;
+    }
     setState(() {
-      item.expanded = expanded;
+      if (expand && state.expandListened == true) {
+        _expandsAwaitingJava.add(itemId);
+      } else {
+        item.expanded = expand;
+      }
     });
+    return true;
+  }
+
+  /// Java named the item's expanded state: what was asked to open is answered. The caller rebuilds.
+  void expandAnswered(Object itemId) => _expandsAwaitingJava.remove(itemId);
+
+  /// Opens or closes [item] for a key, and sends the Expand or Collapse when that asks for a change.
+  void _requestExpand(VTreeItem item, bool expand) {
+    if (expandFromInput(item.id, expand)) _sendExpandCollapseEvent(item, expand);
   }
 
   bool isVirtual() {
@@ -1964,18 +1995,14 @@ class TreeImpl<T extends TreeSwt, V extends VTree> extends CompositeImpl<T, V> {
     final selected = state.selection ?? [];
     if (selected.isEmpty) return;
     final item = selected.last;
-    if (!item.hasChildItems || (item.expanded == true) == expand) return;
-    setState(() => item.expanded = expand);
-    _sendExpandCollapseEvent(item, expand);
+    if (!item.hasChildItems) return;
+    _requestExpand(item, expand);
   }
 
   /// The numpad's * expands the row and every row under it, each parent before its children.
   void _expandSubtree(VTreeItem item) {
     if (!item.hasChildItems) return;
-    if (item.expanded != true) {
-      setState(() => item.expanded = true);
-      _sendExpandCollapseEvent(item, true);
-    }
+    _requestExpand(item, true);
     for (final child in item.items ?? const <VWidget>[]) {
       if (child is VTreeItem) _expandSubtree(child);
     }
@@ -2066,10 +2093,7 @@ class TreeImpl<T extends TreeSwt, V extends VTree> extends CompositeImpl<T, V> {
 
     final selectedItem = selectedItems.last;
     if (selectedItem.expanded == true && selectedItem.hasChildItems) {
-      setState(() {
-        selectedItem.expanded = false;
-      });
-      _sendExpandCollapseEvent(selectedItem, false);
+      _requestExpand(selectedItem, false);
     } else {
       final parentId = _findParentItemId(selectedItem.id);
       if (parentId != null) {
@@ -2084,10 +2108,7 @@ class TreeImpl<T extends TreeSwt, V extends VTree> extends CompositeImpl<T, V> {
 
     final selectedItem = selectedItems.last;
     if (selectedItem.expanded != true && selectedItem.hasChildItems) {
-      setState(() {
-        selectedItem.expanded = true;
-      });
-      _sendExpandCollapseEvent(selectedItem, true);
+      _requestExpand(selectedItem, true);
     } else if (selectedItem.expanded == true &&
         (selectedItem.items?.isNotEmpty ?? false)) {
       final firstChildId = selectedItem.items!.first.id;

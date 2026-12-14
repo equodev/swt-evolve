@@ -64,6 +64,11 @@ class TreeItemImpl<T extends TreeItemSwt, V extends VTreeItem>
     // The Tree lays every visible row out from one flattened list, so what is under this item is
     // the Tree's to redraw.
     final change = lastChange;
+    // Only Java naming the item's own expanded state answers an open it was asked for: its children
+    // alone, or a widget it holds, can change in another flush while the Expand listener still runs.
+    if (change != null ? !change.ofHeld && change.touches(WireKey.k_TreeItem_expanded) : state.expanded == true) {
+      _context?.treeImpl?.expandAnswered(state.id);
+    }
     if (change == null || change.touches(WireKey.k_TreeItem_expanded) || change.touches(WireKey.k_TreeItem_items)) {
       _context?.treeImpl?.itemStructureChanged();
     }
@@ -156,7 +161,7 @@ class TreeItemImpl<T extends TreeItemSwt, V extends VTreeItem>
     final treeImpl = _context?.treeImpl;
     if (treeImpl == null) return;
     final e = _createEvent();
-    treeImpl.setItemExpanded(state.id, !expanded);
+    if (!treeImpl.expandFromInput(state.id, !expanded)) return;
     if (expanded) {
       _context!.parentTree.sendTreeCollapse(_context!.parentTreeValue, e);
     } else {
@@ -898,13 +903,23 @@ class TreeItemImpl<T extends TreeItemSwt, V extends VTreeItem>
     // and the area that actually toggles are the same rectangle — when they were two
     // widgets the icon only covered 12x12 of a 34px-tall row, so taps in the gap were
     // swallowed by neither and did nothing at all.
+    // While the application's Expand listener has not answered, the arrow says the click was heard.
+    final awaitingJava = _context?.treeImpl?.isExpandAwaitingJava(state.id) ?? false;
     final arrow = MouseRegion(
       cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
-      child: Icon(
-        expanded ? Icons.keyboard_arrow_down : Icons.keyboard_arrow_right,
-        size: theme.expandIconSize,
-        color: arrowColor,
-      ),
+      child: awaitingJava
+          ? SizedBox.square(
+              dimension: theme.expandIconSize,
+              child: Padding(
+                padding: EdgeInsets.all(theme.expandIconSize / 6),
+                child: CircularProgressIndicator(strokeWidth: theme.expandIconSize / 8, color: arrowColor),
+              ),
+            )
+          : Icon(
+              expanded ? Icons.keyboard_arrow_down : Icons.keyboard_arrow_right,
+              size: theme.expandIconSize,
+              color: arrowColor,
+            ),
     );
     return tagSemantics(null, arrow, id: 'TreeItemExpander/${state.id}');
   }

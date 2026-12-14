@@ -510,10 +510,15 @@ public class ControlHelper {
         return false;
     }
 
-    /** A key listener added or removed can change whether the control is a Tab stop. */
-    static void keyHooksChanged(DartWidget widget, int eventType) {
+    /**
+     * A key listener added or removed can change whether the control is a Tab stop; an Expand listener,
+     * whether a Tree's client may open an item before Java has notified it.
+     */
+    static void hooksChanged(DartWidget widget, int eventType) {
         if ((eventType == SWT.KeyDown || eventType == SWT.KeyUp) && widget instanceof DartControl)
             ((DartControl) widget).getValue().markDirty(VControl.TAB_STOP);
+        else if (eventType == SWT.Expand && widget instanceof DartTree)
+            ((DartTree) widget).getValue().markDirty(VTree.EXPAND_LISTENED);
     }
 
     /** Whether a Link's text holds a link: {@code <a} followed by {@code >} or whitespace, as Link.parse reads one. */

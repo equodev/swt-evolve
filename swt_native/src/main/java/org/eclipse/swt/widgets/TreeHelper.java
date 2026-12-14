@@ -260,14 +260,17 @@ public class TreeHelper {
             return;
         }
 
-        // Check if item has children
-        if (item.getItemCount() == 0) {
+        // A client whose Tree has an Expand listener keeps the item closed until it hears whether
+        // the item is open, so every path below answers with the item's expanded state.
+        if (item.getItemCount() == 0 || item.getExpanded() == expand) {
+            answerExpanded(dartTree, item);
             return;
         }
         event.item = item;
         clearRowLocator(event);
 
-        if (item.getExpanded() != expand) {
+        boolean applied = false;
+        try {
             // Like a native tree, notify before the item opens: opening fills a virtual item's
             // first children through SetData, and a lazy viewer (JFace TreeViewer) only treats its
             // placeholder child as one, and asks for the real child count, while it has no data.
@@ -281,7 +284,16 @@ public class TreeHelper {
                 item.setExpanded(expand);
             }
             dartTree.getBridge().dirty(dartTree);
+            applied = true;
+        } finally {
+            if (!applied && !item.isDisposed()) answerExpanded(dartTree, item);
         }
+    }
+
+    /** Sends {@code item}'s expanded state again, whether or not it changed. */
+    private static void answerExpanded(DartTree dartTree, TreeItem item) {
+        ((DartTreeItem) item.getImpl()).getValue().markDirty(VTreeItem.EXPANDED);
+        dartTree.getBridge().dirty(dartTree);
     }
 
     /**
