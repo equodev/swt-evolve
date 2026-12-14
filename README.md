@@ -1,27 +1,32 @@
 # Evolve for SWT
 
-![Build Status](https://img.shields.io/badge/build-passing-brightgreen)
 ![License](https://img.shields.io/badge/license-EPL--2.0-blue)
 ![macOS](https://img.shields.io/badge/macOS-Supported-green) ![Windows](https://img.shields.io/badge/Windows-Supported-green) ![Linux](https://img.shields.io/badge/Linux-Supported-green)
 
-[//]: # ([![GitHub stars]&#40;https://img.shields.io/github/stars/your-username/swt-evolve?style=social&#41;]&#40;https://github.com/equodev/swt-evolve/stargazers&#41;)
-
 > **Modernize your SWT or Eclipse RCP application without changing a line of code. A new, cross-platform SWT library for the desktop.**
 
-SWT Evolve is a cross-platform drop-in replacement for the standard SWT library. It allows you to instantly upgrade your application's user interface to a modern, fluid, and beautiful standard, without rewriting your UI code.
+Evolve for SWT is a drop-in replacement for the standard SWT library on Windows, macOS and Linux. It renders your application's existing SWT UI with a modern, GPU-accelerated engine, without rewriting your UI code.
 
 ---
 
 ## ✨ See it in Action
 
-Words don't do it justice. Here is a standard Eclipse RCP application running with SWT Evolve.
+Words don't do it justice. Here is the Eclipse IDE running with Evolve for SWT.
 
-![SWT Evolve Demo](docs/demo.gif)
+![Evolve for SWT Demo](docs/demo.gif)
 
-### 🎨 SWT Evolve Widget Gallery
+### 🖥️ The Eclipse IDE, Before and After
 
-Check out the gallery of SWT snippets showing **SWT Evolve** implementations:  
-👉 [**SWT Evolve Gallery**](https://equo.dev/swt-gallery)
+The same Eclipse IDE, with no change to its code: on the left with the standard SWT library, on the right modernized with Evolve for SWT.
+
+| Standard SWT | Evolve for SWT |
+|---|---|
+| ![Eclipse IDE with standard SWT](docs/eclipse-ide-swt.png) | ![Eclipse IDE modernized with Evolve for SWT](docs/eclipse-ide-evolve.png) |
+
+### 🎨 Evolve for SWT Widget Gallery
+
+Check out the gallery of SWT snippets showing **Evolve for SWT** implementations:  
+👉 [**Evolve for SWT Gallery**](https://equo.dev/swt-gallery)
 
 This gallery provides small, focused SWT code snippets with rendered previews —  
 a quick way to explore available widgets and see how they look in practice.
@@ -34,7 +39,7 @@ You can try our examples or modernize your existing application in just a few mi
 
 ### Run the Examples
 
-The easiest way to see SWT Evolve in action is to run the examples included in this repository.
+The easiest way to see Evolve for SWT in action is to run the examples included in this repository.
 
 1.  **Clone the repository:**
     ```bash
@@ -46,7 +51,6 @@ The easiest way to see SWT Evolve in action is to run the examples included in t
     ```bash
     ./gradlew runExample -PmainClass=dev.equo.StyledTextSnippet3
     ```
----
 
 ### Modernize Your Own App
 
@@ -60,16 +64,15 @@ See the **Equo CLI** section below for installation instructions, supported plat
 
 If you prefer not to use the CLI, you can manually replace the SWT JAR:
 
-1.  **Get SWT Evolve:** Clone this repository and build it (see [CONTRIBUTING.md](./CONTRIBUTING.md)), or get the jar for your platform from:
-    - [Download latest release](https://github.com/equodev/swt-evolve/releases/latest)
-    - Maven Central: `dev.equo:swt-evolve`, classifier `linux-x86_64`, `windows-x86_64`, `macos-x86_64` or `macos-aarch64`
+1.  **Get Evolve for SWT:** Download the jar for your platform from the [latest release](https://github.com/equodev/swt-evolve/releases/latest), or clone this repository and build it (see [CONTRIBUTING.md](./CONTRIBUTING.md)).
 2.  **Locate Your Old SWT Jar:** Find the original `swt.jar` in your SWT application.
 3.  **Replace and Run:** Rename the swt-evolve JAR to match the exact filename of the original SWT JAR you located. Then, use your renamed file to replace the original. That's it—run your application to see the modernized UI.
+
 ---
 
 ## 🛠️ Equo CLI
 
-The Equo CLI lets you modernize any SWT, Eclipse RCP application instantly — no code changes required. Pass a folder, ZIP, or DMG and the CLI will automatically detect and replace the SWT JAR.
+The Equo CLI lets you modernize any SWT or Eclipse RCP application instantly — no code changes required. Pass a folder, ZIP, or DMG and the CLI will automatically detect and replace the SWT JAR.
 
 ### Install via script
 
@@ -148,20 +151,18 @@ unzip equo-linux-arm64.zip -d equo
 ### Usage
 
 ```bash
-# Modernize an SWT application: it runs in a browser (web mode, the default)
-equo modernize path/to/your/app
-
 # Modernize for desktop: a native window
 equo modernize --desktop path/to/your/app
 ```
 
 You can pass a folder, a ZIP file, or a DMG. Run `equo modernize --help` to see all available options and examples.
+Without `--desktop`, the CLI builds the web version, which is part of [Equo Enterprise](#-enterprise--commercial-support).
 
 ---
 
 ## 🏆 NatTable Example Application
 
-[NatTable](https://www.eclipse.org/nattable/) is one of the most advanced and widely-used SWT-based grid components. We ship a ready-to-run NatTable example application modernized with SWT Evolve (web), so you can immediately see it running in your browser.
+[NatTable](https://www.eclipse.org/nattable/) is one of the most advanced and widely-used SWT-based grid components. We ship a ready-to-run NatTable example application modernized with Evolve for SWT.
 
 ### Download
 
@@ -172,62 +173,34 @@ You can pass a folder, a ZIP file, or a DMG. Run `equo modernize --help` to see 
 | macOS (Intel) | [nattable.example.e4-macos-x86_64.zip](https://dl.equo.dev/swt/nattable.example/nattable.example.e4-macos-x86_64.zip) |
 | Windows (x86_64) | [nattable.example.e4-win-x86_64.zip](https://dl.equo.dev/swt/nattable.example/nattable.example.e4-win-x86_64.zip) |
 
-### 🌐 Try It in a Browser
-
-SWT Evolve Enterprise runs the same application in a web browser. Its latest build is free to try:
-`equo modernize` produces a web build by default (see the **Equo CLI** section), and the Enterprise
-jars are listed at [dl.equo.dev/evolve](https://dl.equo.dev/evolve/versions.json).
-
 ---
 
 ## Key Features
 
-* **✨ Instant Modernization:** No need for costly rewrites or code changes. If it runs on SWT, it runs on SWT Evolve.
-* **💻 Truly Cross-Platform:** Develop once and deploy your application on Windows, macOS and Linux from the same codebase.
+* **✨ Instant Modernization:** No need for costly rewrites or code changes. If it runs on SWT, it runs on Evolve for SWT.
+* **💻 Cross-Platform:** One codebase, the same modern UI on Windows, macOS and Linux.
 * **🚀 GPU-Accelerated Performance:** Powered by a modern rendering engine, UIs are fluid, responsive, and efficient.
 * **✒️ Pixel-Perfect Rendering:** Clean fonts, sharp icons, and beautiful widgets bring your application into the modern era.
-* **🤝 100% API Compatible:** We are committed to implementing the complete SWT API for a seamless transition.
-* **🔄 Seamless Fallback for Gradual Modernization:** Adopt at your own pace. SWT Evolve intelligently renders our modernized widgets and automatically falls back to the original SWT library for any widget we haven't implemented yet. Your application remains 100% functional, always.
+* **🤝 SWT API Compatible:** Your application keeps calling the SWT API it already uses; Evolve implements it.
 
 ---
 
 ## 📊 Project Status: 1.0
 
-SWT Evolve **1.0** is out. All standard SWT widgets are implemented, the library runs on Windows, macOS, Linux and in the browser, and it is already used by customers in commercial projects.
+Evolve for SWT **1.0** is out. All standard SWT widgets are implemented, and the library runs on Windows, macOS and Linux.
 
-👉 [**Download SWT Evolve 1.0**](https://github.com/equodev/swt-evolve/releases/latest)
+👉 [**Download the latest release**](https://github.com/equodev/swt-evolve/releases/latest)
 
----
-
-## 🗺️ Roadmap
-
-With 1.0 released, our work continues on:
-
-### Core API & Widget Completion
-
-- 100% API coverage for all standard SWT widgets and layouts.
-- Full support for graphical frameworks, including GEF, GMF, and Draw2D.
-
-### Key Features & Milestones
-
-- A fully modernized Eclipse IDE experience running flawlessly on SWT Evolve.
-- Eliminating common UI freezes found in traditional SWT applications with our advanced threading model.
-
-### Quality & Performance
-
-- Continuous performance tuning and memory optimization.
-- Comprehensive test suite coverage to ensure stability and compatibility.
-
-For a detailed, real-time view of our work-in-progress and upcoming tasks, please visit our **[Public Project Dashboard](https://github.com/orgs/equodev/projects/2/views/1)**.
+For a real-time view of our work in progress, see our **[Public Project Dashboard](https://github.com/orgs/equodev/projects/2/views/1)**.
 
 ---
 
 ## ❤️ How to Contribute
 
-We are building SWT Evolve for the community and believe community contributions are the key to its success.
+We are building Evolve for SWT for the community and believe community contributions are the key to its success.
 
 * **Report Bugs:** If you find an issue, please [report it](https://github.com/equodev/swt-evolve/issues).
-* **Suggest Features:** Have a great idea? Let us know in the [Discussions tab](https://github.com/equodev/swt-evolve/discussions).
+* **Suggest Features:** Have a great idea? [Open an issue](https://github.com/equodev/swt-evolve/issues) and tell us about it.
 * **Write Code:** Check out our [CONTRIBUTING.md](./CONTRIBUTING.md) guide to get started. We have a list of issues [here](https://github.com/equodev/swt-evolve/issues).
 
 ---
@@ -240,13 +213,13 @@ This project is licensed under the [Eclipse Public License 2.0](./LICENSE).
 
 ## 💼 Enterprise & Commercial Support
 
-SWT Evolve is a free and open-source project, and we are committed to its growth and success.
+Evolve for SWT is a free and open-source project, and we are committed to its growth and success.
 
 For organizations building mission-critical applications, **Equo** offers **Equo Enterprise**—a suite of commercial products and professional services designed to accelerate your modernization journey and ensure project success. Our offerings include:
 
 - **Web**: Run your SWT application in a web browser, locally or served to many users, with no code changes.
 - **End-to-End Application Modernization**: Let our team handle the comprehensive migration of your legacy SWT/Eclipse RCP applications.
-- **Theming & Custom Branding**: ****Full visual customization, including custom themes and branding, to align the application with your company's style guidelines.
+- **Theming & Custom Branding**: Full visual customization, including custom themes and branding, to align the application with your company's style guidelines.
 - **Custom Widget Development**: Bespoke UI components tailored to your specific business needs.
 - **Compliance & Accessibility**: Leverage integrated tools to ensure your application meets industry-standard compliance and accessibility (WCAG) requirements.
 - **Equo SDK**: Access powerful middleware and developer tools to build secure, efficient, and scalable Java applications.
