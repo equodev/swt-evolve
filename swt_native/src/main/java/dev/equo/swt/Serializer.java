@@ -1437,6 +1437,18 @@ public class Serializer {
 
     /** Forgets that the images {@code value} names were delivered, for a client that says it lacks one. */
     public static void forgetResourcesNamedBy(VWidget value) {
+        imagesNamedBy(value, image -> forgetResource(((DartImage) image.getImpl()).getValue()));
+    }
+
+    /** Whether one of {@code value}'s image properties holds one of {@code images}. */
+    public static boolean namesAnyOf(VWidget value, java.util.Set<org.eclipse.swt.graphics.Image> images) {
+        boolean[] names = {false};
+        imagesNamedBy(value, image -> names[0] |= images.contains(image));
+        return names[0];
+    }
+
+    /** Gives {@code each} the Dart images {@code value}'s image properties hold. */
+    private static void imagesNamedBy(VWidget value, java.util.function.Consumer<org.eclipse.swt.graphics.Image> each) {
         if (value == null) return;
         WidgetWire w = WidgetWire.borrow();
         try {
@@ -1448,7 +1460,7 @@ public class Serializer {
 
                 @Override
                 public void image(org.eclipse.swt.graphics.Image image) {
-                    if (image.getImpl() instanceof DartImage) forgetResource(((DartImage) image.getImpl()).getValue());
+                    if (image.getImpl() instanceof DartImage) each.accept(image);
                 }
             });
             // Only the image properties: no other getter is read, the widget's state is left as it was.

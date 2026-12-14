@@ -1,6 +1,7 @@
 package dev.equo.swt.comm;
 
 import java.util.concurrent.locks.StampedLock;
+import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 
 /**
@@ -37,6 +38,24 @@ public final class LongTable<V> {
             return find(slots, key);
         } finally {
             lock.unlockRead(stamp);
+        }
+    }
+
+    /** Gives {@code action} every value held when this is called; it runs outside the lock, so it may touch this table. */
+    @SuppressWarnings("unchecked")
+    public void forEach(Consumer<? super V> action) {
+        Object[] held;
+        Object atZero;
+        long stamp = lock.readLock();
+        try {
+            held = slots.values.clone();
+            atZero = zero;
+        } finally {
+            lock.unlockRead(stamp);
+        }
+        if (atZero != null) action.accept((V) atZero);
+        for (Object value : held) {
+            if (value != null) action.accept((V) value);
         }
     }
 

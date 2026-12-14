@@ -31,6 +31,7 @@ class BundledProviderImageNameTest {
 
     private ConfigFlags savedFlags;
     private Display display;
+    private LateNaming posted;
 
     @BeforeEach
     void setUp() {
@@ -38,6 +39,7 @@ class BundledProviderImageNameTest {
         Config.setConfigFlags(new ConfigFlags());
         FlutterBridge.set(new RecordingBridge());
         display = DartMocks.dartDisplay();
+        posted = LateNaming.on(display);
     }
 
     @AfterEach
@@ -57,8 +59,10 @@ class BundledProviderImageNameTest {
 
         Image image = new Image(display, (ImageDataProvider) zoom -> pixelsOf(pixels, descriptor));
 
-        assertThat(((DartImage) GraphicsUtils.copyImage(display, image).getImpl())._filename())
-                .isEqualTo("rebuild");
+        GraphicsUtils.copyImage(display, image);
+        posted.runWhenIndexed();
+
+        assertThat(((DartImage) image.getImpl())._filename()).isEqualTo("rebuild");
     }
 
     private static ImageData pixelsOf(Method pixels, Object descriptor) {

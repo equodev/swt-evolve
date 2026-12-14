@@ -59,4 +59,21 @@ class LongTableTest {
         }
         writer.join();
     }
+
+    @Test
+    @DisplayName("gives forEach every value it holds, key 0's included, and lets the action change the table")
+    void forEachGivesEveryValue() {
+        LongTable<String> table = new LongTable<>();
+        table.put(0, "zero");
+        for (long key = 1; key <= 200; key++) table.put(key, "v" + key);
+        table.remove(7);
+        java.util.List<String> seen = new java.util.ArrayList<>();
+
+        table.forEach(value -> {
+            seen.add(value);
+            table.put(1000, "added");
+        });
+
+        assertThat(seen).hasSize(200).contains("zero", "v1", "v200").doesNotContain("v7", "added");
+    }
 }

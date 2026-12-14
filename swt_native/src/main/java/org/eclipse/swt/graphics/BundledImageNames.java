@@ -11,7 +11,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.zip.ZipEntry;
@@ -25,7 +30,8 @@ import java.util.zip.ZipFile;
  * bundled files recovers the name the icon pack needs.
  * <p>
  * Each source is decoded once and its index kept for the JVM: it is derived from the bundle's
- * files alone, so every session shares it.
+ * files alone, so every session shares it. An index is built on a thread of its own, never on the
+ * one that asks, which is a UI thread: a look-up answers from the indexes built so far.
  */
 final class BundledImageNames {
 
@@ -35,27 +41,55 @@ final class BundledImageNames {
     private static final int MAX_FILES = 10000;
     /**
      * SVG files are rasterized for square images up to this side, at most {@link #MAX_SVG_SIZES} sizes
-     * per source: an icon is square and comes in a few sizes. A pass over a bundle of 49 icons takes
-     * about 0.6 s cold and 0.07 s once the rasterizer is warm, on the UI thread, once per JVM.
+     * per source: an icon is square and comes in a few sizes.
      */
     private static final int MAX_SVG_SIDE = 64;
     private static final int MAX_SVG_SIZES = 4;
 
-    private static final Map<String, Map<Long, String>> INDEXES = new ConcurrentHashMap<>();
+    private static final Map<String, CompletableFuture<Map<Long, String>>> INDEXES = new ConcurrentHashMap<>();
+
+    /**
+     * One thread, which ends when idle: one JVM may serve many sessions, and their indexing is not
+     * to take more than one core from them.
+     */
+    static final ExecutorService INDEXER = new ThreadPoolExecutor(0, 1, 10, TimeUnit.SECONDS,
+            new LinkedBlockingQueue<>(), task -> {
+                Thread thread = new Thread(task, "Evolve image names");
+                thread.setDaemon(true);
+                return thread;
+            });
 
     private BundledImageNames() {}
 
-    /** The name of the file among {@code creators}' bundled images whose pixels are {@code data}'s, or null. */
-    static String nameOf(ImageData data, Class<?>[] creators) {
-        return nameOf(data, creators, BundledImageNames::swtRasterizer);
+    /**
+     * The name of the file among {@code creators}' bundled images whose pixels are {@code data}'s, as
+     * far as their indexes are built: null when none has them. When an index that could still name
+     * the image is being built, {@code whenIndexed} is asked what to run once they all are, on another
+     * thread; asking for the name again then gives the final answer.
+     */
+    static String nameSoFar(ImageData data, Class<?>[] creators, Supplier<Runnable> whenIndexed) {
+        return nameSoFar(data, creators, BundledImageNames::swtRasterizer, whenIndexed);
     }
 
     /**
-     * As {@link #nameOf(ImageData, Class[])}, with the bundled SVG files rasterized at {@code data}'s size
-     * by the rasterizer {@code rasterizer} gives, asked once per size: an application that rasterizes its
-     * own SVG icons passes the pixels the same rasterizer makes of the file at that size.
+     * As {@link #nameSoFar(ImageData, Class[], Supplier)}, with the bundled SVG files rasterized at
+     * {@code data}'s size by the rasterizer {@code rasterizer} gives, asked once per size: an
+     * application that rasterizes its own SVG icons passes the pixels the same rasterizer makes of the
+     * file at that size.
      */
-    static String nameOf(ImageData data, Class<?>[] creators, Supplier<SvgRasterizer> rasterizer) {
+    static String nameSoFar(ImageData data, Class<?>[] creators, Supplier<SvgRasterizer> rasterizer, Supplier<Runnable> whenIndexed) {
+        List<CompletableFuture<?>> building = new ArrayList<>();
+        String name = nameSoFar(data, creators, rasterizer, building);
+        Runnable indexed = name == null && !building.isEmpty() && whenIndexed != null ? whenIndexed.get() : null;
+        if (indexed != null) {
+            CompletableFuture.allOf(building.toArray(new CompletableFuture<?>[0])).whenComplete((done, failure) -> indexed.run());
+        }
+        return name;
+    }
+
+    /** The name the indexes built so far give; the ones not built yet that could give one are added to {@code building}. */
+    private static String nameSoFar(ImageData data, Class<?>[] creators, Supplier<SvgRasterizer> rasterizer,
+            List<CompletableFuture<?>> building) {
         if (data == null || data.width > MAX_SIDE || data.height > MAX_SIDE) {
             return null;
         }
@@ -65,16 +99,38 @@ final class BundledImageNames {
             if (source == null) {
                 continue;
             }
-            String name = INDEXES.computeIfAbsent(source.id, id -> index(source)).get(key);
+            String name = named(key, INDEXES.computeIfAbsent(source.id, id -> build(() -> index(source))), building);
             if (name == null && data.width == data.height && data.width <= MAX_SVG_SIDE) {
-                Map<Long, String> svgs = svgIndex(source, data.width, rasterizer);
-                name = svgs == null ? null : svgs.get(key);
+                name = named(key, svgIndex(source, data.width, rasterizer), building);
             }
             if (name != null) {
                 return name;
             }
         }
         return null;
+    }
+
+    private static String named(long key, CompletableFuture<Map<Long, String>> index, List<CompletableFuture<?>> building) {
+        if (index == null) {
+            return null;
+        }
+        if (!index.isDone()) {
+            building.add(index);
+            return null;
+        }
+        return index.join().get(key);
+    }
+
+    private static CompletableFuture<Map<Long, String>> build(Supplier<Map<Long, String>> index) {
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                return index.get();
+            } catch (Throwable e) {
+                // A source that cannot be read names nothing, and the index is kept: a failed one
+                // would fail every look-up after it.
+                return new HashMap<>();
+            }
+        }, INDEXER);
     }
 
     /** Rasterizes an SVG file into a {@code width} by {@code height} image. */
@@ -139,13 +195,13 @@ final class BundledImageNames {
     }
 
     /**
-     * {@code source}'s SVG files rasterized at {@code side}, by fingerprint: built on the first look-up
+     * {@code source}'s SVG files rasterized at {@code side}, by fingerprint: built for the first look-up
      * at that side, while the source has fewer than {@link #MAX_SVG_SIZES}; null past that.
      */
-    private static Map<Long, String> svgIndex(Source source, int side, Supplier<SvgRasterizer> rasterizers) {
+    private static CompletableFuture<Map<Long, String>> svgIndex(Source source, int side, Supplier<SvgRasterizer> rasterizers) {
         String prefix = source.id + " svg ";
         String id = prefix + side;
-        Map<Long, String> kept = INDEXES.get(id);
+        CompletableFuture<Map<Long, String>> kept = INDEXES.get(id);
         if (kept != null) {
             return kept;
         }
@@ -153,7 +209,7 @@ final class BundledImageNames {
         if (sizes >= MAX_SVG_SIZES) {
             return null;
         }
-        return INDEXES.computeIfAbsent(id, k -> rasterizeAll(source, side, rasterizers));
+        return INDEXES.computeIfAbsent(id, k -> build(() -> rasterizeAll(source, side, rasterizers)));
     }
 
     private static Map<Long, String> rasterizeAll(Source source, int side, Supplier<SvgRasterizer> rasterizers) {

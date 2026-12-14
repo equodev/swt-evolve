@@ -4213,6 +4213,12 @@ public class DartDisplay extends DartDevice implements Executor, IDisplay {
         return activeTooltips.stream().filter(t -> t != null && !t.isDisposed()).toArray(ToolTip[]::new);
     }
 
+    private final org.eclipse.swt.graphics.LateImageNames lateImageNames = new org.eclipse.swt.graphics.LateImageNames(this);
+
+    public org.eclipse.swt.graphics.LateImageNames _lateImageNames() {
+        return lateImageNames;
+    }
+
     public Display getApi() {
         if (api == null)
             api = Display.createApi(this);

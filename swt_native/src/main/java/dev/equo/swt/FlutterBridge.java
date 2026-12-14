@@ -308,6 +308,42 @@ public abstract class FlutterBridge {
         return w == null || isDisposed(w) ? null : w;
     }
 
+    /**
+     * Shows {@code images} again wherever {@code display} shows them: for images whose name or
+     * content changed after a client was given them. A widget that holds one is described again in
+     * full, with the image, since a client draws a widget from the image it held when the widget
+     * last reached it; what a control paints itself is painted again. On the Display thread.
+     */
+    public static void showAgain(Display display, java.util.Set<org.eclipse.swt.graphics.Image> images) {
+        if (images.isEmpty()) return;
+        List<DartWidget> shown = new ArrayList<>();
+        widgetsById.forEach(ref -> {
+            Object w = ref.get();
+            // The display first: the table holds every session's widgets, and another session's are
+            // not this thread's to read.
+            if (w instanceof DartWidget && ((DartWidget) w)._display() == display && !isDisposed(w)) shown.add((DartWidget) w);
+        });
+        for (DartWidget widget : shown) {
+            if (widget instanceof DartControl) {
+                org.eclipse.swt.widgets.ControlHelper.markDamaged((DartControl) widget);
+            }
+            // A row the application paints gets its images by running its listener: the repaint of
+            // its control names them, and reading them here would run the listener for every row.
+            if (!org.eclipse.swt.widgets.ControlHelper.paintedByItsControl(widget) && Serializer.namesAnyOf(widget.getValue(), images)) {
+                describeAgain(widget);
+            }
+        }
+    }
+
+    /** Queues {@code widget} to be described in full, with the images it names, whatever its client was sent before. */
+    private static void describeAgain(DartWidget widget) {
+        FlutterBridge bridge = getBridge(widget);
+        if (bridge == null) return;
+        Serializer.forgetDelivery(widget.getValue());
+        Serializer.forgetResourcesNamedBy(widget.getValue());
+        bridge.dirty(widget);
+    }
+
     static void handleWidgetRefresh(String idText) {
         if (idText == null) return;
         long id;
@@ -329,10 +365,7 @@ public abstract class FlutterBridge {
         runOnDisplayThread(w, () -> {
             if (isDisposed(w)) return;
             if (w instanceof DartWidget) {
-                DartWidget widget = (DartWidget) w;
-                Serializer.forgetDelivery(widget.getValue());
-                Serializer.forgetResourcesNamedBy(widget.getValue());
-                bridge.dirty(widget);
+                describeAgain((DartWidget) w);
             } else if (w instanceof DartResource) {
                 DartResource resource = (DartResource) w;
                 resource.getValue().sent(0, 0L);

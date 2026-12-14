@@ -1026,6 +1026,13 @@ public class ControlHelper {
         markOwnerDrawnCellsDamaged(c, true);
     }
 
+    /** Whether {@code widget} is a row of a Table or Tree whose cells the application's {@code SWT.PaintItem} listener paints. */
+    public static boolean paintedByItsControl(DartWidget widget) {
+        Widget control = widget instanceof DartTreeItem ? ((DartTreeItem) widget).parent
+                : widget instanceof DartTableItem ? ((DartTableItem) widget).parent : null;
+        return control != null && ((DartWidget) control.getImpl()).hooks(SWT.PaintItem);
+    }
+
     /** As {@link #markDamaged(DartControl)}, for an invalidation that named the area it dirtied. */
     public static void markDamaged(DartControl c, int x, int y, int width, int height) {
         if (c.hooks(SWT.Paint)) {

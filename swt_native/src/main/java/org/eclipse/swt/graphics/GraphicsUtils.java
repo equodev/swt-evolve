@@ -256,22 +256,38 @@ public class GraphicsUtils {
                 }
             }
             return dartImage.getApi();
-        } else if (image.getImpl() instanceof DartImage) { DartImage di = (DartImage) image.getImpl();
-            if (di.filename == null && di.pixelCreators != null) {
-                di.filename = cachedResourceName(image, di.pixelCreators);
-                if (di.filename == null) {
-                    di.filename = BundledImageNames.nameOf(di.imageData, di.pixelCreators);
-                }
-            }
-            if (!Config.getConfigFlags().image_disable_icons_replacement && di.filename != null) {
-                if (tryApplyReplacement(di.filename, di)) {
-                    di.filename = null;
-                }
-            }
+        } else if (image.getImpl() instanceof DartImage) {
+            nameFromItsCreators(image, LateImageNames.of(display));
             return image;
         } else {
             return image;
         }
+    }
+
+    /**
+     * Names an image built from pixels after the resource its creators made it from, and applies
+     * that name's replacement. Whether it got either: false also while the bundled files that could
+     * name it are still being indexed, and {@code late}, when there is one, then names the image
+     * once they are.
+     */
+    static boolean nameFromItsCreators(Image image, LateImageNames late) {
+        DartImage di = (DartImage) image.getImpl();
+        boolean changed = false;
+        if (di.filename == null && di.pixelCreators != null) {
+            di.filename = cachedResourceName(image, di.pixelCreators);
+            if (di.filename == null) {
+                di.filename = BundledImageNames.nameSoFar(di.imageData, di.pixelCreators,
+                        late == null ? null : () -> late.whenIndexed(image));
+            }
+            changed = di.filename != null;
+        }
+        if (!Config.getConfigFlags().image_disable_icons_replacement && di.filename != null) {
+            if (tryApplyReplacement(di.filename, di)) {
+                di.filename = null;
+                changed = true;
+            }
+        }
+        return changed;
     }
 
     /**

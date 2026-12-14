@@ -4,8 +4,16 @@ import dev.equo.swt.Config;
 import dev.equo.swt.ConfigFlags;
 import dev.equo.swt.FlutterBridge;
 import dev.equo.swt.harness.RecordingBridge;
+import org.eclipse.swt.SWT;
+import org.eclipse.swt.SWTException;
+import org.eclipse.swt.widgets.DartDisplay;
 import org.eclipse.swt.widgets.DartMocks;
+import org.eclipse.swt.widgets.DartWidget;
 import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Label;
+import org.eclipse.swt.widgets.Shell;
+import org.eclipse.swt.widgets.Tree;
+import org.eclipse.swt.widgets.TreeItem;
 import org.example.icons.PixelIconLoader;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,10 +31,15 @@ import java.nio.file.Path;
 import java.security.CodeSource;
 import java.security.ProtectionDomain;
 import java.security.cert.Certificate;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
 
 /**
  * An image an application builds from the pixels of an image file it bundles, without keeping it
@@ -39,6 +52,8 @@ class BundledImageNameTest {
 
     private ConfigFlags savedFlags;
     private Display display;
+    private LateNaming posted;
+    private CountDownLatch heldIndexer;
 
     @BeforeEach
     void setUp() {
@@ -46,10 +61,14 @@ class BundledImageNameTest {
         Config.setConfigFlags(new ConfigFlags());
         FlutterBridge.set(new RecordingBridge());
         display = DartMocks.dartDisplay();
+        posted = LateNaming.on(display);
     }
 
     @AfterEach
     void tearDown() {
+        if (heldIndexer != null) {
+            heldIndexer.countDown();
+        }
         Config.setConfigFlags(savedFlags);
         FlutterBridge.set(null);
     }
@@ -109,7 +128,7 @@ class BundledImageNameTest {
 
         ImageData rasterized = FILL.rasterize(new ByteArrayInputStream(svg("#cc0000")), 16, 16);
 
-        assertThat(BundledImageNames.nameOf(rasterized, new Class<?>[] {creator}, () -> FILL)).isEqualTo("delete");
+        assertThat(LateNaming.nameOnceIndexed(rasterized, new Class<?>[] {creator}, () -> FILL)).isEqualTo("delete");
     }
 
     @Test
@@ -119,7 +138,7 @@ class BundledImageNameTest {
 
         ImageData pixels = FILL.rasterize(new ByteArrayInputStream(svg("#3366cc")), 16, 16);
 
-        assertThat(BundledImageNames.nameOf(pixels, new Class<?>[] {creator}, () -> null)).isNull();
+        assertThat(LateNaming.nameOnceIndexed(pixels, new Class<?>[] {creator}, () -> null)).isNull();
     }
 
     @Test
@@ -132,16 +151,16 @@ class BundledImageNameTest {
             return FILL;
         };
 
-        BundledImageNames.nameOf(FILL.rasterize(new ByteArrayInputStream(svg("#3366cc")), 32, 16), new Class<?>[] {creator}, counting);
-        BundledImageNames.nameOf(FILL.rasterize(new ByteArrayInputStream(svg("#3366cc")), 96, 96), new Class<?>[] {creator}, counting);
+        LateNaming.nameOnceIndexed(FILL.rasterize(new ByteArrayInputStream(svg("#3366cc")), 32, 16), new Class<?>[] {creator}, counting);
+        LateNaming.nameOnceIndexed(FILL.rasterize(new ByteArrayInputStream(svg("#3366cc")), 96, 96), new Class<?>[] {creator}, counting);
         assertThat(asked[0]).as("no SVG pass for a non-square image or one larger than an icon").isZero();
 
         for (int side : new int[] {16, 20, 24, 32, 48}) {
-            BundledImageNames.nameOf(FILL.rasterize(new ByteArrayInputStream(svg("#000001")), side, side), new Class<?>[] {creator}, counting);
+            LateNaming.nameOnceIndexed(FILL.rasterize(new ByteArrayInputStream(svg("#000001")), side, side), new Class<?>[] {creator}, counting);
         }
         assertThat(asked[0]).as("a pass for each of the first four sizes, none past them").isEqualTo(4);
 
-        BundledImageNames.nameOf(FILL.rasterize(new ByteArrayInputStream(svg("#000001")), 16, 16), new Class<?>[] {creator}, counting);
+        LateNaming.nameOnceIndexed(FILL.rasterize(new ByteArrayInputStream(svg("#000001")), 16, 16), new Class<?>[] {creator}, counting);
         assertThat(asked[0]).as("a size already indexed is not rasterized again").isEqualTo(4);
     }
 
@@ -161,8 +180,153 @@ class BundledImageNameTest {
                 .getBytes(java.nio.charset.StandardCharsets.UTF_8);
     }
 
-    private String nameShown(Image image) {
-        return ((DartImage) GraphicsUtils.copyImage(display, image).getImpl())._filename();
+    @Test
+    void bundledFilesAreNeverRasterizedOnTheThreadThatAsksForAName() throws Exception {
+        write(dir.resolve("icons/16x16/info.svg"), svg("#3366cc"));
+        Class<?> creator = defineFrom(dir.toUri().toURL(), PixelIconLoader.class);
+        Thread[] rasterizedOn = {null};
+        BundledImageNames.SvgRasterizer recording = (svg, width, height) -> {
+            rasterizedOn[0] = Thread.currentThread();
+            return FILL.rasterize(svg, width, height);
+        };
+
+        ImageData pixels = FILL.rasterize(new ByteArrayInputStream(svg("#3366cc")), 16, 16);
+        String name = LateNaming.nameOnceIndexed(pixels, new Class<?>[] {creator}, () -> recording);
+
+        assertThat(name).isEqualTo("info");
+        assertThat(rasterizedOn[0]).isNotNull().isNotSameAs(Thread.currentThread());
+    }
+
+    @Test
+    void aNameAskedForWhileTheFilesAreIndexedComesOnceTheyAre() throws Exception {
+        write(dir.resolve("icons/16x16/info.svg"), svg("#3366cc"));
+        Class<?> creator = defineFrom(dir.toUri().toURL(), PixelIconLoader.class);
+        CountDownLatch release = new CountDownLatch(1);
+        BundledImageNames.SvgRasterizer held = (svg, width, height) -> {
+            release.await();
+            return FILL.rasterize(svg, width, height);
+        };
+        ImageData pixels = FILL.rasterize(new ByteArrayInputStream(svg("#3366cc")), 16, 16);
+        CountDownLatch indexed = new CountDownLatch(1);
+
+        String soFar = BundledImageNames.nameSoFar(pixels, new Class<?>[] {creator}, () -> held, () -> indexed::countDown);
+
+        assertThat(soFar).as("the look-up answers without waiting for the rasterizer").isNull();
+        release.countDown();
+        assertThat(indexed.await(10, TimeUnit.SECONDS)).isTrue();
+        assertThat(BundledImageNames.nameSoFar(pixels, new Class<?>[] {creator}, () -> held, null)).isEqualTo("info");
+    }
+
+    @Test
+    void anImageShownBeforeItsFilesWereIndexedIsNamedAndItsWidgetsDescribedAgain() throws Exception {
+        byte[] rebuild = png(0xFF0000, 0x00FF00);
+        write(dir.resolve("icons/act16/rebuild.png"), rebuild);
+        Image image = loadWith(dir.toUri().toURL(), rebuild);
+        Shell shell = DartMocks.dartShell(display);
+        Label label = new Label(shell, SWT.NONE);
+        TreeItem row = new TreeItem(new Tree(shell, SWT.NONE), SWT.NONE);
+        Label other = new Label(shell, SWT.NONE);
+        CountDownLatch release = holdTheIndexer();
+
+        label.setImage(image);
+        row.setImage(image);
+
+        assertThat(((DartImage) image.getImpl())._filename()).as("not named while its files are being indexed").isNull();
+        RecordingBridge bridge = (RecordingBridge) ((DartWidget) label.getImpl()).getBridge();
+        bridge.dirtied.clear();
+        release.countDown();
+        posted.runWhenIndexed();
+
+        assertThat(((DartImage) image.getImpl())._filename()).isEqualTo("rebuild");
+        assertThat(bridge.dirtied).as("the widgets showing the image are sent again, with its name")
+                .contains(label.getImpl(), row.getImpl()).doesNotContain(other.getImpl());
+    }
+
+    @Test
+    void aLateNameDoesNotRunTheApplicationsPaintListenerForEachRow() throws Exception {
+        byte[] rebuild = png(0xFF0000, 0x00FF00);
+        write(dir.resolve("icons/act16/rebuild.png"), rebuild);
+        Image image = loadWith(dir.toUri().toURL(), rebuild);
+        Shell shell = DartMocks.dartShell(display);
+        Tree tree = new Tree(shell, SWT.NONE);
+        TreeItem row = new TreeItem(tree, SWT.NONE);
+        int[] painted = {0};
+        tree.addListener(SWT.PaintItem, event -> painted[0]++);
+        Label label = new Label(shell, SWT.NONE);
+        CountDownLatch release = holdTheIndexer();
+        label.setImage(image);
+        row.setImage(image);
+        RecordingBridge bridge = (RecordingBridge) ((DartWidget) label.getImpl()).getBridge();
+        bridge.dirtied.clear();
+        painted[0] = 0;
+
+        release.countDown();
+        posted.runWhenIndexed();
+
+        assertThat(painted[0]).as("the rows are named by their tree's repaint, not read one by one").isZero();
+        assertThat(bridge.dirtied).contains(label.getImpl());
+    }
+
+    @Test
+    void anotherDisplaysWidgetsAreLeftAloneWhenAnImageIsShownAgain() throws Exception {
+        Image image = loadWith(dir.toUri().toURL(), png(0xFF0000, 0x00FF00));
+        Label label = new Label(DartMocks.dartShell(display), SWT.NONE);
+        label.setImage(image);
+        RecordingBridge bridge = (RecordingBridge) ((DartWidget) label.getImpl()).getBridge();
+        bridge.dirtied.clear();
+
+        FlutterBridge.showAgain(mock(Display.class), java.util.Collections.singleton(image));
+
+        assertThat(bridge.dirtied).isEmpty();
+    }
+
+    @Test
+    void anImageWhoseDisplayIsGoneWhenItsFilesAreIndexedIsLeftAlone() throws Exception {
+        byte[] rebuild = png(0xFF0000, 0x00FF00);
+        write(dir.resolve("icons/act16/rebuild.png"), rebuild);
+        Image image = loadWith(dir.toUri().toURL(), rebuild);
+        CountDownLatch release = holdTheIndexer();
+        GraphicsUtils.copyImage(display, image);
+        doThrow(new SWTException(SWT.ERROR_DEVICE_DISPOSED)).when((DartDisplay) display.getImpl()).asyncExec(any());
+
+        release.countDown();
+        LateNaming.awaitIndexed();
+
+        assertThat(((DartImage) image.getImpl())._filename()).isNull();
+        assertThat(nameShown(loadWith(dir.toUri().toURL(), rebuild))).as("the indexing thread goes on").isEqualTo("rebuild");
+    }
+
+    @Test
+    void anImageCopiedWithNoDisplayAtHandIsNamedThroughTheThreadsDisplay() throws Exception {
+        byte[] rebuild = png(0xFF0000, 0x00FF00);
+        write(dir.resolve("icons/act16/rebuild.png"), rebuild);
+        Image image = loadWith(dir.toUri().toURL(), rebuild);
+
+        GraphicsUtils.copyImage(null, image);
+        posted.runWhenIndexed();
+
+        assertThat(((DartImage) image.getImpl())._filename()).isEqualTo("rebuild");
+    }
+
+    /** Keeps the indexing thread busy with another source until the latch returned is released. */
+    private CountDownLatch holdTheIndexer() throws Exception {
+        Path other = dir.resolve("other");
+        write(other.resolve("icons/hold.svg"), svg("#010101"));
+        Class<?> creator = defineFrom(other.toUri().toURL(), PixelIconLoader.class);
+        CountDownLatch release = new CountDownLatch(1);
+        BundledImageNames.SvgRasterizer held = (svg, width, height) -> {
+            release.await();
+            return FILL.rasterize(svg, width, height);
+        };
+        BundledImageNames.nameSoFar(FILL.rasterize(new ByteArrayInputStream(svg("#020202")), 16, 16), new Class<?>[] {creator}, () -> held, null);
+        heldIndexer = release;
+        return release;
+    }
+
+    private String nameShown(Image image) throws Exception {
+        GraphicsUtils.copyImage(display, image);
+        posted.runWhenIndexed();
+        return ((DartImage) image.getImpl())._filename();
     }
 
     /** Builds the image through {@link PixelIconLoader} defined from {@code codeSource}, as an application's own class. */
