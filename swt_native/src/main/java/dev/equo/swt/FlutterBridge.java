@@ -681,16 +681,53 @@ public abstract class FlutterBridge {
         }
     }
 
+    /**
+     * Runs {@code send}, which has to reach the client after the records Java holds, once they are on
+     * their way. With a paint pass waiting to run it rides the next flush, behind its records, instead of
+     * forcing one now: that flush would send the controls just created ahead of their first Paint, and the
+     * client would show them without what that Paint sets (Eclipse Forms sets a Section's header image
+     * there), restyled a moment later. One made while a flush runs, as by a paint listener, rides that
+     * flush, since the pass may have controls left to paint. Sends go in the order they were made.
+     */
+    public static void sendAfterRecords(Runnable send) {
+        sendAfterRecords(null, send);
+    }
+
+    /** {@link #sendAfterRecords(Runnable)}, for a message on {@code to}'s channel; null for a global one. */
+    private static void sendAfterRecords(DartWidget to, Runnable send) {
+        FlushState flushState = FLUSH.get();
+        if (flushState.current != null || !flushState.afterRecords.isEmpty() || org.eclipse.swt.widgets.PaintPass.pending()) {
+            flushState.afterRecords.add(new HeldSend(to, send));
+            return;
+        }
+        update().whenComplete((r, a) -> runReporting(java.util.Collections.singletonList(new HeldSend(to, send))));
+    }
+
     /** The event loop's flush. */
     public static CompletableFuture<Void> updateFrame() {
+        return updateFrame(true);
+    }
+
+    /**
+     * {@link #updateFrame()} for a wait that must run no application code: a paint pass it would have
+     * run is left to the event loop, and the records go ahead of it.
+     */
+    public static CompletableFuture<Void> updateFrameWithoutPainting() {
+        return updateFrame(false);
+    }
+
+    private static CompletableFuture<Void> updateFrame(boolean mayPaint) {
         // A paint pass about to run flushes after it paints: what the turn changed then goes with what
-        // it drew, in one message, rather than ahead of it. Only for a few turns, so a queue of
-        // runnables ahead of the pass never holds the records back for long.
+        // it drew, in one message, rather than ahead of it. Only for a few turns: then the pass runs
+        // here, ahead of the runnables queued before it, so the controls a turn created still reach the
+        // client painted.
         FlushState flushState = FLUSH.get();
-        if (flushState.current == null && org.eclipse.swt.widgets.PaintPass.pending()
-                && flushState.leftToPass < MAX_LEFT_TO_PASS) {
-            flushState.leftToPass++;
-            return SENT;
+        if (flushState.current == null && org.eclipse.swt.widgets.PaintPass.pending()) {
+            if (flushState.leftToPass < MAX_LEFT_TO_PASS) {
+                flushState.leftToPass++;
+                return SENT;
+            }
+            if (mayPaint && org.eclipse.swt.widgets.PaintPass.runPending()) return SENT;
         }
         flushState.leftToPass = 0;
         CompletableFuture<Void> sent = update(true);
@@ -755,6 +792,59 @@ public abstract class FlutterBridge {
         }
     }
 
+    /**
+     * Runs the sends {@link #sendAfterRecords} held, behind the records just written. One that fails
+     * does not stop the others: the first failure is reported once all have run.
+     */
+    private static void runSendsAfterRecords(FlushState flushState) {
+        if (flushState.afterRecords.isEmpty()) return;
+        List<HeldSend> sends = new ArrayList<>(flushState.afterRecords);
+        flushState.afterRecords.clear();
+        runAll(sends);
+    }
+
+    private static void runAll(List<HeldSend> sends) {
+        RuntimeException failed = null;
+        for (HeldSend held : sends) {
+            try {
+                held.send.run();
+            } catch (RuntimeException e) {
+                if (failed == null) failed = e;
+            }
+        }
+        if (failed != null) throw failed;
+    }
+
+    /** {@link #runAll}, for when no caller is left to throw to. */
+    private static void runReporting(List<HeldSend> sends) {
+        try {
+            runAll(sends);
+        } catch (RuntimeException e) {
+            FlutterBridgeSpi.reportFailure("sending a deferred message", e);
+        }
+    }
+
+    /** {@link #runSendsAfterRecords}, once the records the flush could not send itself have gone. */
+    private static void runSendsAfterUnsentRecords(FlushState flushState) {
+        if (flushState.unsentRecords.isEmpty()) {
+            runSendsAfterRecords(flushState);
+            return;
+        }
+        List<HeldSend> sends = new ArrayList<>(flushState.afterRecords);
+        flushState.afterRecords.clear();
+        CompletableFuture<?>[] records = flushState.unsentRecords.toArray(new CompletableFuture[0]);
+        flushState.unsentRecords.clear();
+        CompletableFuture.allOf(records).whenComplete((r, e) -> runReporting(sends));
+    }
+
+    /** Drops what this thread's flushes hold for a Display being destroyed: its client is gone. */
+    protected static void forgetHeldSends() {
+        FlushState flushState = FLUSH.get();
+        flushState.afterRecords.clear();
+        flushState.unsentRecords.clear();
+        flushState.leftToPass = 0;
+    }
+
     /** How many turns in a row the event loop's flush may be left to a paint pass. */
     private static final int MAX_LEFT_TO_PASS = 3;
 
@@ -790,7 +880,11 @@ public abstract class FlutterBridge {
         FlushState flushState = FLUSH.get();
         Flush outer = flushState.current;
         Flush running = flushState.open();
+        running.outer = outer;
         flushState.current = running;
+        // An event loop a paint listener runs (a dialog it opened) may outlast any wait for the flush it
+        // runs inside, so its own flushes carry the sends held.
+        boolean carriesHeldSends = outer == null || answerMoves && !pass;
         boolean timed = false;
         long flushStart = 0;
         List<CompletableFuture<Void>> futures = null;
@@ -803,6 +897,10 @@ public abstract class FlutterBridge {
                 futures = flushWidgets(running);
             }
             running.recordsIntoBatches();
+            if (futures != null && !flushState.afterRecords.isEmpty()) flushState.unsentRecords.addAll(futures);
+            // Records still to go, on a client not ready yet or too big for the message, go first.
+            if (carriesHeldSends && flushState.unsentRecords.isEmpty() && !running.holdsRecords())
+                runSendsAfterRecords(flushState);
             // Last in the message, after the updates it answers for.
             if (answerMoves && outer == null && running.tapes.isEmpty()
                     && (pass || !org.eclipse.swt.widgets.PaintPass.pending())) MoveCompression.answer();
@@ -836,6 +934,7 @@ public abstract class FlutterBridge {
             if (timed) TAP.flushEnded(flushStart, sendStart);
             if (failed != null) throw failed;
         }
+        if (outer == null) runSendsAfterUnsentRecords(flushState);
         return futures;
     }
 
@@ -1283,6 +1382,8 @@ public abstract class FlutterBridge {
      * from flush to flush, so a flush allocates none of it.
      */
     private static final class Flush {
+        /** The flush this one was started inside, or null. */
+        Flush outer;
         final ArrayList<Object> widgets = new ArrayList<>();
         final ArrayList<CommService> batchComms = new ArrayList<>();
         final ArrayList<MessageBatch> batches = new ArrayList<>();
@@ -1298,6 +1399,14 @@ public abstract class FlutterBridge {
             batchComms.add(comm);
             batches.add(batch);
             return batch;
+        }
+
+        /** Whether this flush or one it runs inside has records that are not in a message yet. */
+        boolean holdsRecords() {
+            for (Flush flush = this; flush != null; flush = flush.outer) {
+                if (!flush.tapes.isEmpty()) return true;
+            }
+            return false;
         }
 
         Serializer.Tape tapeFor(CommService comm) {
@@ -1333,6 +1442,7 @@ public abstract class FlutterBridge {
         }
 
         void clear() {
+            outer = null;
             widgets.clear();
             batchComms.clear();
             batches.clear();
@@ -1348,7 +1458,18 @@ public abstract class FlutterBridge {
         java.util.Set<CommService> owedMoveAnswers;
         /** The event loop's flushes in a row left to a paint pass ({@link #updateFrame}). */
         int leftToPass;
+        /** Sends waiting for the next flush to carry the records they follow ({@link #sendAfterRecords}). */
+        final List<HeldSend> afterRecords = new ArrayList<>();
+        /** What the records those sends follow wait on, for the ones a flush could not send itself. */
+        final List<CompletableFuture<Void>> unsentRecords = new ArrayList<>();
         private final java.util.ArrayDeque<Flush> spare = new java.util.ArrayDeque<>();
+
+        boolean holdsSendTo(DartWidget widget) {
+            for (int i = 0; i < afterRecords.size(); i++) {
+                if (afterRecords.get(i).to == widget) return true;
+            }
+            return false;
+        }
 
         Flush open() {
             Flush flush = spare.pollFirst();
@@ -1358,6 +1479,17 @@ public abstract class FlutterBridge {
         void close(Flush flush) {
             flush.clear();
             spare.addFirst(flush);
+        }
+    }
+
+    /** A send {@link #sendAfterRecords} holds: on {@code to}'s channel, or a global one when null. */
+    private static final class HeldSend {
+        final DartWidget to;
+        final Runnable send;
+
+        HeldSend(DartWidget to, Runnable send) {
+            this.to = to;
+            this.send = send;
         }
     }
 
@@ -2417,7 +2549,10 @@ public abstract class FlutterBridge {
         }
     }
 
-    /** Sends {@code args} on {@code resource}'s channel numbered {@code channel}, after the update it is queued for. */
+    /**
+     * Sends {@code args} on {@code resource}'s channel numbered {@code channel}, after the update it is
+     * queued for and any message still held for it.
+     */
     public static void send(DartWidget resource, int channel, Object args) {
         if (drawnByParent(resource))
             return;
@@ -2428,8 +2563,8 @@ public abstract class FlutterBridge {
         synchronized (dirty) {
             queued = isQueued(resource);
         }
-        if (queued) {
-            update().whenComplete((r, a) -> {
+        if (queued || FLUSH.get().holdsSendTo(resource)) {
+            sendAfterRecords(resource, () -> {
                 try {
                     serializeAndSend(comm, type, id, channel, args);
                 } catch (IOException e) {

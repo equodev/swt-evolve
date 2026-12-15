@@ -59,11 +59,16 @@ public final class ThemedSystemColors {
 
     /** Whether {@code id} is one of the theme-dependent system colours this class hands out. */
     static boolean follows(int id) {
-        return lightRgb(id) != null || isLightShadow(id);
+        return lightRgb(id) != null || isLightShadow(id) || isTitle(id);
     }
 
     private static boolean isLightShadow(int id) {
         return id == SWT.COLOR_WIDGET_LIGHT_SHADOW || id == SWT.COLOR_WIDGET_HIGHLIGHT_SHADOW;
+    }
+
+    private static boolean isTitle(int id) {
+        return id == SWT.COLOR_TITLE_BACKGROUND || id == SWT.COLOR_TITLE_BACKGROUND_GRADIENT
+                || id == SWT.COLOR_TITLE_FOREGROUND;
     }
 
     /** {@code display}'s instance of a theme-dependent system colour id. */
@@ -88,6 +93,11 @@ public final class ThemedSystemColors {
         // The light shadows are filled as grounds (Eclipse Forms' header gradients and section title
         // bars), which Evolve shows flat on the content they head.
         if (isLightShadow(id)) return rgb(display, SWT.COLOR_LIST_BACKGROUND);
+        // Eclipse Forms before 3.10 builds those grounds from the title colours, and its text
+        // is drawn on them.
+        if (isTitle(id)) {
+            return rgb(display, id == SWT.COLOR_TITLE_FOREGROUND ? SWT.COLOR_LIST_FOREGROUND : SWT.COLOR_LIST_BACKGROUND);
+        }
         return dark ? darkRgb(id) : lightRgb(id);
     }
 

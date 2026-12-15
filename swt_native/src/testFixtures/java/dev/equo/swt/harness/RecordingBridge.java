@@ -39,7 +39,20 @@ public class RecordingBridge extends FlutterBridge {
      * a comm of its own that answers or intercepts sends. {@link #comm} then records nothing.
      */
     public RecordingBridge(CommService comm) {
+        this(comm, true);
+    }
+
+    private RecordingBridge(CommService comm, boolean ready) {
         this.commService = comm;
+        if (ready) clientReady.complete(true);
+    }
+
+    /** A bridge whose client has not connected yet: widgets wait for {@link #clientConnects()}. */
+    public static RecordingBridge awaitingClient() {
+        return new RecordingBridge(null, false);
+    }
+
+    public void clientConnects() {
         clientReady.complete(true);
     }
 

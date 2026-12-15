@@ -1593,12 +1593,6 @@ public class DartDisplay extends DartDevice implements Executor, IDisplay {
                 return new Color(this.getApi(), 51, 153, 255);
             case SWT.COLOR_LIST_SELECTION_TEXT:
                 return new Color(this.getApi(), 255, 255, 255);
-            case SWT.COLOR_TITLE_FOREGROUND:
-                return new Color(this.getApi(), 255, 255, 255);
-            case SWT.COLOR_TITLE_BACKGROUND:
-                return new Color(this.getApi(), 51, 102, 204);
-            case SWT.COLOR_TITLE_BACKGROUND_GRADIENT:
-                return new Color(this.getApi(), 102, 153, 255);
             case SWT.COLOR_TITLE_INACTIVE_FOREGROUND:
                 return new Color(this.getApi(), 128, 128, 128);
             case SWT.COLOR_LINK_FOREGROUND:

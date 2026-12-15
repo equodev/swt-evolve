@@ -1990,7 +1990,7 @@ public abstract class DisplayBridge extends FlutterBridge implements WindowBridg
             long left = (deadline - System.nanoTime()) / 1_000_000L;
             if (left <= 0)
                 return;
-            FlutterBridge.updateFrame();
+            FlutterBridge.updateFrameWithoutPainting();
             bridge.pumpEngineOnly();
             try {
                 // Armed before the last check, so an answer landing in between still ends the sleep.
@@ -2060,6 +2060,7 @@ public abstract class DisplayBridge extends FlutterBridge implements WindowBridg
     /** Tears down the Display's surface and comm. Subclasses override to add surface-specific cleanup. */
     public void destroyDisplay() {
         closeShellWindows();
+        forgetHeldSends();
         if (comm != null) {
             comm.stop();
             comm = null;
@@ -2343,7 +2344,7 @@ public abstract class DisplayBridge extends FlutterBridge implements WindowBridg
             return;
         focusHolderSent = widget;
         long id = FlutterBridge.id(widget);
-        FlutterBridge.update().whenComplete((result, error) -> {
+        FlutterBridge.sendAfterRecords(() -> {
             try {
                 serializeAndSend(0, 0, dev.equo.swt.WireTable.CHANNEL_SWT_EVOLVE_FOCUS_HOLDER, dev.equo.swt.Java8.map("id", id));
             } catch (java.io.IOException e) {
@@ -2471,7 +2472,7 @@ public abstract class DisplayBridge extends FlutterBridge implements WindowBridg
     private void sendFocusRequest(DartControl widget) {
         long id = FlutterBridge.id(widget);
         long seq = ++focusRequestSeq;
-        FlutterBridge.update().whenComplete((result, error) -> {
+        FlutterBridge.sendAfterRecords(() -> {
             try {
                 // Display-wide: a focus request can name a control the client has not built yet.
                 serializeAndSend(0, 0, dev.equo.swt.WireTable.CHANNEL_SWT_EVOLVE_FOCUS, dev.equo.swt.Java8.map("id", id, "seq", seq));

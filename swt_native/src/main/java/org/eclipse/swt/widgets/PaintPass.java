@@ -7,6 +7,7 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 import dev.equo.swt.FlutterBridge;
+import org.eclipse.swt.SWT;
 
 /**
  * The Paints a Display's controls asked for, run together as one runnable of the event loop, the way a
@@ -55,6 +56,34 @@ public final class PaintPass {
         }
     }
 
+    /**
+     * Runs the current thread's Display's pass now, if one waits to run, rather than when the event
+     * loop reaches it; whether it ran. Its runnable then finds nothing to do. As when the event loop
+     * runs it, the Skin events and the deferred layouts run first, so it paints what an application
+     * styles in the former, at the bounds the latter give. What it throws goes where this SWT version
+     * sends a runnable's failure: to the Display's handlers where it has them (3.106 on), and otherwise
+     * out of the event loop in an {@link SWT#ERROR_FAILED_EXEC}.
+     */
+    public static boolean runPending() {
+        Display display = Display.getCurrent();
+        if (display == null || display.isDisposed()) return false;
+        PaintPass pass = of(display, false);
+        if (pass == null || !pending()) return false;
+        DartDisplay impl = (DartDisplay) display.getImpl();
+        impl.runSkin();
+        if (display.isDisposed()) return true;
+        impl.runDeferredLayouts();
+        if (display.isDisposed()) return true;
+        boolean[] ran = { true };
+        try {
+            // Its own Synchronizer: an application can replace the Display's with one that holds runnables back.
+            new Synchronizer(display).syncExec(() -> ran[0] = pass.run());
+        } catch (Throwable t) {
+            SWT.error(SWT.ERROR_FAILED_EXEC, t);
+        }
+        return ran[0];
+    }
+
     private static PaintPass of(Display display, boolean make) {
         Object data = display.getData(KEY);
         if (data instanceof PaintPass) return (PaintPass) data;
@@ -64,13 +93,14 @@ public final class PaintPass {
         return pass;
     }
 
-    private void run() {
+    private boolean run() {
         synchronized (this) {
+            if (!posted) return false;
             posted = false;
             running = true;
         }
         try {
-            if (display.isDisposed()) return;
+            if (display.isDisposed()) return true;
             Set<DartControl> painted = new HashSet<>();
             FlutterBridge.inOneMessage(() -> {
                 // A listener that throws fails its own Paint, as it did in a runnable of its own: the rest
@@ -97,6 +127,7 @@ public final class PaintPass {
             }
             if (again) display.asyncExec(this::run);
         }
+        return true;
     }
 
     /** The queued controls this pass has not painted yet, taken off the queue and marked painted. */
