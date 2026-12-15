@@ -26,9 +26,10 @@ const double pillTabRadius = 6;
 /// The line that separates a strip of pill tabs from its page.
 const double pillStripLineWidth = 1;
 
-/// The button behind a tab: tinted with the accent while it is the selected tab of the focused
-/// stack ([strong]), grey while it is selected elsewhere, and lit under the pointer. A selected
-/// tab takes [selectionFill] and [selectionImage] instead when the application set them.
+/// The button behind a tab: tinted and framed with the accent while it is the selected tab of the
+/// focused stack ([strong]), grey and framed in grey while it is selected elsewhere, and lit under
+/// the pointer. A selected tab takes [selectionFill] and [selectionImage] instead when the
+/// application set them, and keeps its frame, since that fill is often the strip's own ground.
 BoxDecoration pillTabDecoration(
   ColorScheme colorScheme, {
   required bool selected,
@@ -38,10 +39,11 @@ BoxDecoration pillTabDecoration(
   Color? selectionFill,
   DecorationImage? selectionImage,
 }) {
-  // What a fill or an edge fades out to: its own hue with no alpha, so a tab changing state never
-  // passes through grey, as it would fading to Colors.transparent (black).
+  // What a fill or an accent edge fades out to: its own hue with no alpha, so a tab changing state
+  // never passes through grey, as it would fading to Colors.transparent (black).
   final noFill = (selectionFill ?? colorScheme.primary).withOpacity(0);
   final noEdge = colorScheme.primary.withOpacity(0);
+  final idleEdge = colorScheme.onSurface.withOpacity(0.22);
   final Color fill;
   final Color edge;
   if (!enabled) {
@@ -49,13 +51,13 @@ BoxDecoration pillTabDecoration(
     edge = noEdge;
   } else if (selected && selectionFill != null) {
     fill = hovered ? Color.alphaBlend(colorScheme.onSurface.withOpacity(0.10), selectionFill) : selectionFill;
-    edge = strong ? colorScheme.primary.withOpacity(0.45) : noEdge;
+    edge = strong ? colorScheme.primary.withOpacity(0.45) : idleEdge;
   } else if (selected && strong) {
     fill = colorScheme.primary.withOpacity(hovered ? 0.26 : 0.16);
     edge = colorScheme.primary.withOpacity(0.45);
   } else if (selected) {
     fill = colorScheme.onSurface.withOpacity(hovered ? 0.14 : 0.08);
-    edge = noEdge;
+    edge = idleEdge;
   } else {
     fill = hovered ? colorScheme.onSurface.withOpacity(0.09) : noFill;
     edge = noEdge;
