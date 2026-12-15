@@ -77,9 +77,15 @@ Future<List<int>> _paintOnDarkCanvas(ImageShape shape) async {
   ];
 }
 
+/// These blits are the application's own bitmaps, so Evolve must not swap them for its icons.
+ConfigFlags _appBitmaps() => ConfigFlags()..gc_icons_replacement = false;
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUp(resetConfigFlags);
+  setUp(() {
+    resetConfigFlags();
+    applyConfigFlags(_appBitmaps());
+  });
   tearDown(resetConfigFlags);
 
   test('a monochrome glyph keeps its own colors while the canvas keeps the application\'s',
@@ -91,7 +97,7 @@ void main() {
   });
 
   test('a monochrome glyph takes the theme tint once the canvas is themed', () async {
-    applyConfigFlags(ConfigFlags()..disable_swt_canvas_colors = true);
+    applyConfigFlags(_appBitmaps()..disable_swt_canvas_colors = true);
 
     final shape = await _blit(_greyBoxPng);
 
@@ -101,7 +107,7 @@ void main() {
   });
 
   test('a glyph\'s own light fill stays paper, and only its dark strokes take the tint', () async {
-    applyConfigFlags(ConfigFlags()..disable_swt_canvas_colors = true);
+    applyConfigFlags(_appBitmaps()..disable_swt_canvas_colors = true);
 
     final shape = await ImageShape.fromVImageDetailed(
         _blittedImage(_filledGreyBoxPng),
@@ -122,7 +128,7 @@ void main() {
   test('preserve_icon_colors does not hold the tint back', () async {
     // It keeps the *application's* icon colors, and a themed canvas is the more specific
     // instruction — an application may well set both.
-    applyConfigFlags(ConfigFlags()
+    applyConfigFlags(_appBitmaps()
       ..disable_swt_canvas_colors = true
       ..preserve_icon_colors = true);
 
@@ -132,7 +138,7 @@ void main() {
   });
 
   test('color artwork is never re-tinted', () async {
-    applyConfigFlags(ConfigFlags()..disable_swt_canvas_colors = true);
+    applyConfigFlags(_appBitmaps()..disable_swt_canvas_colors = true);
 
     final shape = await _blit(_goldBoxPng);
 
@@ -140,7 +146,7 @@ void main() {
   });
 
   test('the theme decides how big a glyph may be', () async {
-    applyConfigFlags(ConfigFlags()..disable_swt_canvas_colors = true);
+    applyConfigFlags(_appBitmaps()..disable_swt_canvas_colors = true);
 
     final shape = await _blit(_greyBoxPng,
         limits: const GlyphTintLimits(maxSide: 8, channelTolerance: 4));
@@ -150,7 +156,7 @@ void main() {
   });
 
   test('use_swt_colors keeps the application in charge of the whole canvas', () async {
-    applyConfigFlags(ConfigFlags()
+    applyConfigFlags(_appBitmaps()
       ..disable_swt_canvas_colors = true
       ..use_swt_colors = true);
 

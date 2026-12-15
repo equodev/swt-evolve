@@ -15,8 +15,8 @@ import 'package:swtflutter/src/impl/widget_config.dart';
 /// resolved by the bare filename stem, so a widget library that ships its own `left.png` — a 9x9
 /// column-group indicator — matched Evolve's `assets/icons/left.svg`, a 24x24 panel glyph, and was
 /// painted at the SVG's own size and flat-tinted: a solid black bar in place of a small triangle.
-/// So the bundled set only reaches a blit when the application asks for it with
-/// `gc_icons_replacement`; an explicit Java-side substitution (svgContent) applies either way.
+/// So an application that turns `gc_icons_replacement` off keeps its own bitmap on a blit; an
+/// explicit Java-side substitution (svgContent) applies either way.
 
 /// The 9x9 RGBA indicator exactly as Java serializes it: a left-pointing triangle whose shape
 /// lives entirely in the alpha channel (every pixel is black, so losing alpha yields a black box).
@@ -42,13 +42,14 @@ void main() {
   setUp(resetConfigFlags);
   tearDown(resetConfigFlags);
 
-  test('gc_icons_replacement is off unless the application turns it on', () {
-    expect(gcIconsReplacement, isFalse);
-    applyConfigFlags(ConfigFlags()..gc_icons_replacement = true);
+  test('gc_icons_replacement is on unless the application turns it off', () {
     expect(gcIconsReplacement, isTrue);
+    applyConfigFlags(ConfigFlags()..gc_icons_replacement = false);
+    expect(gcIconsReplacement, isFalse);
   });
 
-  test('a GC blit keeps the application bitmap when a bundled icon shares its filename', () async {
+  test('with gc_icons_replacement off, a GC blit keeps the application bitmap when a bundled icon shares its filename', () async {
+    applyConfigFlags(ConfigFlags()..gc_icons_replacement = false);
     final image = VImage()
       ..filename = 'left'
       ..imageData = (VImageData()
@@ -68,7 +69,8 @@ void main() {
     expect(shape.colorFilter, isNull);
   });
 
-  test('an explicit Java-side svgContent still replaces the blit', () async {
+  test('an explicit Java-side svgContent still replaces the blit with gc_icons_replacement off', () async {
+    applyConfigFlags(ConfigFlags()..gc_icons_replacement = false);
     final image = VImage()
       ..filename = 'left'
       ..svgContent =

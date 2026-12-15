@@ -243,7 +243,7 @@ class JarImageReplacementTest {
 
     @Test
     void getFilenameIgnoresACompositeWhenGcReplacementIsOff() throws Exception {
-        // gc_icons_replacement defaults to false: a decorated image stays unnamed and keeps its pixels
+        // With gc_icons_replacement off, a decorated image stays unnamed and keeps its pixels
         // (overlay included) rather than collapsing to the base pack icon.
         assertThat(GraphicsUtils.getFilename(nestedCompositeProvider())).isNull();
     }

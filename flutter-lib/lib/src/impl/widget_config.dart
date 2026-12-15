@@ -190,9 +190,9 @@ bool get notificationPopup => getConfigFlags().notification_popup ?? false;
 bool get modernDialogs => getConfigFlags().modern_dialogs ?? false;
 
 /// True when the bundled icon set may stand in for an image the application blits with
-/// `GC#drawImage`. Off by default: the set is keyed by the bare filename stem, so an application
-/// image sharing a name with one of ours would otherwise be replaced by it.
-bool get gcIconsReplacement => getConfigFlags().gc_icons_replacement ?? false;
+/// `GC#drawImage`. On by default; the set is keyed by the bare filename stem, so an application
+/// image sharing a name with one of ours is replaced by it unless the application turns this off.
+bool get gcIconsReplacement => getConfigFlags().gc_icons_replacement ?? true;
 
 /// True when a Canvas is drawn in the theme's colors instead of the ones the application painted
 /// with. `use_swt_colors` asks for the application's colors everywhere, so it wins.

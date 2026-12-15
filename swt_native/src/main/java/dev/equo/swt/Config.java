@@ -970,7 +970,7 @@ public class Config {
             configFlags.image_disable_icons_replacement = Boolean.getBoolean("swt.evolve.image_disable_icons_replacement");
             configFlags.assets_path = resolveAssetsPath(System.getProperty("swt.evolve.assets_path"), System.getProperty("eclipse.home.location"));
             configFlags.disable_evolve_icons = Boolean.getBoolean("swt.evolve.disable_evolve_icons");
-            configFlags.gc_icons_replacement = Boolean.getBoolean("swt.evolve.gc_icons_replacement");
+            configFlags.gc_icons_replacement = Boolean.parseBoolean(System.getProperty("swt.evolve.gc_icons_replacement", "true"));
             // Evolve's theme is the source of colors and fonts; an application that wants its own
             // (an e4 CSS stylesheet reaches SWT only through setBackground/setForeground/setFont)
             // opts in with these two switches. Off unless asked for, whatever theme the workspace
