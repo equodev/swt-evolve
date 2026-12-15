@@ -9,7 +9,9 @@ import dev.equo.swt.harness.WireValues;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.StyledText;
 import org.eclipse.swt.graphics.Color;
+import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.Image;
+import org.eclipse.swt.graphics.Pattern;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.layout.FillLayout;
 import org.junit.jupiter.api.AfterAll;
@@ -22,6 +24,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
@@ -193,6 +197,46 @@ class CompositeInternalsTest {
                 .as("the colour is set").isNotEmpty();
         assertThat(WireValues.find(wire, m -> m.get("backgroundPattern") instanceof java.util.Map))
                 .as("no pattern from the disposed image").isEmpty();
+    }
+
+    @Test
+    @DisplayName("a background image is sent as a ground, a pattern of the application's is not")
+    void onlyTheBackgroundImageIsSentAsAGround() {
+        Shell shell = Mocks.shell();
+        Composite composite = new Composite(shell, SWT.NONE);
+        Image image = new Image(shell.getDisplay(), 4, 4);
+        composite.setBackgroundImage(image);
+        Canvas surface = new Canvas(shell, SWT.NONE);
+        surface.setBounds(0, 0, 20, 20);
+
+        Pattern own = new Pattern(shell.getDisplay(), image);
+        try {
+            assertThat(groundsSent(surface, gc -> composite.drawBackground(gc, 0, 0, 5, 5, 0, 0))).containsOnly(true);
+            assertThat(groundsSent(surface, gc -> {
+                gc.setBackgroundPattern(own);
+                gc.fillRectangle(0, 0, 5, 5);
+            })).doesNotContain(true).isNotEmpty();
+        } finally {
+            own.dispose();
+            image.dispose();
+        }
+    }
+
+    /** Whether each background pattern sent while {@code paint} draws on {@code surface} is a ground. */
+    private List<Boolean> groundsSent(Canvas surface, Consumer<GC> paint) {
+        GC gc = new GC(surface);
+        bridge.comm.sent.clear();
+        try {
+            paint.accept(gc);
+        } finally {
+            gc.dispose();
+        }
+        List<Boolean> grounds = new ArrayList<>();
+        for (Map<String, Object> state : WireValues.find(BatchEntries.of(bridge.comm.sent),
+                m -> m.get("backgroundPattern") instanceof Map)) {
+            grounds.add(Boolean.TRUE.equals(((Map<?, ?>) state.get("backgroundPattern")).get("ground")));
+        }
+        return grounds;
     }
 
     @Test

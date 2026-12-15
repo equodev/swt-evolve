@@ -1,17 +1,21 @@
 package org.eclipse.swt.widgets;
 
 import dev.equo.swt.Config;
+import dev.equo.swt.SystemAppearance;
 import dev.equo.swt.ThemeSystemColors;
 import dev.equo.swt.size.CanvasTheme;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.DartCTabFolder;
 import org.eclipse.swt.custom.VCTabFolder;
 import org.eclipse.swt.graphics.Color;
+import org.eclipse.swt.graphics.DartDevice;
 import org.eclipse.swt.graphics.GraphicsUtils;
 import org.eclipse.swt.graphics.RGB;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -115,6 +119,23 @@ public final class ThemedSystemColors {
         return new RGB((int) Math.round(from.red() + (to.red() - from.red()) * t),
                 (int) Math.round(from.green() + (to.green() - from.green()) * t),
                 (int) Math.round(from.blue() + (to.blue() - from.blue()) * t));
+    }
+
+    /** The appearance {@code display}'s session keeps; null when there is none to ask. */
+    public static SystemAppearance appearanceOf(Display display) {
+        return DartDisplay.systemAppearanceOf(display);
+    }
+
+    /** The appearance of every live Display: what a pick changes, it changes for all of them. */
+    public static List<SystemAppearance> liveAppearances() {
+        List<SystemAppearance> appearances = new ArrayList<>();
+        synchronized (DartDevice.class) {
+            for (Display display : DartDisplay.Displays) {
+                SystemAppearance appearance = appearanceOf(display);
+                if (appearance != null) appearances.add(appearance);
+            }
+        }
+        return appearances;
     }
 
     /**

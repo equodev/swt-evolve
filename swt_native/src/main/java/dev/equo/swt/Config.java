@@ -1462,15 +1462,24 @@ public class Config {
     /**
      * The flags {@code system}'s Display sends its clients: with the theme the application defines or
      * the session's first client reported, so a client on a system of the other variant paints the
-     * theme the application chose its colours for. A copy only when the theme differs: the global
-     * flags serve every session.
+     * theme the application chose its colours for; and, once its user picked another, with that variant.
+     * A copy only when they differ: the global flags serve every session.
      */
     public static ConfigFlags clientProperties(SystemAppearance system) {
-        ConfigFlags flags = getConfigFlags();
+        ConfigFlags flags = withAppVariant(getConfigFlags(), system);
         String theme = windowTheme(system);
         if ("system".equals(theme) || theme.equals(flags.force_theme)) return flags;
         ConfigFlags forSession = flags.copy();
         forSession.force_theme = theme;
+        return forSession;
+    }
+
+    /** {@code flags} with the variant {@code system}'s application chose its colours for, in a copy; as given when there is none. */
+    public static ConfigFlags withAppVariant(ConfigFlags flags, SystemAppearance system) {
+        String appVariant = system != null ? system.appVariant() : null;
+        if (appVariant == null) return flags;
+        ConfigFlags forSession = flags.copy();
+        forSession.app_variant = appVariant;
         return forSession;
     }
 

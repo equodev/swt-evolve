@@ -35,7 +35,7 @@ import 'utils/svg_tint.dart';
 import 'utils/image_utils.dart';
 import 'widget_config.dart' show getConfigFlags;
 import 'utils/widget_utils.dart';
-import 'owner_draw_overlay.dart' show OwnerDrawnRowFill;
+import 'owner_draw_overlay.dart' show OwnerDrawnRowFill, OwnerDrawnRowGround;
 import 'styledtext_evolve.dart';
 import 'widget_config.dart';
 import '../testing/gc_stats.dart';
@@ -121,7 +121,7 @@ class GCDrawer extends GCDrawerBase {
   /// are painted as given. Text is kept legible ([legibleOn]) on what is under it: the row's own
   /// fills this paint, else this ground, but never more than on what the application set there:
   /// the colour it filled, else `chosenOn`, the row's ground as it set it.
-  ({Color ground, Color chosenOn, double minContrast})? Function()? rowGround;
+  OwnerDrawnRowGround? Function()? rowGround;
 
   /// For the GC of an owner-drawn Table row whose theme declares the colour of the row's own fill.
   OwnerDrawnRowFill? Function()? rowFill;
@@ -137,14 +137,46 @@ class GCDrawer extends GCDrawerBase {
   // Without a theme colour for the row's own fill, a fill in the background the application set on
   // the row is the row erased to its background: it shows the ground Evolve paints there instead,
   // or an owner-drawn Tree row shows a box of the application's colour around its icon and text.
+  // A fill left in the application's colour is painted as a ground ([_rowGroundOf]).
   Color _asRowFill(Rect rect, Color color) {
     if (_useThemeColors) return color;
     final fill = rowFill?.call();
     if (fill == null) {
       final background = rowBackground?.call();
-      return background != null && _sameRgb(color, background) ? Colors.transparent : color;
+      return background != null && _sameRgb(color, background)
+          ? Colors.transparent
+          : _rowGroundOf(rect, state.background, color);
     }
-    return fill.resolve(state.id, color, _onRow(rect), selected: rowSelected?.call() ?? false);
+    final shown =
+        fill.resolve(state.id, color, _onRow(rect), selected: rowSelected?.call() ?? false);
+    return shown == color ? _rowGroundOf(rect, state.background, color) : shown;
+  }
+
+  /// [color], what [app] is painted in over [rect], or on an owner-drawn row what a ground is painted
+  /// in. A fill is the row's ground when it covers its cell, or when it repeats the colour the
+  /// application filled under it; a bar or a marker is drawn on one, and stays as given.
+  Color _rowGroundOf(Rect rect, VColor? app, Color color) {
+    final row = !appGroundsMoved || app == null || _useThemeColors ? null : rowGround?.call();
+    if (row == null) return color;
+    final onRow = _onRow(rect);
+    for (final (under, painted, chosen) in _rowFills.reversed) {
+      if (!under.contains(onRow.center)) continue;
+      if (_sameRgb(chosen, color)) return painted;
+      break;
+    }
+    return _coversCell(onRow, row.width) ? groundFromVColor(app!) : color;
+  }
+
+  // The clip is the cell with, in the first column, its check box or its indent and expander before
+  // it, which no fill of the cell covers. With no columns it has no right edge: the row's is it.
+  bool _coversCell(Rect onRow, double? rowWidth) {
+    final cell = clipping;
+    if (cell == null || rowWidth == null) return false;
+    final right = math.min(cell.right, math.max(rowWidth, cell.left));
+    return onRow.top <= cell.top + 1 &&
+        onRow.bottom >= cell.bottom - 1 &&
+        onRow.right >= right - 1 &&
+        onRow.width * 2 >= right - cell.left;
   }
 
   // The opaque fills this paint has laid on an owner-drawn row, in row coordinates, the last on top.
@@ -169,6 +201,9 @@ class GCDrawer extends GCDrawerBase {
   }
 
   List<Shape> _staging = [];
+
+  // The [appColorState] when the first shape of [_staging] was drawn.
+  Object _stagedColors = appColorsAsGiven;
 
   // Standalone mode is one-shot: the drawer tears itself down after the cycle it renders, so a
   // second cycle overtaking the first has nothing to reconcile and simply discards itself.
@@ -262,8 +297,8 @@ class GCDrawer extends GCDrawerBase {
   // The Canvas theme the last full-area cycle resolved its colors from.
   CanvasThemeExtension? _sceneTheme;
 
-  // Whether the last full-area cycle resolved the application's colors for the other variant.
-  bool _sceneRemapped = false;
+  // How the last full-area cycle resolved the application's colors ([appColorState]).
+  Object _sceneColors = appColorsAsGiven;
 
   /// Embedded mode: registers comm listeners for state + all draw ops + gcDispose.
   /// onShapesUpdated triggers GCImpl.setState().
@@ -284,13 +319,14 @@ class GCDrawer extends GCDrawerBase {
       rowFill?.call()?.painted(state.id);
       _settleNormalFill();
       final cycleTheme = _canvasTheme;
+      final cycleColors = cycleStaging.isEmpty ? appColorState : _stagedColors;
       // Nothing to wait for: committed now, with nothing made for the wait.
       if (_pendingImages.isEmpty && _commitsInFlight == 0) {
-        _commit(cycleStaging, fullRepaint, damage, cycleTheme);
+        _commit(cycleStaging, fullRepaint, damage, cycleTheme, cycleColors);
         _spareStaging = cycleStaging..clear();
         return null;
       }
-      return _commitWhenReady(cycleStaging, fullRepaint, damage, cycleTheme);
+      return _commitWhenReady(cycleStaging, fullRepaint, damage, cycleTheme, cycleColors);
     };
     // A repaint of what is already shown is not resent; Java still waits for the frame it is due in.
     _nextFrame = (frame, start) => _reportInFrame();
@@ -299,7 +335,7 @@ class GCDrawer extends GCDrawerBase {
   /// Commits a cycle that has images still decoding, or that an earlier one is still committing
   /// ahead of: decoding runs concurrently across cycles; only the commit is serialized.
   Future<void> _commitWhenReady(List<Shape> cycleStaging, bool fullRepaint, Rect? damage,
-      CanvasThemeExtension? cycleTheme) async {
+      CanvasThemeExtension? cycleTheme, Object cycleColors) async {
     final pending = List<Future<Shape>>.from(_pendingImages);
     _pendingImages.clear();
 
@@ -316,7 +352,7 @@ class GCDrawer extends GCDrawerBase {
         }
       }
       await previousCommit;
-      _commit(cycleStaging, fullRepaint, damage, cycleTheme);
+      _commit(cycleStaging, fullRepaint, damage, cycleTheme, cycleColors);
     } finally {
       _commitsInFlight--;
       thisCommit.complete();
@@ -334,9 +370,10 @@ class GCDrawer extends GCDrawerBase {
 
   /// Makes [cycleStaging] what the control shows: over the last frame within [damage], instead
   /// of it when [fullRepaint], else over what it does not cover. [cycleTheme] is the Canvas theme
-  /// the cycle's colors were resolved from.
-  void _commit(
-      List<Shape> cycleStaging, bool fullRepaint, Rect? damage, CanvasThemeExtension? cycleTheme) {
+  /// the cycle's colors were resolved from, [cycleColors] the [appColorState]: either can change
+  /// while the cycle waits for its images.
+  void _commit(List<Shape> cycleStaging, bool fullRepaint, Rect? damage,
+      CanvasThemeExtension? cycleTheme, Object cycleColors) {
     final startedAt = GcStats.on ? GcStats.now() : 0;
     _cycleStyles.clear();
     var kept = 0;
@@ -374,7 +411,7 @@ class GCDrawer extends GCDrawerBase {
       if (fullRepaint) {
         _fullRepaintRequested = false;
         _sceneTheme = cycleTheme;
-        _sceneRemapped = appColorsInverted;
+        _sceneColors = cycleColors;
         disposeShapeImages(shapes, keep: keep);
         shapes.clear();
       } else {
@@ -590,7 +627,7 @@ class GCDrawer extends GCDrawerBase {
   // mid-animation asks again until one is drawn under the final theme.
   void _repaintIfThemeChanged() {
     if (_fullRepaintRequested || shapes.isEmpty) return;
-    if (_sceneRemapped == appColorsInverted) {
+    if (_sceneColors == appColorState) {
       if (!_useThemeColors) return;
       final painted = _sceneTheme;
       if (painted == null || painted == _canvasTheme) return;
@@ -1186,7 +1223,10 @@ class GCDrawer extends GCDrawerBase {
     final clip = _childClip;
     final vImage = pattern.image;
     if (vImage != null) {
-      _stageAsync(ImageUtils.decodeVImageToUIImage(vImage).then((image) =>
+      final tile = pattern.ground == true
+          ? ImageUtils.decodeGroundImage(vImage)
+          : ImageUtils.decodeVImageToUIImage(vImage);
+      _stageAsync(tile.then((image) =>
           image == null
               ? _PlaceholderShape()
               : PatternFillShape.image(path, image, alpha, clip, tileMatrix(vImage, image))));
@@ -1258,6 +1298,7 @@ class GCDrawer extends GCDrawerBase {
   }
 
   void _addShape(Shape shape) {
+    if (_staging.isEmpty) _stagedColors = appColorState;
     final pattern = state.foregroundPattern;
     if (pattern != null && _isStroke(shape)) {
       final alpha = state.alpha ?? 255;
@@ -1423,6 +1464,33 @@ class GCDrawer extends GCDrawerBase {
         isFilled: isFilled, clipRect: _childClip));
   }
 
+  /// Adds the mark [shape] makes in [color]. One painted before anything else in its control, like the
+  /// fold arrow of a Forms section, lies on what is under the control. Where the application's
+  /// background is left unpainted there, its colour was picked for another ground after a pick of the
+  /// other variant, and is kept visible on the one painted.
+  void _addMark(Color color, Shape Function(Color) shape) {
+    final host = widgetContext;
+    if (!appGroundsMoved ||
+        _useThemeColors ||
+        _staging.isNotEmpty ||
+        _pendingImages.isNotEmpty ||
+        host is! StatefulElement ||
+        !host.mounted ||
+        paintsAppBackground(host, _controlBackground)) {
+      _addShape(shape(color));
+      return;
+    }
+    Shape on(Color ground) =>
+        shape(legibleOn(color, ground, minRatio: kMinBoundaryContrast));
+    final image = ParentBackgroundScope.peekBackgroundImageOf(host);
+    if (image == null) {
+      _addShape(on(ParentBackgroundScope.backgroundOf(host) ?? Theme.of(host).colorScheme.surface));
+      return;
+    }
+    _stageAsync(ImageUtils.groundColorOf(image)
+        .then((ground) => ground == null ? shape(color) : on(ground)));
+  }
+
   void _addPolygonShape({
     required List<int> points,
     required bool isFilled,
@@ -1440,8 +1508,9 @@ class GCDrawer extends GCDrawerBase {
       if (!isFilled && _dashedStrokes && _addDashedPolyline(_offsets(points), color, close: true)) {
         return;
       }
-      _addShape(PolygonShape(points, color, strokeWidth, lineCap, lineJoin,
-          isFilled: isFilled, fillType: _fillType, clipRect: _childClip));
+      final fillType = _fillType, clip = _childClip, cap = lineCap, join = lineJoin;
+      _addMark(color, (color) => PolygonShape(points, color, strokeWidth, cap, join,
+          isFilled: isFilled, fillType: fillType, clipRect: clip));
     }
   }
 
@@ -1457,8 +1526,9 @@ class GCDrawer extends GCDrawerBase {
       if (!isFilled && _dashedStrokes && _addDashedPolyline(_offsets(points), color)) {
         return;
       }
-      _addShape(PolylineShape(points, color, strokeWidth, lineCap, lineJoin,
-          isFilled: isFilled, clipRect: _childClip));
+      final clip = _childClip, cap = lineCap, join = lineJoin;
+      _addMark(color, (color) => PolylineShape(points, color, strokeWidth, cap, join,
+          isFilled: isFilled, clipRect: clip));
     }
   }
 
@@ -1671,8 +1741,9 @@ class GCDrawer extends GCDrawerBase {
     final box = Rect.fromLTWH(x, y, tp.width, tp.height);
 
     if (!transparent) {
-      final ground = applyAlpha(textBackgroundColor);
-      _recordRowFill(box, ground);
+      final chosen = textBackgroundColor;
+      final ground = applyAlpha(_rowGroundOf(box, state.background, chosen));
+      _recordRowFill(box, ground, applyAlpha(chosen));
       _addShape(RectShape(box, ground, 0, lineCap, lineJoin,
           isFilled: true, clipRect: childClip));
     }
@@ -1689,6 +1760,7 @@ class GCDrawer extends GCDrawerBase {
     final row = rowGround?.call();
     if (row == null) return color;
     final (ground, chosenOn) = _groundAt(_onRow(box).center, row);
+    if (row.asGiven && ground == chosenOn) return color;
     return legibleOn(color, ground, minRatio: row.minContrast, chosenOn: chosenOn);
   }
 
@@ -1707,7 +1779,7 @@ class GCDrawer extends GCDrawerBase {
   }
 
   /// What is painted at [point] and what the application set there: its topmost fill, else the row.
-  (Color, Color) _groundAt(Offset point, ({Color ground, Color chosenOn, double minContrast}) row) {
+  (Color, Color) _groundAt(Offset point, OwnerDrawnRowGround row) {
     for (final (rect, color, chosen) in _rowFills.reversed) {
       if (rect.contains(point)) return (color, chosen);
     }
@@ -2166,6 +2238,7 @@ class GCDrawer extends GCDrawerBase {
 
   /// Stages a shape that resolves after its op, in that op's slot.
   void _stageAsync(Future<Shape> f) {
+    if (_staging.isEmpty) _stagedColors = appColorState;
     // Capture the staging list this op belongs to: gcDispose() may reassign
     // `_staging` to a fresh list for the next paint cycle before this image
     // finishes decoding, and _onImageLoaded must write back into the list it
@@ -2277,9 +2350,11 @@ class GCDrawer extends GCDrawerBase {
   void onFillGradientRectangleintintintintboolean(
       VGCFillGradientRectangleintintintintboolean o) {
     final rect = _getRectFromArgs(o.x, o.y, o.width, o.height);
-    final start = applyAlpha(gradientStartColor), end = applyAlpha(gradientEndColor);
+    final from = gradientStartColor, to = gradientEndColor;
+    final start = applyAlpha(_rowGroundOf(rect, state.foreground, from));
+    final end = applyAlpha(_rowGroundOf(rect, state.background, to));
     // Text over a gradient is read against its middle.
-    _recordRowFill(rect, Color.lerp(start, end, 0.5)!);
+    _recordRowFill(rect, Color.lerp(start, end, 0.5)!, applyAlpha(Color.lerp(from, to, 0.5)!));
     _addShape(GradientRectShape(rect, start, end, o.vertical, _childClip));
   }
 

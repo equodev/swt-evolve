@@ -21,7 +21,7 @@ import 'package:swtflutter/src/gen/treeitem.dart';
 import 'package:swtflutter/src/impl/config_flags.dart';
 import 'package:swtflutter/src/impl/gcdrawer_evolve.dart';
 import 'package:swtflutter/src/impl/owner_draw_overlay.dart';
-import 'package:swtflutter/src/impl/utils/widget_utils.dart' show contrastRatio;
+import 'package:swtflutter/src/impl/utils/widget_utils.dart' show SwtColorScope, contrastRatio;
 import 'package:swtflutter/src/impl/widget_config.dart';
 import 'package:swtflutter/src/theme/theme_extensions/table_theme_extension.dart';
 import 'support/channels.dart' as channels;
@@ -62,7 +62,7 @@ void main() {
       ..foreground = _v(foreground)
       ..background = _v(background);
     final drawer = GCDrawer.embedded(state, onShapesUpdated: (_) {})
-      ..rowGround = () => (ground: ground, chosenOn: chosenOn, minContrast: 4.5);
+      ..rowGround = () => (ground: ground, chosenOn: chosenOn, minContrast: 4.5, width: null, asGiven: false);
     addTearDown(drawer.dispose);
     draw(drawer);
     EquoCommService.commForTesting.receiveBinary(
@@ -263,6 +263,30 @@ void main() {
 
       final row = tester.state<OwnerDrawnRowOverlayState>(find.byType(OwnerDrawnRowOverlay));
       expect(row.textGround, isNull);
+    });
+
+    testWidgets('is there in a Canvas once a pick moves the grounds its application chose',
+        (tester) async {
+      Future<OwnerDrawnRowGround?> inCanvas(ConfigFlags flags) async {
+        setConfigFlags(flags);
+        await tester.pumpWidget(EvolveApp(
+          key: UniqueKey(),
+          theme: ThemeMode.light,
+          contentWidget: SwtColorScope(
+              child: SizedBox(width: 200, height: 100, child: TableSwt<VTable>(value: table()))),
+        ));
+        await tester.pumpAndSettle();
+        return tester
+            .state<OwnerDrawnRowOverlayState>(find.byType(OwnerDrawnRowOverlay))
+            .textGround;
+      }
+
+      expect(await inCanvas(ConfigFlags()..force_theme = 'dark'), isNull);
+      final row = await inCanvas(ConfigFlags()
+        ..force_theme = 'dark'
+        ..app_variant = 'light');
+      expect(row!.asGiven, isTrue);
+      expect(row.width, 200);
     });
   });
 

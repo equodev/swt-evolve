@@ -10,8 +10,21 @@ import '../gen/gc.dart';
 import '../gen/widget.dart';
 import 'control_evolve.dart';
 import 'gcdrawer_evolve.dart' show Shape, disposeShapeImages;
+import 'utils/theme_mode_override.dart' show appGroundsMoved;
 import 'utils/widget_utils.dart' show appPaintsColors;
 import '../gen/widgets.dart' show WireChannel, WireType;
+
+/// The ground an owner-drawn row is painted on, the row's ground as the application set it, which it
+/// picked its text colours for, the theme's minimum text contrast and the row's width once laid out.
+/// [asGiven]: the application's colours are painted as given there, all but the grounds of the variant
+/// it started in ([appGroundsMoved]), so only text over a moved one is adjusted.
+typedef OwnerDrawnRowGround = ({
+  Color ground,
+  Color chosenOn,
+  double minContrast,
+  double? width,
+  bool asGiven
+});
 
 /// What an owner-drawing Table or Tree paints into one row: its SWT.EraseItem and SWT.PaintItem
 /// drawing, addressed to the row's item id and laid over the row.
@@ -179,11 +192,20 @@ class OwnerDrawnRowOverlayState extends State<OwnerDrawnRowOverlay> {
     OwnerDrawnRowOverlay._count(widget.itemId);
   }
 
-  /// What the row's GC keeps its text legible on, or null when the application's colours are
-  /// painted as given (use_swt_colors).
-  ({Color ground, Color chosenOn, double minContrast})? get textGround => appPaintsColors(context)
-      ? null
-      : (ground: widget.ground, chosenOn: widget.chosenOn, minContrast: widget.minContrast);
+  /// What the row's GC keeps its text legible on and moves grounds over ([OwnerDrawnRowGround]), or
+  /// null when the application's colours are painted as given.
+  OwnerDrawnRowGround? get textGround {
+    final asGiven = appPaintsColors(context);
+    if (asGiven && !appGroundsMoved) return null;
+    final box = context.findRenderObject();
+    return (
+      ground: widget.ground,
+      chosenOn: widget.chosenOn,
+      minContrast: widget.minContrast,
+      width: box is RenderBox && box.hasSize ? box.size.width : null,
+      asGiven: asGiven,
+    );
+  }
 
   /// What the row's GC paints its own fill in, or null when it paints the application's fills.
   OwnerDrawnRowFill? get rowFill => appPaintsColors(context) ? null : widget.rowFill;

@@ -10,7 +10,7 @@ public final class WireTable {
     }
 
     /** The table's fingerprint, which the client compares with its own when it connects. */
-    public static final int FINGERPRINT = -1766302347;
+    public static final int FINGERPRINT = -368065348;
 
     /** Channel names by number: a global name, or what follows a widget's type and id. */
     public static final String[] CHANNELS = {
@@ -932,6 +932,8 @@ public final class WireTable {
             "drop",
             "firstColumnImage",
             "expandListened",
+            "app_variant",
+            "ground",
     };
 
     /** Properties as `Class.name`, by number; null where no property has the number. */
@@ -1085,6 +1087,7 @@ public final class WireTable {
         property(1137, "ConfigFlags.disable_pill_tabs", "bool");
         property(1138, "ConfigFlags.translucent_window", "bool");
         property(1139, "ConfigFlags.disable_appearance_toggles", "bool");
+        property(1140, "ConfigFlags.app_variant", "string");
         property(1152, "Control.background", "color");
         property(1153, "Control.backgroundImage", "image");
         property(1154, "Control.bounds", "rect");
@@ -1364,6 +1367,7 @@ public final class WireTable {
         property(3716, "Pattern.image", "image");
         property(3717, "Pattern.startX", "float");
         property(3718, "Pattern.startY", "float");
+        property(3719, "Pattern.ground", "bool");
         property(3776, "Point.x", "int");
         property(3777, "Point.y", "int");
         property(3840, "PopupList.font", "object:VFont");
@@ -3017,6 +3021,9 @@ public final class WireTable {
 
     /** The flag `disable_appearance_toggles`. */
     public static final int CONFIG_FLAGS_DISABLE_APPEARANCE_TOGGLES = 1139;
+
+    /** The flag `app_variant`. */
+    public static final int CONFIG_FLAGS_APP_VARIANT = 1140;
 
     /** The event's `button`. */
     public static final int EVENT_BUTTON = 1856;

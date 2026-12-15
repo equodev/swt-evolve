@@ -5,9 +5,14 @@ import 'widget_config.dart';
 
 Color colorFromVColor(VColor? vColor, {Color? defaultColor}) {
   if (vColor == null) return defaultColor ?? Colors.transparent;
-  final color = Color.fromARGB(vColor.alpha, vColor.red, vColor.green, vColor.blue);
-  return remapAppColor(color);
+  return remapAppColor(_asGiven(vColor));
 }
+
+/// [vColor] where it is a ground content is read on ([appGround]).
+Color groundFromVColor(VColor vColor) => appGround(_asGiven(vColor));
+
+Color _asGiven(VColor vColor) =>
+    Color.fromARGB(vColor.alpha, vColor.red, vColor.green, vColor.blue);
 
 /// [vColor] as a colour, or null when there is none.
 Color? colorOrNull(VColor? vColor) => vColor == null ? null : colorFromVColor(vColor);

@@ -47,7 +47,7 @@ void main() {
       ..foreground = _v(_gray)
       ..background = _v(fill);
     final drawer = GCDrawer.embedded(state, onShapesUpdated: (_) {})
-      ..rowGround = (() => (ground: _themeGround, chosenOn: _controlBackground, minContrast: 4.5))
+      ..rowGround = (() => (ground: _themeGround, chosenOn: _controlBackground, minContrast: 4.5, width: null, asGiven: false))
       ..rowBackground = () => _controlBackground;
     addTearDown(drawer.dispose);
     drawer.onFillRectangleintintintint(VGCFillRectangleintintintint()

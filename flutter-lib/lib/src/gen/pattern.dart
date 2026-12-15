@@ -15,6 +15,8 @@ class VPattern implements WireReadable, WireWritable, WireVisitable {
   double? startX;
   double? startY;
 
+  bool? ground;
+
   @override
   bool readWire(int key, WidgetWireReader r) {
     switch (key) {
@@ -38,6 +40,9 @@ class VPattern implements WireReadable, WireWritable, WireVisitable {
         return true;
       case 3718: // startY
         startY = r.float32();
+        return true;
+      case 3719: // ground
+        ground = r.boolean();
         return true;
       default:
         return false;
@@ -94,6 +99,12 @@ class VPattern implements WireReadable, WireWritable, WireVisitable {
         w.float32(v_.toDouble());
       }
     }
+    {
+      final v_ = ground;
+      if (v_ != null) {
+        w.keyBoolean(3719, v_);
+      }
+    }
   }
 
   @override
@@ -105,5 +116,6 @@ class VPattern implements WireReadable, WireWritable, WireVisitable {
     visit(3716, image);
     visit(3717, startX);
     visit(3718, startY);
+    visit(3719, ground);
   }
 }

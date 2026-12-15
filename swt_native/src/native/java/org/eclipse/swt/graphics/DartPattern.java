@@ -246,6 +246,12 @@ public class DartPattern extends DartResource implements IPattern {
 
     Color color2;
 
+    boolean ground;
+
+    boolean wireGround() {
+        return ground;
+    }
+
     public Pattern getApi() {
         if (api == null)
             api = Pattern.createApi(this);

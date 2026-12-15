@@ -21,6 +21,7 @@ public final class SystemAppearance {
     static final long CLIENT_WAIT_MS = 5_000;
 
     private volatile String reported;
+    private volatile String appVariant;
     private CompletableFuture<String> desktop;
     private final CountDownLatch clientReported = new CountDownLatch(1);
     private final long clientDeadline;
@@ -74,6 +75,20 @@ public final class SystemAppearance {
     /** What the client reported, "dark" or "light"; null before it reports. */
     public String reported() {
         return reported;
+    }
+
+    /**
+     * Records that the user picks another variant than {@code painted}, the one painted until now. The
+     * first pick stands for the session: the application chose its own colours before it, and goes on
+     * using them after.
+     */
+    public synchronized void leaveVariant(String painted) {
+        if (appVariant == null) appVariant = Config.themeVariant(painted);
+    }
+
+    /** The variant the application chose its own colours for, once the user picked another; else null. */
+    public String appVariant() {
+        return appVariant;
     }
 
     /** The client's appearance, else the desktop's in desktop mode; null when neither is known. */

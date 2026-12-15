@@ -68,6 +68,10 @@ public class VPattern extends VResource {
         ((DartPattern) impl).startY = value;
     }
 
+    public boolean getGround() {
+        return ((DartPattern) impl).wireGround();
+    }
+
     public static final int COLOR1 = 3712;
 
     public static final int COLOR2 = 3713;
@@ -75,6 +79,8 @@ public class VPattern extends VResource {
     public static final int END_X = 3714;
 
     public static final int END_Y = 3715;
+
+    public static final int GROUND = 3719;
 
     public static final int IMAGE = 3716;
 
@@ -99,6 +105,8 @@ public class VPattern extends VResource {
                 return "startX";
             case START_Y:
                 return "startY";
+            case GROUND:
+                return "ground";
         }
         return super.wireName(key);
     }
@@ -126,6 +134,9 @@ public class VPattern extends VResource {
                 return true;
             case 3718:
                 w.write(getStartY());
+                return true;
+            case 3719:
+                w.write(getGround());
                 return true;
         }
         return super.writeWire(w, key);
@@ -189,11 +200,20 @@ public class VPattern extends VResource {
                     w.write(v_);
                     return dev.equo.swt.WidgetWire.WRITTEN;
                 }
+            case 3719:
+                {
+                    boolean v_ = getGround();
+                    if (!v_)
+                        return dev.equo.swt.WidgetWire.AT_ZERO;
+                    w.key(3719);
+                    w.write(v_);
+                    return dev.equo.swt.WidgetWire.WRITTEN;
+                }
         }
         return super.writeWireWhole(w, key);
     }
 
-    private static final int[] wireKeys_ = dev.equo.swt.WidgetWire.concat(VResource.allWireKeys_(), new int[] { 3712, 3713, 3714, 3715, 3716, 3717, 3718 });
+    private static final int[] wireKeys_ = dev.equo.swt.WidgetWire.concat(VResource.allWireKeys_(), new int[] { 3712, 3713, 3714, 3715, 3716, 3717, 3718, 3719 });
 
     protected static int[] allWireKeys_() {
         return wireKeys_;
@@ -236,5 +256,7 @@ public class VPattern extends VResource {
         w.write(getStartX());
         w.key(3718);
         w.write(getStartY());
+        w.key(3719);
+        w.write(getGround());
     }
 }

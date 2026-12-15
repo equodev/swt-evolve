@@ -460,6 +460,12 @@ public class GraphicsUtils {
         return copyColor(color);
     }
 
+    /** Marks {@code pattern} as tiling a control's background image, the ground its content is read on. */
+    public static Pattern markGround(Pattern pattern) {
+        ((DartPattern) pattern.getImpl()).ground = true;
+        return pattern;
+    }
+
     /** Marks {@code color} as the system colour {@code id}; its {@link #copyColor copies} keep the mark. */
     public static Color tagSystemColor(Color color, int id) {
         ((DartColor) color.getImpl()).systemColorId = id;

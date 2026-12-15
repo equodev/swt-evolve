@@ -3,6 +3,7 @@ package org.eclipse.swt.widgets;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.Device;
 import org.eclipse.swt.graphics.GC;
+import org.eclipse.swt.graphics.GraphicsUtils;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.Pattern;
 import org.eclipse.swt.graphics.Point;
@@ -105,7 +106,7 @@ public final class CompositeHelper {
     private static void fillWithImage(GC gc, Image image, int x, int y, int width, int height, int originX, int originY) {
         Device device = gc.getDevice();
         Pattern previousPattern = gc.getBackgroundPattern();
-        Pattern pattern = new Pattern(device, image);
+        Pattern pattern = GraphicsUtils.markGround(new Pattern(device, image));
         Transform previous = null;
         Transform shifted = null;
         try {

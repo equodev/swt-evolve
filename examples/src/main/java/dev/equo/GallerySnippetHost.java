@@ -20,6 +20,7 @@ import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Shell;
+import org.eclipse.swt.widgets.ThemedSystemColors;
 
 /**
  * Shows a snippet in the gallery's shell in place of the gallery's sections, under the config flags
@@ -71,6 +72,8 @@ final class GallerySnippetHost {
             entry("ToolBarSeparator", new Hosted(ToolBarSeparatorSnippet::build, flags -> flags.force_theme = "light")),
             entry("QuickAccessPopup", new Hosted(QuickAccessPopupSnippet::build, flags -> { },
                     Map.of("dev.equo.swt.windows", "all", "dev.equo.swt.windows.modal", "inline"))),
+            entry("ThemePickAppGrounds", new Hosted(ThemePickAppGroundsSnippet::build,
+                    flags -> flags.force_theme = "light")),
             entry("NatTableHoverTheming", new Hosted(NatTableHoverThemingSnippet::build, flags -> {
                 flags.theme_name = "blackandred";
                 flags.force_theme = "light";
@@ -118,6 +121,8 @@ final class GallerySnippetHost {
             propertiesBefore.put(key, System.getProperty(key));
             System.setProperty(key, value);
         });
+        // The Display's system colours follow the flags on its next update; a snippet reads them as it is built.
+        ThemedSystemColors.followVariant(shell.getDisplay());
         if (snippet.build() != null) {
             hideAllBut(shell);
             snippet.build().accept(host);

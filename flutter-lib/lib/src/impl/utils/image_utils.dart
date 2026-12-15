@@ -953,6 +953,31 @@ class ImageUtils {
     return decoded?.clone();
   }
 
+  /// [decodeVImageToUIImage] for an image that is a control's background: one the application painted
+  /// is moved as [appGround] moves a colour. One it loaded keeps its pixels.
+  static Future<ui.Image?> decodeGroundImage(VImage image) async {
+    final render = _remoteImageCache[image.remoteRef];
+    if (render == null || (!appGroundsMoved && render.groundPick == null)) {
+      return decodeVImageToUIImage(image);
+    }
+    return (await render.rasteriseGround()).clone();
+  }
+
+  /// The colour in the middle of [image] as [decodeGroundImage] shows it, or null for an image the
+  /// application loaded.
+  static Future<Color?> groundColorOf(VImage image) async {
+    if (!_remoteImageCache.containsKey(image.remoteRef)) return null;
+    final shown = await decodeGroundImage(image);
+    if (shown == null) return null;
+    final bytes = await shown.toByteData(format: ui.ImageByteFormat.rawStraightRgba);
+    final at = (shown.height ~/ 2 * shown.width + shown.width ~/ 2) * 4;
+    shown.dispose();
+    return bytes == null || bytes.getUint8(at + 3) == 0
+        ? null
+        : Color.fromARGB(
+            255, bytes.getUint8(at), bytes.getUint8(at + 1), bytes.getUint8(at + 2));
+  }
+
   /// What [decodeVImageToUIImage] has already decoded from [data], or null; the caller disposes
   /// what it is given, so it is given a clone.
   static ui.Image? decodedNow(Object data) => _decodedImages[data]?.clone();
@@ -1003,6 +1028,9 @@ class RemoteRender {
   /// Whether the application's colours were remapped ([appColorsInverted]) when this was painted.
   final bool inverted = appColorsInverted;
 
+  /// The pick this was drawn under ([appGroundPick]).
+  final Object? groundPick = appGroundPick;
+
   /// Whether this was painted in other colours than the variant painted now, so drawing it needs
   /// [rasterise]'s converted pixels rather than [picture] or [rasteriseSync].
   bool get stale => inverted != appColorsInverted;
@@ -1032,13 +1060,33 @@ class RemoteRender {
     return _converted!;
   }
 
-  Future<ui.Image> _convert(ui.Image raster, bool target) async {
-    final bytes = await raster.toByteData(format: ui.ImageByteFormat.rawRgba);
-    if (bytes == null) return raster.clone();
-    final pixels = bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes);
-    if (!convertAppPixels(pixels, recordedInverted: inverted, targetInverted: target)) {
-      return raster.clone();
+  Future<ui.Image> _convert(ui.Image raster, bool target) async =>
+      await _withPixels(raster,
+          (pixels) => convertAppPixels(pixels, recordedInverted: inverted, targetInverted: target)) ??
+      raster.clone();
+
+  /// The pixels as a control's background is painted now ([moveGroundPixels]), or null when they are
+  /// no ground to move; made once per [appColorState].
+  Future<ui.Image?>? _ground;
+  Object? _groundState;
+
+  Future<ui.Image> rasteriseGround() async {
+    if (_ground == null || _groundState != appColorState) {
+      final previous = _ground;
+      _groundState = appColorState;
+      _ground = rasterise(inverted: false).then((raster) =>
+          _withPixels(raster, (pixels) => moveGroundPixels(pixels, raster.width, groundPick)));
+      previous?.then((image) => image?.dispose());
     }
+    return await _ground! ?? await rasterise();
+  }
+
+  /// A new image of [raster]'s premultiplied pixels after [change], or null when it changes none.
+  static Future<ui.Image?> _withPixels(ui.Image raster, bool Function(Uint8List) change) async {
+    final bytes = await raster.toByteData(format: ui.ImageByteFormat.rawRgba);
+    if (bytes == null) return null;
+    final pixels = bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes);
+    if (!change(pixels)) return null;
     final done = Completer<ui.Image>();
     ui.decodeImageFromPixels(pixels, raster.width, raster.height, ui.PixelFormat.rgba8888, done.complete);
     return done.future;
@@ -1097,6 +1145,8 @@ class RemoteRender {
   void dispose() {
     _converted?.then((image) => image.dispose());
     _converted = null;
+    _ground?.then((image) => image?.dispose());
+    _ground = null;
     final raster = _raster;
     final kept = _kept;
     _raster = null;

@@ -163,7 +163,7 @@ Widget mapWidget(String swt, int id) {
 }
 
 /// The table's fingerprint, which Java compares with its own when this client connects.
-const int wireFingerprint = -1766302347;
+const int wireFingerprint = -368065348;
 
 /// Property numbers, for code that reads a frame by hand.
 abstract final class WireKey {
@@ -260,6 +260,7 @@ abstract final class WireKey {
   static const int k_Combo_textLimit = 964;
   static const int k_Composite_backgroundMode = 1024;
   static const int k_Composite_children = 1025;
+  static const int k_ConfigFlags_app_variant = 1140;
   static const int k_ConfigFlags_assets_path = 1088;
   static const int k_ConfigFlags_canvas_keep_data_colors = 1136;
   static const int k_ConfigFlags_csd_maximize = 1089;
@@ -587,6 +588,7 @@ abstract final class WireKey {
   static const int k_Pattern_color2 = 3713;
   static const int k_Pattern_endX = 3714;
   static const int k_Pattern_endY = 3715;
+  static const int k_Pattern_ground = 3719;
   static const int k_Pattern_image = 3716;
   static const int k_Pattern_startX = 3717;
   static const int k_Pattern_startY = 3718;
@@ -1756,6 +1758,7 @@ const Map<int, String> wireMapKeyNames = {
   19: 'alphaSize',
   20: 'alwaysShowScrollBars',
   21: 'antialias',
+  514: 'app_variant',
   22: 'args',
   23: 'ascent',
   24: 'assets_path',
@@ -1939,6 +1942,7 @@ const Map<int, String> wireMapKeyNames = {
   189: 'grayed',
   190: 'green',
   191: 'greenSize',
+  515: 'ground',
   192: 'hHint',
   193: 'handle',
   194: 'hasLinks',

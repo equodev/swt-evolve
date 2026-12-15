@@ -223,6 +223,10 @@ public class ConfigFlags implements WireObject {
      *  so both halves of a mixed tree end up at the same size. 0 while it is still unknown. */
     public int ui_zoom;
 
+    /** The variant the application chose its own colours for, "dark" or "light": set only on the copy of
+     *  the flags a session is sent once its user picked the other ({@link SystemAppearance#appVariant}). */
+    public String app_variant;
+
     public DecorationsAlign decorations_align;
 
     public boolean print_move;
@@ -322,6 +326,7 @@ public class ConfigFlags implements WireObject {
             "scale_vertical_minimum_at_top", "ctabfolder_chevron_after_tabs",
             "regional_locale", "gc_approximate_batching", "trim_drag_handles",
             "modern_dialogs", "canvas_keep_data_colors", "disable_pill_tabs", "translucent_window", "disable_appearance_toggles",
+            "app_variant",
     };
 
     /** The flags the client sets (a theme picked on its side). */
@@ -440,6 +445,8 @@ public class ConfigFlags implements WireObject {
         w.write(translucent_window);
         w.key(WireTable.CONFIG_FLAGS_DISABLE_APPEARANCE_TOGGLES);
         w.write(disable_appearance_toggles);
+        w.key(WireTable.CONFIG_FLAGS_APP_VARIANT);
+        w.write(app_variant);
     }
 
     /** A shallow copy, for sending one session flags that differ from the shared ones. */
@@ -481,6 +488,7 @@ public class ConfigFlags implements WireObject {
         c.focus_indicators = focus_indicators;
         c.show_scaling_control = show_scaling_control;
         c.ui_zoom = ui_zoom;
+        c.app_variant = app_variant;
         c.decorations_align = decorations_align;
         c.print_move = print_move;
         c.csd_placement = csd_placement;
@@ -531,6 +539,7 @@ public class ConfigFlags implements WireObject {
                 ", disable_pill_tabs=" + disable_pill_tabs +
                 ", translucent_window=" + translucent_window +
                 ", disable_appearance_toggles=" + disable_appearance_toggles +
+                ", app_variant=" + app_variant +
                 ", menu_in_status_bar=" + menu_in_status_bar +
                 ", canvas_hover_fills_by_class=" + fills(canvas_hover_fills_by_class) +
                 ", canvas_selection_fills_by_class=" + fills(canvas_selection_fills_by_class) +

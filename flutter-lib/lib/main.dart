@@ -753,6 +753,14 @@ class EvolveApp extends StatelessWidget {
             effectiveThemeMode == ThemeMode.dark ? darkTheme : lightTheme;
         final chosenFor = appThemeMode == ThemeMode.dark ? darkTheme : lightTheme;
         setAppColorRemap(effectiveThemeMode == appThemeMode ? null : chosenFor, activeTheme);
+        final launchMode = parseForcedThemeMode(flags.app_variant);
+        // use_swt_colors paints the application's colours as given.
+        final groundsMoved = launchMode != null &&
+            launchMode != appThemeMode &&
+            flags.use_swt_colors != true;
+        setAppGroundRemap(
+            groundsMoved ? (launchMode == ThemeMode.dark ? darkTheme : lightTheme) : null,
+            activeTheme);
         setCurrentColorSchemeExtension(
           activeTheme.extension<ColorSchemeExtension>(),
         );

@@ -65,6 +65,10 @@ class ConfigFlags implements WireReadable {
   /// own zoom. This side draws at the monitor's zoom, so the ratio between them is what the whole
   /// app has to be scaled by for both halves of a mixed tree to come out the same size.
   int? ui_zoom;
+
+  /// The variant the application chose its own colours for, "dark" or "light": the one it started in,
+  /// once the user picked the other for the session. Null while `force_theme` is that variant.
+  String? app_variant;
   DecorationsAlign? decorations_align;
   bool? print_move;
   String? csd_placement;
@@ -227,6 +231,8 @@ class ConfigFlags implements WireReadable {
         gc_approximate_batching = r.boolean();
       case WireKey.k_ConfigFlags_trim_drag_handles:
         trim_drag_handles = r.boolean();
+      case WireKey.k_ConfigFlags_app_variant:
+        app_variant = r.string();
       default:
         return false;
     }

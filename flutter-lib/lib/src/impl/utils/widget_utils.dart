@@ -99,10 +99,11 @@ Color? getBackgroundColor({
 /// data the application shows, like a colour swatch, so it is painted whatever `use_swt_colors` says.
 /// A [selected] item shows its selection highlight there instead.
 Color? cellDataBackground(VColor? background, {required bool selected}) =>
-    background == null || selected ? null : colorFromVColor(background);
+    background == null || selected ? null : groundFromVColor(background);
 
 /// The text colour of a cell whose item set it [cell] as background, on a row painted [ground]:
-/// [foreground] or [defaultColor], legible on the cell's colour unless the application owns its colours.
+/// [foreground] or [defaultColor], legible on the cell's colour unless the application owns its
+/// colours and that one is painted as it gave it.
 Color cellTextColor(BuildContext context,
     {required VColor? foreground,
     required Color defaultColor,
@@ -118,7 +119,10 @@ Color cellTextColor(BuildContext context,
       defaultColor: defaultColor,
       minContrast: minContrast,
       background: on);
-  if (cellBackground == null || appPaintsColors(context)) return text;
+  if (cellBackground == null ||
+      (appPaintsColors(context) && cellBackground == colorFromVColor(cell))) {
+    return text;
+  }
   return legibleOn(text, on, minRatio: minContrast);
 }
 

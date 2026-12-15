@@ -55,7 +55,8 @@ TextThemeExtension _getTextTheme({
   final backgroundColor = isDark ? colorScheme.surfaceContainer : colorScheme.surfaceContainerLow;
 
   return TextThemeExtension(
-    textColor: colorSchemeExtension.labelInputDefault,
+    textColor: legibleOn(colorSchemeExtension.labelInputDefault, backgroundColor,
+        minRatio: kMinTextContrast),
     disabledTextColor: colorSchemeExtension.labelInputDisabled,
     placeholderColor: legibleOn(colorSchemeExtension.surfacePlaceholder, backgroundColor,
         minRatio: kMinTextContrast),
