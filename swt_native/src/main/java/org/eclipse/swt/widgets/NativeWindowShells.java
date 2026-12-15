@@ -13,6 +13,11 @@ public final class NativeWindowShells {
     private NativeWindowShells() {
     }
 
+    /** The launcher's splash window, as the Equinox launcher publishes it; 0 when there is none. */
+    public static long launcherSplashHandle() {
+        return Long.getLong("org.eclipse.equinox.launcher.splash.handle", 0);
+    }
+
     /** Whether {@code shell} wraps a native window that its owner draws. */
     public static boolean wraps(Shell shell) {
         return shell != null && (shell.state & DartWidget.FOREIGN_HANDLE) != 0;

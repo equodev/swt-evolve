@@ -17,7 +17,11 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** The states the desktop Display's window is asked for when its main shell changes state. */
+/**
+ * The states the desktop Display's window is asked for when its main shell changes state, and the
+ * launcher's splash window hidden or shown with the shell that wraps it, as natively: a workbench
+ * hides that shell before it prompts for a workspace.
+ */
 class DeskWindowStateTest {
 
     private Display display;
@@ -111,10 +115,74 @@ class DeskWindowStateTest {
                 .noneMatch(e -> e.startsWith("bounds "));
     }
 
+    @Test
+    void hidingTheSplashShellBeforeAWorkspacePromptHidesTheSplashWindowBeforeThePromptShows() {
+        TestDeskBridge desk = install();
+        Shell splash = splash();
+
+        splash.setVisible(false);
+        Shell prompt = new Shell(display, SWT.DIALOG_TRIM | SWT.APPLICATION_MODAL);
+        prompt.setBounds(500, 300, 600, 400);
+        prompt.open();
+        drain();
+
+        assertThat(desk.events).containsSubsequence("splash hidden", "shown");
+    }
+
+    @Test
+    void showingTheSplashShellAgainShowsTheSplashWindowAgain() {
+        TestDeskBridge desk = install();
+        Shell splash = splash();
+        splash.setVisible(false);
+        drain();
+
+        splash.setVisible(true);
+        drain();
+
+        assertThat(desk.events).containsSubsequence("splash hidden", "splash shown");
+    }
+
+    @Test
+    void aSplashShellLeftShownNeverTouchesTheSplashWindow() {
+        TestDeskBridge desk = install();
+        splash();
+
+        Shell workbench = new Shell(display, SWT.SHELL_TRIM);
+        workbench.setBounds(100, 100, 1024, 768);
+        workbench.open();
+        drain();
+
+        assertThat(desk.events).noneMatch(e -> e.startsWith("splash "));
+    }
+
+    @Test
+    void disposingTheSplashShellLeavesTheSplashWindowToTheLauncher() {
+        TestDeskBridge desk = install();
+        Shell splash = splash();
+
+        splash.dispose();
+        Shell workbench = new Shell(display, SWT.SHELL_TRIM);
+        workbench.setBounds(100, 100, 1024, 768);
+        workbench.open();
+        drain();
+
+        assertThat(desk.events).noneMatch(e -> e.startsWith("splash "));
+    }
+
     private void drain() {
         while (display.readAndDispatch()) {
             /* drain */
         }
+    }
+
+    /** A shell around the launcher's splash window, which that window draws. */
+    private Shell splash() {
+        Shell splash = new Shell(display, SWT.NO_TRIM);
+        splash.state |= DartWidget.FOREIGN_HANDLE;
+        splash.setBounds(500, 300, 600, 400);
+        splash.open();
+        drain();
+        return splash;
     }
 
     /** A main shell shown in the Display's window and then hidden, which hides the window. */
@@ -220,6 +288,11 @@ class DeskWindowStateTest {
         @Override
         protected void setShellWindowVisible(long context, boolean visible) {
             events.add(visible ? "shown" : "hidden");
+        }
+
+        @Override
+        protected void showLauncherSplash(boolean shown) {
+            events.add(shown ? "splash shown" : "splash hidden");
         }
 
         @Override

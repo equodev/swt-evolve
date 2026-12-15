@@ -1047,6 +1047,7 @@ public class DeskDisplayBridge extends DisplayBridge {
     protected void syncDisplayWindow(DartDisplay display, java.util.Set<Shell> leftOwnWindow) {
         if (shownShell != null && shownShell.isDisposed()) shownShell = null;
         if (!hasNativeWindow()) return;
+        syncLauncherSplash(display);
         Shell main = mainShell(display);
         if (main != null && !main.isDisposed() && main.getVisible() && main != shownShell) {
             boolean ownGeometry = isLentTheWindow(main) || shownALentWindow;
@@ -1073,6 +1074,36 @@ public class DeskDisplayBridge extends DisplayBridge {
             setShellWindowVisible(windowContext, !hide);
             if (!hide) reapplyWindowState(windowContext, shownShell);
         }
+    }
+
+    /**
+     * Whether the launcher's splash window is on screen, as {@link #syncLauncherSplash} last left it.
+     * The launcher shows it before any shell wraps it.
+     */
+    private boolean launcherSplashShown = true;
+
+    /**
+     * Hides or shows the launcher's splash window with the shell that wraps it. The workbench hides
+     * that shell before it prompts for a workspace, and natively hiding the shell hides the window;
+     * left on screen, the splash covers the prompt. A disposed wrapper leaves the window to the
+     * launcher, which takes it down itself.
+     */
+    private void syncLauncherSplash(DartDisplay display) {
+        boolean wraps = false;
+        boolean shown = false;
+        for (Shell shell : display._shells()) {
+            if (shell == null || shell.isDisposed() || !NativeWindowShells.drawnByItsOwnWindow(shell)) continue;
+            wraps = true;
+            shown |= shell.getVisible();
+        }
+        if (!wraps || shown == launcherSplashShown) return;
+        launcherSplashShown = shown;
+        showLauncherSplash(shown);
+    }
+
+    /** Seam: shows or hides the launcher's splash window. Tests record it. */
+    protected void showLauncherSplash(boolean shown) {
+        DisplayBridgePlatform.showLauncherSplash(shown);
     }
 
     /**

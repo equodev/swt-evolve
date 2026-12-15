@@ -87,6 +87,18 @@ final class DisplayBridgePlatform {
     static void bindWindowView(Control control, long view) {
     }
 
+    /** Shows or hides the launcher's splash GtkWindow. */
+    static void showLauncherSplash(boolean shown) {
+        long splash = NativeWindowShells.launcherSplashHandle();
+        if (splash == 0 || nativeLibraryOff())
+            return;
+        if (shown) {
+            GTKWrapper.gtk_widget_show(splash);
+        } else {
+            GTKWrapper.gtk_widget_hide(splash);
+        }
+    }
+
     /**
      * Leaves the launcher's splash window to the launcher: not handled on GTK yet.
      *

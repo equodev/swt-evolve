@@ -147,6 +147,10 @@ final class DisplayBridgePlatform {
         control.view = new org.eclipse.swt.internal.cocoa.NSView(view);
     }
 
+    /** Leaves the launcher's splash window as it is: not handled on this platform. */
+    static void showLauncherSplash(boolean shown) {
+    }
+
     /**
      * Orders the launcher's splash window out. It belongs to the main thread, which runs no Cocoa
      * event loop while the Display renders in a browser, so the window would otherwise stay on screen.
@@ -157,7 +161,7 @@ final class DisplayBridgePlatform {
      * @return whether the window was ordered out
      */
     static boolean dismissLauncherSplash() {
-        long window = Long.getLong("org.eclipse.equinox.launcher.splash.handle", 0);
+        long window = NativeWindowShells.launcherSplashHandle();
         if (window == 0 || nativeLibraryOff() || !NSThread.isMainThread())
             return false;
         OS.objc_msgSend(window, OS.sel_registerName("setAnimationBehavior:"), NSWindowAnimationBehaviorNone);

@@ -70,6 +70,10 @@ final class DisplayBridgePlatform {
     static void bindWindowView(Control control, long view) {
     }
 
+    /** Leaves the launcher's splash window as it is: not handled on this platform. */
+    static void showLauncherSplash(boolean shown) {
+    }
+
     /**
      * Destroys the launcher's splash window. It belongs to the Display thread, which never pumps
      * window messages while the Display renders in a browser, so Windows would report the window,
@@ -78,7 +82,7 @@ final class DisplayBridgePlatform {
      * @return whether the window was destroyed
      */
     static boolean dismissLauncherSplash() {
-        long hwnd = Long.getLong("org.eclipse.equinox.launcher.splash.handle", 0);
+        long hwnd = NativeWindowShells.launcherSplashHandle();
         if (hwnd == 0 || nativeLibraryOff() || OS.GetWindowThreadProcessId(hwnd, new int[1]) != OS.GetCurrentThreadId())
             return false;
         return OS.DestroyWindow(hwnd);
