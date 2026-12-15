@@ -54,6 +54,7 @@ final class GallerySnippetHost {
             entry("StartupMessageBox", new Hosted(StartupMessageBoxSnippet::build)),
             entry("FileDialog", new Hosted(FileDialogSnippet::build)),
             entry("CTabFolderTrackerDrag", new Hosted(CTabFolderTrackerDragSnippet::build)),
+            entry("CTabFolderShortTabHeight", new Hosted(CTabFolderShortTabHeightSnippet::build)),
             entry("CTabFolderWrappedToolBar", new Hosted(CTabFolderWrappedToolBarSnippet::build)),
             entry("TrimFrameGripDrag", new Hosted(TrimFrameGripDragSnippet::build)),
             entry("CTabFolderNarrow", new Hosted(CTabFolderNarrowSnippet::build,

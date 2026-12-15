@@ -1330,6 +1330,7 @@ class _CTabBarState extends State<_CTabBar> {
       folderState: widget.state,
       folderWidget: widget.folderWidget,
       tabHeight: widget.tabHeight,
+      cutToStrip: (tab, height) => _clipToShownHeight(tab, height, isTabBottom),
       rowWrapper: ctabTabScroll()
           ? (row) => _buildHorizontalScrollableTabs(widgetTheme: widgetTheme, child: row)
           : (row) => ClipRect(child: SizedBox(width: double.infinity, child: row)),
@@ -1721,6 +1722,7 @@ class _CTabBarState extends State<_CTabBar> {
             selectionImage: _buildSelectionBgImage(),
           );
     final tabBorder = pill ? const Border() : border;
+    final pillInset = pillTabInsetInCutStrip(widget.stripClip) + _clippedEdge(isTabBottom);
 
     Widget tabBody = QuietAnimatedContainer(
           duration: widgetTheme.hoverRevealDuration,
@@ -1751,10 +1753,10 @@ class _CTabBarState extends State<_CTabBar> {
             children: [
               if (pill)
                 Positioned.fill(
-                  left: -widgetTheme.tabHorizontalPadding + pillTabInset.left,
-                  right: -widgetTheme.tabHorizontalPadding + pillTabInset.right,
-                  top: pillTabInset.top,
-                  bottom: pillTabInset.bottom,
+                  left: -widgetTheme.tabHorizontalPadding + pillInset.left,
+                  right: -widgetTheme.tabHorizontalPadding + pillInset.right,
+                  top: pillInset.top,
+                  bottom: pillInset.bottom,
                   child: QuietAnimatedContainer(
                     duration: widgetTheme.hoverRevealDuration,
                     curve: Curves.easeOut,
@@ -1885,7 +1887,7 @@ class _CTabBarState extends State<_CTabBar> {
 
   Widget _buildChevron(CTabFolderThemeExtension widgetTheme) => ChevronAfterTabs(
         trailingGap: _trailingGap,
-        child: _ownToolbarPointer(_buildChevronButton(widgetTheme)),
+        child: _ownToolbarPointer(_inShownStrip(_buildChevronButton(widgetTheme))),
       );
 
   Widget _buildChevronButton(CTabFolderThemeExtension widgetTheme) {
@@ -1959,7 +1961,7 @@ class _CTabBarState extends State<_CTabBar> {
     required ValueChanged<bool> onHoverChanged,
     bool enabled = true,
   }) {
-    return tagSemantics(null, MouseRegion(
+    return _inShownStrip(tagSemantics(null, MouseRegion(
       onEnter: (_) {
         onHoverChanged(true);
       },
@@ -1996,7 +1998,7 @@ class _CTabBarState extends State<_CTabBar> {
           ),
         ),
       ),
-    ), id: semanticsId);
+    ), id: semanticsId));
   }
 
 
@@ -2119,6 +2121,10 @@ class _CTabBarState extends State<_CTabBar> {
   /// How far a tab's content moves to sit in the middle of what stays of the row after the cut.
   Offset _clippedEdgeShift(bool isTabBottom) =>
       Offset(0, (isTabBottom ? 1 : -1) * widget.stripClip / 2);
+
+  /// A control beside the tabs, kept to what stays of the row after the cut.
+  Widget _inShownStrip(Widget control) =>
+      Padding(padding: _clippedEdge(widget.state.tabPosition == SWT.BOTTOM), child: control);
 
   Widget _buildTabBarContainer({
     required CTabFolderThemeExtension widgetTheme,
@@ -2297,10 +2303,10 @@ class _CTabBarState extends State<_CTabBar> {
             if (showChevron)
               _buildChevron(widgetTheme),
             if (topRightComposite != null)
-              _buildTopRightComposite(
+              _inShownStrip(_buildTopRightComposite(
                 topRightComposite,
                 backgroundColor: widgetTheme.tabBarBackgroundColor,
-              ),
+              )),
             // Java packs the folder's own buttons to the right of the topRight control and places the
             // control from that edge; the buttons take the same room here, so the control is drawn where
             // toDisplay() says it is.
@@ -2597,6 +2603,9 @@ class TabDragRow extends StatefulWidget {
   final CTabFolderSwt folderWidget;
   final double? tabHeight;
 
+  /// Cuts a tab, laid out as high as given, to the height the strip shows of it.
+  final Widget Function(Widget tab, double height)? cutToStrip;
+
   /// Wraps the tab row in the folder's scroll view. The drop target goes *outside* it, so the
   /// whole tab strip accepts a drop and not just the width the tabs happen to occupy —
   /// otherwise a tab released over a folder's empty strip resolves to no target at all.
@@ -2633,6 +2642,7 @@ class TabDragRow extends StatefulWidget {
     required this.rowWrapper,
     this.stripBuilder,
     this.tabHeight,
+    this.cutToStrip,
     this.onReorder,
     this.onDrop,
     this.onTabDragStarted,
@@ -2798,12 +2808,13 @@ class _TabDragRowState extends State<TabDragRow> {
       // only available once the row has laid out, which is the case by the time a drag starts.
       feedbackBuilder: (child) => Builder(builder: (_) {
         final size = _itemBox(index)?.size;
+        final height = size?.height ?? widget.tabHeight;
+        final tab = SizedBox(height: height, child: Opacity(opacity: 0.85, child: child));
         return Material(
           elevation: 4,
           child: SizedBox(
             width: size?.width,
-            height: size?.height ?? widget.tabHeight,
-            child: Opacity(opacity: 0.85, child: child),
+            child: height == null ? tab : widget.cutToStrip?.call(tab, height) ?? tab,
           ),
         );
       }),

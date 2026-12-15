@@ -28,10 +28,11 @@ VRectangle _rect(int x, int y, int width, int height) => VRectangle()
   ..width = width
   ..height = height;
 
-VCTabFolder _folder(VRectangle topRightBounds, int tabPosition) => VCTabFolder()
+VCTabFolder _folder(VRectangle topRightBounds, int tabPosition, int? tabHeight) => VCTabFolder()
   ..id = 1000
   ..style = SWT.NONE
   ..tabPosition = tabPosition
+  ..tabHeight = tabHeight
   ..selection = 1
   ..bounds = _rect(0, 0, _folderWidth, _folderHeight)
   ..minimizeVisible = true
@@ -50,7 +51,7 @@ VCTabFolder _folder(VRectangle topRightBounds, int tabPosition) => VCTabFolder()
   ];
 
 Future<Offset> _pump(WidgetTester tester, VRectangle topRightBounds,
-    {int tabPosition = SWT.TOP}) async {
+    {int tabPosition = SWT.TOP, int? tabHeight}) async {
   await tester.pumpWidget(EvolveApp(
     theme: ThemeMode.light,
     contentWidget: Align(
@@ -58,7 +59,7 @@ Future<Offset> _pump(WidgetTester tester, VRectangle topRightBounds,
       child: SizedBox(
         width: _folderWidth.toDouble(),
         height: _folderHeight.toDouble(),
-        child: CTabFolderSwt<VCTabFolder>(value: _folder(topRightBounds, tabPosition)),
+        child: CTabFolderSwt<VCTabFolder>(value: _folder(topRightBounds, tabPosition, tabHeight)),
       ),
     ),
   ));
@@ -80,6 +81,15 @@ void main() {
 
     final control = tester.getRect(find.byType(ToolbarComposite)).shift(-origin);
     expect(control, const Rect.fromLTWH(106, 32, 268, 22));
+  });
+
+  testWidgets('above a wrapped control, a strip cut to its tabHeight keeps its buttons in its middle',
+      (tester) async {
+    final origin = await _pump(tester, _rect(106, 23, 268, 22), tabHeight: 23);
+
+    final control = tester.getRect(find.byType(ToolbarComposite)).shift(-origin);
+    expect(control, const Rect.fromLTWH(106, 23, 268, 22));
+    expect(tester.getCenter(find.byIcon(Icons.minimize)).dy - origin.dy, closeTo(11.5, 0.01));
   });
 
   testWidgets('with the default auto-hide flags, a wrapped control is still drawn on its own row',

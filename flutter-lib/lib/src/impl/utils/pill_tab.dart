@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -10,6 +12,14 @@ bool get pillTabs => getConfigFlags().disable_pill_tabs != true;
 
 /// How far a tab's button sits inside the tab's own slot.
 const EdgeInsets pillTabInset = EdgeInsets.symmetric(horizontal: 1, vertical: 4);
+
+/// [pillTabInset] in a strip [cut] shorter than the tabs are laid out. The gaps above and below the
+/// button give way first, down to the ones beside it, so the button keeps its height while it fits.
+/// They stay whole pixels, which keep its outline sharp.
+EdgeInsets pillTabInsetInCutStrip(double cut) {
+  final gap = math.max(pillTabInset.left, (pillTabInset.top - cut / 2).floorToDouble());
+  return EdgeInsets.symmetric(horizontal: pillTabInset.left, vertical: gap);
+}
 
 const double pillTabRadius = 6;
 
