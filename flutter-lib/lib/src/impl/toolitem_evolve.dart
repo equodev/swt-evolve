@@ -51,11 +51,17 @@ class ToolItemImpl<T extends ToolItemSwt, V extends VToolItem>
     super.dispose();
   }
 
-  double _calculateIconSize(BoxConstraints? constraints, double defaultSize) {
+  /// The longest side [image] is drawn at: [defaultSize], or less where the item's box is smaller.
+  /// Each side of the image is held to its own bound, so a wide image (a logo) is limited by the
+  /// item's width along its long side and not squeezed into a square of the item's height.
+  double _calculateIconSize(BoxConstraints? constraints, double defaultSize, [VImage? image]) {
     if (constraints == null) return defaultSize;
     final maxW = constraints.maxWidth.isFinite ? constraints.maxWidth : defaultSize;
     final maxH = constraints.maxHeight.isFinite ? constraints.maxHeight : defaultSize;
-    final cap = math.max(10.0, math.min(maxW, maxH));
+    final natural = ImageUtils.logicalSize(image);
+    final widthShare = natural == null ? 1.0 : natural.width / natural.longestSide;
+    final heightShare = natural == null ? 1.0 : natural.height / natural.longestSide;
+    final cap = math.max(10.0, math.min(maxW / widthShare, maxH / heightShare));
     return math.min(defaultSize, cap);
   }
 
@@ -97,7 +103,7 @@ class ToolItemImpl<T extends ToolItemSwt, V extends VToolItem>
     Color iconColor,
     ToolItemThemeExtension widgetTheme,
   ) {
-    final iconSize = _calculateIconSize(constraints, defaultIconSize);
+    final iconSize = _calculateIconSize(constraints, defaultIconSize, image);
     final render = ImageUtils.buildVImageAsync(
       image,
       size: iconSize,
@@ -109,6 +115,26 @@ class ToolItemImpl<T extends ToolItemSwt, V extends VToolItem>
       disabledOpacity: widgetTheme.disabledOpacity,
     );
 
+    // The icon is rendered into an iconSize square. A wide image (a logo) gets a box of its own
+    // shape, or the bar's FittedBox would scale that whole square down to the item's height.
+    final box = _imageBox(image, iconSize);
+    final drawn = _buildImageFuture(render, iconSize, widgetTheme);
+    return box == null ? drawn : SizedBox.fromSize(size: box, child: drawn);
+  }
+
+  /// The box a non-square [image] is drawn in, its longest side [longest]; null for a square one,
+  /// and for one Evolve draws its own (square) artwork for.
+  Size? _imageBox(VImage? image, double longest) {
+    final natural = ImageUtils.logicalSize(image);
+    if (natural == null || natural.width == natural.height || _isReplaced(image)) return null;
+    return natural * (longest / natural.longestSide);
+  }
+
+  Widget _buildImageFuture(
+    Future<Widget?> render,
+    double iconSize,
+    ToolItemThemeExtension widgetTheme,
+  ) {
     // No key: a new colour, size or image swaps the future in place, and the icon already shown
     // stays until the new one is ready. The loading indicator is only for an item that has never
     // drawn its icon.
@@ -554,7 +580,7 @@ class ToolItemImpl<T extends ToolItemSwt, V extends VToolItem>
             ? math.min(imageSize, mainToolbarIconSize)
             : imageSize;
     final effectiveDefaultIconSize =
-        constraints != null ? _calculateIconSize(constraints, iconSize) : iconSize;
+        constraints != null ? _calculateIconSize(constraints, iconSize, state.image) : iconSize;
 
     return tagSemantics(state, leaveEnterToTheShell(Container(
       constraints: constraints,
