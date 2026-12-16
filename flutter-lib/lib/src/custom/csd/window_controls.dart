@@ -57,8 +57,15 @@ class _WindowControlsState extends State<WindowControls> {
 
   void _onMaxRestore() => _actions.onMaxRestore(!_window.maximized.value);
 
-  void _onFullScreen() =>
-      (_actions.onFullScreen ?? _actions.onMaxRestore)(!_window.maximized.value);
+  // The green light toggles full screen, not maximize: a maximized window still enters it.
+  void _onFullScreen() {
+    final onFullScreen = _actions.onFullScreen;
+    if (onFullScreen != null) {
+      onFullScreen(!_window.fullScreen.value);
+    } else {
+      _actions.onMaxRestore(!_window.maximized.value);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -78,7 +85,9 @@ class _WindowControlsState extends State<WindowControls> {
         switch (os) {
           case 'mac':
             return MacTrafficLights(
-              isMaximized: maximized,
+              isMaximized: _actions.onFullScreen != null
+                  ? _window.fullScreen.value
+                  : maximized,
               onMinimize: _actions.onMinimize,
               onMaxRestore: _onFullScreen,
               onClose: _actions.onClose,

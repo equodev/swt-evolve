@@ -53,8 +53,9 @@ void main() {
       testWidgets('reflects maximized state from csdMaximized', (tester) async {
         csdMaximized.value = true;
         await pump(tester, os);
-        // When maximized, the middle control offers to restore.
-        expect(ctl(os == 'mac' ? 'Exit Full Screen' : 'Restore'), findsOneWidget);
+        // When maximized, the middle control offers to restore; on mac the green light still
+        // offers full screen, which a maximized window is not in.
+        expect(ctl(os == 'mac' ? 'Enter Full Screen' : 'Restore'), findsOneWidget);
       });
     });
   }

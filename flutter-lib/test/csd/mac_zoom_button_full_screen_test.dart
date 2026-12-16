@@ -77,6 +77,18 @@ void main() {
     expect(find.byType(MacTrafficLights), findsNothing);
   });
 
+  testWidgets('mac green button on a maximized window enters full screen', (tester) async {
+    csdMaximized.value = true;
+    await pump(tester, 'mac');
+
+    await tester.tap(find.byKey(const ValueKey('Enter Full Screen')));
+    await tester.pump(const Duration(milliseconds: 1));
+
+    expect(sentChannels(), contains('Display/$windowId/WinFullScreen'));
+    expect(sentChannels(), isNot(contains('Display/$windowId/WinExitFullScreen')));
+    expect(find.byType(MacTrafficLights), findsNothing);
+  });
+
   testWidgets('title-bar toggle while in full screen exits full screen', (
     tester,
   ) async {
