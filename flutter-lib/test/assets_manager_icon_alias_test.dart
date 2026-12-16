@@ -1018,6 +1018,94 @@ const _mcuIdeIconFiles = [
   'watch_exp', 'watchlist_view', 'x10', 'x16', 'x2', 'y_increase', 'y_reduce',
 ];
 
+/// Images a database IDE shows, from its own bundles (SVG and bitmap files loaded by path) and the
+/// platform ones it can show. Each shows a pack icon; database vendor logos are left out.
+const _databaseIdeIconFiles = [
+  'abc', 'accept', 'add', 'add-disabled', 'admin', 'advanced_mode', 'ai', 'ai-chat-send',
+  'align_to_center', 'align_to_left', 'align_to_right', 'alignbottom_d', 'aligncenter',
+  'aligncenter_d', 'alignleft_d', 'alignmid', 'alignmid_d', 'alignright', 'alignright_d',
+  'aligntop', 'aligntop_d', 'any', 'apply_rescript_wiz', 'argument', 'arrangeall',
+  'arrangeselected', 'array', 'arrow16', 'arrow24', 'arrow_bottom', 'arrow_down', 'arrow_left',
+  'arrow_left_all', 'arrow_reset', 'arrow_right', 'arrow_right_all', 'arrow_top', 'arrow_up',
+  'association', 'asterisk', 'attach', 'attribute', 'auto_save', 'aux_tabs_bottom_beside_code',
+  'aux_tabs_bottom_with_results', 'aux_tabs_right_beside_code', 'aux_tabs_right_with_results',
+  'back', 'backward_nav', 'binary', 'bkmrk_nav', 'block_selection', 'bookmark', 'bookmark_folder',
+  'boolean', 'browser', 'bufferpool', 'bullet_black', 'bullet_green', 'bullet_red', 'bullet_star',
+  'cancel', 'chart_bar', 'chart_curve', 'chart_line', 'chart_pie', 'checkboxenabledoff',
+  'checkboxenabledon', 'checked', 'checked_null', 'class', 'clean', 'clock_play', 'clock_stop',
+  'close', 'close_replace', 'cloud', 'code', 'collapse', 'collapse_all', 'collapsed', 'column',
+  'columns', 'command_link', 'commit', 'compare', 'compile', 'compile_log', 'config_table',
+  'configuration', 'confirm', 'connect', 'connection_profile', 'connections', 'console_view',
+  'constraint', 'content_assist_cue', 'copy', 'copy_edit', 'create', 'create_rescript_wiz', 'csv',
+  'csv_icon', 'csv_icon_big', 'cursor', 'custom', 'custom_mode', 'cut', 'dashboard',
+  'dashboard_folder', 'data', 'data_file', 'data_type', 'database', 'database_category',
+  'database_connect', 'database_icon', 'database_icon_big', 'database_navigator',
+  'database_shared', 'database_type', 'databases', 'datetime', 'dbf_icon', 'dbf_icon_big',
+  'def_wizban', 'delete', 'derived_column', 'details', 'disconnect', 'document', 'dots_button',
+  'download', 'dragHandle', 'dragHandle-rotated', 'driver_manager', 'drop_down', 'dup_allowed',
+  'dup_restricted', 'edit', 'edit_column', 'edit_database', 'edit_location_next',
+  'edit_location_previous', 'edit_table', 'erase', 'erd', 'erd_folder', 'error', 'error_small',
+  'error_tiny', 'event', 'existing', 'expand', 'expand_all', 'expanded', 'export',
+  'fastview_restore', 'file', 'filter', 'filter_add', 'filter_all', 'filter_apply',
+  'filter_clipboard', 'filter_config', 'filter_connected', 'filter_connections',
+  'filter_containers', 'filter_input', 'filter_objects', 'filter_reset', 'filter_save',
+  'filter_value', 'find', 'find_all', 'find_and_replace', 'find_next', 'find_prev', 'find_text',
+  'fit_window', 'fldr_obj', 'folder', 'folder_add', 'folder_admin', 'folder_closed',
+  'folder_constraint', 'folder_database', 'folder_group', 'folder_info', 'folder_key',
+  'folder_link', 'folder_open', 'folder_schema', 'folder_table', 'folder_user', 'folder_view',
+  'foreign_key', 'foreign_key_column', 'forward', 'forward_nav', 'function', 'global_profile',
+  'goto_input', 'grid', 'group', 'group_attributes', 'help', 'hide_all_details', 'history_view',
+  'home', 'html', 'image', 'import', 'index', 'info', 'info_small', 'install_wiz',
+  'internal_browser', 'jar', 'java_class', 'java_interface', 'job', 'job_log', 'job_schedule',
+  'json', 'key', 'last_edit_location', 'layer_grid', 'layers', 'layout', 'layout_save', 'ldap',
+  'library', 'link', 'link2', 'link_to_editor', 'load', 'lob', 'lock', 'locked', 'manage_database',
+  'mapping', 'march_regex', 'markdown', 'marquee16', 'marquee24', 'marquee_nodes16',
+  'marquee_nodes24', 'marquee_wires16', 'marquee_wires24', 'match_case', 'match_in_selection',
+  'match_word', 'matchheight', 'matchheight_d', 'matchsize', 'matchsize_d', 'matchwidth',
+  'matchwidth_d', 'meta_key_na', 'meta_key_ok', 'meta_key_virt', 'meta_table_na', 'metadata',
+  'mic_off', 'mic_on', 'minimap', 'move', 'move_down', 'move_down_disabled', 'move_up_disabled',
+  'new_object', 'new_persp', 'nickname', 'note', 'notification-close', 'notification-close-active',
+  'number', 'object', 'object_add', 'object_refresh', 'object_remove', 'odbc_icon',
+  'odbc_icon_big', 'ok_mark', 'open', 'open_external', 'open_history', 'open_replace',
+  'original_size', 'package', 'page', 'page_data_grid', 'page_data_grid_locked', 'page_error',
+  'page_explain_plan', 'page_output', 'page_output_alert', 'page_stack', 'pages', 'palette',
+  'palette_layout', 'panel_aggregate', 'panel_customize', 'panel_grouping', 'panel_metadata',
+  'panel_references', 'panel_value', 'parameter', 'parameter_db', 'partition', 'paste', 'percent',
+  'permissions', 'picture', 'picture_save', 'pin', 'pinned', 'present_checked',
+  'present_checked_null', 'present_unchecked', 'print', 'problems_view', 'procedure',
+  'progress_none', 'progress_view', 'project', 'project_add', 'projects', 'properties',
+  'properties_view', 'qm', 'question', 'question_small', 'quick_search', 'readonly',
+  'readonly_resources', 'reconnect', 'recreate', 'recycle_bin', 'redo', 'reference', 'refresh',
+  'remoteServer', 'remove', 'remove_highlighting', 'rename', 'repl_start', 'repl_stop', 'replace',
+  'replace_all', 'required_field_cue', 'reset', 'resource_persp', 'resultset_count',
+  'resultset_fetch_all', 'resultset_fetch_page', 'resultset_first', 'resultset_last',
+  'resultset_next', 'resultset_previous', 'resultset_refresh', 'revert', 'revert_wiz', 'robot',
+  'rocket', 'role', 'rollback', 'rotate', 'rotate_left', 'rotate_right', 'row_add', 'row_copy',
+  'row_delete', 'row_edit', 'rowid', 'ruler_position', 'run', 'save', 'save_as', 'save_external',
+  'save_to_database', 'saveall', 'scheduled_program', 'scheduler', 'schema', 'schema_shared',
+  'schema_system', 'schema_util', 'script', 'script_folder', 'scripts', 'search', 'security',
+  'select', 'separator_h', 'separator_v', 'sequence', 'server', 'servers', 'sessions', 'shell',
+  'show_all_details', 'show_history_wiz', 'show_main_details', 'show_whitespace_chars',
+  'simple_mode', 'snowflake', 'software_install', 'software_update', 'sort', 'sort_config',
+  'sort_decrease', 'sort_increase', 'sort_unknown', 'sources', 'split_horizontal',
+  'split_vertical', 'sql', 'sql-generate', 'sql_analyse', 'sql_cancel', 'sql_console', 'sql_copy',
+  'sql_exec', 'sql_exec_native', 'sql_exec_new', 'sql_inspector', 'sql_move',
+  'sql_multiple_results_per_tab_false', 'sql_multiple_results_per_tab_true', 'sql_plan',
+  'sql_preview', 'sql_script', 'sql_script_create', 'sql_script_exec', 'sql_script_exec_new',
+  'sql_script_recent', 'sql_table', 'sql_text', 'sql_validate', 'stop', 'storage_group', 'string',
+  'struct', 'style_bold', 'style_italic', 'style_paragraph_center', 'style_paragraph_left',
+  'style_paragraph_ltr', 'style_paragraph_right', 'style_paragraph_rtl', 'style_underline', 'sum',
+  'sync_connection', 'synch_synch', 'synonym', 'table', 'table_add', 'table_alias', 'table_export',
+  'table_external', 'table_import', 'table_index', 'table_link', 'table_shared', 'tablespace',
+  'target_error', 'task', 'task_create', 'task_edit', 'task_list', 'tasks_tsk', 'templates_view',
+  'text', 'textfield', 'toggle_outline', 'tools', 'trigger', 'tsearch_obj', 'tunnel', 'tunnel2',
+  'txn_auto', 'txn_log', 'txn_manual', 'udf', 'udt', 'unchecked', 'undo', 'undo_edit', 'ungroup',
+  'unifieddiff_co', 'uninstall_wiz', 'unique_constraint', 'unknown', 'unlocked', 'unpin',
+  'unpinned', 'update_wiz', 'user', 'uuid', 'variable', 'variable2', 'view', 'view_menu',
+  'view_shared', 'warning', 'warning_small', 'warning_tiny', 'wordwrap', 'wrapper', 'xml', 'zoom',
+  'zoom_in', 'zoom_out',
+];
+
 /// Read from the asset manifest: a case-insensitive file system would also find `moveToLowerList`
 /// under `movetolowerlist.svg`.
 Future<bool> _inPack(String name) async {
@@ -1157,6 +1245,12 @@ void main() {
   for (final name in _mcuIdeIconFiles) {
     test('a microcontroller IDE image named $name shows a pack icon in the set\'s style', () async {
       await _expectPackStyle(await AssetsManager.loadReplacement('icons/$name.gif'), name);
+    });
+  }
+
+  for (final name in _databaseIdeIconFiles) {
+    test('a database IDE image named $name shows a pack icon in the set\'s style', () async {
+      await _expectPackStyle(await AssetsManager.loadReplacement('icons/tree/$name.svg'), name);
     });
   }
 
