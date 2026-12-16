@@ -179,6 +179,14 @@ final class DisplayBridgePlatform {
         return new Point((int) location.x, (int) (primaryFrame.height - location.y));
     }
 
+    /** The primary screen, in the points the client reports its monitor in; null without the native library. */
+    static Rectangle primaryScreen() {
+        if (nativeLibraryOff())
+            return null;
+        NSRect frame = new NSScreen(NSScreen.screens().objectAtIndex(0)).frame();
+        return new Rectangle(0, 0, (int) frame.width, (int) frame.height);
+    }
+
     /** Whether a mouse button is held; false without the native library. */
     static boolean pointerButtonDown() {
         if (nativeLibraryOff())

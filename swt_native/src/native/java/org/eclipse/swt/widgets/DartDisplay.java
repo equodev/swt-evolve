@@ -4035,7 +4035,7 @@ public class DartDisplay extends DartDevice implements Executor, IDisplay {
             displayBridge.destroyDisplay();
     }
 
-    Rectangle bounds = new Rectangle(0, 0, 1920, 1080);
+    Rectangle bounds = DisplayBridge.initialBounds();
 
     boolean clientTouchEnabled;
 

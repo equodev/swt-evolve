@@ -161,6 +161,15 @@ public abstract class DisplayBridge extends FlutterBridge implements WindowBridg
         return ConfigFlags.isDesktopMode();
     }
 
+    /**
+     * The Display's bounds until a client reports its monitor: an application sizes its first window
+     * from them. The primary screen where the OS answers, else a placeholder.
+     */
+    static Rectangle initialBounds() {
+        Rectangle screen = isDesktopMode() ? DisplayBridgePlatform.primaryScreen() : null;
+        return screen != null ? screen : new Rectangle(0, 0, 1920, 1080);
+    }
+
     /** Whether the main window can be made translucent: a desktop window on an OS that supports it. */
     public static boolean supportsTranslucentWindow() {
         return isDesktopMode() && DisplayBridgePlatform.supportsTranslucentWindow();

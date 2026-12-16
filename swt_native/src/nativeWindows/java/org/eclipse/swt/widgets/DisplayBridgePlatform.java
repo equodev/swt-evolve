@@ -101,6 +101,11 @@ final class DisplayBridgePlatform {
      */
     private static final int DIALOG_CASCADE_INSET = 100 - 26;
 
+    /** The primary screen: not read here, so the Display waits for the client to report it. */
+    static Rectangle primaryScreen() {
+        return null;
+    }
+
     /**
      * The size native SWT creates a shell at when the application gives it none, which Win32 leaves to
      * the system: 3/4 of the work area wide and 3/4 of the work area less {@link #DEFAULT_HEIGHT_INSET}

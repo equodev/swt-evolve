@@ -108,6 +108,11 @@ final class DisplayBridgePlatform {
         return false;
     }
 
+    /** The primary screen: not read here, so the Display waits for the client to report it. */
+    static Rectangle primaryScreen() {
+        return null;
+    }
+
     /**
      * The size native SWT creates a shell at when the application gives it none: GTK makes the client
      * area of every shell, dialog or not, 5/8 of the monitor each way, truncated, and its bounds add

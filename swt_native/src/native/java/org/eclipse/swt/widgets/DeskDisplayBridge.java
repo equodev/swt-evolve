@@ -922,7 +922,7 @@ public class DeskDisplayBridge extends DisplayBridge {
     protected boolean applyClientViewport(DartDisplay display, Rectangle viewport, Rectangle monitor, boolean isFirst) {
         boolean changed = false;
 
-        if (monitor != null && !display.bounds.equals(monitor)) {
+        if (monitor != null && (!monitorReported || !display.bounds.equals(monitor))) {
             display.bounds = monitor; // the Display is the screen, not the window
             changed = true;
             if (!monitorReported) {
