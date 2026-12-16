@@ -412,6 +412,9 @@ class FlutterDisplayWindowController: FlutterSurface, NSWindowDelegate {
             let maskChanged = NSSelectorFromString("_cornerMaskChanged")
             if win.responds(to: maskChanged) { win.perform(maskChanged) }
         }
+        // As native SWT's Shell does: a top-level window says it can take a full-screen Space,
+        // rather than leaving it to AppKit's default, which some host apps do not get.
+        win.collectionBehavior = owner == nil ? .fullScreenPrimary : .moveToActiveSpace
         win.delegate = self
         NotificationCenter.default.addObserver(self, selector: #selector(screenParametersChanged(_:)),
                                                name: NSApplication.didChangeScreenParametersNotification, object: nil)
