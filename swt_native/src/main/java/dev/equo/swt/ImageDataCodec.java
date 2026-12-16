@@ -178,13 +178,13 @@ public final class ImageDataCodec {
             ImageLoader ldr = new ImageLoader();
             ldr.data = new ImageData[]{ widenNarrowChannels(maskAsAlpha(globalAlphaAsAlpha(img))) };
 
+            // The formats the client decodes keep theirs; any other one, ICO included, goes as PNG.
             int fmt;
             switch (img.type) {
                 case SWT.IMAGE_JPEG:
                 case SWT.IMAGE_PNG:
                 case SWT.IMAGE_GIF:
                 case SWT.IMAGE_BMP:
-                case SWT.IMAGE_ICO:
                     fmt = img.type;
                     break;
                 default:

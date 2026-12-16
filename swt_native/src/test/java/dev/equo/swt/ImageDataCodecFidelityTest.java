@@ -36,6 +36,20 @@ public class ImageDataCodecFidelityTest {
     }
 
     @Test
+    public void an_image_loaded_from_an_ico_file_is_sent_as_png() {
+        // The web client decodes PNG, JPEG, GIF and BMP bytes; ICO bytes reach it as an undecodable image.
+        ImageData source = new ImageData(16, 16, 32, new PaletteData(0xFF00, 0xFF0000, 0xFF000000));
+        source.type = SWT.IMAGE_ICO;
+        source.setPixel(3, 4, 0x00FF0000);
+
+        byte[] encoded = ImageDataCodec.encode(source);
+
+        ImageData out = new ImageLoader().load(new ByteArrayInputStream(encoded))[0];
+        assertThat(out.type).as("the wire format of an .ico image").isEqualTo(SWT.IMAGE_PNG);
+        assertThat(rgbAt(out, 3, 4)).isEqualTo(new RGB(0, 0xFF, 0));
+    }
+
+    @Test
     public void a_full_width_channel_is_left_exactly_as_it_is() {
         ImageData source = new ImageData(4, 4, 24, new PaletteData(0xFF0000, 0x00FF00, 0x0000FF));
         source.setPixel(0, 0, 0x336699);
