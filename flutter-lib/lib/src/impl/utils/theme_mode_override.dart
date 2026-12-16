@@ -8,18 +8,29 @@ import 'package:flutter/material.dart';
 /// the next launch opens in that one again.
 final ValueNotifier<ThemeMode?> themeModeOverride = ValueNotifier(null);
 
-typedef _Anchors = ({double ground, double text});
+/// The lightness of a theme's ground and of its text.
+typedef ThemeAnchors = ({double ground, double text});
 
-_Anchors? _from;
-_Anchors? _to;
+/// The theme the application chose its colours for and the painted one.
+typedef ThemeRemap = ({ThemeAnchors from, ThemeAnchors to});
+
+ThemeAnchors? _from;
+ThemeAnchors? _to;
 
 /// The last pair of themes the remap ran between, kept once it stops: pixels recorded under it are
 /// brought back to the application's colours with it ([convertAppPixels]).
-_Anchors? _lastFrom;
-_Anchors? _lastTo;
+ThemeAnchors? _lastFrom;
+ThemeAnchors? _lastTo;
 
 /// Whether the variant painted is not the one the application chose its colours for.
 bool get appColorsInverted => _from != null;
+
+/// The lightness of the ground and the text of the theme the application chose its colours for
+/// ([from]) and of the painted one ([to]) while [appColorsInverted]; null otherwise.
+ThemeRemap? get appColorRemapAnchors {
+  final from = _from, to = _to;
+  return from == null || to == null ? null : (from: from, to: to);
+}
 
 /// Remaps application colours from [chosenFor], the theme the application chose them for, to
 /// [painted]; null for either when they are the same variant.
@@ -32,8 +43,8 @@ void setAppColorRemap(ThemeData? chosenFor, ThemeData? painted) {
   }
 }
 
-_Anchors? _groundFrom;
-_Anchors? _groundTo;
+ThemeAnchors? _groundFrom;
+ThemeAnchors? _groundTo;
 
 /// How far from a theme's ground toward its text a colour still counts as one of its grounds, and the
 /// chroma it may have: a white or tinted row does, a selection, an accent or a navy band does not.
@@ -86,7 +97,7 @@ Color appGround(Color color) {
 
 double _chroma(Color c) => math.max(c.r, math.max(c.g, c.b)) - math.min(c.r, math.min(c.g, c.b));
 
-bool _isGround(double lightness, double chroma, _Anchors theme) =>
+bool _isGround(double lightness, double chroma, ThemeAnchors theme) =>
     theme.text != theme.ground &&
     chroma <= _groundChroma &&
     (lightness - theme.ground) / (theme.text - theme.ground) <= _groundShare;
@@ -104,7 +115,7 @@ Object? get appGroundPick {
 /// painted variant moves only when it is a band that mixes in a ground of the other. In place;
 /// returns false, with nothing moved, when they are no ground to move.
 bool moveGroundPixels(Uint8List pixels, int width, [Object? drawnUnder]) {
-  final drawn = drawnUnder as ({_Anchors launch, _Anchors picked})?;
+  final drawn = drawnUnder as ({ThemeAnchors launch, ThemeAnchors picked})?;
   final painted = _groundTo ?? _to ?? drawn?.launch;
   final sources = [?(_groundFrom ?? drawn?.launch), ?drawn?.picked];
   if (painted == null || sources.isEmpty) return false;
@@ -112,7 +123,7 @@ bool moveGroundPixels(Uint8List pixels, int width, [Object? drawnUnder]) {
   if (ends == null) return false;
 
   // The theme an end is a ground of, [painted] before the others; null when of none.
-  _Anchors? themeOf(_End end) {
+  ThemeAnchors? themeOf(_End end) {
     for (final theme in [painted, ...sources]) {
       if (_isGround(end.lightness, end.chroma, theme)) return theme;
     }
@@ -137,7 +148,7 @@ bool moveGroundPixels(Uint8List pixels, int width, [Object? drawnUnder]) {
   return true;
 }
 
-bool _sameVariant(_Anchors a, _Anchors b) => (a.text > a.ground) == (b.text > b.ground);
+bool _sameVariant(ThemeAnchors a, ThemeAnchors b) => (a.text > a.ground) == (b.text > b.ground);
 
 typedef _End = ({double lightness, double chroma});
 
@@ -182,7 +193,7 @@ List<int> _sampled(int length) => length <= _samples
     ? [for (var i = 0; i < length; i++) i]
     : [for (var i = 0; i < _samples; i++) i * (length - 1) ~/ (_samples - 1)];
 
-_Anchors _anchors(ThemeData theme) => (
+ThemeAnchors _anchors(ThemeData theme) => (
       ground: HSLColor.fromColor(theme.colorScheme.surface).lightness,
       text: HSLColor.fromColor(theme.colorScheme.onSurface).lightness,
     );
@@ -196,7 +207,7 @@ Color remapAppColor(Color color) {
   return _moved(color, from, to);
 }
 
-Color _moved(Color color, _Anchors from, _Anchors to) {
+Color _moved(Color color, ThemeAnchors from, ThemeAnchors to) {
   final hsl = HSLColor.fromColor(color);
   return hsl
       .withLightness(_movedLightness(hsl.lightness, from, to))
@@ -204,7 +215,7 @@ Color _moved(Color color, _Anchors from, _Anchors to) {
       .withAlpha(color.alpha);
 }
 
-double _movedLightness(double lightness, _Anchors from, _Anchors to) {
+double _movedLightness(double lightness, ThemeAnchors from, ThemeAnchors to) {
   final t = (lightness - from.ground) / (from.text - from.ground);
   return (to.ground + t * (to.text - to.ground)).clamp(0.0, 1.0);
 }
@@ -221,7 +232,7 @@ bool convertAppPixels(Uint8List pixels, {required bool recordedInverted, require
   return true;
 }
 
-void _movePixels(Uint8List pixels, _Anchors src, _Anchors dst) {
+void _movePixels(Uint8List pixels, ThemeAnchors src, ThemeAnchors dst) {
   final scale = (dst.text - dst.ground) / (src.text - src.ground);
   // A run of one colour is worked out once.
   var r0 = -1, g0 = -1, b0 = -1, a0 = -1;

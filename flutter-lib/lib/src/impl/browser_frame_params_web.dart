@@ -8,7 +8,7 @@ import 'package:webview_all_web/webview_all_web.dart';
 
 import 'browser_app_base.dart';
 import 'browser_inline_documents.dart' show injectBaseUrl;
-import 'browser_scrollbar_style.dart' show browserScrollbarStyleAttribute;
+import 'browser_scrollbar_style.dart' show browserScrollbarStyleAttribute, browserScrollbarStyleId;
 
 /// On web, stamps the WebView's `<iframe>` with a stable `name`
 /// (`equo-browser-<id>`) so a hosting Equo Chromium standalone window can
@@ -156,6 +156,27 @@ void browserSetFrameScrollbarStyle(
   if (params is! WebWebViewControllerCreationParams) return;
   // ignore: invalid_use_of_visible_for_testing_member
   params.iFrame.setAttribute(browserScrollbarStyleAttribute, css);
+}
+
+/// Puts [css] in the document the iframe shows now, as `browserScrollbarStyleScript` does, through
+/// the DOM: a page whose Content-Security-Policy forbids `eval` does not run that script. A document
+/// out of reach (cross-origin, or none yet) is left alone; the frame's `load` styles the next one.
+void browserStyleFrameDocument(PlatformWebViewControllerCreationParams? params, String css) {
+  if (params is! WebWebViewControllerCreationParams) return;
+  try {
+    // ignore: invalid_use_of_visible_for_testing_member
+    final doc = params.iFrame.contentDocument;
+    final root = doc?.head ?? doc?.documentElement;
+    if (doc == null || root == null) return;
+    var style = doc.getElementById(browserScrollbarStyleId);
+    if (style == null) {
+      style = doc.createElement('style')..id = browserScrollbarStyleId;
+      root.insertBefore(style, root.firstChild);
+    }
+    if (style.textContent != css) style.textContent = css;
+  } catch (_) {
+    // A cross-origin document cannot be styled from here.
+  }
 }
 
 /// Listens for the iframe's native `load` DOM event, fired every time it lands

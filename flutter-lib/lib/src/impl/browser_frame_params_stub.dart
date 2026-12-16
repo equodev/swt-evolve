@@ -78,6 +78,9 @@ void browserRevokeInlineDocumentUrl(String url) {
 void browserSetFrameScrollbarStyle(
         PlatformWebViewControllerCreationParams? params, String css) {}
 
+/// No iframe on non-web platforms: the document is styled through the webview.
+void browserStyleFrameDocument(PlatformWebViewControllerCreationParams? params, String css) {}
+
 /// No iframe to listen to on non-web platforms; desktop webviews get their
 /// re-injection from the `onPageFinished` navigation delegate instead.
 void browserOnFrameLoad(dynamic params, void Function() onLoad) {}
