@@ -954,8 +954,9 @@ public class Serializer {
         private void writeEditor(org.eclipse.swt.custom.ControlEditor api) {
             org.eclipse.swt.custom.DartControlEditor impl = (org.eclipse.swt.custom.DartControlEditor) api.getImpl();
             org.eclipse.swt.custom.VControlEditor value = impl.getValue();
-            Class<?> apiClass = api.getClass();
-            String type = apiClass.isAnonymousClass() ? Config.getSwtBaseClassName(apiClass) : apiClass.getSimpleName();
+            // An application's own editor class (EMF's AdapterFactoryTreeEditor) goes as the SWT one it
+            // extends, as a widget subclass does: only SWT's classes have a wire number.
+            String type = API_NAMES.get(api.getClass());
             long seq = writeSeq.incrementAndGet();
             int start = frame.beginRecord(WidgetWire.WHOLE, type, impl.hashCode());
             frame.stamps(seq, 0, false);
@@ -1372,17 +1373,15 @@ public class Serializer {
     }
 
     /**
-     * The SWT class a widget class stands for, worked out once per class: asking a class whether it
+     * The SWT class a widget or editor class stands for, worked out once per class: asking a class whether it
      * is anonymous, or for its package, is a call into the VM, and this is asked for every change.
      */
-    @SuppressWarnings("unchecked")
     private static final ClassValue<String> API_NAMES = new ClassValue<String>() {
         @Override
         protected String computeValue(Class<?> type) {
-            Class<? extends Widget> aClass = (Class<? extends Widget>) type;
-            return aClass.isAnonymousClass() || !isOwnPackage(aClass)
-                    ? Config.getSwtBaseClassName(aClass)
-                    : aClass.getSimpleName();
+            return type.isAnonymousClass() || !isOwnPackage(type)
+                    ? Config.getSwtBaseClassName(type)
+                    : type.getSimpleName();
         }
     };
 
@@ -1395,7 +1394,7 @@ public class Serializer {
         }
     };
 
-    private static boolean isOwnPackage(Class<? extends Widget> aClass) {
+    private static boolean isOwnPackage(Class<?> aClass) {
         return aClass.getPackage().getName().startsWith("org.eclipse.swt") || aClass.getPackage().getName().startsWith("com.equo.chromium");
     }
 
