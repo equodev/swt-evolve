@@ -575,7 +575,7 @@ class ParentBackgroundScope extends InheritedWidget {
 Widget wrapBackgroundInheritanceScope({
   required BuildContext context,
   required int? backgroundMode,
-  required Color effectiveBackground,
+  required Color? effectiveBackground,
   required VImage? backgroundImage,
   required Widget child,
   bool inheritsBackground = false,

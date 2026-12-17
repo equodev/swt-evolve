@@ -289,6 +289,10 @@ class DecorationsImpl<T extends DecorationsSwt, V extends VDecorations>
   Color get themeSurfaceColor =>
       Theme.of(context).extension<CompositeThemeExtension>()!.backgroundColor;
 
+  /// What a Decorations hosts sits on its window surface, which it paints.
+  @override
+  Color? get groundForChildren => bg;
+
   /// Keeps the content's state when the menu strip comes or goes above it.
   final GlobalKey _contentKey = GlobalKey();
 

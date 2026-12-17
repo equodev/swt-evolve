@@ -1012,6 +1012,11 @@ abstract class ControlImpl<T extends ControlSwt, V extends VControl>
 
   bool get wrapsWholeWidgetForDnd => true;
 
+  /// Whether [wrap] fades this control while it is disabled. False for a control that already draws
+  /// its disabled look itself, in the theme's disabled colours: fading that look as well leaves it
+  /// at a fraction of the colour the theme chose.
+  bool get fadesWhenDisabled => true;
+
   /// Whether [wrap] puts this control in [inOwnLayer]: every Composite does, so that a change to
   /// one of its controls repaints the Composite rather than the shell. A control that builds its own
   /// top instead of going through [wrap] puts that top there itself.
@@ -1220,7 +1225,7 @@ abstract class ControlImpl<T extends ControlSwt, V extends VControl>
     final mouseCursor = mouseCursorOf(state.cursor);
     final forwardKeys = forwardsKeysFromWrap && !displayLevelKeyForwardingActive;
     final menu = state.menu;
-    final disabled = state.enabled == false;
+    final faded = state.enabled == false && fadesWhenDisabled;
     final effective = enabledEffective;
     final innerKey = (
       hoverDepth,
@@ -1234,7 +1239,7 @@ abstract class ControlImpl<T extends ControlSwt, V extends VControl>
       forwardKeys,
       opacity,
     );
-    final key = (innerKey, disabled, effective, ownLayer);
+    final key = (innerKey, faded, effective, ownLayer);
     // The slot is normally marked with this control (see [setState]); marking it during the build
     // makes the build owner re-sort its dirty list, once per control.
     _slotRebuild.mark();
@@ -1260,7 +1265,7 @@ abstract class ControlImpl<T extends ControlSwt, V extends VControl>
                 state.region,
                 blockWhenDisabled(
                     _FadeOpacity(
-                        opacity: (disabled ? AppOpacities.disabled : 1) * opacity,
+                        opacity: (faded ? AppOpacities.disabled : 1) * opacity,
                         child: inner),
                     effective: effective,
                     onKeyEvent: forwardKeys ? _forwardKey : null)),

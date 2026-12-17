@@ -62,6 +62,13 @@ class LabelImpl<T extends LabelSwt, V extends VLabel>
   /// The text conditions for a single line; the rest of them do not depend on the text.
   static bool _fitsOneLine(String text) => text.isNotEmpty && !hasLineDelimiter(text);
 
+  /// A disabled label draws its text in the theme's disabled text colour (as native SWT greys the
+  /// text of a disabled Label): fading it on top left an Eclipse Forms section description, which
+  /// applications disable to grey it, at an eighth of the text colour, barely visible. An image has
+  /// no disabled colour of its own, so a label that shows one still fades.
+  @override
+  bool get fadesWhenDisabled => state.image != null;
+
   @override
   Widget build(BuildContext context) {
     final widgetTheme = Theme.of(context).extension<LabelThemeExtension>()!;
@@ -195,7 +202,6 @@ class LabelImpl<T extends LabelSwt, V extends VLabel>
         }
       },
       child: wrap(
-          opacity: enabled ? 1.0 : widgetTheme.disabledOpacity,
           Container(
             constraints: constraints,
             padding: singleLine ? null : padding,

@@ -107,6 +107,13 @@ class CanvasImpl<T extends CanvasSwt, V extends VCanvas>
   }
 
   Color get bg => ownGround ?? themeSurfaceColor;
+
+  /// The background this Canvas hands the children that inherit one (its background mode, or a
+  /// child's own `inheritsBackground`): the ground it paints, else the one it shows through from
+  /// its own parent. Not [themeSurfaceColor]: a Canvas with no ground of its own never paints that
+  /// surface, so a child erasing to it (a Hyperlink on a Forms page, whose Form is a Canvas) drew a
+  /// block in a token the page around it is not painted in.
+  Color? get groundForChildren => ownGround ?? ParentBackgroundScope.backgroundOf(context);
   Color get fg => _theme.foregroundColor;
   Color gcBg = Colors.transparent;
 
@@ -337,7 +344,7 @@ class CanvasImpl<T extends CanvasSwt, V extends VCanvas>
       context: context,
       backgroundMode: state.backgroundMode,
       inheritsBackground: state.inheritsBackground ?? false,
-      effectiveBackground: bg,
+      effectiveBackground: groundForChildren,
       backgroundImage: state.backgroundImage,
       // A trim bar is themed as a whole, so a Canvas contributed to one hosts ordinary status
       // controls rather than application-colored content. Neither does a Canvas whose ground is a
