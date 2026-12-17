@@ -17,7 +17,8 @@
 // wait for an apply hanging. And so does the verdict on the drag in flight: a drag a test left
 // refused would keep every later test's drops from reaching their targets. And so does the
 // `assets_path` the icon replacements resolved: a test that pointed it at a directory it then
-// deleted would leave the next test loading icons from a path that is gone.
+// deleted would leave the next test loading icons from a path that is gone. And so do the menus
+// waiting for Java's `shown`: an answer a test never gave would go to the next test's opener.
 
 import 'dart:async';
 
@@ -29,6 +30,7 @@ import 'package:swtflutter/src/comm/delivery_gate.dart';
 import 'package:swtflutter/src/comm/v_registry.dart';
 import 'package:swtflutter/src/impl/assets_manager.dart';
 import 'package:swtflutter/src/impl/focus_requests.dart';
+import 'package:swtflutter/src/impl/menu_evolve.dart';
 import 'package:swtflutter/src/impl/utils/image_utils.dart';
 import 'package:swtflutter/src/impl/widget_config.dart';
 import 'package:swtflutter/src/impl/utils/dnd_session.dart';
@@ -49,6 +51,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     EquoCommBase.resetForTesting();
     DragStartVeto.reset();
     AssetsManager.resetForTesting();
+    MenuImpl.forgetAwaitingShown();
   });
   await testMain();
 }

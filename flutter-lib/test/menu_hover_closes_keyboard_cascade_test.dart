@@ -81,6 +81,7 @@ Future<void> _open(WidgetTester tester) async {
 Future<void> _press(WidgetTester tester, LogicalKeyboardKey key) async {
   await tester.sendKeyEvent(key);
   await tester.pumpAndSettle();
+  await ackPendingMenuShows(tester);
 }
 
 bool _lit(WidgetTester tester, String label) {

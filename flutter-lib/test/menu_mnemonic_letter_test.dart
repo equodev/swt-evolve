@@ -228,11 +228,13 @@ Future<void> _pumpHamburger(WidgetTester tester) async {
 Future<void> _type(WidgetTester tester, String character, LogicalKeyboardKey key) async {
   await tester.sendKeyEvent(key, character: character);
   await tester.pumpAndSettle();
+  await ackPendingMenuShows(tester);
 }
 
 Future<void> _press(WidgetTester tester, LogicalKeyboardKey key) async {
   await tester.sendKeyEvent(key);
   await tester.pumpAndSettle();
+  await ackPendingMenuShows(tester);
 }
 
 final _letterActivates = TargetPlatformVariant({TargetPlatform.windows, TargetPlatform.linux});
@@ -373,6 +375,7 @@ void main() {
       EquoCommService.commForTesting.clearSentFrames();
 
       await _javaOpensMenuBarMenu(tester, 31);
+      await ackPendingMenuShows(tester);
       expect(find.text('Open...'), findsOneWidget, reason: "File's menu must open in the hamburger");
       await _type(tester, 'n', LogicalKeyboardKey.keyN);
 

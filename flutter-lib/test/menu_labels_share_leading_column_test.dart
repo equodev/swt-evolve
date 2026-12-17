@@ -128,6 +128,7 @@ Future<void> _openCollapsedDropDown(WidgetTester tester, List<VMenuItem> items) 
   addTearDown(mouse.removePointer);
   await mouse.moveTo(tester.getCenter(find.text('File')));
   await tester.pumpAndSettle();
+  await ackPendingMenuShows(tester);
 }
 
 /// The x of [finder] within the menu item that holds it, so menus placed anywhere compare.
@@ -206,6 +207,7 @@ void main() {
     addTearDown(mouse.removePointer);
     await mouse.moveTo(tester.getCenter(find.text('New')));
     await tester.pumpAndSettle();
+    await ackPendingMenuShows(tester);
 
     _expectOneColumn(tester, ['Project...', 'Other...']);
     expect(_labelX(tester, 'New'), _labelX(tester, 'Copy'),

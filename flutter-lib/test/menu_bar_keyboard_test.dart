@@ -255,6 +255,7 @@ void main() {
     expect(find.text('File'), findsOneWidget, reason: 'the collapsed bar must open');
 
     await _press(tester, LogicalKeyboardKey.arrowRight);
+    await _answerShow(tester, _fileMenuId);
     expect(_sent('Menu/$_fileMenuId/Menu/Show'), hasLength(1));
     expect(find.text('New'), findsOneWidget, reason: "File's menu must open");
   });

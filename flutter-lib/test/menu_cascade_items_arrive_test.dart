@@ -3,6 +3,7 @@
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:swtflutter/main.dart';
@@ -14,6 +15,7 @@ import 'package:swtflutter/src/gen/menu.dart';
 import 'package:swtflutter/src/gen/menuitem.dart';
 import 'package:swtflutter/src/gen/swt.dart';
 import 'package:swtflutter/src/impl/display_evolve.dart';
+import 'package:swtflutter/src/impl/menu_evolve.dart';
 
 import 'delivery/support/deliver.dart';
 import 'support/menu_shown_ack.dart';
@@ -79,6 +81,22 @@ bool _sent(String channel) => EquoCommService.commForTesting.sentFrames
     .map(EquoCommBase.decodeFrame)
     .any((f) => f.$1 == channel);
 
+int _shows(int menuId) => EquoCommService.commForTesting.sentFrames
+    .map(EquoCommBase.decodeFrame)
+    .where((f) => f.$1 == 'Menu/$menuId/Menu/Show')
+    .length;
+
+List<String> _selections() => EquoCommService.commForTesting.sentFrames
+    .map(EquoCommBase.decodeFrame)
+    .map((f) => f.$1)
+    .where((c) => c.endsWith('/Selection'))
+    .toList();
+
+Future<void> _press(WidgetTester tester, LogicalKeyboardKey key) async {
+  await tester.sendKeyEvent(key);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   tearDown(() => VRegistry.instance.clear());
 
@@ -89,7 +107,7 @@ void main() {
     expect(find.text('Console'), findsNothing);
 
     _javaFills(20, [_item(21, 'Console'), _item(22, 'Problems')]);
-    await tester.pumpAndSettle();
+    await ackMenuShown(tester, 20);
 
     expect(find.text('Console'), findsOneWidget);
     expect(find.text('Problems'), findsOneWidget);
@@ -98,11 +116,89 @@ void main() {
   testWidgets('a cascade shows an item Java adds when it is shown', (tester) async {
     final mouse = await _open(tester);
     await _hover(tester, mouse, 'Window');
-    expect(find.text('Minimize'), findsOneWidget, reason: 'sanity: the submenu is open');
 
     _javaFills(30, [_item(31, 'Minimize'), _item(32, 'Editor')]);
+    await ackMenuShown(tester, 30);
+
+    expect(find.text('Minimize'), findsOneWidget);
+    expect(find.text('Editor'), findsOneWidget);
+  });
+
+  testWidgets('a pick goes to the item Java put in the submenu on its Show, never to the one it replaced',
+      (tester) async {
+    final mouse = await _open(tester);
+    await _hover(tester, mouse, 'Window');
+    expect(_sent('Menu/30/Menu/Show'), isTrue, reason: 'sanity: the cascade asked for its items');
+    expect(find.text('Minimize'), findsNothing,
+        reason: 'item 31 is the previous showing\'s: the Show may dispose it, as a dynamic contribution does');
+
+    _javaFills(30, [_item(41, 'Minimize')]);
+    await ackMenuShown(tester, 30);
+    await mouse.moveTo(tester.getCenter(find.text('Minimize')));
+    await tester.pumpAndSettle();
+    await mouse.down(tester.getCenter(find.text('Minimize')));
+    await mouse.up();
     await tester.pumpAndSettle();
 
-    expect(find.text('Editor'), findsOneWidget);
+    expect(_selections(), ['MenuItem/41/Selection/Selection']);
+  });
+
+  testWidgets('a key pressed while the submenu waits keeps it open, and the answer puts the keyboard on its first item',
+      (tester) async {
+    final mouse = await _open(tester);
+    await _hover(tester, mouse, 'Window');
+    expect(_shows(30), 1, reason: 'sanity: the hover opened the cascade');
+    // Into the submenu that has no item yet, and on within it.
+    await _press(tester, LogicalKeyboardKey.arrowRight);
+    await _press(tester, LogicalKeyboardKey.arrowDown);
+    expect(find.text('Minimize'), findsNothing, reason: 'sanity: the Show is not answered yet');
+
+    _javaFills(30, [_item(41, 'Minimize')]);
+    await ackMenuShown(tester, 30);
+    await _press(tester, LogicalKeyboardKey.enter);
+
+    expect(_selections(), ['MenuItem/41/Selection/Selection']);
+  });
+
+  testWidgets('a submenu closed before its answer shows its items when opened again', (tester) async {
+    final mouse = await _open(tester);
+    await _hover(tester, mouse, 'Window');
+    await _hover(tester, mouse, 'Show View');
+    _javaFills(30, [_item(41, 'Minimize')]);
+    await ackPendingMenuShows(tester);
+
+    await _hover(tester, mouse, 'Window');
+    expect(_shows(30), 2);
+    expect(find.text('Minimize'), findsNothing, reason: 'the second Show is not answered yet');
+    await ackPendingMenuShows(tester);
+
+    expect(find.text('Minimize'), findsOneWidget);
+  });
+
+  testWidgets('a submenu opened again before its first answer waits for both', (tester) async {
+    final mouse = await _open(tester);
+    await _hover(tester, mouse, 'Window');
+    await _hover(tester, mouse, 'Show View');
+    await _hover(tester, mouse, 'Window');
+    expect(_shows(30), 2, reason: 'sanity: each opening sent its Show');
+
+    await ackMenuShown(tester, 30);
+    expect(find.text('Minimize'), findsNothing, reason: 'the second Show is not answered yet');
+
+    _javaFills(30, [_item(41, 'Minimize')]);
+    await ackMenuShown(tester, 30);
+    expect(find.text('Minimize'), findsOneWidget);
+  });
+
+  testWidgets('a Show whose answer never comes offers the items the submenu has, after a while', (tester) async {
+    final mouse = await _open(tester);
+    await _hover(tester, mouse, 'Window');
+    expect(find.text('Minimize'), findsNothing, reason: 'sanity: the Show is not answered');
+
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Minimize'), findsOneWidget);
+    expect(MenuImpl.awaitingShown, isEmpty, reason: 'the late answer must not be taken for a later Show');
   });
 }

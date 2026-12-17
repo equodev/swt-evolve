@@ -70,6 +70,7 @@ List<String> _sent(String event) => EquoCommService.commForTesting.sentFrames
 Future<void> _press(WidgetTester tester, LogicalKeyboardKey key) async {
   await tester.sendKeyEvent(key);
   await tester.pumpAndSettle();
+  await ackPendingMenuShows(tester);
 }
 
 void main() {
@@ -137,6 +138,7 @@ void main() {
     addTearDown(mouse.removePointer);
     await mouse.moveTo(tester.getCenter(find.text('Analysis')));
     await tester.pumpAndSettle();
+    await ackPendingMenuShows(tester);
 
     expect(find.text('Chart'), findsOneWidget, reason: 'hover must open the cascade');
     expect(_sent('Menu/Show').where((c) => c.startsWith('Menu/20/')), hasLength(1),
@@ -150,6 +152,7 @@ void main() {
 
     await tester.tap(find.text('Reports'));
     await tester.pumpAndSettle();
+    await ackPendingMenuShows(tester);
 
     expect(find.text('Summary'), findsOneWidget, reason: 'a touch has no hover, the tap must open it');
   });

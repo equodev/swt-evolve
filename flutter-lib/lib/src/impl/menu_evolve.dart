@@ -452,15 +452,38 @@ class MenuImpl<T extends MenuSwt, V extends VMenu>
   static void registerOps() =>
       EquoCommService.onWidgetOp(WireType.menu, WireChannel.shown, _shownOp);
 
-  /// Drop-downs of a menu bar waiting for Java's `shown`, by the id of the menu they open.
-  static final Map<int, VoidCallback> _dropDownsAwaitingShown = {};
+  /// Drop-downs of a menu bar and cascades waiting for Java's `shown`, by the id of the menu they open,
+  /// one entry per Show sent. Java answers the Shows of a menu in the order they arrive.
+  static final Map<int, List<VoidCallback>> _openersAwaitingShown = {};
 
-  /// Java's `shown`: the menu is on screen, for the drop-down that asked and every mounted copy of it.
+  /// Calls [onShown] on the answer to the Show just sent for the menu [menuId].
+  static void awaitShown(int menuId, VoidCallback onShown) =>
+      (_openersAwaitingShown[menuId] ??= []).add(onShown);
+
+  /// The menus whose opener waits for Java's `shown`.
+  @visibleForTesting
+  static Iterable<int> get awaitingShown => List.of(_openersAwaitingShown.keys);
+
+  /// Forgets every answer [onShown] waits for on the menu [menuId].
+  static void stopAwaitingShown(int menuId, VoidCallback onShown) {
+    final openers = _openersAwaitingShown[menuId];
+    if (openers == null) return;
+    openers.removeWhere((opener) => opener == onShown);
+    if (openers.isEmpty) _openersAwaitingShown.remove(menuId);
+  }
+
+  /// Forgets every opener waiting, as a test that ends with a Show unanswered leaves them.
+  @visibleForTesting
+  static void forgetAwaitingShown() => _openersAwaitingShown.clear();
+
+  /// Java's `shown`: the menu is on screen, for the opener whose Show it answers and every mounted copy of it.
   static FutureOr<bool> _shownOp(int id, Uint8List frame, int start, int end) {
-    final dropDown = _dropDownsAwaitingShown.remove(id);
-    dropDown?.call();
+    final openers = _openersAwaitingShown[id];
+    final opener = openers == null || openers.isEmpty ? null : openers.removeAt(0);
+    if (openers != null && openers.isEmpty) _openersAwaitingShown.remove(id);
+    opener?.call();
     final copies = _mounted[id];
-    if (copies == null) return dropDown != null;
+    if (copies == null) return opener != null;
     for (final copy in List.of(copies)) {
       copy._onMenuShown();
     }
@@ -1123,7 +1146,7 @@ class _MenuBarItemState extends State<_MenuBarItem> {
     widget.onOpening();
     _focusFirstItemWhenOpen = focusFirstItem;
     _showingMenuId = menu.id;
-    MenuImpl._dropDownsAwaitingShown[menu.id] = _onShown;
+    MenuImpl.awaitShown(menu.id, _onShown);
     MenuSwt<VMenu>(value: menu).sendMenuShow(menu, null);
   }
 
@@ -1131,7 +1154,7 @@ class _MenuBarItemState extends State<_MenuBarItem> {
     final id = _showingMenuId;
     if (id == null) return;
     _showingMenuId = null;
-    if (MenuImpl._dropDownsAwaitingShown[id] == _onShown) MenuImpl._dropDownsAwaitingShown.remove(id);
+    MenuImpl.stopAwaitingShown(id, _onShown);
   }
 
   void _onShown() {

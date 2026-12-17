@@ -42,14 +42,16 @@ public class MenuHelper {
         });
         FlutterBridge.on(menu, dev.equo.swt.WireTable.CHANNEL_MENU_SHOW, e -> {
             menu.getDisplay().asyncExec(() -> {
-                if (menu.isDisposed())
-                    return;
+                // The client offers the menu's items only once this answer arrives, so it goes out
+                // even for a menu disposed meanwhile or a Show listener that threw.
                 try {
-                    menu.sendEvent(SWT.Show, e);
+                    if (!menu.isDisposed())
+                        menu.sendEvent(SWT.Show, e);
                 } catch (RuntimeException ex) {
+                } finally {
+                    // What the Show listeners changed is already marked; the menu itself is not sent again.
+                    FlutterBridge.update().whenComplete((r, ex) -> FlutterBridge.sendEvent(menu, dev.equo.swt.WireTable.CHANNEL_SHOWN));
                 }
-                // What the Show listeners changed is already marked; the menu itself is not sent again.
-                FlutterBridge.update().whenComplete((r, ex) -> FlutterBridge.sendEvent(menu, dev.equo.swt.WireTable.CHANNEL_SHOWN));
             });
         });
     }

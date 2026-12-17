@@ -207,6 +207,38 @@ class MenuEventsFromFlutterNativeTest extends EventsFromFlutterNativeTestBase {
         runQueued();
 
         assertThat(shows).hasSize(1);
+        assertThat(shownAnswers()).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("a Show for a menu disposed meanwhile is still answered, so the client does not wait on it")
+    void aShowForADisposedMenuIsAnswered() {
+        fromFlutter(menu, "Menu/Show");
+        menu.dispose();
+
+        runQueued();
+
+        assertThat(shownAnswers()).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("a Show whose listener throws an Error is still answered")
+    void aShowWhoseListenerThrowsAnErrorIsAnswered() {
+        menu.addListener(SWT.Show, e -> {
+            throw new AssertionError("a listener that fails hard");
+        });
+        fromFlutter(menu, "Menu/Show");
+
+        try {
+            runQueued();
+        } catch (AssertionError expected) {
+        }
+
+        assertThat(shownAnswers()).hasSize(1);
+    }
+
+    private List<String> shownAnswers() {
+        return bridge.comm.sent.stream().map(f -> f.event).filter(e -> e.endsWith("/shown")).collect(java.util.stream.Collectors.toList());
     }
 
     @Test

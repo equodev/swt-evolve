@@ -23,6 +23,8 @@ import 'package:swtflutter/src/impl/decorations_align.dart';
 import 'package:swtflutter/src/impl/display_evolve.dart';
 import 'package:swtflutter/src/impl/widget_config.dart';
 
+import 'support/menu_shown_ack.dart';
+
 VMenuItem _item(int id, String text, {int style = SWT.PUSH}) => VMenuItem()
   ..id = id
   ..style = style
@@ -106,6 +108,12 @@ Future<void> _openCollapsedBar(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Settles, with Java answering the Show of each title it opens.
+Future<void> _settle(WidgetTester tester) async {
+  await tester.pumpAndSettle();
+  await ackPendingMenuShows(tester);
+}
+
 Future<TestGesture> _mouse(WidgetTester tester) async {
   final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
   await mouse.addPointer(location: Offset.zero);
@@ -116,10 +124,10 @@ Future<TestGesture> _mouse(WidgetTester tester) async {
 Future<void> _click(WidgetTester tester, TestGesture mouse, Finder target) async {
   final at = tester.getCenter(target);
   await mouse.moveTo(at);
-  await tester.pumpAndSettle();
+  await _settle(tester);
   await mouse.down(at);
   await mouse.up();
-  await tester.pumpAndSettle();
+  await _settle(tester);
 }
 
 // The pointer arrives and presses before a frame runs, as a quick click does.
@@ -128,7 +136,7 @@ Future<void> _clickRightAway(WidgetTester tester, TestGesture mouse, Finder targ
   await mouse.moveTo(at);
   await mouse.down(at);
   await mouse.up();
-  await tester.pumpAndSettle();
+  await _settle(tester);
 }
 
 void main() {
@@ -159,7 +167,7 @@ void main() {
     await _click(tester, mouse, find.byIcon(Icons.menu));
 
     await mouse.moveTo(tester.getCenter(find.text('Help')));
-    await tester.pumpAndSettle();
+    await _settle(tester);
 
     expect(find.text('About'), findsOneWidget, reason: "Help's menu must open on hover");
   });
@@ -175,11 +183,11 @@ void main() {
       final mouse = await _mouse(tester);
       await _click(tester, mouse, find.byIcon(Icons.menu));
       await mouse.moveTo(tester.getCenter(find.text('File')));
-      await tester.pumpAndSettle();
+      await _settle(tester);
       expect(find.text('Exit'), findsOneWidget, reason: "File's menu must open on hover");
 
       await tester.sendKeyEvent(key);
-      await tester.pumpAndSettle();
+      await _settle(tester);
 
       expect(find.text('Exit'), findsOneWidget, reason: "$name must not close File's menu");
     });
@@ -191,9 +199,9 @@ void main() {
     await _click(tester, mouse, find.byIcon(Icons.menu));
 
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pumpAndSettle();
+    await _settle(tester);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-    await tester.pumpAndSettle();
+    await _settle(tester);
 
     expect(find.text('Exit'), findsOneWidget, reason: "File's menu must open on ArrowRight");
   });

@@ -80,6 +80,7 @@ Future<TestGesture> _open(WidgetTester tester) async {
 Future<void> _hover(WidgetTester tester, TestGesture mouse, String label) async {
   await mouse.moveTo(tester.getCenter(find.text(label)));
   await tester.pumpAndSettle();
+  await ackPendingMenuShows(tester);
 }
 
 void main() {

@@ -80,6 +80,7 @@ Future<void> _open(WidgetTester tester) async {
 Future<void> _press(WidgetTester tester, LogicalKeyboardKey key) async {
   await tester.sendKeyEvent(key);
   await tester.pumpAndSettle();
+  await ackPendingMenuShows(tester);
 }
 
 Future<void> _openCascadeByHover(WidgetTester tester) async {
@@ -88,6 +89,7 @@ Future<void> _openCascadeByHover(WidgetTester tester) async {
   addTearDown(mouse.removePointer);
   await mouse.moveTo(tester.getCenter(find.text('More')));
   await tester.pumpAndSettle();
+  await ackPendingMenuShows(tester);
   expect(find.text('First'), findsOneWidget, reason: 'hover must open the cascade');
 }
 

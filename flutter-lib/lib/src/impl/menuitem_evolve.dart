@@ -437,6 +437,9 @@ class _MenuItemRowState extends State<_MenuItemRow> with MenuMnemonicItem {
   }
 }
 
+/// How long a cascade waits for Java to answer its Show before it offers the items it has.
+const _showAnswerWait = Duration(milliseconds: 1500);
+
 final _cascadeActivateKeys = {
   LogicalKeyboardKey.enter,
   LogicalKeyboardKey.numpadEnter,
@@ -515,12 +518,18 @@ class _CascadeMenuItemRowState extends State<_CascadeMenuItemRow> with MenuMnemo
   late final FocusNode _buttonFocusNode =
       FocusNode(debugLabel: 'Cascade', onKeyEvent: _enterOpenSubmenu);
   final FocusNode _submenuFocusNode = FocusNode(debugLabel: 'Cascade.menu');
+  final FocusNode _awaitingFocusNode = FocusNode(debugLabel: 'Cascade.awaitingShown');
   // SizedBox.shrink() placeholder ensures SubmenuButton is always interactive
   List<Widget> _menuChildren = const [SizedBox.shrink()];
   bool _isHovered = false;
   // A touch has no hover, so the press itself has to let the tap open the submenu.
   bool _isPressed = false;
   bool _shown = false;
+  // Shows sent that Java has not answered yet. Until it has, the submenu offers no item: a Show
+  // listener may replace them (JFace refills a dynamic contribution with new items), and a pick on
+  // one it disposed never reaches Java. Natively the Show runs before the submenu appears.
+  int _showsUnanswered = 0;
+  Timer? _showAnswerTimeout;
   MenuItemsWatch? _itemsWatch;
   // Opened by its mnemonic: the keyboard moves onto the first item as soon as the submenu has one.
   bool _focusFirstItemWhenFilled = false;
@@ -547,12 +556,41 @@ class _CascadeMenuItemRowState extends State<_CascadeMenuItemRow> with MenuMnemo
     if (_focusFirstItemWhenFilled) _focusFirstItemNextFrame();
   }
 
+  void _onShown() {
+    if (!mounted) return;
+    setState(() => _showsUnanswered--);
+    if (_showsUnanswered == 0) _answered();
+  }
+
+  // An answer lost on the way (a dropped frame, a Java side that never answers) must not leave the
+  // submenu empty for good: past this wait it offers the items it has.
+  void _stopWaitingForShown() {
+    if (!mounted || _showsUnanswered == 0) return;
+    MenuImpl.stopAwaitingShown(widget.subMenu.id, _onShown);
+    setState(() => _showsUnanswered = 0);
+    _answered();
+  }
+
+  void _answered() {
+    _showAnswerTimeout?.cancel();
+    _showAnswerTimeout = null;
+    // A key pressed while the submenu waited moved the keyboard onto its placeholder.
+    if (_awaitingFocusNode.hasFocus) _focusFirstItemWhenFilled = true;
+    if (_focusFirstItemWhenFilled) _focusFirstItemNextFrame();
+  }
+
   @override
   void didUpdateWidget(_CascadeMenuItemRow oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (_itemsWatch?.watches(widget.subMenu) != true) {
       _itemsWatch?.dispose();
       _itemsWatch = MenuItemsWatch(widget.subMenu, _itemsArrived);
+    }
+    if (oldWidget.subMenu.id != widget.subMenu.id) {
+      MenuImpl.stopAwaitingShown(oldWidget.subMenu.id, _onShown);
+      _showsUnanswered = 0;
+      _showAnswerTimeout?.cancel();
+      _showAnswerTimeout = null;
     }
     final items = widget.subMenu.items;
     if (items != null &&
@@ -589,9 +627,12 @@ class _CascadeMenuItemRowState extends State<_CascadeMenuItemRow> with MenuMnemo
 
   @override
   void dispose() {
+    MenuImpl.stopAwaitingShown(widget.subMenu.id, _onShown);
+    _showAnswerTimeout?.cancel();
     _itemsWatch?.dispose();
     _buttonFocusNode.dispose();
     _submenuFocusNode.dispose();
+    _awaitingFocusNode.dispose();
     super.dispose();
   }
 
@@ -654,6 +695,8 @@ class _CascadeMenuItemRowState extends State<_CascadeMenuItemRow> with MenuMnemo
   // Deferred past the focus change that opened the submenu, so Java hears the item's Arm first.
   void _onSubmenuOpen() {
     _shown = true;
+    // A key opened it: the keyboard goes onto its first item once there is one, as natively.
+    if (_isKeyDownHere(_cascadeOpenKeys)) _focusFirstItemWhenFilled = true;
     scheduleMicrotask(() {
       if (mounted && _shown) _requestItems();
     });
@@ -674,7 +717,7 @@ class _CascadeMenuItemRowState extends State<_CascadeMenuItemRow> with MenuMnemo
 
   void _focusFirstItemNextFrame() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_focusFirstItemWhenFilled || !_menuController.isOpen) return;
+      if (!mounted || !_focusFirstItemWhenFilled || !_menuController.isOpen || _showsUnanswered > 0) return;
       final items = _submenuFocusNode.traversalDescendants;
       if (items.isEmpty) return;
       _focusFirstItemWhenFilled = false;
@@ -692,6 +735,10 @@ class _CascadeMenuItemRowState extends State<_CascadeMenuItemRow> with MenuMnemo
   }
 
   void _requestItems() {
+    setState(() => _showsUnanswered++);
+    MenuImpl.awaitShown(widget.subMenu.id, _onShown);
+    _showAnswerTimeout?.cancel();
+    _showAnswerTimeout = Timer(_showAnswerWait, _stopWaitingForShown);
     MenuSwt<VMenu>(value: widget.subMenu).sendMenuShow(widget.subMenu, null);
   }
 
@@ -699,6 +746,9 @@ class _CascadeMenuItemRowState extends State<_CascadeMenuItemRow> with MenuMnemo
   Widget build(BuildContext context) {
     registerMnemonic(_buttonFocusNode, widget.text, widget.isEnabled ? _openFromMnemonic : null);
     final textStyle = getMenuItemTextStyle(widget.widgetTheme, isEnabled: widget.isEnabled);
+    final answered = _showsUnanswered == 0;
+    // Something to hold the keyboard a key moved into the submenu, which would close if it went elsewhere.
+    final children = answered ? _menuChildren : [Focus(focusNode: _awaitingFocusNode, child: const SizedBox.shrink())];
     return Opacity(
       opacity: widget.isEnabled ? 1.0 : widget.widgetTheme.disabledOpacity,
       child: ConstrainedBox(
@@ -740,17 +790,27 @@ class _CascadeMenuItemRowState extends State<_CascadeMenuItemRow> with MenuMnemo
                   ),
                   animationDuration: widget.widgetTheme.animationDuration,
                 ),
-                menuStyle: MenuStyle(
-                  backgroundColor: WidgetStateProperty.all(widget.menuTheme.popupBackgroundColor),
-                  side: getMenuPopupSide(widget.menuTheme),
-                  elevation: WidgetStateProperty.all(widget.menuTheme.popupElevation),
-                  padding: WidgetStateProperty.all(widget.menuTheme.popupPadding),
-                  shape: WidgetStateProperty.all(
-                    RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(widget.menuTheme.borderRadius),
-                    ),
-                  ),
-                ),
+                menuStyle: answered
+                    ? MenuStyle(
+                        backgroundColor: WidgetStateProperty.all(widget.menuTheme.popupBackgroundColor),
+                        side: getMenuPopupSide(widget.menuTheme),
+                        elevation: WidgetStateProperty.all(widget.menuTheme.popupElevation),
+                        padding: WidgetStateProperty.all(widget.menuTheme.popupPadding),
+                        shape: WidgetStateProperty.all(
+                          RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(widget.menuTheme.borderRadius),
+                          ),
+                        ),
+                      )
+                    // Nothing to see or to click while it waits, whatever the ambient MenuTheme says.
+                    : const MenuStyle(
+                        backgroundColor: WidgetStatePropertyAll(Colors.transparent),
+                        shadowColor: WidgetStatePropertyAll(Colors.transparent),
+                        surfaceTintColor: WidgetStatePropertyAll(Colors.transparent),
+                        side: WidgetStatePropertyAll(BorderSide.none),
+                        elevation: WidgetStatePropertyAll(0),
+                        padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                      ),
                 menuChildren: [
                   pointerInterceptor(
                     MenuMnemonics(
@@ -758,8 +818,8 @@ class _CascadeMenuItemRowState extends State<_CascadeMenuItemRow> with MenuMnemo
                       close: _menuController.close,
                       onFocusChange: (_) => _closeSubmenuIfFocusLeft(),
                       child: MenuLeadingColumns.ofChildren(
-                        _menuChildren,
-                        child: Column(mainAxisSize: MainAxisSize.min, children: _menuChildren),
+                        children,
+                        child: Column(mainAxisSize: MainAxisSize.min, children: children),
                       ),
                     ),
                   ),
