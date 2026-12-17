@@ -86,6 +86,7 @@ abstract class ControlImpl<T extends ControlSwt, V extends VControl>
   // The control's own tooltip is placed by hand, in an overlay, at the pointer. See
   // [_showTooltipAtPointer].
   OverlayEntry? _tooltipEntry;
+  String? _tooltipMessage;
   Offset? _lastHoverPosition;
 
   VRectangle? _lastRealBounds;
@@ -132,6 +133,9 @@ abstract class ControlImpl<T extends ControlSwt, V extends VControl>
         if (event != null) _resetHoverTimer(state, event);
       } else {
         _hoverTimer?.cancel();
+        // Losing the hover to a child is no MouseRegion exit, yet the tooltip belongs to the
+        // control under the pointer, as natively.
+        _removeTooltip();
         widget.sendMouseTrackMouseExit(state, event);
       }
     }, onLeftWhileHeld: () => _hoverTimer?.cancel());
@@ -216,6 +220,7 @@ abstract class ControlImpl<T extends ControlSwt, V extends VControl>
     if (state.visible == false) {
       _hoverTimer?.cancel();
       _removeTooltip();
+      HoverExclusivityArbiter.instance.leave(this);
       // Hiding a control supersedes a focus request it has not applied yet.
       _focusClaimed = false;
     }
@@ -402,14 +407,19 @@ abstract class ControlImpl<T extends ControlSwt, V extends VControl>
       builder: (overlayContext) => _tooltipOverlay(overlayContext, message, anchor),
     );
     _tooltipEntry = entry;
+    _tooltipMessage = message;
     overlay.insert(entry);
   }
+
+  /// The text of this control's tooltip while it is on screen, else null.
+  String? get shownToolTipText => _tooltipEntry == null ? null : _tooltipMessage;
 
   /// Any movement takes the tooltip down, as a native one goes down; the hover timer reopens it
   /// wherever the pointer came to rest.
   void _removeTooltip() {
     _tooltipEntry?.remove();
     _tooltipEntry = null;
+    _tooltipMessage = null;
   }
 
   /// Whether this control held the keyboard focus when it left the tree.
