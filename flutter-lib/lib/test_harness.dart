@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'src/impl/gc_evolve.dart';
 import 'src/impl/gcdrawer_evolve.dart';
+import 'src/impl/control_evolve.dart' show ControlImpl;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
@@ -780,6 +781,7 @@ void scheduleFrameSync(void Function() onSynced) {
 ///     by the tree and is not reported here — read the widget's own `enabled` off `state` for it.
 ///   `rect` — the widget's rendered bounds in global (page) coordinates, where a test aims input.
 ///   `facts` — what the widget says it paints, when its State is a [RenderFactsSource].
+///   `tooltip` — the text of the control's own tooltip while it is on screen.
 Map<String, dynamic>? _renderFacts(int targetId) {
   final bool? takesInput = _takesInput(targetId);
   if (takesInput == null) return null;
@@ -791,6 +793,7 @@ Map<String, dynamic>? _renderFacts(int targetId) {
     'takesInput': takesInput,
     if (rect != null) 'rect': rect,
     if (state is RenderFactsSource) 'facts': (state as RenderFactsSource).debugRenderFacts(),
+    if (state is ControlImpl && state.shownToolTipText != null) 'tooltip': state.shownToolTipText,
   };
 }
 
