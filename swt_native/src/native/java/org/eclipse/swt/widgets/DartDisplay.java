@@ -1579,7 +1579,7 @@ public class DartDisplay extends DartDevice implements Executor, IDisplay {
     Color getWidgetColor(int id) {
         if (ThemedSystemColors.follows(id))
             return ThemedSystemColors.get(this, id);
-        Color themed = dev.equo.swt.ThemeSystemColors.of(this.getApi(), id, Config.systemColorsAreDark(darkTheme()));
+        Color themed = dev.equo.swt.ThemeSystemColors.of(this.getApi(), systemAppearance, id);
         if (themed != null)
             return themed;
         switch(id) {

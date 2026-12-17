@@ -4,9 +4,24 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 /// The variant the main toolbar's light/dark button switched this client to, over the one Java
-/// opened it in; null until then. The application is not told: it goes on in its own variant, and
-/// the next launch opens in that one again.
+/// opened it in, when no [onThemeModePicked] is set; null until then. The application is not told: it
+/// goes on in its own variant, and the next launch opens in that one again.
 final ValueNotifier<ThemeMode?> themeModeOverride = ValueNotifier(null);
+
+/// Asks the application to paint [ThemeMode.light] or [ThemeMode.dark], as a palette pick of that
+/// variant does, so the application's own colours and theme follow the light/dark button; null when
+/// the build has no channel for it, and the button then sets [themeModeOverride].
+void Function(ThemeMode mode)? onThemeModePicked;
+
+/// What the light/dark button does to switch to [mode].
+void switchThemeMode(ThemeMode mode) {
+  final pick = onThemeModePicked;
+  if (pick != null) {
+    pick(mode);
+  } else {
+    themeModeOverride.value = mode;
+  }
+}
 
 /// The lightness of a theme's ground and of its text.
 typedef ThemeAnchors = ({double ground, double text});

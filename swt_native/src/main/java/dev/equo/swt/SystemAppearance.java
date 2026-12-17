@@ -1,5 +1,10 @@
 package dev.equo.swt;
 
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -8,7 +13,8 @@ import java.util.function.Supplier;
 /**
  * The light/dark appearance of the system a Display's client runs on: the browser's on web, the OS's on
  * desktop. The client reports it with its viewport; until it does, a desktop-mode Display reads the
- * desktop's own, once. Held per Display, because one JVM serves browsers that answer differently.
+ * desktop's own, once. With it, the theme the Display's user picked over the application's. Held per
+ * Display, because one JVM serves browsers that answer differently and users who pick differently.
  */
 public final class SystemAppearance {
     /** Names the thread a Display's desktop read runs on. */
@@ -19,6 +25,14 @@ public final class SystemAppearance {
 
     /** How long after a web Display starts {@link #awaitClient} waits for its client's first report. */
     static final long CLIENT_WAIT_MS = 5_000;
+
+    /** The theme flags a session's user picks ({@link #applyPicks}). */
+    public static final String FORCE_THEME = "force_theme";
+    public static final String THEME_NAME = "theme_name";
+    public static final String THEME_COLOR = "theme_color";
+
+    /** What this session's user picked, by theme flag; a null value clears the flag. */
+    private final Map<String, String> picks = new HashMap<>();
 
     private volatile String reported;
     private volatile String appVariant;
@@ -67,7 +81,7 @@ public final class SystemAppearance {
      * appearance {@code Display.isSystemDarkTheme()} answers the application from.
      */
     public static SystemAppearance awaitingClient(SystemAppearance system) {
-        if (system != null && Config.appTheme() == null)
+        if (system != null && Config.sessionTheme(system) == null)
             system.awaitClient();
         return system;
     }
@@ -89,6 +103,45 @@ public final class SystemAppearance {
     /** The variant the application chose its own colours for, once the user picked another; else null. */
     public String appVariant() {
         return appVariant;
+    }
+
+    /**
+     * Records what {@code picked} sets of the theme flags as this session's pick over {@code launch}, the
+     * application's flags: a null field is left as it is, an empty one clears the flag, and the
+     * application's own value drops the pick, so the session follows the application's flag again.
+     * Returns the flags whose value in force changed.
+     */
+    public synchronized Set<String> applyPicks(ConfigFlags launch, ConfigFlags picked) {
+        Set<String> changed = new LinkedHashSet<>();
+        applyPick(changed, FORCE_THEME, launch.force_theme, picked.force_theme);
+        applyPick(changed, THEME_NAME, launch.theme_name, picked.theme_name);
+        applyPick(changed, THEME_COLOR, launch.theme_color, picked.theme_color);
+        return changed;
+    }
+
+    private void applyPick(Set<String> changed, String flag, String launch, String picked) {
+        if (picked == null) return;
+        String trimmed = picked.trim();
+        String value = trimmed.isEmpty() ? null : trimmed;
+        boolean changes = !Objects.equals(themeFlag(flag, launch), value);
+        if (Objects.equals(launch, value)) picks.remove(flag);
+        else picks.put(flag, value);
+        if (changes) changed.add(flag);
+    }
+
+    /** {@code launch}, the application's value of theme flag {@code flag}, unless this session's user picked another. */
+    public synchronized String themeFlag(String flag, String launch) {
+        return picks.containsKey(flag) ? picks.get(flag) : launch;
+    }
+
+    /** {@code flags} with the theme this session's user picked, in a copy; as given when nothing was picked. */
+    public synchronized ConfigFlags withPicks(ConfigFlags flags) {
+        if (picks.isEmpty()) return flags;
+        ConfigFlags session = flags.copy();
+        session.force_theme = themeFlag(FORCE_THEME, flags.force_theme);
+        session.theme_name = themeFlag(THEME_NAME, flags.theme_name);
+        session.theme_color = themeFlag(THEME_COLOR, flags.theme_color);
+        return session;
     }
 
     /** The client's appearance, else the desktop's in desktop mode; null when neither is known. */

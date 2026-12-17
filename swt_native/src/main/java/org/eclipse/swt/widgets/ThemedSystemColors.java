@@ -8,14 +8,11 @@ import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.DartCTabFolder;
 import org.eclipse.swt.custom.VCTabFolder;
 import org.eclipse.swt.graphics.Color;
-import org.eclipse.swt.graphics.DartDevice;
 import org.eclipse.swt.graphics.GraphicsUtils;
 import org.eclipse.swt.graphics.RGB;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -88,7 +85,7 @@ public final class ThemedSystemColors {
         // A foreground is only legible against the background it is paired with, so both come from
         // the same scheme: an application that sets neither inherits both from here.
         boolean dark = Config.systemColorsAreDark(display.darkTheme());
-        RGB named = ThemeSystemColors.rgb(id, dark);
+        RGB named = ThemeSystemColors.rgb(display.systemAppearance, id);
         if (named != null) return named;
         // The light shadows are filled as grounds (Eclipse Forms' header gradients and section title
         // bars), which Evolve shows flat on the content they head.
@@ -136,21 +133,9 @@ public final class ThemedSystemColors {
         return DartDisplay.systemAppearanceOf(display);
     }
 
-    /** The appearance of every live Display: what a pick changes, it changes for all of them. */
-    public static List<SystemAppearance> liveAppearances() {
-        List<SystemAppearance> appearances = new ArrayList<>();
-        synchronized (DartDevice.class) {
-            for (Display display : DartDisplay.Displays) {
-                SystemAppearance appearance = appearanceOf(display);
-                if (appearance != null) appearances.add(appearance);
-            }
-        }
-        return appearances;
-    }
-
     /**
-     * Moves {@code display}'s theme-dependent system colours to the variant it paints now, with the
-     * controls coloured from them, then sends {@code SWT.Settings} and redraws every shell so content
+     * Moves {@code display}'s theme-dependent system colours to the theme and variant it paints now, with
+     * the controls coloured from them, then sends {@code SWT.Settings} and redraws every shell so content
      * painted from them follows. UI thread only.
      */
     public static void followVariant(Display display) {

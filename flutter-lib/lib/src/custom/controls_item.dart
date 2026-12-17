@@ -123,7 +123,7 @@ class _ToolbarOptionalControlsRowState extends State<ToolbarOptionalControlsRow>
             ToolbarIconButton(
               icon: dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
               tooltip: dark ? 'Switch to light theme' : 'Switch to dark theme',
-              onTap: () => themeModeOverride.value = dark ? ThemeMode.light : ThemeMode.dark,
+              onTap: () => switchThemeMode(dark ? ThemeMode.light : ThemeMode.dark),
               iconSize: chevronIconSize,
               padding: chevronPadding,
               color: chevronIconColor,

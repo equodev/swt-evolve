@@ -67,6 +67,6 @@ public class Themes {
     }
 
     public static Theme getTheme() {
-        return ThemeScales.forThemeName(Config.getConfigFlags().theme_name);
+        return ThemeScales.forThemeName(Config.currentThemeName());
     }
 }

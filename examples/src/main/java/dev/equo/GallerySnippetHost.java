@@ -2,6 +2,7 @@ package dev.equo;
 
 import static java.util.Map.entry;
 
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -19,6 +20,7 @@ import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.ThemedSystemColors;
 
@@ -155,8 +157,30 @@ final class GallerySnippetHost {
         });
         propertiesBefore.clear();
         Config.setConfigFlags(flagsBefore);
+        forgetThemePicks(flagsBefore);
         flagsBefore = null;
         shell.layout(true, true);
+    }
+
+    /**
+     * A theme the user picked while the snippet was up stays on the Display: picking the application's
+     * own values takes the gallery back to them. Looked up by name because this example also compiles
+     * against released Evolve builds, which have no {@code Config.pickTheme}; there is nothing to forget.
+     */
+    private void forgetThemePicks(ConfigFlags application) {
+        Method pick;
+        try {
+            pick = Config.class.getMethod("pickTheme", Display.class, String.class, String.class);
+        } catch (NoSuchMethodException released) {
+            return;
+        }
+        try {
+            pick.invoke(null, shell.getDisplay(), "force_theme", application.force_theme);
+            pick.invoke(null, shell.getDisplay(), "theme_name", application.theme_name);
+            pick.invoke(null, shell.getDisplay(), "theme_color", application.theme_color);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private void hideAllBut(Composite parent) {

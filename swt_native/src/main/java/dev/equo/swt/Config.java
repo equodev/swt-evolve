@@ -898,7 +898,10 @@ public class Config {
         return ms > 0 ? ms : DOUBLE_CLICK_TIME_MS;
     }
 
-    /** Replaces the flags; a Display already running sends its client the new ones. */
+    /**
+     * Replaces the flags; a Display already running sends its client the new ones. They are every
+     * session's default: one session's own theme is picked with {@link #pickTheme(Display, String, String)}.
+     */
     public static synchronized ConfigFlags setConfigFlags(ConfigFlags flags) {
         configFlags = flags;
         flagsChanges++;
@@ -1439,12 +1442,32 @@ public class Config {
     }
 
     /**
-     * Whether Evolve paints dark. The application's theme prevails; without one, the system decides:
-     * {@code system}, the appearance a Display's client reports, or null where there is no Display
-     * to ask. Light when nothing answers, as native SWT is.
+     * The theme {@code system}'s session paints in, "dark" or "light": the one its user picked, else
+     * the application's; null when neither names one. A pick belongs to its session alone.
+     */
+    public static String sessionTheme(SystemAppearance system) {
+        String app = appTheme();
+        return system != null ? themeVariant(system.themeFlag(SystemAppearance.FORCE_THEME, app)) : app;
+    }
+
+    /** The named theme {@code system}'s session paints in: the one its user picked, else the application's. */
+    public static String themeName(SystemAppearance system) {
+        String app = getConfigFlags().theme_name;
+        return system != null ? system.themeFlag(SystemAppearance.THEME_NAME, app) : app;
+    }
+
+    /** The named theme the current thread's Display paints: its session's pick, else the application's. */
+    public static String currentThemeName() {
+        return themeName(ThemedSystemColors.appearanceOf(Display.getCurrent()));
+    }
+
+    /**
+     * Whether Evolve paints dark. The session's theme prevails ({@link #sessionTheme}); without one,
+     * the system decides: {@code system}, the appearance a Display's client reports, or null where
+     * there is no Display to ask. Light when nothing answers, as native SWT is.
      */
     public static boolean darkTheme(SystemAppearance system) {
-        String theme = appTheme();
+        String theme = sessionTheme(system);
         if (theme == null) theme = (system != null ? system : new SystemAppearance()).get();
         return "dark".equals(theme);
     }
@@ -1454,24 +1477,123 @@ public class Config {
      * reported, else {@code "system"}, which the client resolves against its own appearance.
      */
     public static String windowTheme(SystemAppearance system) {
-        String theme = appTheme();
+        String theme = sessionTheme(system);
         if (theme == null && system != null) theme = system.reported();
         return theme != null ? theme : "system";
     }
 
     /**
-     * The flags {@code system}'s Display sends its clients: with the theme the application defines or
-     * the session's first client reported, so a client on a system of the other variant paints the
-     * theme the application chose its colours for; and, once its user picked another, with that variant.
-     * A copy only when they differ: the global flags serve every session.
+     * The flags {@code system}'s Display sends its clients: {@link #sessionFlags}, with the theme the
+     * session paints or its first client reported, so a client on a system of the other variant paints
+     * the theme the application chose its colours for. A copy only when they differ: the global flags
+     * serve every session.
      */
     public static ConfigFlags clientProperties(SystemAppearance system) {
-        ConfigFlags flags = withAppVariant(getConfigFlags(), system);
+        ConfigFlags flags = sessionFlags(system);
         String theme = windowTheme(system);
         if ("system".equals(theme) || theme.equals(flags.force_theme)) return flags;
         ConfigFlags forSession = flags.copy();
         forSession.force_theme = theme;
         return forSession;
+    }
+
+    /**
+     * The flags of {@code system}'s session: the application's, with the theme its user picked and,
+     * once that left the variant the application chose its colours for, that variant. A copy only
+     * when they differ: the global flags serve every session.
+     */
+    public static ConfigFlags sessionFlags(SystemAppearance system) {
+        ConfigFlags flags = getConfigFlags();
+        return withAppVariant(system != null ? system.withPicks(flags) : flags, system);
+    }
+
+    /**
+     * The theme flags in force on {@code display}, for code that follows the theme: the application's,
+     * with what its session's user picked, and {@code force_theme} the variant it paints, "dark" or
+     * "light". A pick changes neither {@link #getConfigFlags} nor the {@code swt.evolve.*} properties,
+     * which every session shares. A copy; a variant pick sends the Display {@code SWT.Settings}.
+     */
+    public static ConfigFlags themeFlags(Display display) {
+        SystemAppearance system = ThemedSystemColors.appearanceOf(display);
+        ConfigFlags flags = sessionFlags(system).copy();
+        flags.force_theme = paintedVariant(system);
+        return flags;
+    }
+
+    /** "dark" or "light": the variant {@code system}'s session paints ({@link #darkTheme}). */
+    public static String paintedVariant(SystemAppearance system) {
+        return darkTheme(system) ? "dark" : "light";
+    }
+
+    /**
+     * Picks {@code value} for theme flag {@code flag} ("force_theme", "theme_name" or "theme_color") on
+     * {@code display} alone, as its user's pick on the toolbar palette does; an empty or null value
+     * clears it. The application's runtime counterpart of that pick: {@link #setConfigFlags} changes
+     * every session's default instead. Returns whether the theme in force there changed.
+     */
+    public static boolean pickTheme(Display display, String flag, String value) {
+        ConfigFlags picked = new ConfigFlags();
+        String set = value == null ? "" : value;
+        switch (flag) {
+            case SystemAppearance.FORCE_THEME: picked.force_theme = set; break;
+            case SystemAppearance.THEME_NAME: picked.theme_name = set; break;
+            case SystemAppearance.THEME_COLOR: picked.theme_color = set; break;
+            default: throw new IllegalArgumentException("not a theme flag: " + flag);
+        }
+        return pickTheme(display, picked, (d, variant, done) -> done.run(), () -> {
+            FlutterBridge bridge = ((DartDisplay) display.getImpl()).getDisplayBridge();
+            if (bridge != null) bridge.broadcastSwtEvolveProperties();
+        });
+    }
+
+    /** Moves what else follows a session's light/dark variant, then runs {@code done}: on the UI thread, once. */
+    public interface VariantSync {
+        void sync(Display display, String variant, Runnable done);
+    }
+
+    /**
+     * Picks the theme flags {@code picked} sets (null leaves one as it is, empty clears it) on
+     * {@code display} alone. When that changed the theme in force there, the Display's system colours
+     * and the controls coloured from them follow, it is sent {@code SWT.Settings}, and {@code echo}
+     * tells its client: after {@code sync} and the colours have moved for a variant pick, so the client
+     * shows the switch in one step; at once for a name or colour pick. Returns whether anything changed.
+     */
+    public static boolean pickTheme(Display display, ConfigFlags picked, VariantSync sync, Runnable echo) {
+        SystemAppearance appearance = ThemedSystemColors.appearanceOf(display);
+        if (appearance == null) throw new IllegalArgumentException("not an Evolve Display: " + display);
+        String painted = paintedVariant(appearance);
+        java.util.Set<String> changed = appearance.applyPicks(getConfigFlags(), picked);
+        if (changed.isEmpty()) return false;
+        boolean variantChanged = changed.contains(SystemAppearance.FORCE_THEME);
+        if (variantChanged) appearance.leaveVariant(painted);
+        String variant = sessionTheme(appearance);
+        Runnable follow = variantChanged ? () -> {
+            // The echo goes once both the variant's own sync and the system colours have moved,
+            // whichever ends last; both run on the UI thread.
+            int[] moving = {2};
+            Runnable moved = () -> {
+                if (--moving[0] > 0) return;
+                if (!display.isDisposed()) display.asyncExec(echo);
+                else echo.run();
+            };
+            try {
+                sync.sync(display, variant, moved);
+                ThemedSystemColors.followVariant(display);
+            } finally {
+                moved.run();
+            }
+        } : () -> ThemedSystemColors.followVariant(display);
+        if (!variantChanged) echo.run();
+        try {
+            if (!display.isDisposed()) {
+                display.asyncExec(follow);
+                return true;
+            }
+        } catch (org.eclipse.swt.SWTException disposed) {
+            // disposed between the check and asyncExec
+        }
+        if (variantChanged) echo.run();
+        return true;
     }
 
     /** {@code flags} with the variant {@code system}'s application chose its colours for, in a copy; as given when there is none. */

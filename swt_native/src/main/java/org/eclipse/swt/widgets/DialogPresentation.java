@@ -108,12 +108,11 @@ public final class DialogPresentation {
     }
 
     /**
-     * The flags {@code display} sends its client: the JVM's, with this display's {@link #enabled} value
-     * and the variant its application chose its colours for.
+     * The flags {@code display} sends its client: its session's ({@link Config#sessionFlags}), with this
+     * display's {@link #enabled} value.
      */
     public static dev.equo.swt.ConfigFlags flagsFor(Display display) {
-        dev.equo.swt.ConfigFlags flags =
-                Config.withAppVariant(Config.getConfigFlags(), DartDisplay.systemAppearanceOf(display));
+        dev.equo.swt.ConfigFlags flags = Config.sessionFlags(DartDisplay.systemAppearanceOf(display));
         boolean on = enabled(display);
         if (on == flags.modern_dialogs) return flags;
         flags = flags.copy();
