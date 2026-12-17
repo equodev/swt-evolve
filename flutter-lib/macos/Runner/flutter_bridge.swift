@@ -981,9 +981,16 @@ enum OneEngine {
     /// The Display's window is going, and the engine with it. A view still in the engine leaves it
     /// first: once the engine is shut down, its controller still reads as attached, and taking it out
     /// then, on close or on release, waits forever for an engine that no longer answers.
+    ///
+    /// The Display's own view goes too, not just the shells': an engine told to `enableMultiView`
+    /// numbers its views from one, so this view is not the implicit one either, and its removal takes
+    /// the same blocking round-trip to the raster thread. Nothing else takes it out — the controller
+    /// outlives this call and is released at the pool pop of the JNI call that got here, by which
+    /// time the engine is gone.
     static func stopped() {
         for controller in views.allObjects { remove(controller) }
         views.removeAllObjects()
+        remove(primary)
         channel?.setMethodCallHandler(nil)
         channel = nil
         windows.removeAll()
