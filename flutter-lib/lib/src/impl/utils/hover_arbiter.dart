@@ -63,14 +63,9 @@ class HoverExclusivityArbiter {
   }
 
   /// [owner] is no longer under the pointer although no crossing said so, as when it is hidden: its
-  /// MouseRegion goes without an exit.
-  void leave(Object owner) {
-    if (_activeDepths.remove(owner) == null) return;
-    if (!_resolveScheduled) {
-      _resolveScheduled = true;
-      scheduleMicrotask(_resolve);
-    }
-  }
+  /// MouseRegion goes without an exit. Nothing is sent now; the next crossing settles the hover
+  /// without it, with the pointer where it is then.
+  void leave(Object owner) => _activeDepths.remove(owner);
 
   void flushPending() {
     if (_resolveScheduled) _resolve();

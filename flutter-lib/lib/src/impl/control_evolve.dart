@@ -412,7 +412,7 @@ abstract class ControlImpl<T extends ControlSwt, V extends VControl>
   }
 
   /// The text of this control's tooltip while it is on screen, else null.
-  String? get shownToolTipText => _tooltipEntry == null ? null : _tooltipMessage;
+  String? get shownToolTipText => _tooltipMessage;
 
   /// Any movement takes the tooltip down, as a native one goes down; the hover timer reopens it
   /// wherever the pointer came to rest.
