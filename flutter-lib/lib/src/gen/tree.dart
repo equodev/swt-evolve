@@ -73,6 +73,7 @@ class VTree extends VComposite {
   int? ownerDrawItemHeight;
   bool? compactRows;
   bool? expandListened;
+  bool? firstColumnImage;
 
   @override
   void copyFrom(VWidget other) {
@@ -93,6 +94,7 @@ class VTree extends VComposite {
       ownerDrawItemHeight = other.ownerDrawItemHeight;
       compactRows = other.compactRows;
       expandListened = other.expandListened;
+      firstColumnImage = other.firstColumnImage;
     }
   }
 
@@ -143,6 +145,9 @@ class VTree extends VComposite {
         return true;
       case 5966: // expandListened
         expandListened = r.boolean();
+        return true;
+      case 5967: // firstColumnImage
+        firstColumnImage = r.boolean();
         return true;
       default:
         return super.readWire(key, r);
@@ -249,6 +254,12 @@ class VTree extends VComposite {
         w.keyBoolean(5966, v_);
       }
     }
+    {
+      final v_ = firstColumnImage;
+      if (v_ != null) {
+        w.keyBoolean(5967, v_);
+      }
+    }
   }
 
   @override
@@ -269,6 +280,7 @@ class VTree extends VComposite {
     visit(5960, ownerDrawItemHeight);
     visit(5965, compactRows);
     visit(5966, expandListened);
+    visit(5967, firstColumnImage);
   }
 
   @override

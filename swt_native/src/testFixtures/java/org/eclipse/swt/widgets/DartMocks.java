@@ -65,8 +65,8 @@ public class DartMocks {
      * Gives {@code c} a value for each of the properties a fill through setters cannot reach: the
      * ones set by another object (cursor, menu, drag source, drop target), by the parent's
      * background mode, by the shell's default button, by what makes a control a Tab stop, or by the
-     * client (a Combo's list, which only opens on a combo that is shown), or by an item (a Table's
-     * first-column icon slot).
+     * client (a Combo's list, which only opens on a combo that is shown), or by an item (a Table's or
+     * a Tree's first-column icon slot).
      */
     public static void fillUnsettable(Control c) {
         c.setCursor(new Cursor(c.getDisplay(), org.eclipse.swt.SWT.CURSOR_HAND));
@@ -94,6 +94,8 @@ public class DartMocks {
             ComboHelper.listShownByFlutter(combo, true);
         if (c instanceof Table table)
             new TableItem(table, org.eclipse.swt.SWT.NONE).setImage(new org.eclipse.swt.graphics.Image(c.getDisplay(), 4, 4));
+        if (c instanceof Tree tree)
+            new TreeItem(tree, org.eclipse.swt.SWT.NONE).setImage(new org.eclipse.swt.graphics.Image(c.getDisplay(), 4, 4));
     }
 
     /**
@@ -361,6 +363,8 @@ public class DartMocks {
         DartTree impl = mock(DartTree.class);
         when(w.getImpl()).thenReturn(impl);
         when(impl.getBridge()).thenReturn(new MockFlutterBridge());
+        // An item's first-column image marks the tree's VTree dirty.
+        when(impl.getValue()).thenCallRealMethod();
         Display display = dartDisplay();
         impl.display = display; // DartWidget's constructor reads parent.getImpl().display directly
         when(w.getDisplay()).thenReturn(display);

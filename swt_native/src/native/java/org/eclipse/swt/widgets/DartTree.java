@@ -761,6 +761,8 @@ public class DartTree extends DartComposite implements ITree {
         setScrollWidth();
         if (this.itemCount == 0)
             imageBounds = null;
+        if (TreeHelper.dropFirstColumnImageSlotIfEmpty(this))
+            getValue().markDirty(VTree.FIRST_COLUMN_IMAGE);
         if (insertItem == item)
             insertItem = null;
         if (parentItem == null && this.itemCount == 0) {
@@ -1424,6 +1426,8 @@ public class DartTree extends DartComposite implements ITree {
         itemCount = 0;
         itemsStart = 0;
         imageBounds = null;
+        if (TreeHelper.dropFirstColumnImageSlotIfEmpty(this))
+            getValue().markDirty(VTree.FIRST_COLUMN_IMAGE);
         insertItem = null;
         TreeHelper.resetScroll(this);
         TreeHelper.deselectAll(this);
@@ -1795,10 +1799,13 @@ public class DartTree extends DartComposite implements ITree {
      */
     public void setItemCount(int count) {
         checkWidget();
+        boolean wasFirstColumnImage = getValue().getFirstColumnImage();
         checkItems();
         count = Math.max(0, count);
         setItemCount(null, count);
+        TreeHelper.dropFirstColumnImageSlotIfEmpty(this);
         loadVirtualPage(null);
+        dev.equo.swt.ChangeMarks.ifChanged(this, VTree.FIRST_COLUMN_IMAGE, wasFirstColumnImage, self -> self.getValue().getFirstColumnImage());
     }
 
     void setItemCount(TreeItem parentItem, int count) {
@@ -2365,6 +2372,12 @@ public class DartTree extends DartComposite implements ITree {
 
     boolean wireCompactRows() {
         return DisplayHelper.compactRows(display);
+    }
+
+    boolean firstColumnImage;
+
+    boolean wireFirstColumnImage() {
+        return firstColumnImage;
     }
 
     Runnable ownerDrawRowsLeft;

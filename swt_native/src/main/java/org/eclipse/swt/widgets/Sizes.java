@@ -966,8 +966,7 @@ public class Sizes {
         int left = dev.equo.swt.size.TreeSizes.getContentLeft(dartTree, item.getApi()) - scrolled;
         TreeColumn[] columns = dartTree.columnCount > 0 ? dartTree.columns : null;
         if (columns == null) {
-            Image image = item.getImage();
-            int width = (image != null ? dev.equo.swt.size.TreeSizes.getIconSpace() : 0)
+            int width = (hasImageSlot(item, 0, item.getImage()) ? dev.equo.swt.size.TreeSizes.getIconSpace() : 0)
                     + dev.equo.swt.size.TreeSizes.getTextWidth(item.getApi(), 0);
             return new Rectangle(left, row.y, width, row.height);
         }
@@ -1004,8 +1003,13 @@ public class Sizes {
         if (row == null) return new Rectangle(0, 0, 0, 0);
         Rectangle cell = contentCell(item, index, treeCell(item, index, row));
         Image image = index == 0 ? item.getImage() : item.getImage(index);
-        int width = image != null ? dev.equo.swt.size.TreeSizes.getIconSize() : 0;
+        int width = hasImageSlot(item, index, image) ? dev.equo.swt.size.TreeSizes.getIconSize() : 0;
         return new Rectangle(cell.x, cell.y, width, cell.height);
+    }
+
+    /** A cell keeps an icon slot when it has an image, and in the first column once any row has had one. */
+    private static boolean hasImageSlot(DartTreeItem item, int index, Image image) {
+        return image != null || (index == 0 && TreeHelper.keepsFirstColumnImageSlot(item._parent()));
     }
 
     /**
@@ -1031,7 +1035,7 @@ public class Sizes {
         if (row == null) return new Rectangle(0, 0, 0, 0);
         Rectangle cell = contentCell(item, index, treeCell(item, index, row));
         Image image = index == 0 ? item.getImage() : item.getImage(index);
-        int shift = image != null ? dev.equo.swt.size.TreeSizes.getIconSpace() : 0;
+        int shift = hasImageSlot(item, index, image) ? dev.equo.swt.size.TreeSizes.getIconSpace() : 0;
         int width = ((DartTree) item._parent().getImpl()).columnCount > 0
                 ? Math.max(0, cell.width - shift)
                 : dev.equo.swt.size.TreeSizes.getTextWidth(item.getApi(), index);

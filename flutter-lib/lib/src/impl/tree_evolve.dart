@@ -708,7 +708,7 @@ class TreeImpl<T extends TreeSwt, V extends VTree> extends CompositeImpl<T, V> {
     final isCheckMode = StyleBits(state.style).has(SWT.CHECK);
     // What the widths are measured from; see [_computeContentWidthWithoutColumns].
     final inputs = <Object?>[
-      isCheckMode, theme, Theme.of(context), state.font, state.foreground,
+      isCheckMode, theme, Theme.of(context), state.font, state.foreground, state.firstColumnImage,
       for (final column in columns) column.width,
     ];
     void collect(List<VWidget>? items, int level) {
@@ -737,6 +737,8 @@ class TreeImpl<T extends TreeSwt, V extends VTree> extends CompositeImpl<T, V> {
     final paddingH = theme.cellMultiColumnPadding.horizontal;
     final prefixBase = theme.expandIconSize + theme.expandIconSpacing;
     final iconSpace = theme.itemIconSize + theme.itemIconSpacing;
+    // A row without an image keeps the icon slot once any row had one (VTree.firstColumnImage).
+    final keepsSlot = state.firstColumnImage ?? false;
 
     final List<double> maxWidths = List.filled(columns.length, 0.0);
 
@@ -780,7 +782,7 @@ class TreeImpl<T extends TreeSwt, V extends VTree> extends CompositeImpl<T, V> {
           if (col == 0) {
             w += theme.itemIndent * level + prefixBase;
             if (isCheckMode) w += checkboxWidth;
-            if (columns.length == 1 && item.image != null) w += iconSpace;
+            if (columns.length == 1 && (item.image != null || keepsSlot)) w += iconSpace;
           }
           if (w > maxWidths[col]) maxWidths[col] = w;
         }
@@ -825,6 +827,8 @@ class TreeImpl<T extends TreeSwt, V extends VTree> extends CompositeImpl<T, V> {
         : 0.0;
     final prefixBase = theme.expandIconSize + theme.expandIconSpacing;
     final iconSpace = theme.itemIconSize + theme.itemIconSpacing;
+    // A row without an image keeps the icon slot once any row had one (VTree.firstColumnImage).
+    final keepsSlot = state.firstColumnImage ?? false;
     final paddingH = theme.itemPadding.horizontal + theme.cellPadding.horizontal;
 
     double widest = 0.0;
@@ -864,7 +868,7 @@ class TreeImpl<T extends TreeSwt, V extends VTree> extends CompositeImpl<T, V> {
           prefixBase +
           checkboxWidth +
           theme.itemIndent * flat.level;
-      if (item.image != null) width += iconSpace;
+      if (item.image != null || keepsSlot) width += iconSpace;
       if (width > widest) widest = width;
     }
     _contentWidth = (width: widest);

@@ -317,6 +317,13 @@ class TreeItemImpl<T extends TreeItemSwt, V extends VTreeItem>
     return images[0];
   }
 
+  /// An empty icon slot: once a row of the tree has had a first-column image, the rows without one
+  /// keep its place, so every row starts its text at the same x (VTree.firstColumnImage).
+  bool _keepsEmptyImageSlot(VImage? image) =>
+      image == null &&
+      (_context?.parentTreeValue.firstColumnImage ?? false) &&
+      !_overlayDraws(state.paintedImages, 0);
+
   Widget buildTreeItemContent(BuildContext context) {
     final widgetTheme = Theme.of(context).extension<TreeThemeExtension>();
     if (widgetTheme == null) {
@@ -582,7 +589,9 @@ class TreeItemImpl<T extends TreeItemSwt, V extends VTreeItem>
           widgetTheme.expandIconSize +
           widgetTheme.expandIconSpacing +
           (isCheckMode ? widgetTheme.checkboxSize + widgetTheme.checkboxSpacing : 0.0) +
-          (image != null ? widgetTheme.itemIconSize + widgetTheme.itemIconSpacing : 0.0);
+          (image != null || _keepsEmptyImageSlot(image)
+              ? widgetTheme.itemIconSize + widgetTheme.itemIconSpacing
+              : 0.0);
       final cells = <Widget>[
           TreeCellBox(
             key: ValueKey('tree_cell_${state.id}_0'),
@@ -1015,7 +1024,9 @@ class TreeItemImpl<T extends TreeItemSwt, V extends VTreeItem>
           Container(
             margin: EdgeInsets.only(right: theme.itemIconSpacing),
             child: icon,
-          ),
+          )
+        else if (_keepsEmptyImageSlot(image))
+          SizedBox(width: theme.itemIconSize + theme.itemIconSpacing),
       ],
     );
   }

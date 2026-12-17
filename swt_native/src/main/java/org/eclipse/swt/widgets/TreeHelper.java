@@ -1121,6 +1121,34 @@ public class TreeHelper {
         }
     }
 
+    /** Whether every row of {@code tree} keeps an icon slot in its first column. */
+    public static boolean keepsFirstColumnImageSlot(Tree tree) {
+        return ((DartTree) tree.getImpl()).firstColumnImage;
+    }
+
+    /**
+     * Once a first-column image is set, every row of the tree, at every level, keeps that icon slot.
+     * Answers true when this call gave the tree the slot, so the caller sends the tree again.
+     */
+    public static boolean keepFirstColumnImageSlot(DartTreeItem item, int index, Image image) {
+        DartTree tree = (DartTree) item.parent.getImpl();
+        if (index != 0 || image == null || tree.firstColumnImage)
+            return false;
+        tree.firstColumnImage = true;
+        return true;
+    }
+
+    /**
+     * A tree with no root items left drops the first column's icon slot, as Win32 does. Answers true
+     * when this call took the slot away, so the caller sends the tree again.
+     */
+    public static boolean dropFirstColumnImageSlotIfEmpty(DartTree tree) {
+        if (tree.itemCount != 0 || !tree.firstColumnImage)
+            return false;
+        tree.firstColumnImage = false;
+        return true;
+    }
+
     private static Image[] ownImages(DartTreeItem item, int count) {
         Image[] result = new Image[count];
         Image[] rowImages = item.images;

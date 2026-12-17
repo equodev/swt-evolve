@@ -1465,6 +1465,8 @@ public class DartTreeItem extends DartItem implements ITreeItem {
                 dev.equo.swt.ChangeMarks.ifDiffers(this, VTreeItem.IMAGE, images[index], image);
             images[index] = image;
         }
+        if (TreeHelper.keepFirstColumnImageSlot(this, index, image))
+            ((DartTree) parent.getImpl()).getValue().markDirty(VTree.FIRST_COLUMN_IMAGE);
         cached = true;
         if (index == 0) {
             ((DartTree) parent.getImpl()).setScrollWidth(this.getApi());

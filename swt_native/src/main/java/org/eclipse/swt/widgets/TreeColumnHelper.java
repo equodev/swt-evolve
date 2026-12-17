@@ -81,7 +81,8 @@ public final class TreeColumnHelper {
         if (font == null) font = cell.font;
         if (font == null) font = tree.getApi().getFont();
         int width = text == null || text.isEmpty() ? 0 : measure(text, font) + TreeSizes.TEXT_PADDING;
-        if (image != null) width += TreeSizes.getIconSpace();
+        if (image != null || (index == 0 && TreeHelper.keepsFirstColumnImageSlot(tree.getApi())))
+            width += TreeSizes.getIconSpace();
         // A virtual row is measured by its listener only once it holds its data.
         boolean measured = (tree.getApi().getStyle() & SWT.VIRTUAL) == 0 || cell.cached;
         if (gc != null && measured) {

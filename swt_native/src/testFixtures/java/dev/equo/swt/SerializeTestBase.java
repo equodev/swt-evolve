@@ -241,6 +241,7 @@ public class SerializeTestBase {
             "Tree.ownerDrawItemHeight", "a MeasureItem listener sets it",
             "Tree.expandListened", "an Expand listener added or removed sets it (TreeExpandListenedTest)",
             "Table.firstColumnImage", "setting an image on the first column of any of its items sets it",
+            "Tree.firstColumnImage", "setting an image on the first column of any of its items sets it",
             "Table.compactRows", "follows the process-wide native item height switch, which no setter of the table changes",
             "Tree.compactRows", "follows the process-wide native item height switch, which no setter of the tree changes",
             "Caret.focused", "follows the focus of the control the caret belongs to",

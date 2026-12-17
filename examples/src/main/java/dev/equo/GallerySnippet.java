@@ -462,6 +462,8 @@ public class GallerySnippet {
                 child.setText(new String[] {"Leaf " + i + "." + j, "detail"});
             }
         }
+        // One branch with an image: every row keeps the icon slot it opens.
+        tree.getItem(2).setImage(swatch);
         tree.getItem(0).setExpanded(true);
         reportTreeSelection(tree, status);
         tree.addSelectionListener(widgetDefaultSelectedAdapter(e ->
