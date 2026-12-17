@@ -24,6 +24,7 @@ mixin _$CompositeThemeExtensionTailorMixin
   double get panelBorderWidth;
   double get panelBorderRadius;
   double get panelChildGap;
+  bool get panelOutlineOnWorkbenchEdge;
   Color get panelShadowColor;
   double get panelShadowBlurRadius;
   double get panelShadowDx;
@@ -44,6 +45,7 @@ mixin _$CompositeThemeExtensionTailorMixin
     double? panelBorderWidth,
     double? panelBorderRadius,
     double? panelChildGap,
+    bool? panelOutlineOnWorkbenchEdge,
     Color? panelShadowColor,
     double? panelShadowBlurRadius,
     double? panelShadowDx,
@@ -65,6 +67,8 @@ mixin _$CompositeThemeExtensionTailorMixin
       panelBorderWidth: panelBorderWidth ?? this.panelBorderWidth,
       panelBorderRadius: panelBorderRadius ?? this.panelBorderRadius,
       panelChildGap: panelChildGap ?? this.panelChildGap,
+      panelOutlineOnWorkbenchEdge:
+          panelOutlineOnWorkbenchEdge ?? this.panelOutlineOnWorkbenchEdge,
       panelShadowColor: panelShadowColor ?? this.panelShadowColor,
       panelShadowBlurRadius:
           panelShadowBlurRadius ?? this.panelShadowBlurRadius,
@@ -112,6 +116,9 @@ mixin _$CompositeThemeExtensionTailorMixin
       panelBorderWidth: t < 0.5 ? panelBorderWidth : other.panelBorderWidth,
       panelBorderRadius: t < 0.5 ? panelBorderRadius : other.panelBorderRadius,
       panelChildGap: t < 0.5 ? panelChildGap : other.panelChildGap,
+      panelOutlineOnWorkbenchEdge: t < 0.5
+          ? panelOutlineOnWorkbenchEdge
+          : other.panelOutlineOnWorkbenchEdge,
       panelShadowColor: Color.lerp(
         panelShadowColor,
         other.panelShadowColor,
@@ -183,6 +190,10 @@ mixin _$CompositeThemeExtensionTailorMixin
               other.panelChildGap,
             ) &&
             const DeepCollectionEquality().equals(
+              panelOutlineOnWorkbenchEdge,
+              other.panelOutlineOnWorkbenchEdge,
+            ) &&
+            const DeepCollectionEquality().equals(
               panelShadowColor,
               other.panelShadowColor,
             ) &&
@@ -217,6 +228,7 @@ mixin _$CompositeThemeExtensionTailorMixin
       const DeepCollectionEquality().hash(panelBorderWidth),
       const DeepCollectionEquality().hash(panelBorderRadius),
       const DeepCollectionEquality().hash(panelChildGap),
+      const DeepCollectionEquality().hash(panelOutlineOnWorkbenchEdge),
       const DeepCollectionEquality().hash(panelShadowColor),
       const DeepCollectionEquality().hash(panelShadowBlurRadius),
       const DeepCollectionEquality().hash(panelShadowDx),
@@ -243,6 +255,11 @@ extension CompositeThemeExtensionBuildContextProps on BuildContext {
   double get panelBorderWidth => compositeThemeExtension.panelBorderWidth;
   double get panelBorderRadius => compositeThemeExtension.panelBorderRadius;
   double get panelChildGap => compositeThemeExtension.panelChildGap;
+
+  /// Whether a panel side on the MainComposite's own edge draws its outline. A theme whose
+  /// workbench edge is framed already turns it off, so that side does not read as a double border.
+  bool get panelOutlineOnWorkbenchEdge =>
+      compositeThemeExtension.panelOutlineOnWorkbenchEdge;
   Color get panelShadowColor => compositeThemeExtension.panelShadowColor;
   double get panelShadowBlurRadius =>
       compositeThemeExtension.panelShadowBlurRadius;

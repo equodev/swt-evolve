@@ -19,6 +19,9 @@ class CompositeThemeExtension extends ThemeExtension<CompositeThemeExtension> wi
   final double panelBorderWidth;
   final double panelBorderRadius;
   final double panelChildGap;
+  /// Whether a panel side on the MainComposite's own edge draws its outline. A theme whose
+  /// workbench edge is framed already turns it off, so that side does not read as a double border.
+  final bool panelOutlineOnWorkbenchEdge;
   final Color panelShadowColor;
   final double panelShadowBlurRadius;
   final double panelShadowDx;
@@ -38,6 +41,7 @@ class CompositeThemeExtension extends ThemeExtension<CompositeThemeExtension> wi
     required this.panelBorderWidth,
     required this.panelBorderRadius,
     required this.panelChildGap,
+    required this.panelOutlineOnWorkbenchEdge,
     required this.panelShadowColor,
     required this.panelShadowBlurRadius,
     required this.panelShadowDx,

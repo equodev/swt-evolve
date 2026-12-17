@@ -57,6 +57,7 @@ CompositeThemeExtension _getCompositeTheme({
     panelBorderWidth: 1.0,
     panelBorderRadius: 7.0,
     panelChildGap: 3.0,
+    panelOutlineOnWorkbenchEdge: true,
     panelShadowColor: colorScheme.shadow.withOpacity(0),
     panelShadowBlurRadius: 8.0,
     panelShadowDx: 0.0,

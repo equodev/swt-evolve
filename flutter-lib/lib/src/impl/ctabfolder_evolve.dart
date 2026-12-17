@@ -2164,11 +2164,16 @@ class _CTabBarState extends State<_CTabBar> {
     );
 
     // Pill tabs sit on a strip a line separates from the page, painted over it so the tabs keep
-    // the height Java measured.
+    // the height Java measured. It spans the page only, between the frame's sides, and runs along
+    // the edge that stays visible when the strip is cut.
     final stripLineSide = BorderSide(color: widgetTheme.tabBarBorderColor, width: pillStripLineWidth);
-    final Decoration? stripLine = pillTabs && outline == null
-        ? BoxDecoration(
-            border: isTabBottom ? Border(top: stripLineSide) : Border(bottom: stripLineSide))
+    final frameInset = ctabFolderBodyBorderWidth(widget.state.style);
+    final CustomPainter? stripLine = pillTabs && outline == null
+        ? _RectangularSides(
+            isTabBottom ? Border(top: stripLineSide) : Border(bottom: stripLineSide),
+            clipped: (clipped ?? _clippedEdge(isTabBottom)) +
+                EdgeInsets.symmetric(horizontal: frameInset),
+          )
         : null;
 
     // Painted under the tabs, so the selected tab's own ground leaves it open into its page.
@@ -2185,14 +2190,13 @@ class _CTabBarState extends State<_CTabBar> {
       );
     }
 
+    if (stripLine != null) child = CustomPaint(foregroundPainter: stripLine, child: child);
+
     if (height != null) {
-      return Container(
-          height: height, decoration: decoration, foregroundDecoration: stripLine, child: child);
+      return Container(height: height, decoration: decoration, child: child);
     }
 
-    return IntrinsicHeight(
-      child: Container(decoration: decoration, foregroundDecoration: stripLine, child: child),
-    );
+    return IntrinsicHeight(child: Container(decoration: decoration, child: child));
   }
 
   /// The application's background for the tab row, or null for the theme's. A folder showing its own

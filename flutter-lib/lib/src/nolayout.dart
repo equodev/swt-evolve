@@ -51,7 +51,7 @@ class NoLayout extends StatelessWidget {
               key: ValueKey(child.id),
               id: child.id,
               child: isPanelLayout
-                  ? _wrapAsPanel(BoundsSlot(id: child.id, child: _buildChild(child)), theme!)
+                  ? _wrapAsPanel(child, BoundsSlot(id: child.id, child: _buildChild(child)), theme!)
                   : BoundsSlot(
                       id: child.id,
                       child: LiveLayer(
@@ -76,8 +76,34 @@ class NoLayout extends StatelessWidget {
   /// [child] in a panel's outline and shadow, at its own bounds: Java leaves the gap around a panel out
   /// of them (ControlHelper.boundsInPanel). Never scaled to fit: text, icons and 1 px lines would fall
   /// between pixels, differently at each size.
-  static Widget _wrapAsPanel(Widget child, CompositeThemeExtension theme) {
-    final radius = BorderRadius.all(Radius.circular(theme.panelBorderRadius));
+  ///
+  /// When the theme turns off [CompositeThemeExtension.panelOutlineOnWorkbenchEdge], a side no
+  /// farther than the panel gap from the composite's edge has no outline.
+  Widget _wrapAsPanel(VControl control, Widget child, CompositeThemeExtension theme) {
+    if (theme.panelOutlineOnWorkbenchEdge) return _panel(child, theme, noBoxSides);
+    final keys = [VRegistry.keyOf(control), if (composite != null) VRegistry.keyOf(composite!)];
+    return ListenableBuilder(
+      listenable: VRegistry.instance.boundsChangesAt(keys),
+      builder: (context, child) => _panel(child!, theme, _sidesOnEdge(control, theme.panelChildGap)),
+      child: child,
+    );
+  }
+
+  /// The sides of [control] at most [gap] from this layout's composite's own edge.
+  BoxSides _sidesOnEdge(VControl control, double gap) {
+    final b = control.bounds;
+    final c = composite?.bounds;
+    if (b == null || c == null) return noBoxSides;
+    return (
+      left: b.x <= gap,
+      top: b.y <= gap,
+      right: b.x + b.width >= c.width - gap,
+      bottom: b.y + b.height >= c.height - gap,
+    );
+  }
+
+  static Widget _panel(Widget child, CompositeThemeExtension theme, BoxSides open) {
+    final radius = BorderRadius.circular(theme.panelBorderRadius);
     return Container(
       decoration: BoxDecoration(
         borderRadius: radius,
@@ -101,6 +127,7 @@ class NoLayout extends StatelessWidget {
           ),
           radius: theme.panelBorderRadius,
           width: theme.panelBorderWidth,
+          open: open,
         ),
         child: ClipRRect(
           borderRadius: radius,
