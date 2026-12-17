@@ -257,6 +257,40 @@ public abstract class DisplayBridge extends FlutterBridge implements WindowBridg
     }
 
     /**
+     * {@link Display#getMonitors()}: the window system's monitors, the primary first, or the Display's
+     * bounds as the only one where they cannot be read. Each has its own handle, which is what
+     * {@link Monitor#equals} compares.
+     */
+    static Monitor[] monitors(DartDisplay display) {
+        Rectangle[] areas = display.displayBridge == null ? null : display.displayBridge.windowSystemMonitors();
+        if (areas == null || areas.length < 2) areas = new Rectangle[] { display.bounds, display.bounds };
+        Monitor[] monitors = new Monitor[areas.length / 2];
+        for (int i = 0; i < monitors.length; i++) {
+            Rectangle bounds = areas[2 * i], client = areas[2 * i + 1];
+            Monitor m = new Monitor();
+            m.handle = i + 1;
+            m.x = bounds.x;
+            m.y = bounds.y;
+            m.width = bounds.width;
+            m.height = bounds.height;
+            m.clientX = client.x;
+            m.clientY = client.y;
+            m.clientWidth = client.width;
+            m.clientHeight = client.height;
+            monitors[i] = m;
+        }
+        return monitors;
+    }
+
+    /**
+     * The window system's monitors as their bounds then client area, in SWT coordinates, the primary
+     * first; null when this surface cannot read them. A browser client's screens are not the server's.
+     */
+    protected Rectangle[] windowSystemMonitors() {
+        return null;
+    }
+
+    /**
      * Where the OS pointer is, in SWT coordinates, or null when this surface cannot read it. A browser
      * client's pointer is not the server's, so only the desktop-native surface answers.
      */

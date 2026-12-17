@@ -81,6 +81,20 @@ class DeskWindowUnitsTest {
     }
 
     @Test
+    void monitors_are_read_back_in_swt_units() {
+        IntegerOn150.run(() -> {
+            DeskDisplayBridge desk = new DeskDisplayBridge(null) {
+                @Override
+                protected int[] nativeMonitors() {
+                    return new int[] {1280, 0, 1280, 720, 1280, 0, 1280, 700};
+                }
+            };
+
+            assertThat(desk.windowSystemMonitors()).containsExactly(new Rectangle(1920, 0, 1920, 1080), new Rectangle(1920, 0, 1920, 1050));
+        });
+    }
+
+    @Test
     void the_displays_window_is_placed_in_the_window_systems_pixels() {
         IntegerOn150.run(() -> {
             List<Rectangle> placed = new ArrayList<>();

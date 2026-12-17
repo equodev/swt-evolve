@@ -443,6 +443,34 @@ public class DeskDisplayBridge extends DisplayBridge {
         return FlutterNative.getOrigin(context);
     }
 
+    /** Whether the native library answers {@link FlutterNative#getMonitors}; only Linux's does. */
+    private boolean canAskMonitors = true;
+
+    /** Asked of the runner: ClientReady reports the size of the window's monitor but not where it is. */
+    @Override
+    protected Rectangle[] windowSystemMonitors() {
+        if (!canAskMonitors) return null;
+        int[] logical;
+        try {
+            logical = nativeMonitors();
+        } catch (UnsatisfiedLinkError notInThisRunner) {
+            canAskMonitors = false;
+            return null;
+        }
+        if (logical == null || logical.length == 0 || logical.length % 8 != 0) return null;
+        Rectangle[] areas = new Rectangle[logical.length / 4];
+        for (int i = 0; i < areas.length; i++) {
+            areas[i] = new Rectangle(Config.logicalToSwt(logical[4 * i]), Config.logicalToSwt(logical[4 * i + 1]),
+                    Config.logicalToSwt(logical[4 * i + 2]), Config.logicalToSwt(logical[4 * i + 3]));
+        }
+        return areas;
+    }
+
+    /** Seam: tests stand in the OS's monitors without JNI. */
+    protected int[] nativeMonitors() {
+        return FlutterNative.getMonitors();
+    }
+
     @Override
     public Point cursorLocation() {
         Point logical = DisplayBridgePlatform.cursorLocation();

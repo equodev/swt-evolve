@@ -437,6 +437,11 @@ JNIEXPORT jint JNICALL Java_dev_equo_swt_FlutterNative_GetWorkAreaTop(JNIEnv* en
     return static_cast<jint>(std::lround(monitor.rcWork.top / scale));
 }
 
+// The monitors are asked of the Linux runner only; here they answer FlutterNative's "unknown".
+JNIEXPORT jintArray JNICALL Java_dev_equo_swt_FlutterNative_GetMonitors(JNIEnv* env, jclass cls) {
+    return nullptr;
+}
+
 // The scale the runner gives a window on this monitor (Win32Window::Create, WM_DPICHANGED).
 static double MonitorScale(HMONITOR monitor) {
     return FlutterDesktopGetDpiForMonitor(monitor) / 96.0;

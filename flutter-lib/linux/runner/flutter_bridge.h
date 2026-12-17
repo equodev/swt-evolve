@@ -61,6 +61,9 @@ JNIEXPORT jint JNICALL
 Java_dev_equo_swt_FlutterNative_GetWorkAreaTop(JNIEnv *env, jclass cls, jlong context, jint x, jint y,
                                                jint width, jint height);
 
+JNIEXPORT jintArray JNICALL
+Java_dev_equo_swt_FlutterNative_GetMonitors(JNIEnv *env, jclass cls);
+
 JNIEXPORT jlong JNICALL
 Java_dev_equo_swt_FlutterNative_GetCursorLocation(JNIEnv *env, jclass cls);
 

@@ -236,6 +236,15 @@ public final class FlutterNative {
         return GetWorkAreaTop(context, x, y, w, h);
     }
 
+    /**
+     * Every monitor's bounds then its work area, each as x, y, width, height, the primary monitor
+     * first, in the units {@link #getOrigin} answers in; null when the runner cannot tell. Linux
+     * runner only.
+     */
+    public static int[] getMonitors() {
+        return GetMonitors();
+    }
+
     public static final long CURSOR_UNKNOWN = Long.MIN_VALUE;
 
     /**
@@ -277,6 +286,8 @@ public final class FlutterNative {
     private static native long GetOrigin(long context);
 
     private static native int GetWorkAreaTop(long context, int x, int y, int w, int h);
+
+    private static native int[] GetMonitors();
 
     private static native long GetCursorLocation();
 

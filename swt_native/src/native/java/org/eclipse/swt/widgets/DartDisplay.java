@@ -1430,12 +1430,7 @@ public class DartDisplay extends DartDevice implements Executor, IDisplay {
      */
     public Monitor[] getMonitors() {
         checkDevice();
-        {
-            Monitor m = new Monitor();
-            m.setBounds(bounds);
-            m.setClientArea(bounds);
-            monitors = new Monitor[] { m };
-        }
+        monitors = DisplayBridge.monitors(this);
         return this.monitors;
     }
 
@@ -1448,10 +1443,7 @@ public class DartDisplay extends DartDevice implements Executor, IDisplay {
      */
     public Monitor getPrimaryMonitor() {
         checkDevice();
-        Monitor monitor = new Monitor();
-        monitor.setBounds(bounds);
-        monitor.setClientArea(bounds);
-        return monitor;
+        return DisplayBridge.monitors(this)[0];
     }
 
     /**

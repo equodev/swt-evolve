@@ -1191,6 +1191,14 @@ public func FlutterNative_takeOpenedDocuments(env: UnsafeMutablePointer<JNIEnv?>
     }
 }
 
+// The monitors are asked of the Linux runner only; here they answer FlutterNative's "unknown".
+@_cdecl("Java_dev_equo_swt_FlutterNative_GetMonitors")
+public func FlutterNative_getMonitors(env: UnsafeMutablePointer<JNIEnv?>, cls: jclass) -> jintArray? {
+    return jniCall { () -> jintArray? in
+        return nil
+    }
+}
+
 // The work area, and reading or moving the pointer, are asked of the Windows runner only; here they
 // answer FlutterNative's "unknown".
 @_cdecl("Java_dev_equo_swt_FlutterNative_GetWorkAreaTop")

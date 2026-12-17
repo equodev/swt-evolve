@@ -1168,6 +1168,36 @@ Java_dev_equo_swt_FlutterNative_GetOrigin(JNIEnv *env, jclass cls, jlong context
          | (static_cast<jlong>(static_cast<guint32>(cache->y)));
 }
 
+// Every monitor's geometry then its work area, as x, y, width, height, the primary first; null when
+// GDK knows of none. In the application pixels gdk_window_get_origin reports, so a window's origin
+// and the monitors it sits on compare directly.
+JNIEXPORT jintArray JNICALL
+Java_dev_equo_swt_FlutterNative_GetMonitors(JNIEnv *env, jclass cls) {
+  GdkDisplay *display = gdk_display_get_default();
+  if (!display) return nullptr;
+  const int count = gdk_display_get_n_monitors(display);
+  if (count <= 0) return nullptr;
+  GdkMonitor *primary = gdk_display_get_primary_monitor(display);
+  if (!primary) primary = gdk_display_get_monitor(display, 0);
+  std::vector<jint> areas;
+  auto add = [&areas](GdkMonitor *monitor) {
+    GdkRectangle bounds, work;
+    gdk_monitor_get_geometry(monitor, &bounds);
+    gdk_monitor_get_workarea(monitor, &work);
+    areas.insert(areas.end(), {bounds.x, bounds.y, bounds.width, bounds.height,
+                               work.x, work.y, work.width, work.height});
+  };
+  if (primary) add(primary);
+  for (int i = 0; i < count; i++) {
+    GdkMonitor *monitor = gdk_display_get_monitor(display, i);
+    if (monitor && monitor != primary) add(monitor);
+  }
+  jintArray result = env->NewIntArray(static_cast<jsize>(areas.size()));
+  if (!result) return nullptr;
+  env->SetIntArrayRegion(result, 0, static_cast<jsize>(areas.size()), areas.data());
+  return result;
+}
+
 // The work area, and reading or moving the pointer, are asked of the Windows runner only; here they
 // answer FlutterNative's "unknown".
 JNIEXPORT jint JNICALL
