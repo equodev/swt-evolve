@@ -42,9 +42,6 @@ public class OsVersion extends Platform {
      */
     private static final int WIN10_1607 = 14393;
 
-    // "Windows 10 August 2016 Update"
-    public static final boolean IS_WIN10_1607 = WIN32_BUILD >= WIN10_1607;
-
     // "Windows 10 October 2018 Update"
     public static final boolean IS_WIN10_1809 = WIN32_BUILD >= 17763;
 

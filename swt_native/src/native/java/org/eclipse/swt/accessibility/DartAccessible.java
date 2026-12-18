@@ -496,10 +496,6 @@ public class DartAccessible implements IAccessible {
         return accessibleTableListeners == null ? 0 : accessibleTableListeners.size();
     }
 
-    int accessibleHyperlinkListenersSize() {
-        return accessibleHyperlinkListeners == null ? 0 : accessibleHyperlinkListeners.size();
-    }
-
     int accessibleEditableTextListenersSize() {
         return accessibleEditableTextListeners == null ? 0 : accessibleEditableTextListeners.size();
     }
@@ -555,14 +551,8 @@ public class DartAccessible implements IAccessible {
      * @noreference This method is not intended to be referenced by clients.
      */
     public boolean internal_accessibilityIsIgnored(int childID) {
-        AccessibleControlEvent event = new AccessibleControlEvent(this.getApi());
-        event.childID = childID;
-        event.detail = -1;
-        for (int i = 0; i < accessibleControlListenersSize(); i++) {
-            AccessibleControlListener listener = accessibleControlListeners.get(i);
-            listener.getRole(event);
-        }
-        boolean shouldIgnore = (event.detail == -1);
+        int role = getRoleFor(childID);
+        boolean shouldIgnore = (role == -1);
         if (shouldIgnore) {
         }
         return shouldIgnore;
@@ -620,7 +610,8 @@ public class DartAccessible implements IAccessible {
     int lineNumberForOffset(String text, int offset) {
         int lineNumber = 1;
         int length = text.length();
-        for (int i = 0; i < offset; i++) {
+        int end = Math.min(offset, length);
+        for (int i = 0; i < end; i++) {
             switch(text.charAt(i)) {
                 case '\r':
                     if (i + 1 < length) {
@@ -633,6 +624,15 @@ public class DartAccessible implements IAccessible {
             }
         }
         return lineNumber;
+    }
+
+    /**
+     * Returns the part of the text covered by the range, which accessibility clients may extend past the end.
+     */
+    static String clampedSubstring(String text, long location, long length) {
+        long start = Math.min(Math.max(location, 0), text.length());
+        long end = start + Math.min(Math.max(length, 0), text.length() - start);
+        return text.substring((int) start, (int) end);
     }
 
     /**
@@ -1213,6 +1213,17 @@ public class DartAccessible implements IAccessible {
      */
     public void textSelectionChanged() {
         checkWidget();
+    }
+
+    int getRoleFor(int childID) {
+        AccessibleControlEvent event = new AccessibleControlEvent(this.getApi());
+        event.childID = childID;
+        event.detail = -1;
+        for (int i = 0; i < accessibleControlListenersSize(); i++) {
+            AccessibleControlListener listener = accessibleControlListeners.get(i);
+            listener.getRole(event);
+        }
+        return event.detail;
     }
 
     String roleToOs(int role) {

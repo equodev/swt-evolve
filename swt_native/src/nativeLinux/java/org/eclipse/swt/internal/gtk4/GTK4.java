@@ -24,6 +24,18 @@ public class GTK4 {
 
     public static final int GTK_POPOVER_MENU_NESTED = 1 << 0;
 
+    public static final int GSK_MASK_MODE_ALPHA = 0;
+
+    public static final int GDK_GL_API_GL = 1 << 0;
+
+    public static final int GTK_SIZE_GROUP_HORIZONTAL = 1;
+
+    public static final int GTK_ACCESSIBLE_ROLE_MENU_ITEM = 36;
+
+    public static final int GTK_ACCESSIBLE_ROLE_MENU_ITEM_CHECKBOX = 37;
+
+    public static final int GTK_ACCESSIBLE_ROLE_PRESENTATION = 43;
+
     /*
 	 * GdkDragAction values. Note that GTK4 redefined these compared to GTK3
 	 * (GTK3 used COPY=1<<1, MOVE=1<<2, LINK=1<<3). The GDK.GDK_ACTION_*
@@ -62,6 +74,12 @@ public class GTK4 {
      */
     public static final native boolean gtk_im_context_filter_keypress(long context, long event);
 
+    /**
+     * @param context cast=(GtkIMContext *)
+     * @param widget cast=(GtkWidget *)
+     */
+    public static final native void gtk_im_context_set_client_widget(long context, long widget);
+
     /* GtkButton */
     /**
      * @param icon_name cast=(const gchar *)
@@ -88,6 +106,13 @@ public class GTK4 {
      * @param v cast=(float *)
      */
     public static final native void gtk_rgb_to_hsv(float r, float g, float b, float[] h, float[] s, float[] v);
+
+    /* GtkActionable */
+    /**
+     * @param actionable cast=(GtkActionable *)
+     * @param action_name cast=(const char *)
+     */
+    public static final native void gtk_actionable_set_action_name(long actionable, byte[] action_name);
 
     /* GtkBox */
     /**
@@ -304,6 +329,12 @@ public class GTK4 {
      * @param formats cast=(GdkContentFormats *)
      */
     public static final native void gdk_content_formats_unref(long formats);
+
+    /* GdkDrag */
+    /**
+     * @param drag cast=(GdkDrag *)
+     */
+    public static final native int gdk_drag_get_selected_action(long drag);
 
     /* GdkDrop */
     /**
@@ -672,6 +703,18 @@ public class GTK4 {
      */
     public static final native void gtk_window_present(long window);
 
+    /* GtkSizeGroup */
+    /**
+     * @param mode cast=(GtkSizeGroupMode)
+     */
+    public static final native long gtk_size_group_new(int mode);
+
+    /**
+     * @param size_group cast=(GtkSizeGroup *)
+     * @param widget cast=(GtkWidget *)
+     */
+    public static final native void gtk_size_group_add_widget(long size_group, long widget);
+
     /* GtkShortcutController */
     public static final native long gtk_shortcut_controller_new();
 
@@ -744,6 +787,19 @@ public class GTK4 {
 
     /* GtkPopoverMenu */
     /**
+     * @param popover cast=(GtkPopoverMenu *)
+     * @param child cast=(GtkWidget *)
+     * @param id cast=(const char *)
+     */
+    public static final native boolean gtk_popover_menu_add_child(long popover, long child, byte[] id);
+
+    /**
+     * @param popover cast=(GtkPopoverMenu *)
+     * @param child cast=(GtkWidget *)
+     */
+    public static final native boolean gtk_popover_menu_remove_child(long popover, long child);
+
+    /**
      * @param model cast=(GMenuModel *)
      * @param flags cast=(GtkPopoverMenuFlags)
      */
@@ -815,6 +871,11 @@ public class GTK4 {
      */
     public static final native long gtk_native_get_surface(long self);
 
+    /**
+     * @param self cast=(GtkNative *)
+     */
+    public static final native void gtk_native_get_surface_transform(long self, double[] x, double[] y);
+
     /* GtkEntry */
     /**
      * @param entry cast=(GtkEntry *)
@@ -857,6 +918,11 @@ public class GTK4 {
      */
     public static final native int gtk_event_controller_get_current_event_state(long controller);
 
+    /**
+     * @param controller cast=(GtkEventController *)
+     */
+    public static final native long gtk_event_controller_get_name(long controller);
+
     public static final native long gtk_event_controller_key_new();
 
     public static final native long gtk_event_controller_motion_new();
@@ -881,6 +947,14 @@ public class GTK4 {
      * @param scrollbar cast=(GtkScrollbar *)
      */
     public static final native long gtk_scrollbar_get_adjustment(long scrollbar);
+
+    /* GtkGLArea */
+    /**
+     * @method flags=dynamic
+     * @param area cast=(GtkGLArea *)
+     * @param apis cast=(GdkGLAPI)
+     */
+    public static final native void gtk_gl_area_set_allowed_apis(long area, int apis);
 
     /* GtkWidget */
     /**
@@ -941,6 +1015,11 @@ public class GTK4 {
 
     /**
      * @param widget cast=(GtkWidget *)
+     */
+    public static final native long gtk_widget_observe_controllers(long widget);
+
+    /**
+     * @param widget cast=(GtkWidget *)
      * @param controller cast=(GtkEventController *)
      */
     public static final native void gtk_widget_remove_controller(long widget, long controller);
@@ -988,6 +1067,12 @@ public class GTK4 {
      * @param focusable cast=(gboolean)
      */
     public static final native void gtk_widget_set_focusable(long widget, boolean focusable);
+
+    /**
+     * @param widget cast=(GtkWidget *)
+     * @param can_target cast=(gboolean)
+     */
+    public static final native void gtk_widget_set_can_target(long widget, boolean can_target);
 
     /**
      * @param widget cast=(GtkWidget *)
@@ -1067,6 +1152,24 @@ public class GTK4 {
      */
     public static final native long gtk_snapshot_free_to_node(long snapshot);
 
+    /**
+     * @method flags=dynamic
+     * @param snapshot cast=(GtkSnapshot *)
+     */
+    public static final native void gtk_snapshot_push_mask(long snapshot, int mask_mode);
+
+    /**
+     * @param snapshot cast=(GtkSnapshot *)
+     */
+    public static final native void gtk_snapshot_pop(long snapshot);
+
+    /**
+     * @param snapshot cast=(GtkSnapshot *)
+     * @param color cast=(const GdkRGBA *)
+     * @param bounds cast=(const graphene_rect_t *)
+     */
+    public static final native void gtk_snapshot_append_color(long snapshot, GdkRGBA color, long bounds);
+
     /* GtkImage */
     /**
      * @param image cast=(GtkImage *)
@@ -1110,6 +1213,12 @@ public class GTK4 {
      * @param wrap_mode cast=(PangoWrapMode)
      */
     public static final native void gtk_label_set_wrap_mode(long label, int wrap_mode);
+
+    /**
+     * @param label cast=(GtkLabel *)
+     * @param n_chars cast=(int)
+     */
+    public static final native void gtk_label_set_max_width_chars(long label, int n_chars);
 
     /* GtkStyleContext */
     /**
@@ -1485,6 +1594,16 @@ public class GTK4 {
      * @param height cast=(double)
      */
     public static final native void gdk_paintable_snapshot(long paintable, long snapshot, int width, int height);
+
+    /**
+     * @param paintable cast=(GdkPaintable *)
+     */
+    public static final native int gdk_paintable_get_intrinsic_width(long paintable);
+
+    /**
+     * @param paintable cast=(GdkPaintable *)
+     */
+    public static final native int gdk_paintable_get_intrinsic_height(long paintable);
 
     /**
      * @param renderNode cast=(GskRenderNode *)

@@ -2,6 +2,7 @@ package dev.equo.swt;
 
 import dev.equo.swt.harness.RecordingBridge;
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.awt.SWT_AWT;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.DartComposite;
 import org.eclipse.swt.widgets.DartSwingIsland;
@@ -13,8 +14,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.MockedStatic;
+
+import java.lang.reflect.Field;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mockStatic;
 
 /**
  * Islands are routed by type, not by style: {@code SWT.EMBEDDED} is how an application embeds
@@ -63,6 +68,27 @@ class SwingIslandRoutingTest {
         Composite embedded = new Composite(Mocks.shell(), SWT.EMBEDDED);
 
         assertThat(embedded.getImpl()).isExactlyInstanceOf(DartComposite.class);
+    }
+
+    @Test
+    @DisplayName("SWT_AWT.new_Frame on a Dart-backed composite goes to the Swing host, never to SWT's native AWT library")
+    void newFrameNeverLoadsTheNativeAwtLibrary() throws Exception {
+        Composite embedded = new Composite(Mocks.shell(), SWT.EMBEDDED);
+        Field loaded = SWT_AWT.class.getDeclaredField("loaded");
+        loaded.setAccessible(true);
+        loaded.setBoolean(null, false);
+
+        // The real Swing host starts AWT, and a graphics environment AWT failed to start stays
+        // broken for every later test in this JVM.
+        try (MockedStatic<Config> config = mockStatic(Config.class, call ->
+                call.getMethod().getName().equals("newSwingFrame") ? null : call.callRealMethod())) {
+            SWT_AWT.new_Frame(embedded);
+
+            config.verify(() -> Config.newSwingFrame(embedded));
+        }
+        assertThat(loaded.getBoolean(null))
+                .as("there is no native window to reparent into, so the swt-awt library is never loaded")
+                .isFalse();
     }
 
     @Test

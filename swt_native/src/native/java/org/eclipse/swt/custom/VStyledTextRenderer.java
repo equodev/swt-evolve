@@ -114,6 +114,22 @@ public class VStyledTextRenderer implements dev.equo.swt.WireObject {
         ((DartStyledTextRenderer) impl).fixedPitch = value;
     }
 
+    public int getFontAscent() {
+        return ((DartStyledTextRenderer) impl).fontAscent;
+    }
+
+    public void setFontAscent(int value) {
+        ((DartStyledTextRenderer) impl).fontAscent = value;
+    }
+
+    public int getFontDescent() {
+        return ((DartStyledTextRenderer) impl).fontDescent;
+    }
+
+    public void setFontDescent(int value) {
+        ((DartStyledTextRenderer) impl).fontDescent = value;
+    }
+
     public boolean getHasLinks() {
         return ((DartStyledTextRenderer) impl).hasLinks;
     }
@@ -552,6 +568,10 @@ public class VStyledTextRenderer implements dev.equo.swt.WireObject {
         w.write((int) getAscent());
         w.key(4999);
         w.write((int) getDescent());
+        w.key(5023);
+        w.write((int) getFontAscent());
+        w.key(5024);
+        w.write((int) getFontDescent());
         w.key(5014);
         w.object((getRegularFont() == null || getRegularFont().isDisposed() ? null : ((DartFont) getRegularFont().getImpl()).getValue()));
         w.key(5012);

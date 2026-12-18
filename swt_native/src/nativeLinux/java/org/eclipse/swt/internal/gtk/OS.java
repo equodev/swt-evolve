@@ -1,6 +1,6 @@
 /**
  * ****************************************************************************
- *  Copyright (c) 2000, 2024 IBM Corporation and others. All rights reserved.
+ *  Copyright (c) 2000, 2026 IBM Corporation and others. All rights reserved.
  *  The contents of this file are made available under the terms
  *  of the GNU Lesser General Public License (LGPL) Version 2.1 that
  *  accompanies this distribution (lgpl-v21.txt).  The LGPL is also
@@ -329,6 +329,10 @@ public class OS extends C {
 
     public static final int G_LOG_LEVEL_MASK = 0xfffffffc;
 
+    public static final int G_LOG_LEVEL_INFO = 1 << 6;
+
+    public static final int G_LOG_LEVEL_DEBUG = 1 << 7;
+
     public static final int G_APP_INFO_CREATE_NONE = 0;
 
     public static final int G_APP_INFO_CREATE_SUPPORTS_URIS = (1 << 1);
@@ -575,7 +579,11 @@ public class OS extends C {
 
     public static final byte[] button_release_event = ascii("button-release-event");
 
+    public static final byte[] cancel = ascii("cancel");
+
     public static final byte[] changed = ascii("changed");
+
+    public static final byte[] cursor_changed = ascii("cursor-changed");
 
     public static final byte[] change_value = ascii("change-value");
 
@@ -612,6 +620,8 @@ public class OS extends C {
     public static final byte[] accept = ascii("accept");
 
     public static final byte[] drag_begin = ascii("drag-begin");
+
+    public static final byte[] drag_cancel = ascii("drag-cancel");
 
     public static final byte[] drag_data_delete = ascii("drag-data-delete");
 
@@ -767,6 +777,8 @@ public class OS extends C {
 
     public static final byte[] unmap_event = ascii("unmap-event");
 
+    public static final byte[] unrealize = ascii("unrealize");
+
     public static final byte[] value_changed = ascii("value-changed");
 
     public static final byte[] window_state_event = ascii("window-state-event");
@@ -778,6 +790,8 @@ public class OS extends C {
     public static final byte[] notify_default_width = ascii("notify::default-width");
 
     public static final byte[] notify_maximized = ascii("notify::maximized");
+
+    public static final byte[] notify_focus_widget = ascii("notify::focus-widget");
 
     public static final byte[] notify_is_active = ascii("notify::is-active");
 
@@ -799,6 +813,8 @@ public class OS extends C {
     public static final byte[] cell_background_rgba = ascii("cell-background-rgba");
 
     public static final byte[] default_border = ascii("default-border");
+
+    public static final byte[] enable_search = ascii("enable-search");
 
     public static final byte[] expander_size = ascii("expander-size");
 
@@ -845,6 +861,8 @@ public class OS extends C {
     public static final byte[] pixbuf = ascii("pixbuf");
 
     public static final byte[] gicon = ascii("gicon");
+
+    public static final byte[] surface = ascii("surface");
 
     public static final byte[] text = ascii("text");
 
@@ -1420,6 +1438,11 @@ public class OS extends C {
     public static final native long G_OBJECT_TYPE_NAME(long object);
 
     /**
+     * @param pspec cast=(GParamSpec *)
+     */
+    public static final native long G_PARAM_SPEC_VALUE_TYPE(long pspec);
+
+    /**
      * @method flags=const
      */
     public static final native long G_TYPE_INVALID();
@@ -1861,9 +1884,30 @@ public class OS extends C {
     public static final native int g_log_set_handler(byte[] log_domain, int log_levels, long log_func, long user_data);
 
     /**
+     * @param func cast=(GLogWriterFunc)
+     * @param user_data cast=(gpointer)
+     * @param user_data_free cast=(GDestroyNotify)
+     */
+    public static final native void g_log_set_writer_func(long func, long user_data, long user_data_free);
+
+    /**
+     * @param log_level cast=(GLogLevelFlags)
+     * @param fields cast=(const GLogField *)
+     * @param n_fields cast=(gsize)
+     * @param user_data cast=(gpointer)
+     */
+    public static final native int g_log_writer_default(int log_level, long fields, long n_fields, long user_data);
+
+    /**
      * @param size cast=(gulong)
      */
     public static final native long g_malloc(long size);
+
+    /**
+     * @param oclass cast=(GObjectClass *)
+     * @param property_name cast=(const gchar *)
+     */
+    public static final native long g_object_class_find_property(long oclass, byte[] property_name);
 
     /**
      * @param object cast=(GObject *)
@@ -1890,6 +1934,14 @@ public class OS extends C {
      * @param first_property_name cast=(const gchar *)
      */
     public static final native long g_object_new(long type, long first_property_name);
+
+    /**
+     * @param type cast=(GType)
+     * @param first_property_name cast=(const gchar *),flags=no_out
+     * @param value cast=(const gchar *),flags=no_out
+     * @param terminator cast=(const gchar *),flags=sentinel
+     */
+    public static final native long g_object_new(long type, byte[] first_property_name, byte[] value, long terminator);
 
     /**
      * @param object cast=(GObject *)
@@ -3008,16 +3060,24 @@ public class OS extends C {
     }
 
     /**
-     * Hint GTK 3 to natively prefer a dark or light theme.
+     * Hint GTK to natively prefer a dark or light theme.
      * <p>
-     * Note: This method gets called from the org.eclipse.e4.ui.swt.gtk fragment.
+     * Note: This method gets called from Display#setDarkThemePreferred.
      * </p>
      *
      * @since 3.104
      */
     public static final void setDarkThemePreferred(boolean preferred) {
-        g_object_set(GTK.gtk_settings_get_default(), GTK.gtk_application_prefer_dark_theme, preferred, 0);
-        g_object_notify(GTK.gtk_settings_get_default(), GTK.gtk_application_prefer_dark_theme);
+        long settings = GTK.gtk_settings_get_default();
+        if (GTK.GTK_VERSION >= OS.VERSION(4, 20, 0)) {
+            // gtk-application-prefer-dark-theme is deprecated and warns when set
+            g_object_set(settings, GTK.gtk_interface_color_scheme, preferred ? GTK.GTK_INTERFACE_COLOR_SCHEME_DARK : GTK.GTK_INTERFACE_COLOR_SCHEME_LIGHT, 0);
+            // Reload the theme so themes with a separate gtk-dark.css (Yaru, Breeze) switch too
+            g_object_notify(settings, GTK.gtk_theme_name);
+            return;
+        }
+        g_object_set(settings, GTK.gtk_application_prefer_dark_theme, preferred, 0);
+        g_object_notify(settings, GTK.gtk_application_prefer_dark_theme);
     }
 
     /**
@@ -3400,6 +3460,13 @@ public class OS extends C {
      * @param data cast=(const gchar *)
      */
     public static final native void g_menu_item_set_attribute(long menu_item, byte[] attribute, byte[] format_string, long data);
+
+    /**
+     * @param menu_item cast=(GMenuItem *)
+     * @param attribute cast=(const gchar *)
+     * @param value cast=(GVariant *)
+     */
+    public static final native void g_menu_item_set_attribute_value(long menu_item, byte[] attribute, long value);
 
     /* GSimpleActionGroup */
     public static final native long g_simple_action_group_new();

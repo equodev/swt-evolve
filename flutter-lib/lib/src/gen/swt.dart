@@ -285,6 +285,9 @@ class SWT {
   static const int PAUSE = KEYCODE_BIT + 85;
   static const int BREAK = KEYCODE_BIT + 86;
   static const int PRINT_SCREEN = KEYCODE_BIT + 87;
+  static const int COPY = KEYCODE_BIT + 88;
+  static const int CUT = KEYCODE_BIT + 89;
+  static const int PASTE = KEYCODE_BIT + 90;
   static const int ICON_ERROR = 1;
   static const int ICON_INFORMATION = 1 << 1;
   static const int ICON_QUESTION = 1 << 2;

@@ -119,37 +119,17 @@ public class OS extends C {
 
     public static final int ASSOCSTR_FRIENDLYDOCNAME = 3;
 
-    public static final int ATTR_INPUT = 0x00;
-
-    public static final int ATTR_TARGET_CONVERTED = 0x01;
-
-    public static final int ATTR_CONVERTED = 0x02;
-
-    public static final int ATTR_TARGET_NOTCONVERTED = 0x03;
-
-    public static final int ATTR_INPUT_ERROR = 0x04;
-
-    public static final int ATTR_FIXEDCONVERTED = 0x05;
-
     public static final int BCM_FIRST = 0x1600;
 
     public static final int BCM_GETIDEALSIZE = BCM_FIRST + 0x1;
 
     public static final int BCM_GETIMAGELIST = BCM_FIRST + 0x3;
 
-    public static final int BCM_GETNOTE = BCM_FIRST + 0xa;
-
-    public static final int BCM_GETNOTELENGTH = BCM_FIRST + 0xb;
-
     public static final int BCM_SETIMAGELIST = BCM_FIRST + 0x2;
 
     public static final int BCM_SETNOTE = BCM_FIRST + 0x9;
 
     public static final int BDR_SUNKENINNER = 0x0008;
-
-    public static final int BF_LEFT = 0x0001;
-
-    public static final int BF_TOP = 0x0002;
 
     public static final int BF_RIGHT = 0x0004;
 
@@ -177,8 +157,6 @@ public class OS extends C {
 
     public static final int BM_SETCHECK = 0xf1;
 
-    public static final int BM_SETIMAGE = 0xf7;
-
     public static final int BM_SETSTYLE = 0xf4;
 
     public static final int BN_CLICKED = 0x0;
@@ -189,11 +167,7 @@ public class OS extends C {
 
     public static final int BP_PUSHBUTTON = 1;
 
-    public static final int BP_RADIOBUTTON = 2;
-
     public static final int BP_CHECKBOX = 3;
-
-    public static final int BP_GROUPBOX = 4;
 
     public static final int BST_CHECKED = 0x1;
 
@@ -219,8 +193,6 @@ public class OS extends C {
 
     public static final int BS_MULTILINE = 0x2000;
 
-    public static final int BS_NOTIFY = 0x4000;
-
     public static final int BS_OWNERDRAW = 0xb;
 
     public static final int BS_PATTERN = 0x3;
@@ -244,8 +216,6 @@ public class OS extends C {
     public static final int BTNS_CHECKGROUP = 0x6;
 
     public static final int BTNS_DROPDOWN = 0x8;
-
-    public static final int BTNS_GROUP = 0x4;
 
     public static final int BTNS_SEP = 0x1;
 
@@ -279,21 +249,9 @@ public class OS extends C {
 
     public static final int CBS_CHECKEDDISABLED = 8;
 
-    public static final int CBS_CHECKEDHOT = 6;
-
-    public static final int CBS_CHECKEDPRESSED = 7;
-
     public static final int CBS_MIXEDDISABLED = 12;
 
-    public static final int CBS_MIXEDHOT = 10;
-
-    public static final int CBS_MIXEDPRESSED = 11;
-
     public static final int CBS_UNCHECKEDDISABLED = 4;
-
-    public static final int CBS_UNCHECKEDHOT = 2;
-
-    public static final int CBS_UNCHECKEDPRESSED = 3;
 
     public static final int CB_ADDSTRING = 0x143;
 
@@ -313,11 +271,7 @@ public class OS extends C {
 
     public static final int CB_GETDROPPEDSTATE = 0x157;
 
-    public static final int CB_GETDROPPEDWIDTH = 0x015f;
-
     public static final int CB_GETEDITSEL = 0x140;
-
-    public static final int CB_GETHORIZONTALEXTENT = 0x015d;
 
     public static final int CB_GETITEMHEIGHT = 0x154;
 
@@ -331,8 +285,6 @@ public class OS extends C {
 
     public static final int CB_RESETCONTENT = 0x14b;
 
-    public static final int CB_SELECTSTRING = 0x14d;
-
     public static final int CB_SETCURSEL = 0x14e;
 
     public static final int CB_SETDROPPEDWIDTH = 0x0160;
@@ -340,8 +292,6 @@ public class OS extends C {
     public static final int CB_SETEDITSEL = 0x142;
 
     public static final int CB_SETHORIZONTALEXTENT = 0x015e;
-
-    public static final int CB_SETITEMHEIGHT = 0x0153;
 
     public static final int CB_SHOWDROPDOWN = 0x14f;
 
@@ -360,8 +310,6 @@ public class OS extends C {
     public static final int CC_ANYCOLOR = 0x100;
 
     public static final int CC_ENABLEHOOK = 0x10;
-
-    public static final int CC_FULLOPEN = 0x2;
 
     public static final int CC_RGBINIT = 0x1;
 
@@ -387,37 +335,17 @@ public class OS extends C {
 
     public static final int CDIS_SELECTED = 0x0001;
 
-    public static final int CDIS_GRAYED = 0x0002;
-
     public static final int CDIS_DISABLED = 0x0004;
 
     public static final int CDIS_CHECKED = 0x0008;
 
     public static final int CDIS_FOCUS = 0x0010;
 
-    public static final int CDIS_DEFAULT = 0x0020;
-
     public static final int CDIS_HOT = 0x0040;
-
-    public static final int CDIS_MARKED = 0x0080;
-
-    public static final int CDIS_INDETERMINATE = 0x0100;
-
-    public static final int CDIS_SHOWKEYBOARDCUES = 0x0200;
 
     public static final int CDIS_DROPHILITED = 0x1000;
 
-    public static final int CDM_FIRST = 0x0400 + 100;
-
-    public static final int CDM_GETSPEC = CDM_FIRST;
-
-    public static final int CDN_FIRST = -601;
-
-    public static final int CDN_SELCHANGE = CDN_FIRST - 1;
-
     public static final int CDRF_DODEFAULT = 0x00000000;
-
-    public static final int CDRF_DOERASE = 0x00000008;
 
     public static final int CDRF_NEWFONT = 0x00000002;
 
@@ -430,8 +358,6 @@ public class OS extends C {
     public static final int CDRF_NOTIFYSUBITEMDRAW = 0x00000020;
 
     public static final int CDRF_SKIPDEFAULT = 0x04;
-
-    public static final int CDRF_SKIPPOSTPAINT = 0x00000100;
 
     public static final int CFS_RECT = 0x1;
 
@@ -447,11 +373,7 @@ public class OS extends C {
 
     public static final int CF_UNICODETEXT = 13;
 
-    public static final int CF_USESTYLE = 0x80;
-
     public static final int CLR_DEFAULT = 0xff000000;
-
-    public static final int CLR_INVALID = 0xffffffff;
 
     public static final int CLR_NONE = 0xffffffff;
 
@@ -472,10 +394,6 @@ public class OS extends C {
     public static final int COLOR_ACTIVECAPTION = 0x2;
 
     public static final int COLOR_BTNFACE = 0xf;
-
-    public static final int COLOR_BTNHIGHLIGHT = 0x14;
-
-    public static final int COLOR_BTNSHADOW = 0x10;
 
     public static final int COLOR_BTNTEXT = 0x12;
 
@@ -516,8 +434,6 @@ public class OS extends C {
     public static final int COMPLEXREGION = 0x3;
 
     public static final int CP_UTF8 = 65001;
-
-    public static final int CP_DROPDOWNBUTTON = 1;
 
     public static final int CPS_COMPLETE = 0x1;
 
@@ -564,11 +480,7 @@ public class OS extends C {
 
     public static final int DLGC_WANTARROWS = 0x1;
 
-    public static final int DLGC_WANTCHARS = 0x80;
-
     public static final int DLGC_WANTTAB = 0x2;
-
-    public static final short DMCOLLATE_FALSE = 0;
 
     public static final short DMCOLLATE_TRUE = 1;
 
@@ -583,10 +495,6 @@ public class OS extends C {
     public static final int DM_ORIENTATION = 0x00000001;
 
     public static final int DM_PAPERSIZE = 0x00000002;
-
-    public static final int DM_PAPERLENGTH = 0x00000004;
-
-    public static final int DM_PAPERWIDTH = 0x00000008;
 
     public static final int DM_OUT_BUFFER = 2;
 
@@ -603,8 +511,6 @@ public class OS extends C {
     public static final short DMPAPER_A5 = 11;
 
     public static final short DMPAPER_TABLOID = 3;
-
-    public static final short DMPAPER_USER = 256;
 
     public static final short DMORIENT_PORTRAIT = 1;
 
@@ -627,8 +533,6 @@ public class OS extends C {
     public static final long DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 = DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2();
 
     public static final int DSTINVERT = 0x550009;
-
-    public static final int DT_BOTTOM = 0x8;
 
     public static final int DT_CALCRECT = 0x400;
 
@@ -662,6 +566,8 @@ public class OS extends C {
 
     public static final int DTM_FIRST = 0x1000;
 
+    public static final int DTM_GETMONTHCAL = DTM_FIRST + 8;
+
     public static final int DTM_GETSYSTEMTIME = DTM_FIRST + 1;
 
     public static final int DTM_SETMCSTYLE = DTM_FIRST + 11;
@@ -676,15 +582,13 @@ public class OS extends C {
 
     public static final int DTN_DATETIMECHANGE = DTN_FIRST + 1;
 
-    public static final int DTN_CLOSEUP = DTN_FIRST + 7;
-
     public static final int DTN_DROPDOWN = DTN_FIRST + 6;
+
+    public static final int DTN_CLOSEUP = DTN_FIRST + 7;
 
     public static final int DTS_LONGDATEFORMAT = 0x0004;
 
     public static final int DTS_SHORTDATECENTURYFORMAT = 0x000C;
-
-    public static final int DTS_SHORTDATEFORMAT = 0x0000;
 
     public static final int DTS_TIMEFORMAT = 0x0009;
 
@@ -704,8 +608,6 @@ public class OS extends C {
 
     public static final int EBNGC_HOT = 2;
 
-    public static final int EBNGC_PRESSED = 3;
-
     public static final int EBP_HEADERBACKGROUND = 1;
 
     public static final int EC_LEFTMARGIN = 0x1;
@@ -720,13 +622,9 @@ public class OS extends C {
 
     public static final int EM_CHARFROMPOS = 0xd7;
 
-    public static final int EM_DISPLAYBAND = 0x433;
-
     public static final int EM_GETFIRSTVISIBLELINE = 0xce;
 
     public static final int EM_GETLIMITTEXT = 0xd5;
-
-    public static final int EM_GETLINE = 0xc4;
 
     public static final int EM_GETLINECOUNT = 0xba;
 
@@ -754,15 +652,9 @@ public class OS extends C {
 
     public static final int EM_SCROLLCARET = 0xb7;
 
-    public static final int EM_SETBKGNDCOLOR = 0x443;
-
     public static final int EM_SETLIMITTEXT = 0xc5;
 
     public static final int EM_SETMARGINS = 211;
-
-    public static final int EM_SETOPTIONS = 0x44d;
-
-    public static final int EM_SETPARAFORMAT = 0x447;
 
     public static final int EM_SETPASSWORDCHAR = 0xcc;
 
@@ -791,6 +683,8 @@ public class OS extends C {
     public static final int EP_EDITTEXT = 1;
 
     public static final int ERROR_FILE_NOT_FOUND = 0x2;
+
+    public static final int ERROR_NOT_SUPPORTED = 0x32;
 
     public static final int ERROR_INVALID_STATE = 0x139F;
 
@@ -821,16 +715,6 @@ public class OS extends C {
     public static final int ETO_CLIPPED = 0x4;
 
     public static final int ETS_NORMAL = 1;
-
-    public static final int ETS_HOT = 2;
-
-    public static final int ETS_SELECTED = 3;
-
-    public static final int ETS_DISABLED = 4;
-
-    public static final int ETS_FOCUSED = 5;
-
-    public static final int ETS_READONLY = 6;
 
     public static final int EVENT_OBJECT_FOCUS = 0x8005;
 
@@ -864,8 +748,6 @@ public class OS extends C {
 
     public static final int FLICKDIRECTION_DOWNRIGHT = 7;
 
-    public static final int FLICKDIRECTION_INVALID = 8;
-
     public static final int FOS_OVERWRITEPROMPT = 0x2;
 
     public static final int FOS_NOCHANGEDIR = 0x8;
@@ -884,17 +766,11 @@ public class OS extends C {
 
     public static final int FVIRTKEY = 0x1;
 
-    public static final int GA_PARENT = 0x1;
-
     public static final int GA_ROOT = 0x2;
-
-    public static final int GA_ROOTOWNER = 0x3;
 
     public static final int GCP_REORDER = 0x0002;
 
     public static final int GCP_GLYPHSHAPE = 0x0010;
-
-    public static final int GCP_CLASSIN = 0x00080000;
 
     public static final int GCP_LIGATE = 0x0020;
 
@@ -912,8 +788,6 @@ public class OS extends C {
 
     public static final int GF_BEGIN = 1;
 
-    public static final int GF_INERTIA = 2;
-
     public static final int GF_END = 4;
 
     public static final int GGI_MARK_NONEXISTING_GLYPHS = 1;
@@ -927,10 +801,6 @@ public class OS extends C {
     public static final int GID_PAN = 4;
 
     public static final int GID_ROTATE = 5;
-
-    public static final int GID_TWOFINGERTAP = 6;
-
-    public static final int GID_PRESSANDTAP = 7;
 
     public static final int GM_ADVANCED = 2;
 
@@ -956,13 +826,7 @@ public class OS extends C {
 
     public static final int GWL_EXSTYLE = 0xffffffec;
 
-    public static final int GWL_ID = -12;
-
-    public static final int GWL_HWNDPARENT = -8;
-
     public static final int GWL_STYLE = 0xfffffff0;
-
-    public static final int GWL_USERDATA = 0xffffffeb;
 
     public static final int GWL_WNDPROC = 0xfffffffc;
 
@@ -970,15 +834,9 @@ public class OS extends C {
 
     public static final int GWLP_HWNDPARENT = -8;
 
-    public static final int GWLP_USERDATA = 0xffffffeb;
-
     public static final int GWLP_WNDPROC = 0xfffffffc;
 
     public static final int GW_CHILD = 0x5;
-
-    public static final int GW_HWNDFIRST = 0x0;
-
-    public static final int GW_HWNDLAST = 0x1;
 
     public static final int GW_HWNDNEXT = 0x2;
 
@@ -1005,8 +863,6 @@ public class OS extends C {
     public static final int HDF_IMAGE = 0x0800;
 
     public static final int HDF_LEFT = 0;
-
-    public static final int HDF_OWNERDRAW = 0x8000;
 
     public static final int HDF_RIGHT = 1;
 
@@ -1110,8 +966,6 @@ public class OS extends C {
 
     public static final int HTERROR = -2;
 
-    public static final int HTHSCROLL = 0x6;
-
     public static final int HTMENU = 0x5;
 
     public static final int HTNOWHERE = 0x0;
@@ -1154,8 +1008,6 @@ public class OS extends C {
 
     public static final int IDC_NO = 0x7f88;
 
-    public static final int IDC_SIZE = 0x7f80;
-
     public static final int IDC_SIZEALL = 0x7f86;
 
     public static final int IDC_SIZENESW = 0x7f83;
@@ -1184,17 +1036,7 @@ public class OS extends C {
 
     public static final int IDYES = 0x6;
 
-    public static final int ILC_COLOR = 0x0;
-
-    public static final int ILC_COLOR16 = 0x10;
-
-    public static final int ILC_COLOR24 = 0x18;
-
     public static final int ILC_COLOR32 = 0x20;
-
-    public static final int ILC_COLOR4 = 0x4;
-
-    public static final int ILC_COLOR8 = 0x8;
 
     public static final int ILC_MASK = 0x1;
 
@@ -1296,8 +1138,6 @@ public class OS extends C {
 
     public static final int LB_RESETCONTENT = 0x184;
 
-    public static final int LB_SELITEMRANGE = 0x19b;
-
     public static final int LB_SELITEMRANGEEX = 0x183;
 
     public static final int LB_SETANCHORINDEX = 0xf19c;
@@ -1324,11 +1164,7 @@ public class OS extends C {
 
     public static final int LIF_STATE = 0x2;
 
-    public static final int LIM_SMALL = 0;
-
     public static final int LIS_FOCUSED = 0x1;
-
-    public static final int LIS_ENABLED = 0x2;
 
     public static final int LISS_HOT = 0x2;
 
@@ -1363,10 +1199,6 @@ public class OS extends C {
     public static final int LOGPIXELSY = 0x5a;
 
     public static final int LPSTR_TEXTCALLBACK = 0xffffffff;
-
-    public static final int LR_DEFAULTCOLOR = 0x0;
-
-    public static final int LR_SHARED = 0x8000;
 
     public static final int LVCFMT_BITMAP_ON_RIGHT = 0x1000;
 
@@ -1426,8 +1258,6 @@ public class OS extends C {
 
     public static final int LVM_APPROXIMATEVIEWRECT = 0x1040;
 
-    public static final int LVM_CREATEDRAGIMAGE = LVM_FIRST + 33;
-
     public static final int LVM_DELETEALLITEMS = 0x1009;
 
     public static final int LVM_DELETECOLUMN = 0x101c;
@@ -1458,8 +1288,6 @@ public class OS extends C {
 
     public static final int LVM_GETITEMRECT = 0x100e;
 
-    public static final int LVM_GETITEMSTATE = 0x102c;
-
     public static final int LVM_GETNEXTITEM = 0x100c;
 
     public static final int LVM_GETSELECTEDCOLUMN = LVM_FIRST + 174;
@@ -1469,8 +1297,6 @@ public class OS extends C {
     public static final int LVM_GETSTRINGWIDTH = 0x1057;
 
     public static final int LVM_GETSUBITEMRECT = 0x1038;
-
-    public static final int LVM_GETTEXTCOLOR = 0x1023;
 
     public static final int LVM_GETTOOLTIPS = 0x104e;
 
@@ -1574,13 +1400,9 @@ public class OS extends C {
 
     public static final int LVS_EX_TRACKSELECT = 0x8;
 
-    public static final int LVS_EX_TRANSPARENTBKGND = 0x800000;
-
     public static final int LVS_EX_TWOCLICKACTIVATE = 0x80;
 
     public static final int LVS_NOCOLUMNHEADER = 0x4000;
-
-    public static final int LVS_NOSCROLL = 0x2000;
 
     public static final int LVS_OWNERDATA = 0x1000;
 
@@ -1605,8 +1427,6 @@ public class OS extends C {
     public static final int MA_NOACTIVATE = 0x3;
 
     public static final int MAPVK_VSC_TO_VK = 1;
-
-    public static final int MAPVK_VK_TO_CHAR = 2;
 
     public static final int MB_ABORTRETRYIGNORE = 0x2;
 
@@ -1654,13 +1474,25 @@ public class OS extends C {
 
     public static final int MCM_HITTEST = MCM_FIRST + 14;
 
+    public static final int MCM_SETCOLOR = MCM_FIRST + 10;
+
     public static final int MCM_SETCURSEL = MCM_FIRST + 2;
+
+    public static final int MCSC_BACKGROUND = 0;
+
+    public static final int MCSC_MONTHBK = 4;
+
+    public static final int MCSC_TEXT = 1;
+
+    public static final int MCSC_TITLEBK = 2;
+
+    public static final int MCSC_TITLETEXT = 3;
+
+    public static final int MCSC_TRAILINGTEXT = 5;
 
     public static final int MCN_FIRST = 0xFFFFFD12;
 
     public static final int MCN_SELCHANGE = MCN_FIRST + 1;
-
-    public static final int MCN_SELECT = MCN_FIRST + 4;
 
     public static final int MCS_NOTODAY = 0x0010;
 
@@ -1692,8 +1524,6 @@ public class OS extends C {
 
     public static final int MF_BYPOSITION = 0x400;
 
-    public static final int MF_CHECKED = 0x8;
-
     public static final int MF_DISABLED = 0x2;
 
     public static final int MF_ENABLED = 0x0;
@@ -1704,11 +1534,7 @@ public class OS extends C {
 
     public static final int MF_POPUP = 0x10;
 
-    public static final int MF_SEPARATOR = 0x800;
-
     public static final int MF_SYSMENU = 0x2000;
-
-    public static final int MF_UNCHECKED = 0x0;
 
     public static final int MIIM_CHECKMARKS = 0x8;
 
@@ -1747,8 +1573,6 @@ public class OS extends C {
     public static final int MK_XBUTTON1 = 0x20;
 
     public static final int MK_XBUTTON2 = 0x40;
-
-    public static final int MM_TEXT = 0x1;
 
     public static final int MNC_CLOSE = 0x1;
 
@@ -1795,12 +1619,6 @@ public class OS extends C {
 
     public static final int MSGF_COMMCTRL_BEGINDRAG = 0x4200;
 
-    public static final int MSGF_COMMCTRL_SIZEHEADER = 0x4201;
-
-    public static final int MSGF_COMMCTRL_DRAGSELECT = 0x4202;
-
-    public static final int MSGF_COMMCTRL_TOOLBARCUST = 0x4203;
-
     public static final int MSGF_MAINLOOP = 8;
 
     public static final int MSGF_MENU = 2;
@@ -1814,8 +1632,6 @@ public class OS extends C {
     public static final int MSGF_SCROLLBAR = 5;
 
     public static final int MSGF_SIZE = 4;
-
-    public static final int MSGF_USER = 4096;
 
     public static final int MWT_LEFTMULTIPLY = 2;
 
@@ -1839,8 +1655,6 @@ public class OS extends C {
 
     public static final int NIIF_INFO = 0x00000001;
 
-    public static final int NIIF_NONE = 0x00000000;
-
     public static final int NIIF_WARNING = 0x00000002;
 
     public static final int NIM_ADD = 0x00000000;
@@ -1848,12 +1662,6 @@ public class OS extends C {
     public static final int NIM_DELETE = 0x00000002;
 
     public static final int NIM_MODIFY = 0x00000001;
-
-    public static final int NIN_SELECT = 0x400 + 0;
-
-    public static final int NINF_KEY = 0x1;
-
-    public static final int NIN_KEYSELECT = NIN_SELECT | NINF_KEY;
 
     public static final int NIN_BALLOONSHOW = 0x400 + 2;
 
@@ -1885,12 +1693,6 @@ public class OS extends C {
 
     public static final int NULL_PEN = 0x8;
 
-    public static final int OBJID_WINDOW = 0x00000000;
-
-    public static final int OBJID_SYSMENU = 0xFFFFFFFF;
-
-    public static final int OBJID_TITLEBAR = 0xFFFFFFFE;
-
     public static final int OBJID_MENU = 0xFFFFFFFD;
 
     public static final int OBJID_CLIENT = 0xFFFFFFFC;
@@ -1899,25 +1701,11 @@ public class OS extends C {
 
     public static final int OBJID_HSCROLL = 0xFFFFFFFA;
 
-    public static final int OBJID_SIZEGRIP = 0xFFFFFFF9;
-
     public static final int OBJID_CARET = 0xFFFFFFF8;
-
-    public static final int OBJID_CURSOR = 0xFFFFFFF7;
-
-    public static final int OBJID_ALERT = 0xFFFFFFF6;
-
-    public static final int OBJID_SOUND = 0xFFFFFFF5;
-
-    public static final int OBJID_QUERYCLASSNAMEIDX = 0xFFFFFFF4;
-
-    public static final int OBJID_NATIVEOM = 0xFFFFFFF0;
 
     public static final int OBJ_BITMAP = 0x7;
 
     public static final int OBJ_FONT = 0x6;
-
-    public static final int OBJ_PEN = 0x1;
 
     public static final int OBM_CHECKBOXES = 0x7ff7;
 
@@ -1936,8 +1724,6 @@ public class OS extends C {
     public static final int OIC_INFORMATION = 0x7F04;
 
     public static final int OIC_QUES = 0x7F02;
-
-    public static final int OIC_WINLOGO = 0x7F05;
 
     public static final int OPAQUE = 0x2;
 
@@ -1971,15 +1757,9 @@ public class OS extends C {
 
     public static final int PBS_VERTICAL = 0x4;
 
-    public static final int PBS_NORMAL = 1;
-
     public static final int PBS_HOT = 2;
 
     public static final int PBS_PRESSED = 3;
-
-    public static final int PBS_DISABLED = 4;
-
-    public static final int PBS_DEFAULTED = 5;
 
     public static final int PBST_NORMAL = 0x0001;
 
@@ -2000,8 +1780,6 @@ public class OS extends C {
     public static final int PD_SELECTION = 0x1;
 
     public static final int PD_USEDEVMODECOPIESANDCOLLATE = 0x40000;
-
-    public static final int PFM_TABSTOPS = 0x10;
 
     public static final int PHYSICALHEIGHT = 0x6f;
 
@@ -2036,17 +1814,11 @@ public class OS extends C {
 
     public static final int QS_TIMER = 0x0010;
 
-    public static final int QS_PAINT = 0x0020;
-
     public static final int QS_SENDMESSAGE = 0x0040;
-
-    public static final int QS_ALLINPUT = QS_MOUSEMOVE | QS_MOUSEBUTTON | QS_KEY | QS_POSTMESSAGE | QS_TIMER | QS_PAINT | QS_SENDMESSAGE;
 
     public static final int PM_QS_INPUT = QS_INPUT << 16;
 
     public static final int PM_QS_POSTMESSAGE = (QS_POSTMESSAGE | QS_HOTKEY | QS_TIMER) << 16;
-
-    public static final int PM_QS_PAINT = QS_PAINT << 16;
 
     public static final int PM_QS_SENDMESSAGE = QS_SENDMESSAGE << 16;
 
@@ -2063,10 +1835,6 @@ public class OS extends C {
 
     public static final int PRF_NONCLIENT = 0x2;
 
-    public static final int PROGRESSCHUNKSIZE = 2411;
-
-    public static final int PROGRESSSPACESIZE = 2412;
-
     public static final int PS_DASH = 0x1;
 
     public static final int PS_DASHDOT = 0x3;
@@ -2081,13 +1849,9 @@ public class OS extends C {
 
     public static final int PS_ENDCAP_ROUND = 0x000;
 
-    public static final int PS_ENDCAP_MASK = 0xF00;
-
     public static final int PS_GEOMETRIC = 0x10000;
 
     public static final int PS_JOIN_BEVEL = 0x1000;
-
-    public static final int PS_JOIN_MASK = 0xF000;
 
     public static final int PS_JOIN_MITER = 0x2000;
 
@@ -2097,15 +1861,11 @@ public class OS extends C {
 
     public static final int PS_STYLE_MASK = 0xf;
 
-    public static final int PS_TYPE_MASK = 0x000f0000;
-
     public static final int PS_USERSTYLE = 0x7;
 
     public static final int R2_COPYPEN = 0xd;
 
     public static final int R2_XORPEN = 0x7;
-
-    public static final int RASTERCAPS = 0x26;
 
     public static final int RASTER_FONTTYPE = 0x1;
 
@@ -2146,22 +1906,6 @@ public class OS extends C {
     public static final int RBN_CHEVRONPUSHED = RBN_FIRST - 10;
 
     public static final int RBN_HEIGHTCHANGE = 0xfffffcc1;
-
-    public static final int RBS_UNCHECKEDNORMAL = 1;
-
-    public static final int RBS_UNCHECKEDHOT = 2;
-
-    public static final int RBS_UNCHECKEDPRESSED = 3;
-
-    public static final int RBS_UNCHECKEDDISABLED = 4;
-
-    public static final int RBS_CHECKEDNORMAL = 5;
-
-    public static final int RBS_CHECKEDHOT = 6;
-
-    public static final int RBS_CHECKEDPRESSED = 7;
-
-    public static final int RBS_CHECKEDDISABLED = 8;
 
     public static final int RBS_DBLCLKTOGGLE = 0x8000;
 
@@ -2222,8 +1966,6 @@ public class OS extends C {
 
     public static final int RGN_DIFF = 0x4;
 
-    public static final int RGN_ERROR = 0;
-
     public static final int RGN_OR = 0x2;
 
     public static final int SBP_ARROWBTN = 0x1;
@@ -2236,13 +1978,9 @@ public class OS extends C {
 
     public static final int SB_BOTTOM = 0x7;
 
-    public static final int SB_NONE = 0;
-
     public static final int SB_CONST_ALPHA = 0x00000001;
 
     public static final int SB_PIXEL_ALPHA = 0x00000002;
-
-    public static final int SB_PREMULT_ALPHA = 0x00000004;
 
     public static final int SB_CTL = 0x2;
 
@@ -2287,14 +2025,6 @@ public class OS extends C {
     public static final int SC_TASKLIST = 0xf130;
 
     public static final int SC_VSCROLL = 0xf070;
-
-    public static final int SCRBS_NORMAL = 1;
-
-    public static final int SCRBS_HOT = 2;
-
-    public static final int SCRBS_PRESSED = 3;
-
-    public static final int SCRBS_DISABLED = 4;
 
     public static final int SET_FEATURE_ON_PROCESS = 0x2;
 
@@ -2370,8 +2100,6 @@ public class OS extends C {
 
     public static final int SM_CYEDGE = 0x2e;
 
-    public static final int SM_CYFOCUSBORDER = 84;
-
     public static final int SM_CYHSCROLL = 0x3;
 
     public static final int SM_CYMENU = 0xf;
@@ -2386,15 +2114,11 @@ public class OS extends C {
 
     public static final int SM_CYMAXTRACK = 60;
 
-    public static final int SM_CMOUSEBUTTONS = 43;
-
     public static final int SM_CYSCREEN = 0x1;
 
     public static final int SM_CYVSCROLL = 0x14;
 
     public static final int SM_DIGITIZER = 94;
-
-    public static final int SM_MAXIMUMTOUCHES = 95;
 
     public static final int SPI_GETFONTSMOOTHINGTYPE = 0x200A;
 
@@ -2412,25 +2136,15 @@ public class OS extends C {
 
     public static final int SPI_GETCARETWIDTH = 0x2006;
 
-    public static final int SPI_SETHIGHCONTRAST = 67;
-
     public static final int SRCAND = 0x8800c6;
 
     public static final int SRCCOPY = 0xcc0020;
 
     public static final int SRCINVERT = 0x660046;
 
-    public static final int SRCPAINT = 0xee0086;
-
-    public static final int SS_BITMAP = 0xe;
-
     public static final int SS_CENTER = 0x1;
 
-    public static final int SS_CENTERIMAGE = 0x200;
-
     public static final int SS_EDITCONTROL = 0x2000;
-
-    public static final int SS_ICON = 0x3;
 
     public static final int SS_LEFT = 0x0;
 
@@ -2439,8 +2153,6 @@ public class OS extends C {
     public static final int SS_NOTIFY = 0x100;
 
     public static final int SS_OWNERDRAW = 0xd;
-
-    public static final int SS_REALSIZEIMAGE = 0x800;
 
     public static final int SS_RIGHT = 0x2;
 
@@ -2459,22 +2171,6 @@ public class OS extends C {
     public static final int STATE_SYSTEM_OFFSCREEN = 0x00010000;
 
     public static final int STATE_SYSTEM_UNAVAILABLE = 0x00000001;
-
-    public static final int STD_COPY = 0x1;
-
-    public static final int STD_CUT = 0x0;
-
-    public static final int STD_FILENEW = 0x6;
-
-    public static final int STD_FILEOPEN = 0x7;
-
-    public static final int STD_FILESAVE = 0x8;
-
-    public static final int STD_PASTE = 0x2;
-
-    public static final int STM_GETIMAGE = 0x173;
-
-    public static final int STM_SETIMAGE = 0x172;
 
     public static final int SWP_ASYNCWINDOWPOS = 0x4000;
 
@@ -2512,8 +2208,6 @@ public class OS extends C {
 
     public static final int SW_SHOWMAXIMIZED = 0x3;
 
-    public static final int SW_SHOWMINIMIZED = 0x2;
-
     public static final int SW_SHOWMINNOACTIVE = 0x7;
 
     public static final int SW_SHOWNA = 0x8;
@@ -2532,13 +2226,9 @@ public class OS extends C {
 
     public static final int TBCDRF_NOBACKGROUND = 0x00400000;
 
-    public static final int TBIF_COMMAND = 0x20;
-
     public static final int TBIF_STATE = 0x4;
 
     public static final int TBIF_IMAGE = 0x1;
-
-    public static final int TBIF_LPARAM = 0x10;
 
     public static final int TBIF_SIZE = 0x40;
 
@@ -2576,8 +2266,6 @@ public class OS extends C {
 
     public static final int TBN_DROPDOWN = 0xfffffd3a;
 
-    public static final int TBN_FIRST = 0xfffffd44;
-
     public static final int TBN_HOTITEMCHANGE = 0xFFFFFD37;
 
     public static final int TBSTATE_CHECKED = 0x1;
@@ -2586,11 +2274,7 @@ public class OS extends C {
 
     public static final int TBSTYLE_CUSTOMERASE = 0x2000;
 
-    public static final int TBSTYLE_DROPDOWN = 0x8;
-
     public static final int TBSTATE_ENABLED = 0x4;
-
-    public static final int TBSTYLE_AUTOSIZE = 0x10;
 
     public static final int TBSTYLE_EX_DOUBLEBUFFER = 0x80;
 
@@ -2622,8 +2306,6 @@ public class OS extends C {
 
     public static final int TB_ADDBUTTONS = 0x444;
 
-    public static final int TB_ADDSTRING = 0x44d;
-
     public static final int TB_AUTOSIZE = 0x421;
 
     public static final int TB_BUTTONCOUNT = 0x418;
@@ -2641,8 +2323,6 @@ public class OS extends C {
     public static final int TB_GETBUTTONINFO = 0x43f;
 
     public static final int TB_GETBUTTONSIZE = 0x43a;
-
-    public static final int TB_GETBUTTONTEXT = 0x44b;
 
     public static final int TB_GETDISABLEDIMAGELIST = 0x437;
 
@@ -2663,8 +2343,6 @@ public class OS extends C {
     public static final int TB_GETTOOLTIPS = 0x423;
 
     public static final int TB_INSERTBUTTON = 0x443;
-
-    public static final int TB_LOADIMAGES = 0x432;
 
     public static final int TB_MAPACCELERATOR = 0x0400 + 90;
 
@@ -2705,8 +2383,6 @@ public class OS extends C {
     public static final int TCIF_IMAGE = 0x2;
 
     public static final int TCIF_TEXT = 0x1;
-
-    public static final int TCI_SRCCHARSET = 0x1;
 
     public static final int TCI_SRCCODEPAGE = 0x2;
 
@@ -2754,16 +2430,6 @@ public class OS extends C {
 
     public static final int TF_ATTR_CONVERTED = 2;
 
-    public static final int TF_ATTR_TARGET_NOTCONVERTED = 3;
-
-    public static final int TF_ATTR_INPUT_ERROR = 4;
-
-    public static final int TF_ATTR_FIXEDCONVERTED = 5;
-
-    public static final int TF_ATTR_OTHER = -1;
-
-    public static final int TF_CT_NONE = 0;
-
     public static final int TF_CT_SYSCOLOR = 1;
 
     public static final int TF_CT_COLORREF = 2;
@@ -2782,33 +2448,19 @@ public class OS extends C {
 
     public static final int TME_LEAVE = 0x2;
 
-    public static final int TME_QUERY = 0x40000000;
-
-    public static final int TMPF_VECTOR = 0x2;
-
-    public static final int TMT_CONTENTMARGINS = 3602;
-
     public static final int TOUCHEVENTF_MOVE = 0x0001;
 
     public static final int TOUCHEVENTF_DOWN = 0x0002;
 
     public static final int TOUCHEVENTF_UP = 0x0004;
 
-    public static final int TOUCHEVENTF_INRANGE = 0x0008;
-
     public static final int TOUCHEVENTF_PRIMARY = 0x0010;
-
-    public static final int TOUCHEVENTF_NOCOALESCE = 0x0020;
-
-    public static final int TOUCHEVENTF_PALM = 0x0080;
 
     //$NON-NLS-1$
     public static final String TOOLBARCLASSNAME = "ToolbarWindow32";
 
     //$NON-NLS-1$
     public static final String TOOLTIPS_CLASS = "tooltips_class32";
-
-    public static final int TPM_LEFTALIGN = 0x0;
 
     public static final int TPM_LEFTBUTTON = 0x0;
 
@@ -2821,11 +2473,9 @@ public class OS extends C {
 
     public static final int TRANSPARENT = 0x1;
 
-    public static final int TREIS_DISABLED = 4;
-
     public static final int TREIS_HOT = 2;
 
-    public static final int TREIS_NORMAL = 1;
+    public static final int TREIS_HOTSELECTED = 6;
 
     public static final int TREIS_SELECTED = 3;
 
@@ -2835,13 +2485,9 @@ public class OS extends C {
 
     public static final int TTDT_AUTOMATIC = 0;
 
-    public static final int TTDT_RESHOW = 1;
-
     public static final int TTDT_AUTOPOP = 2;
 
     public static final int TTDT_INITIAL = 3;
-
-    public static final int TTF_ABSOLUTE = 0x80;
 
     public static final int TTF_IDISHWND = 0x1;
 
@@ -2861,11 +2507,7 @@ public class OS extends C {
 
     public static final int TTI_ERROR = 3;
 
-    public static final int TTM_ACTIVATE = 0x400 + 1;
-
     public static final int TTM_ADDTOOL = 0x432;
-
-    public static final int TTM_ADJUSTRECT = 0x400 + 31;
 
     public static final int TTM_GETCURRENTTOOL = 0x400 + 59;
 
@@ -2874,8 +2516,6 @@ public class OS extends C {
     public static final int TTM_DELTOOL = 0x433;
 
     public static final int TTM_GETTOOLINFO = 0x400 + 53;
-
-    public static final int TTM_GETTOOLCOUNT = 0x40D;
 
     public static final int TTM_NEWTOOLRECT = 0x400 + 52;
 
@@ -2892,8 +2532,6 @@ public class OS extends C {
     public static final int TTM_TRACKACTIVATE = 1041;
 
     public static final int TTM_UPDATE = 0x41D;
-
-    public static final int TTM_UPDATETIPTEXT = 0x400 + 57;
 
     public static final int TTN_FIRST = 0xfffffdf8;
 
@@ -2917,15 +2555,11 @@ public class OS extends C {
 
     public static final int TVE_COLLAPSE = 0x1;
 
-    public static final int TVE_COLLAPSERESET = 0x8000;
-
     public static final int TVE_EXPAND = 0x2;
 
     public static final int TVGN_CARET = 0x9;
 
     public static final int TVGN_CHILD = 0x4;
-
-    public static final int TVGN_DROPHILITED = 0x8;
 
     public static final int TVGN_FIRSTVISIBLE = 0x5;
 
@@ -2961,8 +2595,6 @@ public class OS extends C {
 
     public static final int TVIF_IMAGE = 0x2;
 
-    public static final int TVIF_INTEGRAL = 0x0080;
-
     public static final int TVIF_PARAM = 0x4;
 
     public static final int TVIF_SELECTEDIMAGE = 0x20;
@@ -2984,10 +2616,6 @@ public class OS extends C {
     public static final long TVI_LAST = -0x0FFFE;
 
     public static final long TVI_ROOT = -0x10000;
-
-    public static final long TVI_SORT = -0x0FFFD;
-
-    public static final int TVM_CREATEDRAGIMAGE = TV_FIRST + 18;
 
     public static final int TVM_DELETEITEM = 0x1101;
 
@@ -3012,8 +2640,6 @@ public class OS extends C {
     public static final int TVM_GETITEMSTATE = TV_FIRST + 39;
 
     public static final int TVM_GETNEXTITEM = 0x110a;
-
-    public static final int TVM_GETTEXTCOLOR = 0x1120;
 
     public static final int TVM_GETTOOLTIPS = TV_FIRST + 25;
 
@@ -3069,8 +2695,6 @@ public class OS extends C {
 
     public static final int TVN_SELCHANGING = 0xfffffe3e;
 
-    public static final int TVP_GLYPH = 2;
-
     public static final int TVP_TREEITEM = 1;
 
     public static final int TVSIL_NORMAL = 0x0;
@@ -3079,31 +2703,15 @@ public class OS extends C {
 
     public static final int TVS_DISABLEDRAGDROP = 0x10;
 
-    public static final int TVS_EX_AUTOHSCROLL = 0x0020;
-
     public static final int TVS_EX_DOUBLEBUFFER = 0x0004;
 
-    public static final int TVS_EX_DIMMEDCHECKBOXES = 0x0200;
-
-    public static final int TVS_EX_DRAWIMAGEASYNC = 0x0400;
-
-    public static final int TVS_EX_EXCLUSIONCHECKBOXES = 0x0100;
-
     public static final int TVS_EX_FADEINOUTEXPANDOS = 0x0040;
-
-    public static final int TVS_EX_MULTISELECT = 0x0002;
-
-    public static final int TVS_EX_NOINDENTSTATE = 0x0008;
-
-    public static final int TVS_EX_PARTIALCHECKBOXES = 0x0080;
 
     public static final int TVS_EX_RICHTOOLTIP = 0x0010;
 
     public static final int TVS_FULLROWSELECT = 0x1000;
 
     public static final int TVS_HASBUTTONS = 0x1;
-
-    public static final int TVS_HASLINES = 0x2;
 
     public static final int TVS_LINESATROOT = 0x4;
 
@@ -3132,10 +2740,6 @@ public class OS extends C {
     public static final int UDM_SETPOS32 = 0x0471;
 
     public static final int UDN_DELTAPOS = -722;
-
-    public static final int UDS_ALIGNLEFT = 0x008;
-
-    public static final int UDS_ALIGNRIGHT = 0x004;
 
     public static final int UDS_AUTOBUDDY = 0x0010;
 
@@ -3230,10 +2834,6 @@ public class OS extends C {
 
     public static final int VK_LEFT = 0x25;
 
-    public static final int VK_LCONTROL = 0xA2;
-
-    public static final int VK_LMENU = 0xA4;
-
     public static final int VK_LSHIFT = 0xA0;
 
     public static final int VK_MBUTTON = 0x4;
@@ -3279,8 +2879,6 @@ public class OS extends C {
     public static final int VK_RETURN = 0xd;
 
     public static final int VK_RIGHT = 0x27;
-
-    public static final int VK_RCONTROL = 0xA3;
 
     public static final int VK_RMENU = 0xA5;
 
@@ -3346,8 +2944,6 @@ public class OS extends C {
     public static final int WHEEL_DELTA = 120;
 
     public static final int WHEEL_PAGESCROLL = 0xFFFFFFFF;
-
-    public static final int WHITE_BRUSH = 0;
 
     public static final int WHITENESS = 0x00FF0062;
 
@@ -3575,8 +3171,6 @@ public class OS extends C {
 
     public static final int WM_UPDATEUISTATE = 0x0128;
 
-    public static final int WM_USER = 0x400;
-
     public static final int WM_VSCROLL = 0x115;
 
     public static final int WM_WINDOWPOSCHANGED = 0x47;
@@ -3596,8 +3190,6 @@ public class OS extends C {
     public static final int WS_CLIPSIBLINGS = 0x4000000;
 
     public static final int WS_DISABLED = 0x4000000;
-
-    public static final int WS_EX_APPWINDOW = 0x40000;
 
     public static final int WS_EX_CLIENTEDGE = 0x200;
 
@@ -3636,8 +3228,6 @@ public class OS extends C {
     public static final int WS_MINIMIZEBOX = 0x20000;
 
     public static final int WS_OVERLAPPED = 0x0;
-
-    public static final int WS_OVERLAPPEDWINDOW = 0xcf0000;
 
     public static final int WS_POPUP = 0x80000000;
 

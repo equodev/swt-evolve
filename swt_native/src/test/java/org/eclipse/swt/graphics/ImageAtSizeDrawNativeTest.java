@@ -5,6 +5,7 @@ import dev.equo.swt.harness.GcFrames;
 import dev.equo.swt.harness.RecordingBridge;
 import dev.equo.swt.harness.WireValues;
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.SWTException;
 import org.eclipse.swt.widgets.Canvas;
 import org.eclipse.swt.widgets.DartMocks;
 import org.eclipse.swt.widgets.Display;
@@ -161,17 +162,39 @@ class ImageAtSizeDrawNativeTest {
         empty.dispose();
     }
 
-    @Test
-    @DisplayName("a file that does not scale is drawn as it is")
-    void fixedFileDrawsItself() throws Exception {
+    private static File fixedFile() throws Exception {
         File png = File.createTempFile("atsize", ".png");
         png.deleteOnExit();
         ImageLoader loader = new ImageLoader();
         loader.data = new ImageData[] {direct(4, 4)};
         loader.save(png.getAbsolutePath(), SWT.IMAGE_PNG);
+        return png;
+    }
+
+    @Test
+    @DisplayName("a file that does not scale is drawn as it is, and is not read again at another size")
+    void fixedFileDrawsItself() throws Exception {
+        File png = fixedFile();
         Image image = new Image(display, (ImageFileNameProvider) zoom -> zoom == 100 ? png.getAbsolutePath() : null);
 
         assertThat(atSize((DartImage) image.getImpl(), 16, 16)).isSameAs(image);
+        // 4975 is 3.136, the first release that remembers a file it found not to scale.
+        if (SWT.getVersion() >= 4975) {
+            assertThat(png.delete()).isTrue();
+            assertThat(atSize((DartImage) image.getImpl(), 20, 20)).isSameAs(image);
+        }
+        image.dispose();
+    }
+
+    @Test
+    @DisplayName("a file that can no longer be read when drawn at a size is an I/O error")
+    void unreadableFileAtASize() throws Exception {
+        File png = fixedFile();
+        Image image = new Image(display, (ImageFileNameProvider) zoom -> zoom == 100 ? png.getAbsolutePath() : null);
+        assertThat(png.delete()).isTrue();
+
+        assertThatThrownBy(() -> atSize((DartImage) image.getImpl(), 16, 16))
+                .isInstanceOfSatisfying(SWTException.class, e -> assertThat(e.code).isEqualTo(SWT.ERROR_IO));
         image.dispose();
     }
 

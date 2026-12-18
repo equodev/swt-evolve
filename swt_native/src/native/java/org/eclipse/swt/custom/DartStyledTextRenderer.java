@@ -51,6 +51,8 @@ class DartStyledTextRenderer implements IStyledTextRenderer {
 
     int ascent = 11, descent = 4;
 
+    int fontAscent = 11, fontDescent = 4;
+
     int averageCharWidth = 12;
 
     //tab length in spaces
@@ -98,10 +100,6 @@ class DartStyledTextRenderer implements IStyledTextRenderer {
     boolean hasLinks, fixedPitch;
 
     final static int BULLET_MARGIN = 8;
-
-    final static boolean COMPACT_STYLES = true;
-
-    final static boolean MERGE_STYLES = true;
 
     final static int GROW = 32;
 
@@ -277,80 +275,30 @@ class DartStyledTextRenderer implements IStyledTextRenderer {
                 System.arraycopy(styles, modifyEnd >> 1, styles, (modifyStart + mergeCount) >> 1, styleCount - (modifyEnd >> 1));
             }
         }
-        if (MERGE_STYLES) {
-            int j = modifyStart;
-            for (int i = 0; i < mergeCount; i += 2) {
-                if (j > 0 && ranges[j - 2] + ranges[j - 1] == mergeRanges[i] && mergeStyles[i >> 1].similarTo(styles[(j - 2) >> 1])) {
-                    ranges[j - 1] += mergeRanges[i + 1];
-                    StyledTextHelper.markRendererDirty(this);
-                } else {
-                    styles[j >> 1] = mergeStyles[i >> 1];
-                    ranges[j++] = mergeRanges[i];
-                    ranges[j++] = mergeRanges[i + 1];
-                    StyledTextHelper.markRendererDirty(this);
-                }
-            }
-            if (endStyle != null && ranges[j - 2] + ranges[j - 1] == endStart && endStyle.similarTo(styles[(j - 2) >> 1])) {
-                ranges[j - 1] += endLength;
+        int j = modifyStart;
+        for (int i = 0; i < mergeCount; i += 2) {
+            if (j > 0 && ranges[j - 2] + ranges[j - 1] == mergeRanges[i] && mergeStyles[i >> 1].similarTo(styles[(j - 2) >> 1])) {
+                ranges[j - 1] += mergeRanges[i + 1];
                 StyledTextHelper.markRendererDirty(this);
-                modifyEnd += 2;
-                mergeCount += 2;
+            } else {
+                styles[j >> 1] = mergeStyles[i >> 1];
+                ranges[j++] = mergeRanges[i];
+                ranges[j++] = mergeRanges[i + 1];
+                StyledTextHelper.markRendererDirty(this);
             }
-            if (rangeCount > modifyEnd) {
-                System.arraycopy(ranges, modifyStart + mergeCount, ranges, j, rangeCount - modifyEnd);
-                System.arraycopy(styles, (modifyStart + mergeCount) >> 1, styles, j >> 1, styleCount - (modifyEnd >> 1));
-            }
-            grow = (j - modifyStart) - (modifyEnd - modifyStart);
-        } else {
-            System.arraycopy(mergeRanges, 0, ranges, modifyStart, mergeCount);
-            System.arraycopy(mergeStyles, 0, styles, modifyStart >> 1, mergeCount >> 1);
         }
+        if (endStyle != null && ranges[j - 2] + ranges[j - 1] == endStart && endStyle.similarTo(styles[(j - 2) >> 1])) {
+            ranges[j - 1] += endLength;
+            StyledTextHelper.markRendererDirty(this);
+            modifyEnd += 2;
+            mergeCount += 2;
+        }
+        if (rangeCount > modifyEnd) {
+            System.arraycopy(ranges, modifyStart + mergeCount, ranges, j, rangeCount - modifyEnd);
+            System.arraycopy(styles, (modifyStart + mergeCount) >> 1, styles, j >> 1, styleCount - (modifyEnd >> 1));
+        }
+        grow = j - modifyEnd;
         styleCount += grow >> 1;
-        StyledTextHelper.markRendererDirty(this);
-        return grow;
-    }
-
-    int addMerge(StyleRange[] mergeStyles, int mergeCount, int modifyStart, int modifyEnd) {
-        int grow = mergeCount - (modifyEnd - modifyStart);
-        StyleRange endStyle = null;
-        if (modifyEnd < styleCount)
-            endStyle = styles[modifyEnd];
-        if (styleCount + grow >= styles.length) {
-            StyleRange[] tmpStyles = new StyleRange[styles.length + grow + GROW];
-            System.arraycopy(styles, 0, tmpStyles, 0, modifyStart);
-            if (styleCount > modifyEnd) {
-                System.arraycopy(styles, modifyEnd, tmpStyles, modifyStart + mergeCount, styleCount - modifyEnd);
-            }
-            styles = tmpStyles;
-        } else {
-            if (styleCount > modifyEnd) {
-                System.arraycopy(styles, modifyEnd, styles, modifyStart + mergeCount, styleCount - modifyEnd);
-            }
-        }
-        if (MERGE_STYLES) {
-            int j = modifyStart;
-            for (int i = 0; i < mergeCount; i++) {
-                StyleRange newStyle = mergeStyles[i], style;
-                if (j > 0 && (style = styles[j - 1]).start + style.length == newStyle.start && newStyle.similarTo(style)) {
-                    style.length += newStyle.length;
-                } else {
-                    styles[j++] = newStyle;
-                }
-            }
-            StyleRange style = styles[j - 1];
-            if (endStyle != null && style.start + style.length == endStyle.start && endStyle.similarTo(style)) {
-                style.length += endStyle.length;
-                modifyEnd++;
-                mergeCount++;
-            }
-            if (styleCount > modifyEnd) {
-                System.arraycopy(styles, modifyStart + mergeCount, styles, j, styleCount - modifyEnd);
-            }
-            grow = (j - modifyStart) - (modifyEnd - modifyStart);
-        } else {
-            System.arraycopy(mergeStyles, 0, styles, modifyStart, mergeCount);
-        }
-        styleCount += grow;
         StyledTextHelper.markRendererDirty(this);
         return grow;
     }
@@ -461,11 +409,9 @@ class DartStyledTextRenderer implements IStyledTextRenderer {
     }
 
     void copyInto(StyledTextRenderer renderer) {
-        if (ranges != null) {
+        if (styles != null) {
             int[] newRanges = ((DartStyledTextRenderer) renderer.getImpl()).ranges = new int[styleCount << 1];
             System.arraycopy(ranges, 0, newRanges, 0, newRanges.length);
-        }
-        if (styles != null) {
             StyleRange[] newStyles = ((DartStyledTextRenderer) renderer.getImpl()).styles = new StyleRange[styleCount];
             for (int i = 0; i < newStyles.length; i++) {
                 newStyles[i] = (StyleRange) styles[i].clone();
@@ -556,6 +502,7 @@ class DartStyledTextRenderer implements IStyledTextRenderer {
     }
 
     int drawLines(int startLine, int endLine, int begX, int begY, int endY, GC gc, Color widgetBackground, Color widgetForeground) {
+        final int[] selectionRanges = styledText.getBlockSelection() ? null : styledText.getSelectionRanges();
         // When fixed line metrics is in effect, tall unicode characters
         // will not always fit line's height. In this case, they will
         // draw out of line's bounds. To prevent them from being clipped
@@ -585,7 +532,7 @@ class DartStyledTextRenderer implements IStyledTextRenderer {
             // Draw foreground
             y = begY;
             for (LineDrawInfo lineInfo : drawInfos) {
-                drawLineForeground(lineInfo, begX, y, gc, widgetForeground);
+                drawLineForeground(lineInfo, begX, y, gc, widgetForeground, selectionRanges);
                 y += lineInfo.height;
             }
             // cleanup
@@ -598,7 +545,7 @@ class DartStyledTextRenderer implements IStyledTextRenderer {
         for (int iLine = startLine; y < endY && iLine < endLine; iLine++) {
             LineDrawInfo lineInfo = makeLineDrawInfo(iLine);
             drawLineBackground(lineInfo, y, gc, widgetBackground);
-            drawLineForeground(lineInfo, begX, y, gc, widgetForeground);
+            drawLineForeground(lineInfo, begX, y, gc, widgetForeground, selectionRanges);
             disposeTextLayout(lineInfo.layout);
             y += lineInfo.height;
         }
@@ -620,25 +567,30 @@ class DartStyledTextRenderer implements IStyledTextRenderer {
         }
     }
 
-    private void drawLineForeground(LineDrawInfo lineInfo, int paintX, int paintY, GC gc, Color widgetForeground) {
+    private void drawLineForeground(LineDrawInfo lineInfo, int paintX, int paintY, GC gc, Color widgetForeground, int[] selectionRanges) {
         int lineLength = lineInfo.text.length();
-        Point[] selection = intersectingRelativeNonEmptySelections(lineInfo.offset, lineInfo.offset + lineLength);
-        if (styledText.getBlockSelection() || selection.length == 0) {
-            lineInfo.layout.draw(gc, paintX, paintY);
-        } else {
-            Color selectionFg = styledText.getSelectionForeground();
-            Color selectionBg = styledText.getSelectionBackground();
-            final int baseFlags = (styledText.getStyle() & SWT.FULL_SELECTION) != 0 ? SWT.FULL_SELECTION : SWT.DELIMITER_SELECTION;
-            for (Point relativeSelection : selection) {
-                int start = Math.max(0, relativeSelection.x);
-                int end = Math.min(lineLength, relativeSelection.y);
-                int flags = baseFlags;
-                if (relativeSelection.x <= lineLength && lineLength < relativeSelection.y) {
-                    flags |= SWT.LAST_LINE_SELECTION;
+        // selectionRanges are null for block selection
+        if (selectionRanges != null) {
+            Point[] selection = intersectingRelativeNonEmptySelections(lineInfo.offset, lineInfo.offset + lineLength, selectionRanges);
+            if (selection.length == 0) {
+                lineInfo.layout.draw(gc, paintX, paintY);
+            } else {
+                Color selectionFg = styledText.getSelectionForeground();
+                Color selectionBg = styledText.getSelectionBackground();
+                final int baseFlags = (styledText.getStyle() & SWT.FULL_SELECTION) != 0 ? SWT.FULL_SELECTION : SWT.DELIMITER_SELECTION;
+                for (Point relativeSelection : selection) {
+                    int start = Math.max(0, relativeSelection.x);
+                    int end = Math.min(lineLength, relativeSelection.y);
+                    int flags = baseFlags;
+                    if (relativeSelection.x <= lineLength && lineLength < relativeSelection.y) {
+                        flags |= SWT.LAST_LINE_SELECTION;
+                    }
+                    // TODO calling draw multiple times here prints line multiple times, overriding some colors
+                    lineInfo.layout.draw(gc, paintX, paintY, start, end - 1, selectionFg, selectionBg, flags);
                 }
-                // TODO calling draw multiple times here prints line multiple times, overriding some colors
-                lineInfo.layout.draw(gc, paintX, paintY, start, end - 1, selectionFg, selectionBg, flags);
             }
+        } else {
+            lineInfo.layout.draw(gc, paintX, paintY);
         }
         // draw objects
         Bullet bullet = null;
@@ -688,15 +640,15 @@ class DartStyledTextRenderer implements IStyledTextRenderer {
         }
     }
 
-    private Point[] intersectingRelativeNonEmptySelections(int fromOffset, int toOffset) {
-        int[] selectionRanges = styledText.getSelectionRanges();
+    private Point[] intersectingRelativeNonEmptySelections(int fromOffset, int toOffset, int[] selectionRanges) {
         int lineLength = toOffset - fromOffset;
         java.util.List<Point> res = new ArrayList<>();
         for (int i = 0; i < selectionRanges.length; i += 2) {
-            // ranges are assumed to be sorted by start offset, then (positive)length or higher end offset
-            Point relativeSelection = new Point(selectionRanges[i] - fromOffset, selectionRanges[i] + selectionRanges[i + 1] - fromOffset);
-            if (relativeSelection.x != relativeSelection.y && relativeSelection.x <= lineLength && relativeSelection.y >= 0) {
-                res.add(relativeSelection);
+            // ranges are assumed to be sorted by start offset, then (positive) length or higher end offset
+            final int x = selectionRanges[i] - fromOffset;
+            final int y = selectionRanges[i] + selectionRanges[i + 1] - fromOffset;
+            if (x != y && x <= lineLength && y >= 0) {
+                res.add(new Point(x, y));
             }
         }
         return res.toArray(new Point[res.size()]);
@@ -784,17 +736,15 @@ class DartStyledTextRenderer implements IStyledTextRenderer {
                 }
             }
         } else {
-            if (ranges != null) {
-                int rangeCount = styleCount << 1;
-                int index = getRangeIndex(offset, -1, rangeCount);
-                if (index >= rangeCount)
-                    return false;
-                int rangeStart = ranges[index];
-                int rangeLength = ranges[index + 1];
-                StyleRange rangeStyle = styles[index >> 1];
-                if (rangeStart <= offset && offset < rangeStart + rangeLength && rangeStyle.underline && rangeStyle.underlineStyle == SWT.UNDERLINE_LINK) {
-                    return true;
-                }
+            int rangeCount = styleCount << 1;
+            int index = getRangeIndex(offset, -1, rangeCount);
+            if (index >= rangeCount)
+                return false;
+            int rangeStart = ranges[index];
+            int rangeLength = ranges[index + 1];
+            StyleRange rangeStyle = styles[index >> 1];
+            if (rangeStart <= offset && offset < rangeStart + rangeLength && rangeStyle.underline && rangeStyle.underlineStyle == SWT.UNDERLINE_LINK) {
+                return true;
             }
         }
         return false;
@@ -977,25 +927,13 @@ class DartStyledTextRenderer implements IStyledTextRenderer {
     int getRangeIndex(int offset, int low, int high) {
         if (styleCount == 0)
             return 0;
-        if (ranges != null) {
-            while (high - low > 2) {
-                int index = ((high + low) / 2) / 2 * 2;
-                int end = ranges[index] + ranges[index + 1];
-                if (end > offset) {
-                    high = index;
-                } else {
-                    low = index;
-                }
-            }
-        } else {
-            while (high - low > 1) {
-                int index = ((high + low) / 2);
-                int end = styles[index].start + styles[index].length;
-                if (end > offset) {
-                    high = index;
-                } else {
-                    low = index;
-                }
+        while (high - low > 2) {
+            int index = ((high + low) / 2) / 2 * 2;
+            int end = ranges[index] + ranges[index + 1];
+            if (end > offset) {
+                high = index;
+            } else {
+                low = index;
             }
         }
         return high;
@@ -1006,34 +944,17 @@ class DartStyledTextRenderer implements IStyledTextRenderer {
             return null;
         int[] newRanges;
         int end = start + length - 1;
-        if (ranges != null) {
-            int rangeCount = styleCount << 1;
-            int rangeStart = getRangeIndex(start, -1, rangeCount);
-            if (rangeStart >= rangeCount)
-                return null;
-            if (ranges[rangeStart] > end)
-                return null;
-            int rangeEnd = Math.min(rangeCount - 2, getRangeIndex(end, rangeStart - 1, rangeCount));
-            if (ranges[rangeEnd] > end)
-                rangeEnd = Math.max(rangeStart, rangeEnd - 2);
-            newRanges = new int[rangeEnd - rangeStart + 2];
-            System.arraycopy(ranges, rangeStart, newRanges, 0, newRanges.length);
-        } else {
-            int rangeStart = getRangeIndex(start, -1, styleCount);
-            if (rangeStart >= styleCount)
-                return null;
-            if (styles[rangeStart].start > end)
-                return null;
-            int rangeEnd = Math.min(styleCount - 1, getRangeIndex(end, rangeStart - 1, styleCount));
-            if (styles[rangeEnd].start > end)
-                rangeEnd = Math.max(rangeStart, rangeEnd - 1);
-            newRanges = new int[(rangeEnd - rangeStart + 1) << 1];
-            for (int i = rangeStart, j = 0; i <= rangeEnd; i++, j += 2) {
-                StyleRange style = styles[i];
-                newRanges[j] = style.start;
-                newRanges[j + 1] = style.length;
-            }
-        }
+        int rangeCount = styleCount << 1;
+        int rangeStart = getRangeIndex(start, -1, rangeCount);
+        if (rangeStart >= rangeCount)
+            return null;
+        if (ranges[rangeStart] > end)
+            return null;
+        int rangeEnd = Math.min(rangeCount - 2, getRangeIndex(end, rangeStart - 1, rangeCount));
+        if (ranges[rangeEnd] > end)
+            rangeEnd = Math.max(rangeStart, rangeEnd - 2);
+        newRanges = new int[rangeEnd - rangeStart + 2];
+        System.arraycopy(ranges, rangeStart, newRanges, 0, newRanges.length);
         if (start > newRanges[0]) {
             newRanges[1] = newRanges[0] + newRanges[1] - start;
             newRanges[0] = start;
@@ -1049,39 +970,22 @@ class DartStyledTextRenderer implements IStyledTextRenderer {
             return null;
         StyleRange[] newStyles;
         int end = start + length - 1;
-        if (ranges != null) {
-            int rangeCount = styleCount << 1;
-            int rangeStart = getRangeIndex(start, -1, rangeCount);
-            if (rangeStart >= rangeCount)
-                return null;
-            if (ranges[rangeStart] > end)
-                return null;
-            int rangeEnd = Math.min(rangeCount - 2, getRangeIndex(end, rangeStart - 1, rangeCount));
-            if (ranges[rangeEnd] > end)
-                rangeEnd = Math.max(rangeStart, rangeEnd - 2);
-            newStyles = new StyleRange[((rangeEnd - rangeStart) >> 1) + 1];
-            if (includeRanges) {
-                for (int i = rangeStart, j = 0; i <= rangeEnd; i += 2, j++) {
-                    newStyles[j] = (StyleRange) styles[i >> 1].clone();
-                    newStyles[j].start = ranges[i];
-                    newStyles[j].length = ranges[i + 1];
-                }
-            } else {
-                System.arraycopy(styles, rangeStart >> 1, newStyles, 0, newStyles.length);
+        int rangeCount = styleCount << 1;
+        int rangeStart = getRangeIndex(start, -1, rangeCount);
+        if (rangeStart >= rangeCount)
+            return null;
+        if (ranges[rangeStart] > end)
+            return null;
+        int rangeEnd = Math.min(rangeCount - 2, getRangeIndex(end, rangeStart - 1, rangeCount));
+        if (ranges[rangeEnd] > end)
+            rangeEnd = Math.max(rangeStart, rangeEnd - 2);
+        newStyles = new StyleRange[((rangeEnd - rangeStart) >> 1) + 1];
+        if (includeRanges) {
+            for (int i = rangeStart, j = 0; i <= rangeEnd; i += 2, j++) {
+                newStyles[j] = (StyleRange) styles[i >> 1].clone();
+                newStyles[j].start = ranges[i];
+                newStyles[j].length = ranges[i + 1];
             }
-        } else {
-            int rangeStart = getRangeIndex(start, -1, styleCount);
-            if (rangeStart >= styleCount)
-                return null;
-            if (styles[rangeStart].start > end)
-                return null;
-            int rangeEnd = Math.min(styleCount - 1, getRangeIndex(end, rangeStart - 1, styleCount));
-            if (styles[rangeEnd].start > end)
-                rangeEnd = Math.max(rangeStart, rangeEnd - 1);
-            newStyles = new StyleRange[rangeEnd - rangeStart + 1];
-            System.arraycopy(styles, rangeStart, newStyles, 0, newStyles.length);
-        }
-        if (includeRanges || ranges == null) {
             StyleRange style = newStyles[0];
             if (start > style.start) {
                 newStyles[0] = style = (StyleRange) style.clone();
@@ -1093,6 +997,8 @@ class DartStyledTextRenderer implements IStyledTextRenderer {
                 newStyles[newStyles.length - 1] = style = (StyleRange) style.clone();
                 style.length = end - style.start + 1;
             }
+        } else {
+            System.arraycopy(styles, rangeStart >> 1, newStyles, 0, newStyles.length);
         }
         return newStyles;
     }
@@ -1345,11 +1251,7 @@ class DartStyledTextRenderer implements IStyledTextRenderer {
             ranges = this.ranges;
             styles = this.styles;
             styleCount = this.styleCount;
-            if (ranges != null) {
-                rangeStart = getRangeIndex(lineOffset, -1, styleCount << 1);
-            } else {
-                rangeStart = getRangeIndex(lineOffset, -1, styleCount);
-            }
+            rangeStart = getRangeIndex(lineOffset, -1, styleCount << 1);
         }
         if (bullet != null) {
             StyleRange style = bullet.style;
@@ -1554,7 +1456,17 @@ class DartStyledTextRenderer implements IStyledTextRenderer {
     }
 
     void reset(int startLine, int lineCount) {
-        reset(StyledTextHelper.lineRange(startLine, lineCount, lineSizes.length));
+        int endLine = startLine + lineCount;
+        if (startLine < 0 || endLine > lineSizes.length)
+            return;
+        if (lineCount <= 0)
+            return;
+        int resetLineCount = 0;
+        for (int i = startLine; i < endLine && i < this.lineCount; i++) {
+            resetLineCount++;
+            getLineSize(i).resetSize();
+        }
+        resetLines(resetLineCount, startLine <= maxWidthLineIndex && maxWidthLineIndex < endLine);
     }
 
     void reset(Set<Integer> lines) {
@@ -1567,13 +1479,17 @@ class DartStyledTextRenderer implements IStyledTextRenderer {
                 getLineSize(line.intValue()).resetSize();
             }
         }
+        resetLines(resetLineCount, lines.contains(Integer.valueOf(maxWidthLineIndex)));
+    }
+
+    private void resetLines(int resetLineCount, boolean maxWidthLineReset) {
         if (linesInAverageLineHeight > resetLineCount) {
             linesInAverageLineHeight -= resetLineCount;
         } else {
             linesInAverageLineHeight = 0;
             averageLineHeight = 0.0f;
         }
-        if (lines.contains(Integer.valueOf(maxWidthLineIndex))) {
+        if (maxWidthLineReset) {
             maxWidth = 0;
             maxWidthLineIndex = -1;
             if (resetLineCount != this.lineCount) {
@@ -1590,6 +1506,11 @@ class DartStyledTextRenderer implements IStyledTextRenderer {
 
     void setContent(StyledTextContent content) {
         reset();
+        // drop the growth caused by fallback fonts of the previous content
+        ascent = fontAscent;
+        StyledTextHelper.markRendererDirty(this);
+        descent = fontDescent;
+        StyledTextHelper.markRendererDirty(this);
         this.content = content;
         StyledTextHelper.markRendererDirty(this);
         lineCount = content.getLineCount();
@@ -1621,6 +1542,10 @@ class DartStyledTextRenderer implements IStyledTextRenderer {
             regularFont = font;
             StyledTextHelper.markRendererDirty(this);
             StyledTextHelper.updateRendererFontMetrics(this, font, tabs);
+            fontAscent = ascent;
+            StyledTextHelper.markRendererDirty(this);
+            fontDescent = descent;
+            StyledTextHelper.markRendererDirty(this);
         }
         StyledTextHelper.updateRendererTabWidth(this, tabs);
     }
@@ -1678,10 +1603,8 @@ class DartStyledTextRenderer implements IStyledTextRenderer {
         }
         if (bullet != null) {
             if (index == bullets.length) {
-                Bullet[] newBulletsList = new Bullet[bullets.length + 1];
-                System.arraycopy(bullets, 0, newBulletsList, 0, bullets.length);
-                newBulletsList[index] = bullet;
-                bullets = newBulletsList;
+                bullets = Arrays.copyOf(bullets, bullets.length + 1);
+                bullets[index] = bullet;
                 StyledTextHelper.markRendererDirty(this);
             }
             bullet.addIndices(startLine, count);
@@ -1825,7 +1748,7 @@ class DartStyledTextRenderer implements IStyledTextRenderer {
             hasLinks = false;
             return;
         }
-        if (newRanges == null && COMPACT_STYLES) {
+        if (newRanges == null) {
             newRanges = new int[newStyles.length << 1];
             StyleRange[] tmpStyles = new StyleRange[newStyles.length];
             if (stylesSet == null)
@@ -1842,9 +1765,7 @@ class DartStyledTextRenderer implements IStyledTextRenderer {
                 }
                 if (index == stylesSetCount) {
                     if (stylesSetCount == stylesSet.length) {
-                        StyleRange[] tmpStylesSet = new StyleRange[stylesSetCount + 4];
-                        System.arraycopy(stylesSet, 0, tmpStylesSet, 0, stylesSetCount);
-                        stylesSet = tmpStylesSet;
+                        stylesSet = Arrays.copyOf(stylesSet, stylesSetCount + 4);
                     }
                     stylesSet[stylesSetCount++] = newStyle;
                 }
@@ -1853,130 +1774,88 @@ class DartStyledTextRenderer implements IStyledTextRenderer {
             newStyles = tmpStyles;
         }
         if (styleCount == 0) {
-            if (newRanges != null) {
-                ranges = new int[newRanges.length];
-                StyledTextHelper.markRendererDirty(this);
-                System.arraycopy(newRanges, 0, ranges, 0, ranges.length);
-            }
+            ranges = new int[newRanges.length];
+            StyledTextHelper.markRendererDirty(this);
+            System.arraycopy(newRanges, 0, ranges, 0, ranges.length);
             styles = new StyleRange[newStyles.length];
             System.arraycopy(newStyles, 0, styles, 0, styles.length);
             styleCount = newStyles.length;
             StyledTextHelper.markRendererDirty(this);
             return;
         }
-        if (newRanges != null && ranges == null) {
-            ranges = new int[styles.length << 1];
-            StyledTextHelper.markRendererDirty(this);
-            for (int i = 0, j = 0; i < styleCount; i++) {
-                ranges[j++] = styles[i].start;
-                ranges[j++] = styles[i].length;
-            }
-            StyledTextHelper.markRendererDirty(this);
+        int rangeCount = styleCount << 1;
+        int start = newRanges[0];
+        int modifyStart = getRangeIndex(start, -1, rangeCount), modifyEnd;
+        boolean insert = modifyStart == rangeCount;
+        if (!insert) {
+            int end = newRanges[newRanges.length - 2] + newRanges[newRanges.length - 1];
+            modifyEnd = getRangeIndex(end, modifyStart - 1, rangeCount);
+            insert = modifyStart == modifyEnd && ranges[modifyStart] >= end;
         }
-        if (newRanges == null && ranges != null) {
-            newRanges = new int[newStyles.length << 1];
-            for (int i = 0, j = 0; i < newStyles.length; i++) {
-                newRanges[j++] = newStyles[i].start;
-                newRanges[j++] = newStyles[i].length;
-            }
+        if (insert) {
+            addMerge(newRanges, newStyles, newRanges.length, modifyStart, modifyStart);
+            return;
         }
-        if (ranges != null) {
-            int rangeCount = styleCount << 1;
-            int start = newRanges[0];
-            int modifyStart = getRangeIndex(start, -1, rangeCount), modifyEnd;
-            boolean insert = modifyStart == rangeCount;
-            if (!insert) {
-                int end = newRanges[newRanges.length - 2] + newRanges[newRanges.length - 1];
-                modifyEnd = getRangeIndex(end, modifyStart - 1, rangeCount);
-                insert = modifyStart == modifyEnd && ranges[modifyStart] >= end;
+        modifyEnd = modifyStart;
+        int[] mergeRanges = new int[6];
+        StyleRange[] mergeStyles = new StyleRange[3];
+        for (int i = 0; i < newRanges.length; i += 2) {
+            int newStart = newRanges[i];
+            int newEnd = newStart + newRanges[i + 1];
+            if (newStart == newEnd)
+                continue;
+            int modifyLast = 0, mergeCount = 0;
+            while (modifyEnd < rangeCount) {
+                if (newStart >= ranges[modifyStart] + ranges[modifyStart + 1])
+                    modifyStart += 2;
+                if (ranges[modifyEnd] + ranges[modifyEnd + 1] > newEnd)
+                    break;
+                modifyEnd += 2;
             }
-            if (insert) {
-                addMerge(newRanges, newStyles, newRanges.length, modifyStart, modifyStart);
-                return;
-            }
-            modifyEnd = modifyStart;
-            int[] mergeRanges = new int[6];
-            StyleRange[] mergeStyles = new StyleRange[3];
-            for (int i = 0; i < newRanges.length; i += 2) {
-                int newStart = newRanges[i];
-                int newEnd = newStart + newRanges[i + 1];
-                if (newStart == newEnd)
-                    continue;
-                int modifyLast = 0, mergeCount = 0;
-                while (modifyEnd < rangeCount) {
-                    if (newStart >= ranges[modifyStart] + ranges[modifyStart + 1])
-                        modifyStart += 2;
-                    if (ranges[modifyEnd] + ranges[modifyEnd + 1] > newEnd)
-                        break;
-                    modifyEnd += 2;
-                }
-                if (ranges[modifyStart] < newStart && newStart < ranges[modifyStart] + ranges[modifyStart + 1]) {
-                    mergeStyles[mergeCount >> 1] = styles[modifyStart >> 1];
-                    mergeRanges[mergeCount] = ranges[modifyStart];
-                    mergeRanges[mergeCount + 1] = newStart - ranges[modifyStart];
-                    mergeCount += 2;
-                }
-                mergeStyles[mergeCount >> 1] = newStyles[i >> 1];
-                mergeRanges[mergeCount] = newStart;
-                mergeRanges[mergeCount + 1] = newRanges[i + 1];
+            if (ranges[modifyStart] < newStart && newStart < ranges[modifyStart] + ranges[modifyStart + 1]) {
+                mergeStyles[mergeCount >> 1] = styles[modifyStart >> 1];
+                mergeRanges[mergeCount] = ranges[modifyStart];
+                mergeRanges[mergeCount + 1] = newStart - ranges[modifyStart];
                 mergeCount += 2;
-                if (modifyEnd < rangeCount && ranges[modifyEnd] < newEnd && newEnd < ranges[modifyEnd] + ranges[modifyEnd + 1]) {
-                    mergeStyles[mergeCount >> 1] = styles[modifyEnd >> 1];
-                    mergeRanges[mergeCount] = newEnd;
-                    mergeRanges[mergeCount + 1] = ranges[modifyEnd] + ranges[modifyEnd + 1] - newEnd;
-                    mergeCount += 2;
-                    modifyLast = 2;
-                }
-                int grow = addMerge(mergeRanges, mergeStyles, mergeCount, modifyStart, modifyEnd + modifyLast);
-                rangeCount += grow;
-                modifyStart = modifyEnd += grow;
             }
-        } else {
-            int start = newStyles[0].start;
-            int modifyStart = getRangeIndex(start, -1, styleCount), modifyEnd;
-            boolean insert = modifyStart == styleCount;
-            if (!insert) {
-                int end = newStyles[newStyles.length - 1].start + newStyles[newStyles.length - 1].length;
-                modifyEnd = getRangeIndex(end, modifyStart - 1, styleCount);
-                insert = modifyStart == modifyEnd && styles[modifyStart].start >= end;
+            mergeStyles[mergeCount >> 1] = newStyles[i >> 1];
+            mergeRanges[mergeCount] = newStart;
+            mergeRanges[mergeCount + 1] = newRanges[i + 1];
+            mergeCount += 2;
+            if (modifyEnd < rangeCount && ranges[modifyEnd] < newEnd && newEnd < ranges[modifyEnd] + ranges[modifyEnd + 1]) {
+                mergeStyles[mergeCount >> 1] = styles[modifyEnd >> 1];
+                mergeRanges[mergeCount] = newEnd;
+                mergeRanges[mergeCount + 1] = ranges[modifyEnd] + ranges[modifyEnd + 1] - newEnd;
+                mergeCount += 2;
+                modifyLast = 2;
             }
-            if (insert) {
-                addMerge(newStyles, newStyles.length, modifyStart, modifyStart);
-                return;
-            }
-            modifyEnd = modifyStart;
-            StyleRange[] mergeStyles = new StyleRange[3];
-            for (StyleRange newStyle : newStyles) {
-                StyleRange style;
-                int newStart = newStyle.start;
-                int newEnd = newStart + newStyle.length;
-                if (newStart == newEnd)
-                    continue;
-                int modifyLast = 0, mergeCount = 0;
-                while (modifyEnd < styleCount) {
-                    if (newStart >= styles[modifyStart].start + styles[modifyStart].length)
-                        modifyStart++;
-                    if (styles[modifyEnd].start + styles[modifyEnd].length > newEnd)
-                        break;
-                    modifyEnd++;
+            int grow = addMerge(mergeRanges, mergeStyles, mergeCount, modifyStart, modifyEnd + modifyLast);
+            rangeCount += grow;
+            modifyStart = modifyEnd += grow;
+        }
+    }
+
+    private void shiftLayout(int i, int delta) {
+        if (0 <= i && i < layouts.length) {
+            int endIndex = i + delta;
+            if (0 <= endIndex && endIndex < layouts.length) {
+                layouts[endIndex] = layouts[i];
+                layouts[i] = null;
+                if (bullets != null && bulletsIndices != null) {
+                    bullets[endIndex] = bullets[i];
+                    StyledTextHelper.markRendererDirty(this);
+                    bulletsIndices[endIndex] = bulletsIndices[i];
+                    bullets[i] = null;
+                    StyledTextHelper.markRendererDirty(this);
                 }
-                style = styles[modifyStart];
-                if (style.start < newStart && newStart < style.start + style.length) {
-                    style = mergeStyles[mergeCount++] = (StyleRange) style.clone();
-                    style.length = newStart - style.start;
+            } else {
+                if (layouts[i] != null)
+                    layouts[i].dispose();
+                layouts[i] = null;
+                if (bullets != null && bulletsIndices != null) {
+                    bullets[i] = null;
+                    StyledTextHelper.markRendererDirty(this);
                 }
-                mergeStyles[mergeCount++] = newStyle;
-                if (modifyEnd < styleCount) {
-                    style = styles[modifyEnd];
-                    if (style.start < newEnd && newEnd < style.start + style.length) {
-                        style = mergeStyles[mergeCount++] = (StyleRange) style.clone();
-                        style.length += style.start - newEnd;
-                        style.start = newEnd;
-                        modifyLast = 1;
-                    }
-                }
-                int grow = addMerge(mergeStyles, mergeCount, modifyStart, modifyEnd + modifyLast);
-                modifyStart = modifyEnd += grow;
             }
         }
     }
@@ -2041,53 +1920,11 @@ class DartStyledTextRenderer implements IStyledTextRenderer {
                 }
                 if (delta > 0) {
                     for (int i = layouts.length - 1; i >= layoutEndLine; i--) {
-                        if (0 <= i && i < layouts.length) {
-                            endIndex = i + delta;
-                            if (0 <= endIndex && endIndex < layouts.length) {
-                                layouts[endIndex] = layouts[i];
-                                layouts[i] = null;
-                                if (bullets != null && bulletsIndices != null) {
-                                    bullets[endIndex] = bullets[i];
-                                    StyledTextHelper.markRendererDirty(this);
-                                    bulletsIndices[endIndex] = bulletsIndices[i];
-                                    bullets[i] = null;
-                                    StyledTextHelper.markRendererDirty(this);
-                                }
-                            } else {
-                                if (layouts[i] != null)
-                                    layouts[i].dispose();
-                                layouts[i] = null;
-                                if (bullets != null && bulletsIndices != null) {
-                                    bullets[i] = null;
-                                    StyledTextHelper.markRendererDirty(this);
-                                }
-                            }
-                        }
+                        shiftLayout(i, delta);
                     }
                 } else if (delta < 0) {
                     for (int i = layoutEndLine; i < layouts.length; i++) {
-                        if (0 <= i && i < layouts.length) {
-                            endIndex = i + delta;
-                            if (0 <= endIndex && endIndex < layouts.length) {
-                                layouts[endIndex] = layouts[i];
-                                layouts[i] = null;
-                                if (bullets != null && bulletsIndices != null) {
-                                    bullets[endIndex] = bullets[i];
-                                    StyledTextHelper.markRendererDirty(this);
-                                    bulletsIndices[endIndex] = bulletsIndices[i];
-                                    bullets[i] = null;
-                                    StyledTextHelper.markRendererDirty(this);
-                                }
-                            } else {
-                                if (layouts[i] != null)
-                                    layouts[i].dispose();
-                                layouts[i] = null;
-                                if (bullets != null && bulletsIndices != null) {
-                                    bullets[i] = null;
-                                    StyledTextHelper.markRendererDirty(this);
-                                }
-                            }
-                        }
+                        shiftLayout(i, delta);
                     }
                 }
             }
@@ -2169,116 +2006,66 @@ class DartStyledTextRenderer implements IStyledTextRenderer {
     void updateRanges(int start, int replaceCharCount, int newCharCount) {
         if (styleCount == 0 || (replaceCharCount == 0 && newCharCount == 0))
             return;
-        if (ranges != null) {
-            int rangeCount = styleCount << 1;
-            int modifyStart = getRangeIndex(start, -1, rangeCount);
-            if (modifyStart == rangeCount)
-                return;
-            int end = start + replaceCharCount;
-            int modifyEnd = getRangeIndex(end, modifyStart - 1, rangeCount);
-            int offset = newCharCount - replaceCharCount;
-            if (modifyStart == modifyEnd && ranges[modifyStart] < start && end < ranges[modifyEnd] + ranges[modifyEnd + 1]) {
-                if (newCharCount == 0) {
-                    ranges[modifyStart + 1] -= replaceCharCount;
-                    StyledTextHelper.markRendererDirty(this);
-                    modifyEnd += 2;
-                } else {
-                    if (rangeCount + 2 > ranges.length) {
-                        int[] newRanges = new int[ranges.length + (GROW << 1)];
-                        System.arraycopy(ranges, 0, newRanges, 0, rangeCount);
-                        ranges = newRanges;
-                        StyledTextHelper.markRendererDirty(this);
-                        StyleRange[] newStyles = new StyleRange[styles.length + GROW];
-                        System.arraycopy(styles, 0, newStyles, 0, styleCount);
-                        styles = newStyles;
-                    }
-                    System.arraycopy(ranges, modifyStart + 2, ranges, modifyStart + 4, rangeCount - (modifyStart + 2));
-                    System.arraycopy(styles, (modifyStart + 2) >> 1, styles, (modifyStart + 4) >> 1, styleCount - ((modifyStart + 2) >> 1));
-                    ranges[modifyStart + 3] = ranges[modifyStart] + ranges[modifyStart + 1] - end;
-                    ranges[modifyStart + 2] = start + newCharCount;
-                    ranges[modifyStart + 1] = start - ranges[modifyStart];
-                    StyledTextHelper.markRendererDirty(this);
-                    styles[(modifyStart >> 1) + 1] = styles[modifyStart >> 1];
-                    rangeCount += 2;
-                    styleCount++;
-                    modifyEnd += 4;
-                }
-                if (offset != 0) {
-                    for (int i = modifyEnd; i < rangeCount; i += 2) {
-                        ranges[i] += offset;
-                    }
-                    StyledTextHelper.markRendererDirty(this);
-                }
+        int rangeCount = styleCount << 1;
+        int modifyStart = getRangeIndex(start, -1, rangeCount);
+        if (modifyStart == rangeCount)
+            return;
+        int end = start + replaceCharCount;
+        int modifyEnd = getRangeIndex(end, modifyStart - 1, rangeCount);
+        int offset = newCharCount - replaceCharCount;
+        if (modifyStart == modifyEnd && ranges[modifyStart] < start && end < ranges[modifyEnd] + ranges[modifyEnd + 1]) {
+            if (newCharCount == 0) {
+                ranges[modifyStart + 1] -= replaceCharCount;
+                StyledTextHelper.markRendererDirty(this);
+                modifyEnd += 2;
             } else {
-                if (ranges[modifyStart] < start && start < ranges[modifyStart] + ranges[modifyStart + 1]) {
-                    ranges[modifyStart + 1] = start - ranges[modifyStart];
+                if (rangeCount + 2 > ranges.length) {
+                    int[] newRanges = new int[ranges.length + (GROW << 1)];
+                    System.arraycopy(ranges, 0, newRanges, 0, rangeCount);
+                    ranges = newRanges;
                     StyledTextHelper.markRendererDirty(this);
-                    modifyStart += 2;
+                    StyleRange[] newStyles = new StyleRange[styles.length + GROW];
+                    System.arraycopy(styles, 0, newStyles, 0, styleCount);
+                    styles = newStyles;
                 }
-                if (modifyEnd < rangeCount && ranges[modifyEnd] < end && end < ranges[modifyEnd] + ranges[modifyEnd + 1]) {
-                    ranges[modifyEnd + 1] = ranges[modifyEnd] + ranges[modifyEnd + 1] - end;
-                    ranges[modifyEnd] = end;
-                    StyledTextHelper.markRendererDirty(this);
+                System.arraycopy(ranges, modifyStart + 2, ranges, modifyStart + 4, rangeCount - (modifyStart + 2));
+                System.arraycopy(styles, (modifyStart + 2) >> 1, styles, (modifyStart + 4) >> 1, styleCount - ((modifyStart + 2) >> 1));
+                ranges[modifyStart + 3] = ranges[modifyStart] + ranges[modifyStart + 1] - end;
+                ranges[modifyStart + 2] = start + newCharCount;
+                ranges[modifyStart + 1] = start - ranges[modifyStart];
+                StyledTextHelper.markRendererDirty(this);
+                styles[(modifyStart >> 1) + 1] = styles[modifyStart >> 1];
+                rangeCount += 2;
+                styleCount++;
+                modifyEnd += 4;
+            }
+            if (offset != 0) {
+                for (int i = modifyEnd; i < rangeCount; i += 2) {
+                    ranges[i] += offset;
                 }
-                if (offset != 0) {
-                    for (int i = modifyEnd; i < rangeCount; i += 2) {
-                        ranges[i] += offset;
-                    }
-                    StyledTextHelper.markRendererDirty(this);
-                }
-                System.arraycopy(ranges, modifyEnd, ranges, modifyStart, rangeCount - modifyEnd);
-                System.arraycopy(styles, modifyEnd >> 1, styles, modifyStart >> 1, styleCount - (modifyEnd >> 1));
-                styleCount -= (modifyEnd - modifyStart) >> 1;
                 StyledTextHelper.markRendererDirty(this);
             }
         } else {
-            int modifyStart = getRangeIndex(start, -1, styleCount);
-            if (modifyStart == styleCount)
-                return;
-            int end = start + replaceCharCount;
-            int modifyEnd = getRangeIndex(end, modifyStart - 1, styleCount);
-            int offset = newCharCount - replaceCharCount;
-            if (modifyStart == modifyEnd && styles[modifyStart].start < start && end < styles[modifyEnd].start + styles[modifyEnd].length) {
-                if (newCharCount == 0) {
-                    styles[modifyStart].length -= replaceCharCount;
-                    modifyEnd++;
-                } else {
-                    if (styleCount + 1 > styles.length) {
-                        StyleRange[] newStyles = new StyleRange[styles.length + GROW];
-                        System.arraycopy(styles, 0, newStyles, 0, styleCount);
-                        styles = newStyles;
-                    }
-                    System.arraycopy(styles, modifyStart + 1, styles, modifyStart + 2, styleCount - (modifyStart + 1));
-                    styles[modifyStart + 1] = (StyleRange) styles[modifyStart].clone();
-                    styles[modifyStart + 1].length = styles[modifyStart].start + styles[modifyStart].length - end;
-                    styles[modifyStart + 1].start = start + newCharCount;
-                    styles[modifyStart].length = start - styles[modifyStart].start;
-                    styleCount++;
-                    modifyEnd += 2;
-                }
-                if (offset != 0) {
-                    for (int i = modifyEnd; i < styleCount; i++) {
-                        styles[i].start += offset;
-                    }
-                }
-            } else {
-                if (styles[modifyStart].start < start && start < styles[modifyStart].start + styles[modifyStart].length) {
-                    styles[modifyStart].length = start - styles[modifyStart].start;
-                    modifyStart++;
-                }
-                if (modifyEnd < styleCount && styles[modifyEnd].start < end && end < styles[modifyEnd].start + styles[modifyEnd].length) {
-                    styles[modifyEnd].length = styles[modifyEnd].start + styles[modifyEnd].length - end;
-                    styles[modifyEnd].start = end;
-                }
-                if (offset != 0) {
-                    for (int i = modifyEnd; i < styleCount; i++) {
-                        styles[i].start += offset;
-                    }
-                }
-                System.arraycopy(styles, modifyEnd, styles, modifyStart, styleCount - modifyEnd);
-                styleCount -= modifyEnd - modifyStart;
+            if (ranges[modifyStart] < start && start < ranges[modifyStart] + ranges[modifyStart + 1]) {
+                ranges[modifyStart + 1] = start - ranges[modifyStart];
+                StyledTextHelper.markRendererDirty(this);
+                modifyStart += 2;
+            }
+            if (modifyEnd < rangeCount && ranges[modifyEnd] < end && end < ranges[modifyEnd] + ranges[modifyEnd + 1]) {
+                ranges[modifyEnd + 1] = ranges[modifyEnd] + ranges[modifyEnd + 1] - end;
+                ranges[modifyEnd] = end;
                 StyledTextHelper.markRendererDirty(this);
             }
+            if (offset != 0) {
+                for (int i = modifyEnd; i < rangeCount; i += 2) {
+                    ranges[i] += offset;
+                }
+                StyledTextHelper.markRendererDirty(this);
+            }
+            System.arraycopy(ranges, modifyEnd, ranges, modifyStart, rangeCount - modifyEnd);
+            System.arraycopy(styles, modifyEnd >> 1, styles, modifyStart >> 1, styleCount - (modifyEnd >> 1));
+            styleCount -= (modifyEnd - modifyStart) >> 1;
+            StyledTextHelper.markRendererDirty(this);
         }
     }
 
@@ -2334,6 +2121,14 @@ class DartStyledTextRenderer implements IStyledTextRenderer {
 
     public int _descent() {
         return descent;
+    }
+
+    public int _fontAscent() {
+        return fontAscent;
+    }
+
+    public int _fontDescent() {
+        return fontDescent;
     }
 
     public int _averageCharWidth() {

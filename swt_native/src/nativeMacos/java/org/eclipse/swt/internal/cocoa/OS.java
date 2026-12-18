@@ -1661,6 +1661,8 @@ public class OS extends C {
 
     public static final long sel_calendarDate = Selector.sel_calendarDate.value;
 
+    public static final long sel_callWebScriptMethod_withArguments_ = Selector.sel_callWebScriptMethod_withArguments_.value;
+
     public static final long sel_canBecomeKeyView = Selector.sel_canBecomeKeyView.value;
 
     public static final long sel_canBecomeKeyWindow = Selector.sel_canBecomeKeyWindow.value;
@@ -2080,6 +2082,8 @@ public class OS extends C {
     public static final long sel_enterExitEventWithType_location_modifierFlags_timestamp_windowNumber_context_eventNumber_trackingNumber_userData_ = Selector.sel_enterExitEventWithType_location_modifierFlags_timestamp_windowNumber_context_eventNumber_trackingNumber_userData_.value;
 
     public static final long sel_enumeratorAtPath_ = Selector.sel_enumeratorAtPath_.value;
+
+    public static final long sel_evaluateWebScript_ = Selector.sel_evaluateWebScript_.value;
 
     public static final long sel_expandItem_ = Selector.sel_expandItem_.value;
 
@@ -2510,6 +2514,10 @@ public class OS extends C {
     public static final long sel_makeFirstResponder_ = Selector.sel_makeFirstResponder_.value;
 
     public static final long sel_makeKeyAndOrderFront_ = Selector.sel_makeKeyAndOrderFront_.value;
+
+    public static final long sel_makeTextLarger_ = Selector.sel_makeTextLarger_.value;
+
+    public static final long sel_makeTextSmaller_ = Selector.sel_makeTextSmaller_.value;
 
     public static final long sel_markedRange = Selector.sel_markedRange.value;
 
@@ -4083,6 +4091,8 @@ public class OS extends C {
     public static final int NSClosePathBezierPathElement = 3;
 
     public static final int NSColorSpaceModelRGB = 1;
+
+    public static final int NSColorTypeComponentBased = 0;
 
     public static final int NSCompositingOperationClear = 0;
 

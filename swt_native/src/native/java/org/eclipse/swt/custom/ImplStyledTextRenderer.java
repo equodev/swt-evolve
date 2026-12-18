@@ -31,6 +31,10 @@ public interface ImplStyledTextRenderer {
 
     int _descent();
 
+    int _fontAscent();
+
+    int _fontDescent();
+
     int _averageCharWidth();
 
     int _tabLength();

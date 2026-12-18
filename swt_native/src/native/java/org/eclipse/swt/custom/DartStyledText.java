@@ -2142,6 +2142,39 @@ public class DartStyledText extends DartCanvas implements IStyledText {
         }
     }
 
+    void doBlockPageVertical(boolean up) {
+        if (blockXLocation == -1)
+            setBlockSelectionOffset(caretOffsets[0], false);
+        int oldY = blockYLocation - getVerticalScrollOffset();
+        int oldLineIndex = getLineIndex(oldY);
+        int oldLineTop = getLinePixel(oldLineIndex);
+        int lineIndex;
+        if (isFixedLineHeight()) {
+            int lines = Math.max(1, clientAreaHeight / ((DartStyledTextRenderer) renderer.getImpl()).getLineHeight());
+            lineIndex = Math.clamp(oldLineIndex + (up ? -lines : lines), 0, content.getLineCount() - 1);
+        } else {
+            // start from the edge matching the direction so lines of different height can be left again
+            int edgeY = up ? oldLineTop : getLinePixel(oldLineIndex + 1) - 1;
+            int pageHeight = Math.max(((DartStyledTextRenderer) renderer.getImpl()).getLineHeight(), clientAreaHeight - topMargin - bottomMargin);
+            lineIndex = getLineIndex(up ? edgeY - pageHeight : edgeY + pageHeight);
+        }
+        int lineTop = getLinePixel(lineIndex);
+        int newY = up ? lineTop : getLinePixel(lineIndex + 1) - 1;
+        int verticalScrollOffset = getVerticalScrollOffset();
+        setTopPixel(verticalScrollOffset + lineTop - oldLineTop);
+        newY -= getVerticalScrollOffset() - verticalScrollOffset;
+        setBlockSelectionLocation(blockXLocation - horizontalScrollOffset, newY, true);
+        // the line coordinates ignore a vertical indent and styles, so check the caret itself
+        int caretY = getPointAtOffset(caretOffsets[0]).y;
+        int caretBottom = caretY + getLineHeight(caretOffsets[0]);
+        int bottom = clientAreaHeight - bottomMargin;
+        if (caretY < topMargin) {
+            scrollVertical(caretY - topMargin, true);
+        } else if (caretBottom > bottom) {
+            scrollVertical(caretBottom - bottom, true);
+        }
+    }
+
     void doBlockLineHorizontal(boolean end) {
         if (blockXLocation == -1)
             setBlockSelectionOffset(caretOffsets[0], false);
@@ -2701,13 +2734,14 @@ public class DartStyledText extends DartCanvas implements IStyledText {
             boolean wordSelect = (clickCount & 1) == 0;
             if (caretOffsets[0] == selection[0].x) {
                 if (wordSelect) {
-                    newCaretOffset = getWordPrevious(newCaretOffset, SWT.MOVEMENT_WORD_START);
+                    // stay on the line under the mouse, the caret jumping to another line would scroll back
+                    newCaretOffset = Math.max(getWordPrevious(newCaretOffset, SWT.MOVEMENT_WORD_START), content.getOffsetAtLine(line));
                 } else {
                     newCaretOffset = content.getOffsetAtLine(line);
                 }
             } else {
                 if (wordSelect) {
-                    newCaretOffset = getWordNext(newCaretOffset, SWT.MOVEMENT_WORD_END);
+                    newCaretOffset = Math.min(getWordNext(newCaretOffset, SWT.MOVEMENT_WORD_END), content.getOffsetAtLine(line) + content.getLine(line).length());
                 } else {
                     int lineEnd = content.getCharCount();
                     if (line + 1 < content.getLineCount()) {
@@ -4293,9 +4327,7 @@ public class DartStyledText extends DartCanvas implements IStyledText {
             tabs = this.tabs;
         if (tabs == null)
             return new int[] { ((DartStyledTextRenderer) renderer.getImpl()).tabWidth };
-        int[] result = new int[tabs.length];
-        System.arraycopy(tabs, 0, result, 0, tabs.length);
-        return result;
+        return tabs.clone();
     }
 
     /**
@@ -5217,9 +5249,7 @@ public class DartStyledText extends DartCanvas implements IStyledText {
         checkWidget();
         if (tabs == null)
             return new int[] { ((DartStyledTextRenderer) renderer.getImpl()).tabWidth };
-        int[] result = new int[tabs.length];
-        System.arraycopy(tabs, 0, result, 0, tabs.length);
-        return result;
+        return tabs.clone();
     }
 
     /**
@@ -6173,12 +6203,16 @@ public class DartStyledText extends DartCanvas implements IStyledText {
      * @param event keyboard event
      */
     void handleKey(Event event) {
-        int action;
+        int action = SWT.NULL;
         caretAlignment = PREVIOUS_OFFSET_TRAILING;
         if (event.keyCode != 0) {
             // special key pressed (e.g., F1)
             action = getKeyBinding(event.keyCode | event.stateMask);
-        } else {
+        }
+        // Non-Latin layouts (e.g. Japanese Kana) report the native character as keyCode
+        // and the Latin letter as character; modifier and dead keys carry no character.
+        boolean unicodeKeyCode = event.keyCode > SWT.DEL && event.keyCode <= 0xFFFF && event.character != 0;
+        if (action == SWT.NULL && (event.keyCode == 0 || unicodeKeyCode)) {
             // character key pressed
             action = getKeyBinding(event.character | event.stateMask);
             if (action == SWT.NULL) {
@@ -6675,7 +6709,6 @@ public class DartStyledText extends DartCanvas implements IStyledText {
         int newCharCount = getCharCount();
         sendAccessibleTextChanged(0, newCharCount, lastCharCount);
         lastCharCount = newCharCount;
-        setAlignment();
     }
 
     /**
@@ -7573,7 +7606,11 @@ public class DartStyledText extends DartCanvas implements IStyledText {
                 doBlockContentStartEnd(true);
                 break;
             case ST.SELECT_PAGE_UP:
+                doBlockPageVertical(true);
+                return true;
             case ST.SELECT_PAGE_DOWN:
+                doBlockPageVertical(false);
+                return true;
             case ST.SELECT_WINDOW_START:
             case ST.SELECT_WINDOW_END:
                 //blocked actions
@@ -8422,10 +8459,12 @@ public class DartStyledText extends DartCanvas implements IStyledText {
      * the content width and scroll bars. Redraw the widget.
      */
     void reset() {
+        int wasCaretOffset = dev.equo.swt.ChangeMarks.readInt(this, self -> self.getValue().getCaretOffset());
+        int[] wasCaretOffsets = dev.equo.swt.ChangeMarks.read(this, self -> self.getValue().getCaretOffsets());
+        wasCaretOffsets = dev.equo.swt.ChangeMarks.copy(wasCaretOffsets);
         int wasHorizontalPixel = dev.equo.swt.ChangeMarks.readInt(this, self -> self.getValue().getHorizontalPixel());
         ScrollBar verticalBar = getVerticalBar();
         ScrollBar horizontalBar = getHorizontalBar();
-        setCaretOffsets(new int[] { 0 }, SWT.DEFAULT);
         topIndex = 0;
         topIndexY = 0;
         verticalScrollOffset = 0;
@@ -8433,7 +8472,6 @@ public class DartStyledText extends DartCanvas implements IStyledText {
         horizontalScrollOffset = 0;
         getValue().markDirty(VStyledText.BLOCK_SELECTION_BOUNDS);
         getValue().markDirty(VStyledText.SELECTION_RANGES);
-        resetSelection();
         ((DartStyledTextRenderer) renderer.getImpl()).setContent(content);
         getValue().markDirty(VStyledText.TOP_PIXEL);
         getValue().markDirty(VStyledText.TAB_STOPS);
@@ -8449,9 +8487,19 @@ public class DartStyledText extends DartCanvas implements IStyledText {
             horizontalBar.setSelection(0);
         }
         resetCache(0, 0);
+        int[] oldCaretOffsets = caretOffsets;
+        caretOffsets = new int[] { 0 };
+        resetSelection();
+        setAlignment();
         setCaretLocations();
+        // last, so CaretMoved listeners see the state of the new content
+        if (!Arrays.equals(oldCaretOffsets, caretOffsets)) {
+            sendCaretMoved();
+        }
         super.redraw();
         dev.equo.swt.ChangeMarks.ifChanged(this, VStyledText.HORIZONTAL_PIXEL, wasHorizontalPixel, self -> self.getValue().getHorizontalPixel());
+        dev.equo.swt.ChangeMarks.ifChanged(this, VStyledText.CARET_OFFSETS, wasCaretOffsets, self -> self.getValue().getCaretOffsets());
+        dev.equo.swt.ChangeMarks.ifChanged(this, VStyledText.CARET_OFFSET, wasCaretOffset, self -> self.getValue().getCaretOffset());
     }
 
     void resetBidiData() {
@@ -9364,17 +9412,21 @@ public class DartStyledText extends DartCanvas implements IStyledText {
         }
         if (!Arrays.equals(caretOffsets, newOffsets)) {
             caretOffsets = newOffsets;
-            if (isListening(ST.CaretMoved)) {
-                StyledTextEvent event = new StyledTextEvent(content);
-                event.end = caretOffsets[caretOffsets.length - 1];
-                notifyListeners(ST.CaretMoved, event);
-            }
+            sendCaretMoved();
         }
         if (alignment != SWT.DEFAULT) {
             caretAlignment = alignment;
         }
         dev.equo.swt.ChangeMarks.ifChanged(this, VStyledText.CARET_OFFSETS, wasCaretOffsets, self -> self.getValue().getCaretOffsets());
         dev.equo.swt.ChangeMarks.ifChanged(this, VStyledText.CARET_OFFSET, wasCaretOffset, self -> self.getValue().getCaretOffset());
+    }
+
+    void sendCaretMoved() {
+        if (isListening(ST.CaretMoved)) {
+            StyledTextEvent event = new StyledTextEvent(content);
+            event.end = caretOffsets[caretOffsets.length - 1];
+            notifyListeners(ST.CaretMoved, event);
+        }
     }
 
     /**

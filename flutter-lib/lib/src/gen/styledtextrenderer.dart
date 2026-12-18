@@ -15,6 +15,8 @@ class VStyledTextRenderer implements WireReadable, WireWritable, WireVisitable {
   List<int>? bulletsIndices;
   int? descent;
   bool? fixedPitch;
+  int? fontAscent;
+  int? fontDescent;
   bool? hasLinks;
   bool? idleRunning;
   VFont? italicFont;
@@ -65,6 +67,12 @@ class VStyledTextRenderer implements WireReadable, WireWritable, WireVisitable {
         return true;
       case 5000: // fixedPitch
         fixedPitch = r.boolean();
+        return true;
+      case 5023: // fontAscent
+        fontAscent = r.int32();
+        return true;
+      case 5024: // fontDescent
+        fontDescent = r.int32();
         return true;
       case 5001: // hasLinks
         hasLinks = r.boolean();
@@ -195,6 +203,18 @@ class VStyledTextRenderer implements WireReadable, WireWritable, WireVisitable {
       final v_ = fixedPitch;
       if (v_ != null) {
         w.keyBoolean(5000, v_);
+      }
+    }
+    {
+      final v_ = fontAscent;
+      if (v_ != null) {
+        w.keyInt32(5023, v_);
+      }
+    }
+    {
+      final v_ = fontDescent;
+      if (v_ != null) {
+        w.keyInt32(5024, v_);
       }
     }
     {
@@ -357,6 +377,8 @@ class VStyledTextRenderer implements WireReadable, WireWritable, WireVisitable {
     visit(4998, bulletsIndices);
     visit(4999, descent);
     visit(5000, fixedPitch);
+    visit(5023, fontAscent);
+    visit(5024, fontDescent);
     visit(5001, hasLinks);
     visit(5002, idleRunning);
     visit(5003, italicFont);

@@ -15,6 +15,7 @@
  */
 package org.eclipse.swt.custom;
 
+import java.util.Arrays;
 import org.eclipse.swt.*;
 import org.eclipse.swt.graphics.*;
 import org.eclipse.swt.widgets.*;
@@ -120,8 +121,7 @@ class DartSashFormLayout extends DartLayout implements ISashFormLayout {
         }
         // keep just the right number of sashes
         if (((DartSashForm) sashForm.getImpl()).sashes.length < controls.length - 1) {
-            Sash[] newSashes = new Sash[controls.length - 1];
-            System.arraycopy(((DartSashForm) sashForm.getImpl()).sashes, 0, newSashes, 0, ((DartSashForm) sashForm.getImpl()).sashes.length);
+            Sash[] newSashes = Arrays.copyOf(((DartSashForm) sashForm.getImpl()).sashes, controls.length - 1);
             for (int i = ((DartSashForm) sashForm.getImpl()).sashes.length; i < newSashes.length; i++) {
                 newSashes[i] = sashForm.getImpl().createSash();
             }

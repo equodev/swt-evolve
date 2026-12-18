@@ -15,6 +15,7 @@
  */
 package org.eclipse.swt.custom;
 
+import java.util.Arrays;
 import org.eclipse.swt.*;
 import org.eclipse.swt.accessibility.*;
 import org.eclipse.swt.events.*;
@@ -754,6 +755,10 @@ public class CTabFolder extends Composite {
         getImpl().reskin(flags);
     }
 
+    /**
+     * Sets the background color of the unselected tabs, clearing any background
+     * gradient set by {@link #setBackground(Color[], int[], boolean)}.
+     */
     public void setBackground(Color color) {
         getImpl().setBackground(color);
     }

@@ -28,9 +28,6 @@ public class COM extends OS {
     public static final GUID CLSID_DestinationList = IIDFromString("{77f10cf0-3db5-4966-b520-b7c54fd35ed6}");
 
     //$NON-NLS-1$
-    public static final GUID CLSID_DragDropHelper = COM.IIDFromString("{4657278A-411B-11d2-839A-00C04FD918D0}");
-
-    //$NON-NLS-1$
     public static final GUID CLSID_EnumerableObjectCollection = IIDFromString("{2d3468c1-36a7-43b6-ac24-d3f02fd9607a}");
 
     //$NON-NLS-1$
@@ -380,12 +377,6 @@ public class COM extends OS {
     public static final int DISPID_FONT_NAME = 0;
 
     public static final int DISPID_FONT_SIZE = 2;
-
-    public static final int DISPID_FONT_STRIKE = 6;
-
-    public static final int DISPID_FONT_UNDER = 5;
-
-    public static final int DISPID_FONT_WEIGHT = 7;
 
     public static final int DISPID_FORECOLOR = -513;
 
@@ -1162,8 +1153,6 @@ public class COM extends OS {
 
     public static final int ROLE_SYSTEM_SPLITBUTTON = 0x3e;
 
-    public static final int STATE_SYSTEM_NORMAL = 0;
-
     public static final int STATE_SYSTEM_UNAVAILABLE = 0x1;
 
     public static final int STATE_SYSTEM_SELECTED = 0x2;
@@ -1216,8 +1205,6 @@ public class COM extends OS {
 
     /* IA2 additional constants */
     public static final int IA2_COORDTYPE_SCREEN_RELATIVE = 0;
-
-    public static final int IA2_COORDTYPE_PARENT_RELATIVE = 1;
 
     public static final int IA2_STATE_ACTIVE = 0x00000001;
 

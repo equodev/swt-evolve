@@ -2128,9 +2128,6 @@ public abstract class Control extends Widget implements Drawable {
         getImpl().setForeground(color);
     }
 
-    //private void setPanGesture () {
-    ///* TODO: Panning gesture requires a GtkOrientation object. Need to discuss what orientation should be default. */
-    //}
     /**
      * Sets the receiver's pop up menu to the argument.
      * All controls may optionally have a pop up

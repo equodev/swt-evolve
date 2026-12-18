@@ -1,5 +1,6 @@
 package org.eclipse.swt.widgets;
 
+import java.util.Arrays;
 import org.eclipse.swt.*;
 
 public class VTray extends VWidget {

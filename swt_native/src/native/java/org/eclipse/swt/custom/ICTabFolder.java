@@ -1,5 +1,6 @@
 package org.eclipse.swt.custom;
 
+import java.util.Arrays;
 import org.eclipse.swt.*;
 import org.eclipse.swt.accessibility.*;
 import org.eclipse.swt.events.*;
@@ -510,6 +511,10 @@ public interface ICTabFolder extends IComposite, ImplCTabFolder {
 
     void reskin(int flags);
 
+    /**
+     * Sets the background color of the unselected tabs, clearing any background
+     * gradient set by {@link #setBackground(Color[], int[], boolean)}.
+     */
     void setBackground(Color color);
 
     /**

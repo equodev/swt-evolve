@@ -1206,6 +1206,11 @@ public final class DartImage extends DartResource implements Drawable, IImage {
 
         private Image image;
 
+        /**
+         * File already found not to be dynamically sizable, so re-reading it cannot help.
+         */
+        private String nonSizableFileName;
+
         public void destroy() {
             if (image != null) {
                 image.dispose();
@@ -1251,9 +1256,17 @@ public final class DartImage extends DartResource implements Drawable, IImage {
             }
             if (imageFileNameProvider != null) {
                 String fileName = DPIUtil.validateAndGetImagePathAtZoom(imageFileNameProvider, 100).element();
-                if (ImageDataLoader.isDynamicallySizable(fileName)) {
-                    ImageData imageDataAtSize = ImageDataLoader.loadBySize(fileName, targetWidth, targetHeight);
-                    return Optional.of(imageDataAtSize);
+                if (fileName.equals(nonSizableFileName)) {
+                    return Optional.empty();
+                }
+                try (InputStream stream = new BufferedInputStream(new FileInputStream(fileName))) {
+                    if (ImageDataLoader.isDynamicallySizable(stream)) {
+                        nonSizableFileName = null;
+                        return Optional.of(ImageDataLoader.loadBySize(stream, targetWidth, targetHeight));
+                    }
+                    nonSizableFileName = fileName;
+                } catch (IOException e) {
+                    SWT.error(SWT.ERROR_IO, e);
                 }
             }
             return Optional.empty();

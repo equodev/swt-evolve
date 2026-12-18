@@ -15,6 +15,7 @@
  */
 package org.eclipse.swt.custom;
 
+import java.util.Arrays;
 import org.eclipse.swt.*;
 import org.eclipse.swt.accessibility.*;
 import org.eclipse.swt.events.*;
@@ -564,7 +565,6 @@ public class DartCTabFolder extends DartComposite implements ICTabFolder {
         int x = borderLeft + SPACING;
         int rightWidth = 0;
         int allWidth = 0;
-        boolean spacingRight = false;
         for (int i = 0; i < controls.length; i++) {
             Point ctrlSize = tabControlSize[i] = !controls[i].isDisposed() && controls[i].getVisible() ? controls[i].computeSize(SWT.DEFAULT, SWT.DEFAULT) : new Point(0, 0);
             int alignment = controlAlignments[i];
@@ -576,9 +576,6 @@ public class DartCTabFolder extends DartComposite implements ICTabFolder {
                 x += ctrlSize.x;
                 leftWidth += ctrlSize.x;
             } else {
-                if ((alignment & SWT.WRAP) == 0 && ctrlSize.x > 0) {
-                    spacingRight = true;
-                }
                 if ((alignment & (SWT.FILL | SWT.WRAP)) == 0) {
                     rightWidth += ctrlSize.x;
                 }
@@ -593,10 +590,10 @@ public class DartCTabFolder extends DartComposite implements ICTabFolder {
                 itemWidth += ((DartCTabItem) item.getImpl()).width;
         }
         int maxWidth = size.x - borderLeft - leftWidth - borderRight;
-        int availableWidth = Math.max(0, maxWidth - itemWidth - rightWidth);
-        availableWidth -= spacingRight ? SPACING * 2 : SPACING;
+        int spacing = allWidth > 0 ? SPACING * 2 : 0;
+        int availableWidth = Math.max(0, maxWidth - itemWidth - rightWidth) - spacing;
         x = size.x - borderRight - SPACING;
-        if (itemWidth + allWidth + SPACING <= maxWidth) {
+        if (itemWidth + allWidth + spacing <= maxWidth) {
             //Everything fits
             for (int i = 0; i < controls.length; i++) {
                 int alignment = controlAlignments[i];
@@ -2421,10 +2418,17 @@ public class DartCTabFolder extends DartComposite implements ICTabFolder {
         }
     }
 
+    /**
+     * Sets the background color of the unselected tabs, clearing any background
+     * gradient set by {@link #setBackground(Color[], int[], boolean)}.
+     */
     @Override
     public void setBackground(Color color) {
         Color wasBackground = dev.equo.swt.ChangeMarks.read(this, self -> self.getValue().getBackground());
         super.setBackground(color);
+        gradientColors = null;
+        gradientPercents = null;
+        gradientVertical = false;
         updateBkImages(true);
         redraw();
         dev.equo.swt.ChangeMarks.ifChanged(this, VCTabFolder.BACKGROUND, wasBackground, self -> self.getValue().getBackground());
@@ -2492,6 +2496,7 @@ public class DartCTabFolder extends DartComposite implements ICTabFolder {
      */
     public void setBackground(Color[] colors, int[] percents, boolean vertical) {
         checkWidget();
+        Color wasBackground = getValue().getBackground();
         if (colors != null) {
             if (percents == null || percents.length != colors.length - 1) {
                 SWT.error(SWT.ERROR_INVALID_ARGUMENT);
@@ -2511,26 +2516,9 @@ public class DartCTabFolder extends DartComposite implements ICTabFolder {
             }
         }
         // Are these settings the same as before?
-        if ((gradientColors != null) && (colors != null) && (gradientColors.length == colors.length)) {
-            boolean same = false;
-            for (int i = 0; i < gradientColors.length; i++) {
-                if (gradientColors[i] == null) {
-                    same = colors[i] == null;
-                } else {
-                    same = gradientColors[i].equals(colors[i]);
-                }
-                if (!same)
-                    break;
-            }
-            if (same) {
-                for (int i = 0; i < gradientPercents.length; i++) {
-                    same = gradientPercents[i] == percents[i];
-                    if (!same)
-                        break;
-                }
-            }
-            if (same && this.gradientVertical == vertical)
-                return;
+        if (colors != null && Arrays.equals(gradientColors, colors) && Arrays.equals(gradientPercents, percents) && gradientVertical == vertical) {
+            dev.equo.swt.ChangeMarks.ifChanged(this, VCTabFolder.BACKGROUND, wasBackground, self -> self.getValue().getBackground());
+            return;
         }
         // Store the new settings
         if (colors == null) {
@@ -2539,19 +2527,15 @@ public class DartCTabFolder extends DartComposite implements ICTabFolder {
             gradientVertical = false;
             setBackground((Color) null);
         } else {
-            gradientColors = new Color[colors.length];
-            for (int i = 0; i < colors.length; ++i) {
-                gradientColors[i] = colors[i];
-            }
-            gradientPercents = new int[percents.length];
-            for (int i = 0; i < percents.length; ++i) {
-                gradientPercents[i] = percents[i];
-            }
+            gradientColors = colors.clone();
+            gradientPercents = percents.clone();
             gradientVertical = vertical;
-            setBackground(gradientColors[gradientColors.length - 1]);
+            super.setBackground(gradientColors[gradientColors.length - 1]);
+            updateBkImages(true);
         }
         // Refresh with the new settings
         redraw();
+        dev.equo.swt.ChangeMarks.ifChanged(this, VCTabFolder.BACKGROUND, wasBackground, self -> self.getValue().getBackground());
     }
 
     @Override
@@ -3075,6 +3059,8 @@ public class DartCTabFolder extends DartComposite implements ICTabFolder {
             showChevron = chevronVisible && items.length > 1;
             if (showChevron) {
                 chevron.setVisible(true);
+                // measured below, and the chevron without its image is narrower
+                updateChevronImage(false);
             }
             if (selectedIndex != -1) {
                 CTabItem tab = items[selectedIndex];
@@ -3124,6 +3110,7 @@ public class DartCTabFolder extends DartComposite implements ICTabFolder {
             // full compression required and a chevron
             showChevron = chevronVisible && items.length > 1;
             if (showChevron) {
+                updateChevronImage(false);
                 tabAreaWidth -= chevron.computeSize(SWT.DEFAULT, SWT.DEFAULT).x;
                 chevron.setVisible(true);
             }
@@ -3658,28 +3645,9 @@ public class DartCTabFolder extends DartComposite implements ICTabFolder {
         }
         // Are these settings the same as before?
         if (selectionBgImage == null) {
-            if ((selectionGradientColors != null) && (colors != null) && (selectionGradientColors.length == colorsLength)) {
-                boolean same = false;
-                for (int i = 0; i < selectionGradientColors.length; i++) {
-                    if (selectionGradientColors[i] == null) {
-                        same = colors[i] == null;
-                    } else {
-                        same = selectionGradientColors[i].equals(colors[i]);
-                    }
-                    if (!same)
-                        break;
-                }
-                if (same) {
-                    for (int i = 0; i < selectionGradientPercents.length; i++) {
-                        same = selectionGradientPercents[i] == percents[i];
-                        if (!same)
-                            break;
-                    }
-                }
-                if (same && this.selectionGradientVertical == vertical) {
-                    dev.equo.swt.ChangeMarks.ifChanged(this, VCTabFolder.SELECTION_BG_IMAGE, wasSelectionBgImage, self -> self.getValue().getSelectionBgImage());
-                    return;
-                }
+            if (selectionGradientColors != null && colors != null && Arrays.equals(selectionGradientColors, 0, selectionGradientColors.length, colors, 0, colorsLength) && Arrays.equals(selectionGradientPercents, percents) && selectionGradientVertical == vertical) {
+                dev.equo.swt.ChangeMarks.ifChanged(this, VCTabFolder.SELECTION_BG_IMAGE, wasSelectionBgImage, self -> self.getValue().getSelectionBgImage());
+                return;
             }
         } else {
             selectionBgImage = null;
@@ -3691,14 +3659,8 @@ public class DartCTabFolder extends DartComposite implements ICTabFolder {
             selectionGradientVertical = false;
             setSelectionBackground((Color) null);
         } else {
-            selectionGradientColors = new Color[colorsLength];
-            for (int i = 0; i < colorsLength; ++i) {
-                selectionGradientColors[i] = colors[i];
-            }
-            selectionGradientPercents = new int[percents.length];
-            for (int i = 0; i < percents.length; ++i) {
-                selectionGradientPercents[i] = percents[i];
-            }
+            selectionGradientColors = Arrays.copyOf(colors, colorsLength);
+            selectionGradientPercents = percents.clone();
             selectionGradientVertical = vertical;
             setSelectionBackground(selectionGradientColors[selectionGradientColors.length - 1]);
         }

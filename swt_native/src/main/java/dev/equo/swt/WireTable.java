@@ -10,7 +10,7 @@ public final class WireTable {
     }
 
     /** The table's fingerprint, which the client compares with its own when it connects. */
-    public static final int FINGERPRINT = 2090780232;
+    public static final int FINGERPRINT = -816477900;
 
     /** Channel names by number: a global name, or what follows a widget's type and id. */
     public static final String[] CHANNELS = {
@@ -934,6 +934,8 @@ public final class WireTable {
             "expandListened",
             "app_variant",
             "ground",
+            "fontAscent",
+            "fontDescent",
     };
 
     /** Properties as `Class.name`, by number; null where no property has the number. */
@@ -1521,6 +1523,8 @@ public final class WireTable {
         property(5020, "StyledTextRenderer.tabLength", null);
         property(5021, "StyledTextRenderer.tabWidth", null);
         property(5022, "StyledTextRenderer.topIndex", null);
+        property(5023, "StyledTextRenderer.fontAscent", "int");
+        property(5024, "StyledTextRenderer.fontDescent", "int");
         property(5056, "TabFolder.items", "ref[]");
         property(5057, "TabFolder.selection", "ref[]");
         property(5120, "TabItem.control", "ref");

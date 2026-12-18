@@ -174,7 +174,7 @@ public final class DartGridLayout extends DartLayout implements IGridLayout {
             while (true) {
                 int lastRow = row + vSpan;
                 if (lastRow >= grid.length) {
-                    Control[][] newGrid = GridLayoutHelper.grownGrid(grid, lastRow);
+                    Control[][] newGrid = new Control[Math.max(lastRow + 4, grid.length * 2)][];
                     System.arraycopy(grid, 0, newGrid, 0, grid.length);
                     grid = newGrid;
                 }
