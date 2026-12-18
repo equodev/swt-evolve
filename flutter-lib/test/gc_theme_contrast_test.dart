@@ -493,6 +493,15 @@ class _GroundState extends State<_Ground> implements GCGround {
   Color? get renderedGround => null;
 
   @override
+  VColor? get unpaintedGround => null;
+
+  @override
+  bool get showsGroundAround => false;
+
+  @override
+  bool get isWindowGround => false;
+
+  @override
   Widget build(BuildContext context) => const SizedBox();
 }
 

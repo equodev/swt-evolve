@@ -244,6 +244,16 @@ class CompositeImpl<T extends CompositeSwt, V extends VComposite>
   @override
   Color? get renderedGround => _renderedGround;
 
+  @override
+  VColor? get unpaintedGround =>
+      paintsAppBackground(context, state.background) ? null : state.background;
+
+  @override
+  bool get showsGroundAround => false;
+
+  @override
+  bool get isWindowGround => false;
+
   final FocusNode _surfaceFocus = NoDirectionalFocusNode(debugLabel: 'CompositeSurface');
 
   /// Stands in for [_surfaceFocus] around the children of a Composite that is no Tab stop, so the

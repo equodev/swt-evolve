@@ -293,6 +293,15 @@ class DecorationsImpl<T extends DecorationsSwt, V extends VDecorations>
   @override
   Color? get groundForChildren => bg;
 
+  @override
+  Color? get renderedGround => state.backgroundImage == null ? bg : null;
+
+  @override
+  bool get showsGroundAround => false;
+
+  @override
+  bool get isWindowGround => true;
+
   /// Keeps the content's state when the menu strip comes or goes above it.
   final GlobalKey _contentKey = GlobalKey();
 

@@ -10,6 +10,7 @@ import '../../gen/item.dart';
 import '../../gen/widget.dart';
 import '../../impl/color_utils.dart';
 import '../../impl/widget_config.dart';
+import '../gcdrawer_evolve.dart' show UnpaintedGrounds;
 import 'font_utils.dart';
 
 /// Runs [callback] once the next frame has been laid out, scheduling that frame if none is pending.
@@ -89,7 +90,8 @@ Color? getBackgroundColor({
   BuildContext? context,
 }) {
   if (paintsAppBackground(context, background)) {
-    return colorFromVColor(background!, defaultColor: defaultColor);
+    final color = colorFromVColor(background!, defaultColor: defaultColor);
+    return (context == null ? null : SwtColorScope.drawnFor(context, color)) ?? color;
   }
 
   return defaultColor;
@@ -446,10 +448,14 @@ EdgeInsets adjustPaddingForAlignment({
 /// window, that Canvas leaves the background it was given unpainted ([unpaintedGround]), and a
 /// control given that same colour, as Eclipse Forms gives every control of a section, leaves it
 /// unpainted too. Painting it would show a block of a colour the Canvas around it does not have.
+///
+/// A Canvas that draws gives the grounds its fills show in the theme's colours as [drawnGrounds]: a
+/// control given such a colour is painted in what the fill shows, as it covers what is drawn there.
 class SwtColorScope extends InheritedWidget {
   final VColor? unpaintedGround;
+  final UnpaintedGrounds? drawnGrounds;
 
-  const SwtColorScope({super.key, this.unpaintedGround, required super.child});
+  const SwtColorScope({super.key, this.unpaintedGround, this.drawnGrounds, required super.child});
 
   static bool isActive(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<SwtColorScope>() != null;
@@ -460,12 +466,17 @@ class SwtColorScope extends InheritedWidget {
     return ground != null && _sameColor(ground, background);
   }
 
+  /// What the publishing Canvas shows where it fills with [color], when not that colour.
+  static Color? drawnFor(BuildContext context, Color color) =>
+      context.dependOnInheritedWidgetOfExactType<SwtColorScope>()?.drawnGrounds?.shownFor(color);
+
   static bool _sameColor(VColor? a, VColor? b) =>
       a?.alpha == b?.alpha && a?.red == b?.red && a?.green == b?.green && a?.blue == b?.blue;
 
   @override
   bool updateShouldNotify(SwtColorScope oldWidget) =>
-      !_sameColor(unpaintedGround, oldWidget.unpaintedGround);
+      !_sameColor(unpaintedGround, oldWidget.unpaintedGround) ||
+      drawnGrounds != oldWidget.drawnGrounds;
 }
 
 /// The SWT control a subtree is built for, published by `ControlImpl.wrap`. An item drawn inside a

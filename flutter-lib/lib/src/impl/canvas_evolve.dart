@@ -6,6 +6,7 @@ import '../comm/comm.dart';
 import 'key_forwarding.dart';
 import 'key_mapping.dart';
 import '../gen/canvas.dart';
+import '../gen/color.dart';
 import '../gen/composite.dart';
 import '../gen/control.dart';
 import '../gen/event.dart';
@@ -19,6 +20,7 @@ import '../gen/widgets.dart';
 import '../nolayout.dart';
 import '../styles.dart';
 import 'composite_evolve.dart';
+import 'gcdrawer_evolve.dart' show UnpaintedGrounds;
 import 'scrollbar_evolve.dart' show sendScrollBarSelectionEvent;
 import '../custom/toolbar_composite.dart';
 import 'color_utils.dart';
@@ -45,14 +47,13 @@ class CanvasGcScope extends InheritedWidget {
   bool updateShouldNotify(CanvasGcScope oldWidget) => false;
 }
 
-class CanvasImpl<T extends CanvasSwt, V extends VCanvas>
-    extends CompositeImpl<T, V> {
+class CanvasImpl<T extends CanvasSwt, V extends VCanvas> extends CompositeImpl<T, V> {
   /// A plain Canvas reads its size as constraints only, ones its parent's layout imposes anyway:
   /// its GC fills it ([wrapWithGCOverlay]) and [NoLayout] lays its children out at their bounds.
   /// Its subclasses draw from the size, and its scroll bars are laid out from it.
   @override
   bool sizeIsLayoutOnly(Size built, int width, int height) =>
-      state.swt == 'Canvas' && !hasStyle(state.style, SWT.H_SCROLL | SWT.V_SCROLL);
+      _isPlain && !hasStyle(state.style, SWT.H_SCROLL | SWT.V_SCROLL);
 
   // Its layer is on the Focus around wrap(), which is further out.
   @override
@@ -78,8 +79,7 @@ class CanvasImpl<T extends CanvasSwt, V extends VCanvas>
   int? _prevHBarSel;
   int? _prevVBarSel;
 
-  CanvasThemeExtension get _theme =>
-      Theme.of(context).extension<CanvasThemeExtension>()!;
+  CanvasThemeExtension get _theme => Theme.of(context).extension<CanvasThemeExtension>()!;
 
   /// What this control falls back to when the application set no background of its own: the
   /// theme's drawing surface. A Decorations hosts controls instead of drawings and overrides it.
@@ -114,6 +114,23 @@ class CanvasImpl<T extends CanvasSwt, V extends VCanvas>
   /// surface, so a child erasing to it (a Hyperlink on a Forms page, whose Form is a Canvas) drew a
   /// block in a token the page around it is not painted in.
   Color? get groundForChildren => ownGround ?? ParentBackgroundScope.backgroundOf(context);
+
+  /// A Canvas and not a subclass, which draws from its own size and paints a ground of its own that
+  /// is not known here.
+  bool get _isPlain => state.swt == 'Canvas';
+
+  bool get _hasImageGround =>
+      state.backgroundImage != null || ParentBackgroundScope.peekBackgroundImageOf(context) != null;
+
+  @override
+  Color? get renderedGround => _isPlain && !_hasImageGround ? ownGround : null;
+
+  @override
+  VColor? get unpaintedGround => ownGround == null ? state.background : null;
+
+  @override
+  bool get showsGroundAround => _isPlain && !_hasImageGround && ownGround == null;
+
   Color get fg => _theme.foregroundColor;
   Color gcBg = Colors.transparent;
 
@@ -241,10 +258,7 @@ class CanvasImpl<T extends CanvasSwt, V extends VCanvas>
       if (hasValidBounds && constraints != null) {
         content = ConstrainedBox(constraints: constraints, child: const SizedBox.expand());
       } else {
-        content = SizedBox(
-          width: widgetTheme.defaultWidth,
-          height: widgetTheme.defaultHeight,
-        );
+        content = SizedBox(width: widgetTheme.defaultWidth, height: widgetTheme.defaultHeight);
       }
       base = wrap(_paintBackground(content));
     }
@@ -258,10 +272,7 @@ class CanvasImpl<T extends CanvasSwt, V extends VCanvas>
       base = ColoredBox(
         color: bg,
         child: ClipRect(
-          child: Transform.translate(
-            offset: Offset(_localHScrollPx, _localVScrollPx),
-            child: base,
-          ),
+          child: Transform.translate(offset: Offset(_localHScrollPx, _localVScrollPx), child: base),
         ),
       );
     }
@@ -290,42 +301,46 @@ class CanvasImpl<T extends CanvasSwt, V extends VCanvas>
     // Always mounted: unmounting it when a child appears would drop a held focus to the previous holder.
     // Forwards only the Canvas's own keys to SWT; a child's key is left to the child. Checked per event,
     // since an external node keeps the callback from its first build.
-    return inOwnLayer(Focus(
-      focusNode: _keyboardFocus,
-      onKeyEvent: (node, event) {
-        if (!node.hasPrimaryFocus) {
-          return KeyEventResult.ignored;
-        }
-        // Java has the Tab already and decides it; the Display's traversal scope waits for that verdict.
-        if (displayLevelKeyForwardingActive && event.logicalKey == LogicalKeyboardKey.tab && event is! KeyUpEvent) {
-          return KeyEventResult.ignored;
-        }
-        final vEvent = mapNewKeyEventToSwt(event);
-        if (vEvent.keyCode != 0 || vEvent.character != 0) {
-          // When a whole-tree Display forwards keys from its single top-level handler, that handler
-          // already delivers this key to Java (routed to the focused Canvas); forwarding again here
-          // would double-dispatch. Still consume it so the native window doesn't beep.
-          if (!displayLevelKeyForwardingActive) {
-            forwardControlKey(event,
-                keyDown: (v) => widget.sendKeyKeyDown(state, v), keyUp: (v) => widget.sendKeyKeyUp(state, v));
+    return inOwnLayer(
+      Focus(
+        focusNode: _keyboardFocus,
+        onKeyEvent: (node, event) {
+          if (!node.hasPrimaryFocus) {
+            return KeyEventResult.ignored;
           }
-          // Consume it: the key is handled by the (SWT/embedded) widget. Letting it
-          // bubble to the native window makes macOS ring the unhandled-key beep on
-          // every keystroke.
-          return KeyEventResult.handled;
-        }
-        return KeyEventResult.ignored;
-      },
-      child: content,
-    ));
+          // Java has the Tab already and decides it; the Display's traversal scope waits for that verdict.
+          if (displayLevelKeyForwardingActive &&
+              event.logicalKey == LogicalKeyboardKey.tab &&
+              event is! KeyUpEvent) {
+            return KeyEventResult.ignored;
+          }
+          final vEvent = mapNewKeyEventToSwt(event);
+          if (vEvent.keyCode != 0 || vEvent.character != 0) {
+            // When a whole-tree Display forwards keys from its single top-level handler, that handler
+            // already delivers this key to Java (routed to the focused Canvas); forwarding again here
+            // would double-dispatch. Still consume it so the native window doesn't beep.
+            if (!displayLevelKeyForwardingActive) {
+              forwardControlKey(
+                event,
+                keyDown: (v) => widget.sendKeyKeyDown(state, v),
+                keyUp: (v) => widget.sendKeyKeyUp(state, v),
+              );
+            }
+            // Consume it: the key is handled by the (SWT/embedded) widget. Letting it
+            // bubble to the native window makes macOS ring the unhandled-key beep on
+            // every keystroke.
+            return KeyEventResult.handled;
+          }
+          return KeyEventResult.ignored;
+        },
+        child: content,
+      ),
+    );
   }
 
   Size getBounds() {
     if (hasBounds(state.bounds)) {
-      return Size(
-        state.bounds!.width.toDouble(),
-        state.bounds!.height.toDouble(),
-      );
+      return Size(state.bounds!.width.toDouble(), state.bounds!.height.toDouble());
     }
     return Size(_theme.defaultWidth, _theme.defaultHeight);
   }
@@ -349,7 +364,8 @@ class CanvasImpl<T extends CanvasSwt, V extends VCanvas>
       // A trim bar is themed as a whole, so a Canvas contributed to one hosts ordinary status
       // controls rather than application-colored content. Neither does a Canvas whose ground is a
       // background image (a Forms or Mylyn header): what sits on it is chrome, not a grid's editor.
-      child: !gcUsesThemeColors(gcOverlay?.themedCanvas) &&
+      child:
+          !gcUsesThemeColors(gcOverlay?.themedCanvas) &&
               hostsAppColoredContent &&
               state.backgroundImage == null &&
               !ToolbarAreaMarker.of(context)
@@ -357,7 +373,9 @@ class CanvasImpl<T extends CanvasSwt, V extends VCanvas>
               // A Canvas that paints itself may draw that ground where its controls sit, as a grid
               // fills its cells: there what is under a control is the drawing, not the theme.
               unpaintedGround: ownGround == null && !gcMounted ? state.background : null,
-              child: NoLayout(children: children, composite: state))
+              drawnGrounds: gcMounted ? UnpaintedGrounds.around(context as StatefulElement) : null,
+              child: NoLayout(children: children, composite: state),
+            )
           : NoLayout(children: children, composite: state),
     );
     // Paint this Canvas's own resolved background behind its children (mirrors
@@ -390,17 +408,19 @@ class CanvasImpl<T extends CanvasSwt, V extends VCanvas>
         // a block the surrounding Composite is not painted in.
         if ((state.hasOwnBackground ?? false) && ownGround != null)
           Positioned.fill(child: ColoredBox(color: ownGround!)),
-        Positioned.fill(child: IgnorePointer(child: CanvasGcScope(canvas: this, child: gcWidget))),
+        Positioned.fill(
+          child: IgnorePointer(
+            child: CanvasGcScope(canvas: this, child: gcWidget),
+          ),
+        ),
         child,
       ],
     );
   }
 
   /// Claims presses on the bar so the control does not also take them (see [unreportedPointers]).
-  Widget _claimsPointers(Widget bar) => Listener(
-        onPointerDown: (e) => unreportedPointers.add(e.pointer),
-        child: bar,
-      );
+  Widget _claimsPointers(Widget bar) =>
+      Listener(onPointerDown: (e) => unreportedPointers.add(e.pointer), child: bar);
 
   /// [onWheel], when given, replaces the default wheel handling.
   Widget wrapWithScrollbars(Widget base, {void Function(PointerScrollEvent event)? onWheel}) {
@@ -408,7 +428,7 @@ class CanvasImpl<T extends CanvasSwt, V extends VCanvas>
     final vBar = state.verticalBar;
     final showHBar = hBar != null && hBar.visible != false && _isScrollable(hBar);
     final showVBar = vBar != null && vBar.visible != false && _isScrollable(vBar);
-    
+
     if (!showVBar && !showHBar) {
       void onSignal(PointerSignalEvent event) {
         if (event is PointerScrollEvent && onWheel != null) {
@@ -466,16 +486,18 @@ class CanvasImpl<T extends CanvasSwt, V extends VCanvas>
               right: 0,
               bottom: showHBar ? _kBarSize : 0,
               width: _kBarSize,
-              child: _claimsPointers(_CanvasScrollBar(
-                bar: vBar!,
-                vertical: true,
-                onSelection: _sendSelection,
-                onDragStateChanged: onDragStateChanged,
-                onDragPixelDelta: (px) {
-                  _isSnapping = false;
-                  setState(() => _localVScrollPx = px);
-                },
-              )),
+              child: _claimsPointers(
+                _CanvasScrollBar(
+                  bar: vBar!,
+                  vertical: true,
+                  onSelection: _sendSelection,
+                  onDragStateChanged: onDragStateChanged,
+                  onDragPixelDelta: (px) {
+                    _isSnapping = false;
+                    setState(() => _localVScrollPx = px);
+                  },
+                ),
+              ),
             ),
           if (showHBar)
             Positioned(
@@ -483,16 +505,18 @@ class CanvasImpl<T extends CanvasSwt, V extends VCanvas>
               right: showVBar ? _kBarSize : 0,
               bottom: 0,
               height: _kBarSize,
-              child: _claimsPointers(_CanvasScrollBar(
-                bar: hBar!,
-                vertical: false,
-                onSelection: _sendSelection,
-                onDragStateChanged: onDragStateChanged,
-                onDragPixelDelta: (px) {
-                  _isSnapping = false;
-                  setState(() => _localHScrollPx = px);
-                },
-              )),
+              child: _claimsPointers(
+                _CanvasScrollBar(
+                  bar: hBar!,
+                  vertical: false,
+                  onSelection: _sendSelection,
+                  onDragStateChanged: onDragStateChanged,
+                  onDragPixelDelta: (px) {
+                    _isSnapping = false;
+                    setState(() => _localHScrollPx = px);
+                  },
+                ),
+              ),
             ),
           if (showVBar && showHBar)
             Positioned(
@@ -591,11 +615,13 @@ class _CanvasScrollBarState extends State<_CanvasScrollBar> {
   int? _dragStartSelection;
   int? _currentDragSelection;
   bool _hovered = false;
+
   /// Hovered or dragged: the thumb takes its hover colour, repainted without a rebuild.
   final _active = ValueNotifier(false);
   Timer? _dragThrottleTimer;
   // Kept as a value: the registry updates the bar in place, so oldWidget.bar is widget.bar.
   int? _lastSelection;
+
   /// A press on the track moved the thumb and holds it until the button comes up or a drag takes over.
   bool _trackHeld = false;
 
@@ -642,13 +668,11 @@ class _CanvasScrollBarState extends State<_CanvasScrollBar> {
     );
   }
 
-  void _updateActive() =>
-      _active.value = _hovered || _dragStartPointerOffset != null;
+  void _updateActive() => _active.value = _hovered || _dragStartPointerOffset != null;
 
   void _onDragStart(DragStartDetails details) {
     _trackHeld = false;
-    _dragStartPointerOffset =
-        widget.vertical ? details.localPosition.dy : details.localPosition.dx;
+    _dragStartPointerOffset = widget.vertical ? details.localPosition.dy : details.localPosition.dx;
     // From where the thumb is shown, which a press on the track may already have moved.
     _dragStartSelection = _displaySelection;
     _currentDragSelection = _displaySelection;
@@ -659,13 +683,11 @@ class _CanvasScrollBarState extends State<_CanvasScrollBar> {
 
   void _onDragUpdate(DragUpdateDetails details, double trackSize) {
     if (_dragStartPointerOffset == null || _dragStartSelection == null) return;
-    final current =
-        widget.vertical ? details.localPosition.dy : details.localPosition.dx;
+    final current = widget.vertical ? details.localPosition.dy : details.localPosition.dx;
     final delta = current - _dragStartPointerOffset!;
     final geometry = _geometry(trackSize);
     if (_maximum - _minimum - _thumb <= 0 || geometry.travel <= 0) return;
-    _currentDragSelection =
-        geometry.dragged(_dragStartSelection!.toDouble(), delta).round();
+    _currentDragSelection = geometry.dragged(_dragStartSelection!.toDouble(), delta).round();
     setState(() {});
     _dragThrottleTimer ??= Timer(const Duration(milliseconds: 50), () {
       _dragThrottleTimer = null;
@@ -692,8 +714,7 @@ class _CanvasScrollBarState extends State<_CanvasScrollBar> {
     final paging = HardwareKeyboard.instance.isShiftPressed;
     final shown = _displaySelection;
     final target = _geometry(trackSize)
-        .pressTarget(at, shown.toDouble(),
-            paging: paging, pageIncrement: _pageIncrement.toDouble())
+        .pressTarget(at, shown.toDouble(), paging: paging, pageIncrement: _pageIncrement.toDouble())
         ?.round();
     if (target == null || target == shown) return;
     setState(() => _currentDragSelection = target);
@@ -701,8 +722,8 @@ class _CanvasScrollBarState extends State<_CanvasScrollBar> {
     final detail = !paging
         ? SWT.DRAG
         : target > shown
-            ? SWT.PAGE_DOWN
-            : SWT.PAGE_UP;
+        ? SWT.PAGE_DOWN
+        : SWT.PAGE_UP;
     _send(target, detail);
   }
 
@@ -737,15 +758,13 @@ class _CanvasScrollBarState extends State<_CanvasScrollBar> {
 
   @override
   Widget build(BuildContext context) {
-    final scrollTheme =
-        Theme.of(context).extension<ScrolledCompositeThemeExtension>()!;
+    final scrollTheme = Theme.of(context).extension<ScrolledCompositeThemeExtension>()!;
     final thickness = scrollTheme.scrollbarThickness;
     final radius = scrollTheme.scrollbarRadius;
 
     return TimedLayoutBuilder(
       builder: (context, constraints) {
-        final trackSize =
-            widget.vertical ? constraints.maxHeight : constraints.maxWidth;
+        final trackSize = widget.vertical ? constraints.maxHeight : constraints.maxWidth;
         final geometry = _geometry(trackSize);
         final enabled = widget.bar.enabled != false;
 
@@ -758,8 +777,7 @@ class _CanvasScrollBarState extends State<_CanvasScrollBar> {
           thickness: thickness,
           radius: radius,
           active: _active,
-          activeThumbColor:
-              scrollBarThumbColor(scrollTheme, active: true, enabled: enabled),
+          activeThumbColor: scrollBarThumbColor(scrollTheme, active: true, enabled: enabled),
         );
 
         return MouseRegion(
@@ -783,19 +801,14 @@ class _CanvasScrollBarState extends State<_CanvasScrollBar> {
               onVerticalDragUpdate: (widget.vertical && enabled)
                   ? (d) => _onDragUpdate(d, trackSize)
                   : null,
-              onVerticalDragEnd:
-                  (widget.vertical && enabled) ? (d) => _onDragEnd(d) : null,
-              onVerticalDragCancel:
-                  (widget.vertical && enabled) ? _onDragCancel : null,
-              onHorizontalDragStart:
-                  (!widget.vertical && enabled) ? _onDragStart : null,
+              onVerticalDragEnd: (widget.vertical && enabled) ? (d) => _onDragEnd(d) : null,
+              onVerticalDragCancel: (widget.vertical && enabled) ? _onDragCancel : null,
+              onHorizontalDragStart: (!widget.vertical && enabled) ? _onDragStart : null,
               onHorizontalDragUpdate: (!widget.vertical && enabled)
                   ? (d) => _onDragUpdate(d, trackSize)
                   : null,
-              onHorizontalDragEnd:
-                  (!widget.vertical && enabled) ? (d) => _onDragEnd(d) : null,
-              onHorizontalDragCancel:
-                  (!widget.vertical && enabled) ? _onDragCancel : null,
+              onHorizontalDragEnd: (!widget.vertical && enabled) ? (d) => _onDragEnd(d) : null,
+              onHorizontalDragCancel: (!widget.vertical && enabled) ? _onDragCancel : null,
               // Always shown, as a native SWT bar is; the client area already leaves its room.
               child: CustomPaint(
                 painter: painter,

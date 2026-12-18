@@ -5,7 +5,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart' show kIsWasm, kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWasm, kIsWeb, listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_svg/flutter_svg.dart';
@@ -44,6 +44,10 @@ import '../comm/widget_wire.dart' show WidgetWireReader, WidgetWireWriter;
 // ─────────────────────────────────────────────
 // GCDrawer — concrete shape engine
 // ─────────────────────────────────────────────
+
+// Mid-grey L*: a colour darker than it reads as dark; a theme fill darker than it has its room
+// above, a lighter one below.
+const double _midLstar = 50;
 
 class GCDrawer extends GCDrawerBase {
   final List<Shape> shapes = [];
@@ -318,6 +322,7 @@ class GCDrawer extends GCDrawerBase {
       _rowFills.clear();
       rowFill?.call()?.painted(state.id);
       _settleNormalFill();
+      _forgetGrounds();
       final cycleTheme = _canvasTheme;
       final cycleColors = cycleStaging.isEmpty ? appColorState : _stagedColors;
       // Nothing to wait for: committed now, with nothing made for the wait.
@@ -628,7 +633,7 @@ class GCDrawer extends GCDrawerBase {
   void _repaintIfThemeChanged() {
     if (_fullRepaintRequested || shapes.isEmpty) return;
     if (_sceneColors == appColorState) {
-      if (!_useThemeColors) return;
+      if (!_useThemeColors && !_showsGrounds) return;
       final painted = _sceneTheme;
       if (painted == null || painted == _canvasTheme) return;
     }
@@ -716,8 +721,8 @@ class GCDrawer extends GCDrawerBase {
       _themed(state.background, _canvasTheme?.fillColor, _swtBackground));
   Color get textBackgroundColor =>
       _hostGround ??
-      _keepingContrast(_themed(
-          state.background, _canvasTheme?.textBackgroundColor, _swtBackground));
+      _asGround(_keepingContrast(_themed(
+          state.background, _canvasTheme?.textBackgroundColor, _swtBackground)));
 
   // L* a fill that differs from the normal one moves away from the theme's fill: a little more than
   // its own L* distance to the normal fill while that is small, approaching the maximum as it grows.
@@ -728,8 +733,6 @@ class GCDrawer extends GCDrawerBase {
   // Below both, a fill reads as the normal one and takes the theme fill as it is.
   static const double _minLstarDifference = 1;
   static const double _minTint = 0.01;
-  // Mid-grey L*: a theme fill darker than it has its room above, a lighter one below.
-  static const double _midLstar = 50;
   static const int _maxTrackedFills = 256;
 
   // Keeps a hover or selection apart from the normal fill under the theme, moving it toward the side
@@ -853,6 +856,34 @@ class GCDrawer extends GCDrawerBase {
     final swtGround = hostGround.swtGround;
     if (rendered == null || swtGround == null || state.background == null) return null;
     return colorFromVColor(state.background) == colorFromVColor(swtGround) ? rendered : null;
+  }
+
+  // Looked up once a paint: every fill asks.
+  UnpaintedGrounds? _grounds;
+  bool _groundsRead = false;
+  // Whether a fill of this GC was shown as a ground of the theme, which then follows the theme.
+  bool _showsGrounds = false;
+
+  void _forgetGrounds() {
+    _grounds = null;
+    _groundsRead = false;
+  }
+
+  /// [color], what a rectangle is filled in, or what it shows when it is a background the application
+  /// set around here that the theme paints instead, or a shade of one ([UnpaintedGrounds]).
+  Color _asGround(Color color) {
+    final host = widgetContext;
+    if (_useThemeColors || state.background == null || host is! StatefulElement || !host.mounted) {
+      return color;
+    }
+    if (!_groundsRead) {
+      _groundsRead = true;
+      _grounds = UnpaintedGrounds.around(host);
+    }
+    final ground = _grounds?.shownFor(color);
+    if (ground == null) return color;
+    _showsGrounds = true;
+    return ground;
   }
 
   Color get strokeColor =>
@@ -1411,7 +1442,7 @@ class GCDrawer extends GCDrawerBase {
             Path()..addRRect(RRect.fromRectXY(rect, arcWidth / 2.0, arcHeight / 2.0)))) {
       return;
     }
-    final color = isFilled ? applyAlpha(_asRowFill(rect, fillColor)) : applyAlpha(strokeColor);
+    final color = isFilled ? applyAlpha(_asRowFill(rect, _asGround(fillColor))) : applyAlpha(strokeColor);
     if (isFilled) _recordRowFill(rect, color, applyAlpha(fillColor));
     final strokeWidth = isFilled ? 0.0 : lineWidth;
     if (!isFilled &&
@@ -1451,7 +1482,7 @@ class GCDrawer extends GCDrawerBase {
   }) {
     final rect = _getRectFromArgs(x, y, width, height);
     if (isFilled && _patterned && _addPatternFill(Path()..addRect(rect))) return;
-    final color = isFilled ? applyAlpha(_asRowFill(rect, fillColor)) : applyAlpha(strokeColor);
+    final color = isFilled ? applyAlpha(_asRowFill(rect, _asGround(fillColor))) : applyAlpha(strokeColor);
     if (isFilled) _recordRowFill(rect, color, applyAlpha(fillColor));
     final strokeWidth = isFilled ? 0.0 : lineWidth;
     if (!isFilled &&
@@ -4462,6 +4493,88 @@ abstract interface class GCGround {
   VColor? get swtGround;
 
   Color? get renderedGround;
+
+  /// The background the application set on the control when the theme is painted instead of it.
+  VColor? get unpaintedGround;
+
+  /// Whether the control paints no ground, so the one around it shows.
+  bool get showsGroundAround;
+
+  /// Whether the control is a window, past which there is no ground around.
+  bool get isWindowGround;
+}
+
+/// The backgrounds the application set on a control and on those around it, up to its window, that
+/// the theme paints instead, and the ground on screen there. A fill in one of them is the control
+/// blending into its surroundings, and in the application's colour it would show as a block.
+class UnpaintedGrounds {
+  UnpaintedGrounds._(this._given, this._shown);
+
+  final List<Color> _given;
+  final Color _shown;
+
+  /// Those of the control [host] builds, or null when there is none, or when what is on screen there
+  /// is an image, translucent or a control's own drawing.
+  static UnpaintedGrounds? around(StatefulElement host) {
+    final given = <Color>[];
+    Color? shown;
+    bool visit(Element element) {
+      final state = element is StatefulElement ? element.state : null;
+      if (state is! GCGround) return true;
+      final GCGround ground = state as GCGround;
+      final unpainted = ground.unpaintedGround;
+      if (unpainted != null) given.add(colorFromVColor(unpainted));
+      if (shown == null) {
+        shown = ground.showsGroundAround
+            ? ParentBackgroundScope.backgroundOf(element)
+            : ground.renderedGround;
+        if (shown == null && !ground.showsGroundAround) return false;
+      }
+      return !ground.isWindowGround;
+    }
+
+    if (visit(host)) host.visitAncestorElements(visit);
+    final ground = shown;
+    return ground == null || ground.a < 1 || given.isEmpty ? null : UnpaintedGrounds._(given, ground);
+  }
+
+  // L* a fill may be from a ground, and chroma it may differ by, to be a shade of it.
+  static const double _maxShade = 10;
+  static const double _maxShadeChroma = 0.03;
+
+  final Map<Color, Color?> _shownByColor = {};
+
+  /// What a fill in [color] shows, or null when it keeps its colour. One of these backgrounds shows
+  /// the ground on screen. A shade of one, as an application derives for an unselected tab, is as
+  /// much lighter or darker than that ground. Null too when one is light and the other dark: what is
+  /// drawn on it was coloured for the application's.
+  Color? shownFor(Color color) => _shownByColor.putIfAbsent(color, () => _resolve(color));
+
+  Color? _resolve(Color color) {
+    if (color.a < 1) return null;
+    final own = lstar(color), shown = lstar(_shown);
+    double? shade;
+    for (final given in _given) {
+      final ground = lstar(given);
+      if ((ground < _midLstar) != (shown < _midLstar)) continue;
+      if (given == color) return _shown;
+      final difference = own - ground;
+      if (difference.abs() > _maxShade ||
+          chroma(color) > _maxShadeChroma ||
+          (chroma(color) - chroma(given)).abs() > _maxShadeChroma) {
+        continue;
+      }
+      if (shade == null || difference.abs() < shade.abs()) shade = difference;
+    }
+    return shade == null ? null : withLstar(_shown, (shown + shade).clamp(0.0, 100.0));
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is UnpaintedGrounds && other._shown == _shown && listEquals(other._given, _given);
+
+  @override
+  int get hashCode => Object.hash(_shown, Object.hashAll(_given));
 }
 
 class RectShape extends Shape implements _Piece {
