@@ -17,6 +17,7 @@ import 'package:swtflutter/src/impl/widget_config.dart';
 import 'package:swtflutter/src/theme/theme_extensions/color_scheme_extension.dart';
 import 'src/styles.dart';
 import 'src/theme/named_theme.dart';
+import 'src/theme/theme_extensions/composite_theme_extension.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -703,6 +704,11 @@ class EvolveApp extends StatelessWidget {
     this.mayBeTranslucent = false,
   }) : super(key: key);
 
+  static ThemeData _groundedInTheme(ThemeData theme) {
+    final ground = theme.extension<CompositeThemeExtension>()?.backgroundColor;
+    return ground == null ? theme : theme.copyWith(scaffoldBackgroundColor: ground);
+  }
+
   /// Wraps the main window's body with CSD chrome (resize edges, optional title strip /
   /// floating controls). Sub-view clients pass through unchanged.
   Widget _maybeWrapCsd(Widget body) =>
@@ -738,6 +744,15 @@ class EvolveApp extends StatelessWidget {
           final namedTheme = namedThemeFor(themeName);
           lightTheme = namedTheme.build(backgroundColor, dark: false);
           darkTheme = namedTheme.build(backgroundColor, dark: true);
+        }
+        // backgroundColor is the system widget background of the variant Java opened the window
+        // in; the other variant grounds the window in its own theme.
+        if (backgroundColor != null) {
+          if (theme == ThemeMode.dark) {
+            lightTheme = _groundedInTheme(lightTheme);
+          } else {
+            darkTheme = _groundedInTheme(darkTheme);
+          }
         }
         final translucent = mayBeTranslucent && translucentChrome;
         if (translucent) {
