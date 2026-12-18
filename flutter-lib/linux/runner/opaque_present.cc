@@ -21,6 +21,7 @@
 
 #include "engine_got.h"
 #include "engine_vsync.h"
+#include "shared_frame.h"
 
 #include <dlfcn.h>
 #include <gdk/gdkx.h>
@@ -201,9 +202,13 @@ GdkGLContext *g_paint_context = nullptr;
 void *g_paint_glx = nullptr;
 void *(*g_glx_get_current_context)() = nullptr;
 
+// The GLX context GDK last made current here, the window's or the engine's: what OpaquePresentRelease may let go of.
+void *g_gdk_glx = nullptr;
+
 void NotePaintContext() {
   g_paint_context = gdk_gl_context_get_current();
   g_paint_glx = g_paint_context != nullptr && g_glx_get_current_context != nullptr ? g_glx_get_current_context() : nullptr;
+  g_gdk_glx = g_paint_glx;
 }
 
 // The engine makes its render context current before each draw of a frame in fl_view_renderer_draw
@@ -221,6 +226,7 @@ void EngineMakeCurrent(GdkGLContext *context) {
     return;
   }
   gdk_gl_context_make_current(context);
+  if (g_glx_get_current_context != nullptr) g_gdk_glx = g_glx_get_current_context();
 }
 
 void EngineClearCurrent() {
@@ -250,7 +256,6 @@ struct SwapInterval {
 } g_swap;
 
 void LoadSwapInterval(void *(*proc)(const GLubyte *)) {
-  if (getenv("EQUO_SWT_SWAP_WAIT") != nullptr) return;
   auto load = [&](auto &fn, const char *name) {
     fn = reinterpret_cast<std::remove_reference_t<decltype(fn)>>(proc(reinterpret_cast<const GLubyte *>(name)));
   };
@@ -296,7 +301,12 @@ void DrawOpaque(cairo_t *cr, GdkWindow *window, int source, int source_type, int
   int i = copy->next;
   copy->next = 1 - i;
   if (held.texture == static_cast<GLuint>(source) && held.context == context) {
-    Upload(copy, i, held);
+    GLuint shared = SharedFrameTexture(held.pixels, held.width, held.height);
+    if (shared != 0) {
+      Blit(copy, i, shared);
+    } else {
+      Upload(copy, i, held);
+    }
   } else {
     Blit(copy, i, static_cast<GLuint>(source));
   }
@@ -308,12 +318,16 @@ void DrawOpaque(cairo_t *cr, GdkWindow *window, int source, int source_type, int
 
 } // namespace
 
+void OpaquePresentRelease() {
+  if (g_gdk_glx == nullptr || gdk_gl_context_get_current() == nullptr || g_glx_get_current_context() != g_gdk_glx) return;
+  gdk_gl_context_clear_current();
+  g_gdk_glx = nullptr;
+}
+
 bool OpaquePresentInstall() {
   static int installed = -1;
   if (installed >= 0) return installed == 1;
   installed = 0;
-  const char *off = getenv("EQUO_SWT_OPAQUE_PRESENT");
-  if (off != nullptr && strcmp(off, "0") == 0) return false;
   GdkDisplay *display = gdk_display_get_default();
   if (display == nullptr || !GDK_IS_X11_DISPLAY(display) || !LoadGl()) return false;
   if (EngineGotPatch("gdk_cairo_draw_from_gl", reinterpret_cast<void *>(&DrawOpaque)) == 0) {
@@ -336,11 +350,14 @@ bool OpaquePresentInstall() {
   }
   // Frames uploaded straight into the RGB texture; without this each is copied there on the GPU.
   // EQUO_SWT_OPAQUE_PRESENT=copy keeps the copy.
-  if (off != nullptr && strcmp(off, "copy") == 0) return true;
+  const char *mode = getenv("EQUO_SWT_OPAQUE_PRESENT");
+  if (mode != nullptr && strcmp(mode, "copy") == 0) return true;
   g_epoxy_tex_image = reinterpret_cast<TexImage2DFn *>(dlsym(RTLD_DEFAULT, "epoxy_glTexImage2D"));
   if (g_epoxy_tex_image == nullptr ||
       EngineGotPatch("epoxy_glTexImage2D", reinterpret_cast<void *>(&g_engine_tex_image)) == 0) {
     g_warning("epoxy_glTexImage2D not found in the engine's relocations; frames are copied on the GPU");
+    return true;
   }
+  if (!SharedFrameInstall()) g_warning("epoxy_glReadPixels not found in the engine's relocations; frames go through memory");
   return true;
 }

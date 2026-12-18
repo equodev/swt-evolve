@@ -10,6 +10,7 @@ set(REQUIRED_SYMBOLS
   gdk_cairo_draw_from_gl      # opaque_present.cc
   gdk_gl_context_make_current # opaque_present.cc
   epoxy_glTexImage2D          # opaque_present.cc
+  epoxy_glReadPixels          # shared_frame.cc
   gtk_widget_queue_draw       # draw_on_arrival.cc
 )
 

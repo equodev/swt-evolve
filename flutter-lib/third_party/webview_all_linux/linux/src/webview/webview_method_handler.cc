@@ -2,6 +2,10 @@
 #include "webview/download_policy.h"
 #include "webview/webview_internal.h"
 
+#include <gdk/gdk.h>
+#ifdef GDK_WINDOWING_X11
+#include <gdk/gdkx.h>
+#endif
 #include <libsoup/soup.h>
 
 #include <algorithm>
@@ -61,12 +65,29 @@ gint clamp_int64_to_gint(gint64 value) {
                                  static_cast<gint64>(G_MAXINT)));
 }
 
+// On X11 the window GtkOverlay keeps the page in becomes an X window of its own. Without one GTK draws the page
+// into the toplevel, whose Flutter frames are OpenGL: every frame then reads the page's area back from the X
+// server and uploads it again, changed or not (12 ms a frame with NVIDIA's driver). It has to be the overlay's
+// window: GTK leaves out a widget that is *in* another X window, not one that only has its own. The page is above
+// the Flutter view either way.
+void give_own_x_window(GtkWidget *container, gpointer) {
+#ifdef GDK_WINDOWING_X11
+  GdkWindow *window = gtk_widget_get_window(container);
+  GdkWindow *holder = window != nullptr ? gdk_window_get_parent(window) : nullptr;
+  if (holder != nullptr && GDK_IS_X11_WINDOW(holder) &&
+      holder != gdk_window_get_toplevel(holder)) {
+    gdk_window_ensure_native(holder);
+  }
+#endif
+}
+
 GtkWidget *ensure_clip_container(LinuxWebView *webview, GtkOverlay *overlay) {
   if (webview->clip_container != nullptr) {
     return webview->clip_container;
   }
 
   GtkWidget *container = gtk_layout_new(nullptr, nullptr);
+  g_signal_connect_after(container, "realize", G_CALLBACK(give_own_x_window), nullptr);
   gtk_widget_set_halign(container, GTK_ALIGN_START);
   gtk_widget_set_valign(container, GTK_ALIGN_START);
   gtk_widget_set_hexpand(container, FALSE);

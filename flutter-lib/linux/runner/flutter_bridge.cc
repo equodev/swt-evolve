@@ -1033,6 +1033,7 @@ Java_dev_equo_swt_FlutterNative_PumpMessages(JNIEnv *env, jclass cls, jint maxMe
     gtk_main_iteration_do(FALSE);
     count++;
   }
+  OpaquePresentRelease();
   EngineTraceEnd("Equo::PumpMessages");
   return count;
 }
@@ -1063,6 +1064,7 @@ Java_dev_equo_swt_FlutterNative_Pump(JNIEnv *env, jclass cls, jlong context) {
       break;
     }
   }
+  OpaquePresentRelease();
   EngineTraceEnd("Equo::Pump");
   if (ctx && ctx->closed) {
     if (ctx->window_channel) {
@@ -1093,6 +1095,7 @@ Java_dev_equo_swt_FlutterNative_WaitEvents(JNIEnv *env, jclass cls, jlong contex
   g_source_attach(timeout, mc);
   EngineTraceBegin("Equo::Wait");
   g_main_context_iteration(mc, TRUE);
+  OpaquePresentRelease();
   EngineTraceEnd("Equo::Wait");
   g_source_destroy(timeout);
   g_source_unref(timeout);

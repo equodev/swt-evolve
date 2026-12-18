@@ -17,6 +17,7 @@ add_library(${FLUTTER_LIBRARY_NAME} SHARED
   "gl_context.cc"
   "motion_on_arrival.cc"
   "opaque_present.cc"
+  "shared_frame.cc"
   "system_cursor.cc"
   "gl_present_hook.cc"
   "glx_visual.cc"

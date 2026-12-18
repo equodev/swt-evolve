@@ -40,6 +40,13 @@ void Skipped(const char *why) {
 // The engine's gtk_widget_queue_draw: the redraw is queued as before, and a window drawn on arrival
 // paints at once. A paint that queues another redraw does not paint again inside itself; GDK takes
 // that one at its next tick.
+//
+// So is one that comes sooner after a paint than that paint took. Each frame queues a redraw, and one turn of
+// GTK's loop takes all that are queued: where a paint takes longer than a frame lasts, painting each of them
+// lets more queue meanwhile than the turn took, so every turn is longer than the last and the application gets
+// control back after seconds. GDK's tick paints once for all of them, with the newest frame.
+gint64 g_paint_ended = 0, g_paint_took = 0;
+
 void QueueDraw(GtkWidget *widget) {
   gtk_widget_queue_draw(widget);
   if (g_painting) return Skipped("Equo::DrawSkipped:painting");
@@ -51,6 +58,8 @@ void QueueDraw(GtkWidget *widget) {
   if (ResizedLately(top)) return Skipped("Equo::DrawSkipped:resized");
   GdkWindow *window = gtk_widget_get_window(top);
   if (window == nullptr || !gdk_window_is_viewable(window)) return Skipped("Equo::DrawSkipped:hidden");
+  const gint64 began = g_get_monotonic_time();
+  if (began - g_paint_ended < g_paint_took) return Skipped("Equo::DrawSkipped:behind");
   g_painting = true;
   EngineTraceBegin("Equo::DrawOnArrival");
   G_GNUC_BEGIN_IGNORE_DEPRECATIONS
@@ -58,6 +67,8 @@ void QueueDraw(GtkWidget *widget) {
   G_GNUC_END_IGNORE_DEPRECATIONS
   EngineTraceEnd("Equo::DrawOnArrival");
   g_painting = false;
+  g_paint_ended = g_get_monotonic_time();
+  g_paint_took = g_paint_ended - began;
 }
 
 } // namespace

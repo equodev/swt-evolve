@@ -18,6 +18,9 @@
 // when that instance does not look like the one this was written against.
 bool EngineVsyncInstall(FlEngine *engine, GtkWidget *window);
 
+// Asks every engine for a new frame. GTK thread.
+void EngineScheduleFrames();
+
 // |engine|'s FlMouseCursorHandler, which emits "cursor-changed" when Flutter asks for a cursor, or
 // null when FlEngine's instance does not look like the one this was written against.
 GObject *EngineMouseCursorHandler(FlEngine *engine);

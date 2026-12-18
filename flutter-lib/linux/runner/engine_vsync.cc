@@ -184,6 +184,13 @@ void HoldEngines() {
 }
 } // namespace
 
+void EngineScheduleFrames() {
+  for (GObject *engine : g_engines) {
+    auto *instance = reinterpret_cast<FlEngineInstance *>(engine);
+    if (instance->engine != nullptr) instance->embedder_api.ScheduleFrame(instance->engine);
+  }
+}
+
 void EngineHoldAtExit() {
   atexit(HoldEngines);
 }

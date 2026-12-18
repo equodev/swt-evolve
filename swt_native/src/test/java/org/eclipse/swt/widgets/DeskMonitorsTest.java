@@ -1,6 +1,8 @@
 package org.eclipse.swt.widgets;
 
+import dev.equo.swt.ConfigFlags;
 import org.eclipse.swt.graphics.Rectangle;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
@@ -15,6 +17,15 @@ import static org.mockito.Mockito.mock;
  * one's edge when the window is on a monitor that does not start at (0, 0).
  */
 class DeskMonitorsTest {
+
+    /** A DeskDisplayBridge switches the JVM to desktop mode as it is made; the tests after these must not run in it. */
+    private final String modeBefore = ConfigFlags.mode();
+
+    @AfterEach
+    void restoreMode() {
+        if (modeBefore == null) System.clearProperty(ConfigFlags.MODE_PROPERTY);
+        else ConfigFlags.setMode(modeBefore);
+    }
 
     /** Two 1920x1080 monitors side by side, each with a 40-pixel panel at the bottom, the left one primary. */
     private static final int[] SIDE_BY_SIDE = {

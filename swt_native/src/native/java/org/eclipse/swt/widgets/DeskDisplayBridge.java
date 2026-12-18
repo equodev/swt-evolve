@@ -184,8 +184,29 @@ public class DeskDisplayBridge extends DisplayBridge {
             fitShellTakingOverWindow(main);
             applyWindowOrigin(main, mainWindowOrigin());
         }
-        pumpWindows(true);
+        if (windowsDue()) {
+            long start = System.nanoTime();
+            pumpWindows(true);
+            windowsPumpedAt = System.nanoTime();
+            windowsPumpTook = windowsPumpedAt - start;
+        }
         sendOpenedDocuments();
+    }
+
+    /** When {@link #onUpdate} last finished pumping the windows, and how long that took, in nanoseconds. */
+    private long windowsPumpedAt = System.nanoTime();
+    private long windowsPumpTook;
+
+    /**
+     * Whether this turn pumps the windows. A turn runs one {@code asyncExec} runnable at most, and a
+     * pump lasts up to a frame while the windows keep having one to draw: an application that empties
+     * its queue with {@code while (display.readAndDispatch());} would pay a frame per runnable. So
+     * while runnables are queued they get, after each pump, at least as long as it took.
+     */
+    private boolean windowsDue() {
+        return forDisplay.synchronizer == null
+                || ((DartSynchronizer) forDisplay.synchronizer.getImpl()).isMessagesEmpty()
+                || System.nanoTime() - windowsPumpedAt >= windowsPumpTook;
     }
 
     /** Each file the OS asked to open goes to the application as {@code SWT.OpenDocument}, as natively. */
