@@ -706,6 +706,14 @@ public class Config {
         return Composite.class.isAssignableFrom(clazz) && parent instanceof CTabFolder && !(((CTabFolder) parent).getParent().getImpl() instanceof DartWidget);
     }
 
+    /** Whether {@code control} is drawn in the main toolbar's row: it or an ancestor is that bar, on the top trim. */
+    public static boolean inMainToolbar(Control control) {
+        for (Control c = control; c != null; c = c.getParent()) {
+            if (c.getImpl() instanceof DartMainToolbar) return trimSide(c.getParent(), c) != SWT.BOTTOM;
+        }
+        return false;
+    }
+
     static boolean isCustomAncestor(Widget parentWidget) {
         // Common path stays pure instanceof (no reflection). Only a DartMainToolbar impl can be the top
         // trim, or the ambiguous first-horizontal that may actually be the bottom (status) trim — so we

@@ -530,7 +530,7 @@ public class Sizes {
                 // The main toolbar's compact row is laid out for Eclipse's toolbar images; a
                 // larger one would make the bar taller than the row, which then clips it.
                 int longest = Math.max(imageWidth, imageHeight);
-                if (longest > MAIN_TOOLBAR_ICON_SIZE && DartMainToolbar.holds(w.parent)) {
+                if (longest > MAIN_TOOLBAR_ICON_SIZE && Config.inMainToolbar(w.parent)) {
                     imageWidth = imageWidth * MAIN_TOOLBAR_ICON_SIZE / longest;
                     imageHeight = imageHeight * MAIN_TOOLBAR_ICON_SIZE / longest;
                 }
