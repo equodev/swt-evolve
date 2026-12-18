@@ -877,7 +877,8 @@ const _eclipseWizardImages = [
   'imp_extfeat_wiz', 'imp_extplug_wiz', 'import_brkpts_wizban', 'import_config_wizban',
   'importjar_wiz', 'importpref_wiz', 'import_projectset_wizban', 'importproj_wiz', 'jar_pack_wiz',
   'jarToPlugin_wiz', 'java_app_wiz', 'java_attach_wiz', 'java_workingset_wiz', 'methrefact_wiz',
-  'migrate_30_wiz', 'newcatdef_wiz', 'newefix_wiz', 'newexpfile_wiz', 'newexprj_wiz', 'newexp_wiz',
+  'migrate_30_wiz', 'newcatdef_wiz', 'newcss_wiz', 'newefix_wiz', 'newexpfile_wiz', 'newexprj_wiz',
+  'newexp_wiz',
   'newstream_wiz', 'new_target_wiz', 'packrefact_wiz', 'prd_config_wiz', 'product_wiz',
   'profile_wiz', 'pullup_wiz', 'refactor_wiz', 'replacejar_wiz', 'run_wiz', 'saveas_wiz',
   'schema_wiz', 'script_wiz', 'share_wizban', 'target_wiz', 'typerefact_wiz', 'workset_wiz',
@@ -1106,6 +1107,92 @@ const _databaseIdeIconFiles = [
   'zoom_in', 'zoom_out',
 ];
 
+/// Images a visual designer IDE shows, from its own bundles (bitmap files loaded by path). Each
+/// shows a pack icon; the product's logos and its transparent placeholders are left out.
+const _designerIdeIconFiles = [
+  'accordion', 'activate_solution', 'active_release', 'add_as_module', 'add_bookmark', 'advanced',
+  'advanced_serverproperties', 'aggregates', 'aichat', 'alignbottom', 'aligncenter', 'alignleft',
+  'alignmid', 'alignright', 'aligntop', 'all_packages', 'alltopics', 'anchor', 'api_explorer',
+  'application', 'arrow_orange_24px', 'average_aggregates', 'back-to-annotation',
+  'back-to-last-edit', 'backward_nav', 'bean', 'bean16', 'bhdropdownlisticon',
+  'block_selection_mode', 'blueprint', 'bookmarks', 'breakpoint', 'breakpoint_view',
+  'bring_forward', 'bring_to_front', 'brkp_grp', 'brkp_type', 'build_all', 'button', 'button16',
+  'calendar', 'calendar16', 'call_hierarchy', 'callees', 'callers', 'check_disabled_off',
+  'check_for_updates', 'check_null', 'check_off', 'check_on', 'checkbox', 'checks', 'checks16',
+  'circle', 'class', 'clear', 'clear_console', 'clientutils', 'collapse_tree', 'collapseall',
+  'colorchooser', 'column', 'columnaggr', 'columncalc', 'combo', 'combo16', 'combobox',
+  'commandconsole', 'community', 'component_decorator', 'components_package', 'console',
+  'constant', 'constructor', 'controller', 'copy_edit', 'correction_change', 'cut_edit',
+  'database_manager', 'database_srv', 'datasources', 'day_obj', 'ddown', 'debug', 'debugt_obj',
+  'delete', 'dependency', 'designer', 'designer_private', 'designer_protected', 'designer_public',
+  'det_pane_hide', 'developer_bridge', 'disconnect', 'distribute_hcenters', 'distribute_hspace',
+  'distribute_leftward', 'distribute_upward', 'distribute_vcenters', 'distribute_vspace',
+  'doc_rtf', 'downgrade', 'drop_to_frame', 'duplicate_form', 'duplicate_server', 'element',
+  'elements', 'email', 'events_manager', 'exception', 'expandall', 'expandall_', 'explorer',
+  'export', 'expressions', 'extension128', 'extension16', 'extension32', 'extension64',
+  'extension_wizard', 'extension_x_wizard', 'fa-fa-eye', 'fa-fa-gear', 'fa-fa-pencil',
+  'fa-fa-trash', 'favorite', 'field_wizard', 'file_obj', 'filter', 'footer', 'footer16', 'form',
+  'form_component', 'form_hierarchy', 'form_method', 'form_variable', 'formcomponent', 'forms',
+  'forum', 'forward-to-annotation', 'forward_nav', 'foundset', 'foundset_method', 'function',
+  'global_method', 'global_relation', 'global_relation_private', 'global_relation_protected',
+  'globals', 'gotoobj_tsk', 'gray_dot', 'grid', 'group', 'header', 'header16', 'headertitle',
+  'headertitle16', 'help_contents', 'help_search', 'hide_classes', 'hide_elements',
+  'hide_inherited', 'hide_method', 'hide_parts', 'hide_variables', 'highlight', 'history',
+  'history_list', 'history_nav', 'hline', 'home', 'html_area', 'i18n', 'i18n_ext',
+  'icons-18-white-alert', 'icons-18-white-arrow-d', 'icons-18-white-arrow-l',
+  'icons-18-white-arrow-r', 'icons-18-white-arrow-u', 'icons-18-white-back',
+  'icons-18-white-check', 'icons-18-white-delete', 'icons-18-white-forward', 'icons-18-white-gear',
+  'icons-18-white-grid', 'icons-18-white-home', 'icons-18-white-info', 'icons-18-white-minus',
+  'icons-18-white-plus', 'icons-18-white-refresh', 'icons-18-white-search', 'icons-18-white-star',
+  'image_wizard', 'IMG16', 'import', 'import_breakpoints', 'import_dir', 'import_folder',
+  'import_launch_config', 'import_preferences', 'import_projectset', 'import_zip', 'index', 'info',
+  'insetlist', 'insetlist16', 'install_new_software', 'install_wiz', 'installation_details',
+  'interactive_console', 'javascript_search', 'jexception_obj', 'js', 'js_file', 'jslibarray',
+  'jslibfolder', 'jslibstring', 'json', 'jsunit', 'junit', 'label', 'label16', 'launch',
+  'launch_last_tool', 'launch_mobile', 'launch_ng', 'launch_web', 'layout', 'layout_decorator',
+  'layoutcontainer', 'link_to_editor', 'list_countbubble', 'list_orange_24px', 'listbox',
+  'listform', 'lock', 'magnify_font', 'mark_occurrences', 'maximize', 'media', 'media_folder',
+  'method', 'method_default', 'method_private', 'method_protected', 'method_public', 'minimize',
+  'mobile', 'mobile_unit_tests', 'module', 'modules', 'more', 'move_code', 'move_form',
+  'move_sample', 'navigator_view', 'never_translate', 'new', 'new_form_component',
+  'new_form_method', 'new_form_variable', 'new_form_wizard', 'new_global_method',
+  'new_global_variable', 'new_method_wizard', 'new_project', 'new_relation_wizard', 'new_scope',
+  'new_server', 'new_solution_wizard', 'new_style_wizard', 'new_valuelist_wizard', 'newrelation',
+  'newvaluelist', 'next_edit_pos', 'next_nav', 'ng_component', 'ng_components', 'ng_export',
+  'ng_module', 'ng_services', 'notification-close', 'notification-close-active', 'number',
+  'object', 'open', 'open_console', 'open_debug_client', 'open_perspective', 'open_projects',
+  'open_server', 'open_type', 'openvaluelist', 'outline', 'page_setup', 'parts', 'password',
+  'password16', 'password_field', 'paste_edit', 'pin', 'pin_console', 'pin_view', 'place_button',
+  'place_hline', 'place_label', 'place_ng_component', 'place_split', 'place_tabs',
+  'place_textfield', 'place_vline', 'play_orange_24px', 'plugin', 'plugins', 'portal',
+  'portal_wizard', 'prev_nav', 'print', 'problems', 'problems_view_error', 'profiler_view',
+  'progress', 'project', 'properties', 'publish', 'quickfix_error', 'quickfix_info',
+  'quickfix_warning', 'radio_off', 'radio_on', 'radiobutton', 'radios', 'radios16', 'rectangle',
+  'redo', 'reduce_font', 'refresh', 'reg_exp', 'relation', 'relation_private',
+  'relation_protected', 'relations', 'release', 'reltopics', 'rem', 'rem_all', 'remove',
+  'remove-all', 'remove_module', 'rename_form', 'rename_media', 'replace_server', 'replace_table',
+  'resource', 'resources', 'restore', 'restore_default_value', 'resume', 'rounded_rectangle',
+  'run', 'same_height', 'same_width', 'samesize', 'save', 'save-all', 'save-as', 'scopes',
+  'script_unit_test', 'scroll_lock', 'search', 'search_file', 'security', 'selected_record',
+  'send_backward', 'send_to_back', 'server', 'service', 'service_decorator', 'services',
+  'services_package', 'servicesolution', 'show_advanced_properties', 'show_all_inherited',
+  'show_categories', 'show_contents', 'show_ext', 'show_logical_structure', 'show_members',
+  'show_type_names', 'skip_breakpoints', 'slider', 'snaptogrid', 'solution', 'solution_auth',
+  'solution_login', 'solution_mobile', 'solution_ng', 'solution_postimport', 'solution_preimport',
+  'solution_smart_only', 'solution_web_only', 'solutions', 'sort', 'special_operators',
+  'special_properties', 'spinner', 'split', 'sql_editor', 'statements', 'step_into', 'step_over',
+  'step_return', 'stop', 'store', 'style', 'styles', 'sum', 'suspend', 'sync_dbi', 'tab', 'table',
+  'tabless', 'tabs', 'tasks', 'team_synchronizing', 'template', 'template_save', 'terminate',
+  'text', 'text16', 'textarea', 'textarea16', 'textfield', 'textinput', 'th_automatic',
+  'th_hierarchy', 'th_horizontal', 'th_vertical', 'theme_properties', 'tinytutorial',
+  'tinytutorial2', 'tinytutorial23', 'tips-and-tricks', 'titledborder', 'trash', 'tvline',
+  'typeahead', 'undo', 'ungroup', 'upgrade', 'use_step_filters', 'userandgroupsecurity', 'utils',
+  'validate', 'valuelist', 'valuelist_protected', 'valuelists', 'variable_default',
+  'variable_global', 'variable_private', 'variable_public', 'variable_view', 'variables', 'video',
+  'videos', 'view', 'viewfs', 'vline', 'war_export', 'warning', 'watchpoint', 'webpackagemanager',
+  'wiki', 'word_wrap', 'xml', 'xml-list', 'zip_package',
+];
+
 /// Read from the asset manifest: a case-insensitive file system would also find `moveToLowerList`
 /// under `movetolowerlist.svg`.
 Future<bool> _inPack(String name) async {
@@ -1251,6 +1338,12 @@ void main() {
   for (final name in _databaseIdeIconFiles) {
     test('a database IDE image named $name shows a pack icon in the set\'s style', () async {
       await _expectPackStyle(await AssetsManager.loadReplacement('icons/tree/$name.svg'), name);
+    });
+  }
+
+  for (final name in _designerIdeIconFiles) {
+    test('a visual designer IDE image named $name shows a pack icon in the set\'s style', () async {
+      await _expectPackStyle(await AssetsManager.loadReplacement('icons/$name.png'), name);
     });
   }
 
