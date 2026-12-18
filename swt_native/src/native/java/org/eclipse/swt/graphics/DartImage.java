@@ -256,6 +256,7 @@ public final class DartImage extends DartResource implements Drawable, IImage {
         if (srcImage.isDisposed())
             SWT.error(SWT.ERROR_INVALID_ARGUMENT);
         DartImage srcImg = (DartImage) srcImage.getImpl();
+        this.dimmedFilename = srcImg.dimmedFilename;
         if (srcImg.filename != null) {
             this.filename = srcImg.filename;
         }
@@ -1275,6 +1276,8 @@ public final class DartImage extends DartResource implements Drawable, IImage {
 
     Color background;
 
+    String dimmedFilename;
+
     String filename;
 
     ImageData imageData;
@@ -1297,6 +1300,10 @@ public final class DartImage extends DartResource implements Drawable, IImage {
 
     public Color _background() {
         return background;
+    }
+
+    public String _dimmedFilename() {
+        return dimmedFilename;
     }
 
     public String _filename() {

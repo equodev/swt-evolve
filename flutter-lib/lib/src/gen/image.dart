@@ -13,6 +13,7 @@ class VImage implements WireReadable, WireWritable, WireVisitable {
 
   /// True when this image arrived as a name rather than as a description.
   bool isReference = false;
+  String? dimmedFilename;
   String? filename;
   int? height;
   VImageData? imageData;
@@ -26,6 +27,9 @@ class VImage implements WireReadable, WireWritable, WireVisitable {
   @override
   bool readWire(int key, WidgetWireReader r) {
     switch (key) {
+      case 2760: // dimmedFilename
+        dimmedFilename = r.string();
+        return true;
       case 2752: // filename
         filename = r.string();
         return true;
@@ -57,6 +61,13 @@ class VImage implements WireReadable, WireWritable, WireVisitable {
 
   @override
   void writeWire(WidgetWireWriter w) {
+    {
+      final v_ = dimmedFilename;
+      if (v_ != null) {
+        w.key(2760);
+        w.string(v_);
+      }
+    }
     {
       final v_ = filename;
       if (v_ != null) {
@@ -113,6 +124,7 @@ class VImage implements WireReadable, WireWritable, WireVisitable {
 
   @override
   void visitWire(void Function(int key, Object? value) visit) {
+    visit(2760, dimmedFilename);
     visit(2752, filename);
     visit(2753, height);
     visit(2754, imageData);

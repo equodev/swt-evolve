@@ -666,21 +666,23 @@ class ImageUtils {
       );
     }
 
+    final name = _replaceableName(image);
+    // A gray or disabled copy of a named icon: its replacement is drawn as a disabled icon is.
+    final nameEnabled = enabled && !_isDimmed(image);
+
     // Try AssetsManager replacement first (if filename exists)
-    if (image.filename?.isNotEmpty ?? false) {
+    if (name != null) {
       try {
-        final replacement = await AssetsManager.loadReplacement(
-          image.filename!,
-        );
+        final replacement = await AssetsManager.loadReplacement(name);
         if (replacement != null) {
           return _buildReplacementWidget(
             replacement,
-            filename: image.filename!,
+            filename: name,
             size: size,
             width: width,
             height: height,
             color: color,
-            enabled: enabled,
+            enabled: nameEnabled,
             constraints: constraints,
             renderAsIcon: renderAsIcon,
             disabledOpacity: disabledOpacity,
@@ -692,12 +694,12 @@ class ImageUtils {
     }
 
     // Try icon filename (from iconMap)
-    if (image.filename?.isNotEmpty ?? false) {
+    if (name != null) {
       final iconWidget = buildIconWidget(
-        image.filename!,
+        name,
         size: size ?? width ?? height,
         color: color,
-        enabled: enabled,
+        enabled: nameEnabled,
         disabledOpacity: disabledOpacity,
       );
       if (iconWidget != null) {
@@ -778,8 +780,11 @@ class ImageUtils {
       );
     }
 
-    if (image.filename?.isNotEmpty ?? false) {
-      final filename = image.filename!;
+    final name = _replaceableName(image);
+    if (name != null) {
+      final filename = name;
+      final dimmed = _isDimmed(image);
+      final nameEnabled = enabled && !dimmed;
 
       // Same precedence as the async path: a resolved replacement wins, then our icon map, then
       // the application's own bytes. loadReplacement is always consulted so an assets_path
@@ -788,13 +793,14 @@ class ImageUtils {
         filename,
         size: size ?? width ?? height,
         color: color,
-        enabled: enabled,
+        enabled: nameEnabled,
         disabledOpacity: disabledOpacity,
       );
       if (syncFallback == null && useBinaryImage && image.imageData?.data != null) {
+        // A dimmed copy's pixels are not the named file's: they must not share its cache entry.
         syncFallback = _buildBinaryImage(
           bytes: asBytes(image.imageData!.data!),
-          file: filename,
+          file: dimmed ? null : filename,
           size: size, width: width, height: height,
           color: color, enabled: enabled,
           constraints: constraints, renderAsIcon: renderAsIcon,
@@ -814,7 +820,7 @@ class ImageUtils {
               data,
               filename: filename,
               size: size, width: width, height: height,
-              color: color, enabled: enabled,
+              color: color, enabled: nameEnabled,
               constraints: constraints, renderAsIcon: renderAsIcon,
             ) ?? fallback;
           }
@@ -852,6 +858,17 @@ class ImageUtils {
     return null;
   }
 
+  /// The name [image] is looked up by in the pack and the icon map: its filename, else, for a gray
+  /// or disabled copy, the name of the icon it was made from.
+  static String? _replaceableName(VImage image) {
+    if (image.filename?.isNotEmpty ?? false) return image.filename;
+    if (_isDimmed(image)) return image.dimmedFilename;
+    return null;
+  }
+
+  static bool _isDimmed(VImage image) =>
+      !(image.filename?.isNotEmpty ?? false) && (image.dimmedFilename?.isNotEmpty ?? false);
+
   /// The size [image] is laid out at, in points: the size the application made it when its buffer
   /// holds more pixels than that (one drawn with a GC at a UI zoom above 100), else its own width
   /// and height (its pixels' over the zoom they were loaded at), else its pixel data's. Null when
@@ -875,6 +892,10 @@ class ImageUtils {
     if (image.filename?.isNotEmpty ?? false) return image.filename!;
     if (image.svgContent?.isNotEmpty ?? false) {
       return 'svg-${image.svgContent!.hashCode}';
+    }
+    // The same gray pixels without the name are drawn as pixels, so the name is part of the key.
+    if (_isDimmed(image)) {
+      return 'dimmed-${image.dimmedFilename}-${stableImageKey(VImage()..imageData = image.imageData)}';
     }
     final data = image.imageData?.data;
     if (data != null && data.isNotEmpty) {

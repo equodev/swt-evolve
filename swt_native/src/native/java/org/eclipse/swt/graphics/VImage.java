@@ -22,6 +22,14 @@ public class VImage extends VResource {
         ((DartImage) impl).background = value;
     }
 
+    public String getDimmedFilename() {
+        return ((DartImage) impl).dimmedFilename;
+    }
+
+    public void setDimmedFilename(String value) {
+        ((DartImage) impl).dimmedFilename = value;
+    }
+
     public String getFilename() {
         return ((DartImage) impl).filename;
     }
@@ -78,6 +86,8 @@ public class VImage extends VResource {
         return ((DartImage) impl).wireLogicalHeight();
     }
 
+    public static final int DIMMED_FILENAME = 2760;
+
     public static final int FILENAME = 2752;
 
     public static final int HEIGHT = 2753;
@@ -97,6 +107,8 @@ public class VImage extends VResource {
     @Override
     public String wireName(int key) {
         switch(key) {
+            case DIMMED_FILENAME:
+                return "dimmedFilename";
             case FILENAME:
                 return "filename";
             case HEIGHT:
@@ -120,6 +132,9 @@ public class VImage extends VResource {
     @Override
     public boolean writeWire(dev.equo.swt.WidgetWire w, int key) {
         switch(key) {
+            case 2760:
+                w.write(getDimmedFilename());
+                return true;
             case 2752:
                 w.write(getFilename());
                 return true;
@@ -151,6 +166,17 @@ public class VImage extends VResource {
     @Override
     public int writeWireWhole(dev.equo.swt.WidgetWire w, int key) {
         switch(key) {
+            case 2760:
+                {
+                    String v_ = getDimmedFilename();
+                    if (v_ == null)
+                        return dev.equo.swt.WidgetWire.AT_ZERO;
+                    if (v_.isEmpty())
+                        return dev.equo.swt.WidgetWire.AT_EMPTY;
+                    w.key(2760);
+                    w.write(v_);
+                    return dev.equo.swt.WidgetWire.WRITTEN;
+                }
             case 2752:
                 {
                     String v_ = getFilename();
@@ -232,7 +258,7 @@ public class VImage extends VResource {
         return super.writeWireWhole(w, key);
     }
 
-    private static final int[] wireKeys_ = dev.equo.swt.WidgetWire.concat(VResource.allWireKeys_(), new int[] { 2752, 2753, 2754, 2755, 2756, 2757, 2759, 2758 });
+    private static final int[] wireKeys_ = dev.equo.swt.WidgetWire.concat(VResource.allWireKeys_(), new int[] { 2760, 2752, 2753, 2754, 2755, 2756, 2757, 2759, 2758 });
 
     protected static int[] allWireKeys_() {
         return wireKeys_;
@@ -261,6 +287,8 @@ public class VImage extends VResource {
     @Override
     public void writeWireFields(dev.equo.swt.WidgetWire w) {
         super.writeWireFields(w);
+        w.key(2760);
+        w.write(getDimmedFilename());
         w.key(2752);
         w.write(getFilename());
         w.key(2753);

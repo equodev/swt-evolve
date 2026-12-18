@@ -76,4 +76,53 @@ class ImageStyleFlagTest extends SerializeTestBase {
 
         assertThat(rgbAt(copy.getImageData(), 0, 0)).isEqualTo(new RGB(200, 40, 10));
     }
+    /**
+     * A gray or disabled copy is painted from its pixels, so it sends no filename; it still names
+     * the image it was made from, for the render side to draw that icon's pack artwork dimmed.
+     */
+    @Test
+    void aGrayCopyNamesItsSourceButIsNotPaintedFromIt() {
+        Image source = new Image(device(), colorData());
+        ((DartImage) source.getImpl())._filename("folder");
+
+        VImage gray = ((DartImage) new Image(device(), source, SWT.IMAGE_GRAY).getImpl()).getValue();
+
+        assertThat(gray.getFilename()).isNull();
+        assertThat(gray.getDimmedFilename()).isEqualTo("folder");
+        assertThat(gray.getImageData()).isNotNull();
+    }
+
+    @Test
+    void aDisabledCopyNamesItsSource() {
+        Image source = new Image(device(), colorData());
+        ((DartImage) source.getImpl())._filename("folder");
+
+        VImage disabled = ((DartImage) new Image(device(), source, SWT.IMAGE_DISABLE).getImpl()).getValue();
+
+        assertThat(disabled.getFilename()).isNull();
+        assertThat(disabled.getDimmedFilename()).isEqualTo("folder");
+    }
+
+    @Test
+    void aCopyOfAGrayImageKeepsTheName() {
+        Image source = new Image(device(), colorData());
+        ((DartImage) source.getImpl())._filename("folder");
+        Image gray = new Image(device(), source, SWT.IMAGE_GRAY);
+
+        VImage copy = ((DartImage) new Image(device(), gray, SWT.IMAGE_COPY).getImpl()).getValue();
+
+        assertThat(copy.getFilename()).isNull();
+        assertThat(copy.getDimmedFilename()).isEqualTo("folder");
+    }
+
+    @Test
+    void aPlainCopyIsNotDimmed() {
+        Image source = new Image(device(), colorData());
+        ((DartImage) source.getImpl())._filename("folder");
+
+        VImage copy = ((DartImage) new Image(device(), source, SWT.IMAGE_COPY).getImpl()).getValue();
+
+        assertThat(copy.getFilename()).isEqualTo("folder");
+        assertThat(copy.getDimmedFilename()).isNull();
+    }
 }

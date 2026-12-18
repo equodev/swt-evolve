@@ -86,6 +86,9 @@ public class GraphicsUtils {
                 return;
         }
         image.imageData = transformed;
+        if (image.filename != null) {
+            image.dimmedFilename = image.filename;
+        }
         // image_utils.dart resolves an image by svgContent, then by filename (asset replacement and
         // icon map), and only then by the pixel bytes. A transformed image that keeps either source
         // would be painted from it — i.e. as the untransformed original.
