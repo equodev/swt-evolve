@@ -6457,6 +6457,7 @@ public class DartStyledText extends DartCanvas implements IStyledText {
             return;
         if (clientAreaWidth == 0 || clientAreaHeight == 0)
             return;
+        StyledTextHelper.paintObjects(this, event);
         final int endY = event.y + event.height;
         if (endY > 0) {
             final int startLine = getLineIndex(event.y);

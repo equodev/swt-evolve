@@ -1526,23 +1526,88 @@ public class StyledTextHelper {
         int last = band == null ? content.getLineCount() - 1
                 : Math.min(band[1], content.getLineCount() - 1);
         for (int line = first; line <= last; line++) {
-            int lineOffset = content.getOffsetAtLine(line);
-            StyledTextEvent event = styledText.getLineStyleData(lineOffset, content.getLine(line));
-            if (event == null || event.styles == null)
-                continue;
-            for (int i = 0; i < event.styles.length; i++) {
-                StyleRange style = event.styles[i];
-                if (style == null)
-                    continue;
-                if (event.ranges != null && (i << 1) + 1 < event.ranges.length) {
-                    style = (StyleRange) style.clone();
-                    style.start = event.ranges[i << 1];
-                    style.length = event.ranges[(i << 1) + 1];
-                }
+            for (StyleRange style : listenerStylesOfLine(styledText, line))
                 all.add(withoutRedundantForeground(style, foreground));
-            }
         }
         return all;
+    }
+
+    /** One line's styles as the LineStyleListener answers them, each at the range it names. */
+    private static List<StyleRange> listenerStylesOfLine(DartStyledText styledText, int line) {
+        StyledTextContent content = styledText.content;
+        int lineOffset = content.getOffsetAtLine(line);
+        StyledTextEvent event = styledText.getLineStyleData(lineOffset, content.getLine(line));
+        if (event == null || event.styles == null)
+            return Collections.emptyList();
+        List<StyleRange> styles = new ArrayList<>(event.styles.length);
+        for (int i = 0; i < event.styles.length; i++) {
+            StyleRange style = event.styles[i];
+            if (style == null)
+                continue;
+            if (event.ranges != null && (i << 1) + 1 < event.ranges.length) {
+                style = (StyleRange) style.clone();
+                style.start = event.ranges[i << 1];
+                style.length = event.ranges[(i << 1) + 1];
+            }
+            styles.add(style);
+        }
+        return styles;
+    }
+
+    /** The styles on one line, the listener's when there is one, else the renderer's. */
+    private static List<StyleRange> stylesOfLine(DartStyledText styledText, DartStyledTextRenderer renderer, int line) {
+        if (styledText.getApi().isListening(ST.LineGetStyle))
+            return listenerStylesOfLine(styledText, line);
+        StyledTextContent content = styledText.content;
+        int lineOffset = content.getOffsetAtLine(line);
+        StyleRange[] own = renderer.getStyleRanges(lineOffset, content.getLine(line).length(), true);
+        return own == null ? Collections.emptyList() : Arrays.asList(own);
+    }
+
+    /**
+     * Asks the PaintObject listener to paint each object in the painted area, as the renderer does
+     * where it draws the lines itself: a StyleRange whose GlyphMetrics reserve a placeholder, and a
+     * line whose bullet is ST.BULLET_CUSTOM. The drawing lands on the GC the client composites over
+     * the text, at the position the client laid the object out at.
+     */
+    public static void paintObjects(DartStyledText text, Event event) {
+        if (event.gc == null || event.width <= 0 || event.height <= 0
+                || !text.getApi().isListening(ST.PaintObject))
+            return;
+        DartStyledTextRenderer renderer = (DartStyledTextRenderer) text.renderer.getImpl();
+        StyledTextContent content = text.content;
+        int lineCount = content.getLineCount();
+        int endY = event.y + event.height;
+        int paintX = text.leftMargin - text.horizontalScrollOffset;
+        for (int line = Math.max(0, text.getLineIndex(event.y)); line < lineCount; line++) {
+            int lineY = text.getLinePixel(line);
+            if (lineY >= endY)
+                break;
+            int lineOffset = content.getOffsetAtLine(line);
+            int lineEnd = lineOffset + content.getLine(line).length();
+            // The client reports no baseline, so the widget font's stands in for every line's.
+            int ascent = renderer.ascent;
+            int descent = Math.max(0, text.getLineHeight(lineOffset) - text.lineSpacing - ascent);
+            Object[] found = bulletOf(renderer, line);
+            if (found != null && ((Bullet) found[0]).type == ST.BULLET_CUSTOM) {
+                Bullet bullet = (Bullet) found[0];
+                bullet.style.start = lineOffset;
+                text.paintObject(event.gc, paintX, lineY, ascent, descent, bullet.style, bullet, (Integer) found[1]);
+            }
+            for (StyleRange style : stylesOfLine(text, renderer, line)) {
+                if (style.metrics == null)
+                    continue;
+                int start = Math.max(style.start, lineOffset);
+                int end = Math.min(style.start + style.length, lineEnd);
+                if (end <= start)
+                    continue;
+                org.eclipse.swt.graphics.Point at = text.getLocationAtOffset(start);
+                StyleRange clipped = (StyleRange) style.clone();
+                clipped.start = start;
+                clipped.length = end - start;
+                text.paintObject(event.gc, at.x, at.y, ascent, descent, clipped, null, 0);
+            }
+        }
     }
 
     /** The line attributes to paint, with a LineBackgroundListener's answer filled in. */

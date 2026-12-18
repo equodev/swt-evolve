@@ -3,9 +3,11 @@ package org.eclipse.swt.custom;
 import dev.equo.swt.FlutterBridge;
 import dev.equo.swt.harness.RecordingBridge;
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.GlyphMetrics;
 import org.eclipse.swt.widgets.DartMocks;
 import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Mocks;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -60,9 +62,14 @@ public class StyledTextPaintObjectWireNativeTest {
         List<PaintObjectEvent> painted = new ArrayList<>();
         text.addPaintObjectListener(painted::add);
 
-        StyledTextRenderer renderer = ((DartStyledText) text.getImpl()).renderer;
         try (Mocks.Delivery delivery = Mocks.deliverEvents(display)) {
-            StyledTextHelper.wireLines((DartStyledTextRenderer) renderer.getImpl());
+            text.setSize(200, 100);
+            Event paint = new Event();
+            paint.gc = new GC(text);
+            paint.width = 200;
+            paint.height = 100;
+            text.notifyListeners(SWT.Paint, paint);
+            paint.gc.dispose();
         }
 
         assertThat(painted).as("one paint per placeholder and per custom bullet").hasSize(2);
