@@ -72,6 +72,15 @@ class AppGroundFollowsTopControlTest {
     }
 
     @Test
+    void aGroundOnATopControlThatIsNoCompositeIsNotTheApplications() {
+        Text field = new Text(Mocks.shell(), SWT.BORDER);
+
+        field.setBackground(light());
+
+        assertThat(Config.darkTheme(session)).isTrue();
+    }
+
+    @Test
     void withoutUseSwtColorsTheGroundIsLeftToTheTheme() {
         flags.use_swt_colors = false;
         Composite top = new Composite(Mocks.shell(), SWT.NONE);
