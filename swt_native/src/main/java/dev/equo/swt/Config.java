@@ -1461,8 +1461,9 @@ public class Config {
     }
 
     /**
-     * "light" or "dark" for a colour an application fills a ground with; null for a saturated one,
-     * which is a band or an accent, not a ground. The same rule the client tells grounds by.
+     * "light" or "dark" for a colour an application fills a ground with: light from an HSL lightness of
+     * one half up ({@code #808080} is light, {@code #7F7F7F} dark). Null for a saturated one, which is
+     * a band or an accent, not a ground; the chroma threshold is the client's.
      */
     static String groundVariant(RGB rgb) {
         int max = Math.max(rgb.red, Math.max(rgb.green, rgb.blue));

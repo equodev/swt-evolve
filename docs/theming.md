@@ -33,8 +33,10 @@ composite placed directly in a shell, decides the variant for that session: a li
 the light variant, a dark one the dark variant, whatever the system or `swt.evolve.force_theme`
 names. The controls the application left uncoloured (a `Label`, `Button`, `Text` or `Combo` with no
 `setBackground`) then take the defaults of that variant and read on the application's ground.
-A saturated colour, such as a navy band, is not a ground and does not count. A later ground does not
-change the variant; the user's light/dark pick still can.
+A colour is light from mid-lightness up (`#808080` and lighter, by its brightest and darkest
+channel) and dark below it; a mid grey gets the light variant's defaults. A saturated colour, such
+as a navy band, is not a ground and does not count. A later ground does not change the variant; the
+user's light/dark pick still can.
 
 Without the flag nothing of this happens: the theme's variant stands, and the application's colours
 are replaced as before.
