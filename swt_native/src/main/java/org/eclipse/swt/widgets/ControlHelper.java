@@ -1757,6 +1757,20 @@ public class ControlHelper {
     }
 
     /**
+     * After the application set {@code c}'s background: one set on a shell, or on a composite directly
+     * in one, is the application's own ground, which a session that paints the application's colours
+     * takes its variant from ({@code Config.followAppGround}). Called by the generated
+     * {@code Control.setBackground}.
+     */
+    public static void appGroundSet(DartControl c) {
+        Color ground = c._background;
+        Control control = c.getApi();
+        if (ground == null || ground.isDisposed() || !(control instanceof Shell || control.getParent() instanceof Shell))
+            return;
+        dev.equo.swt.Config.followAppGround(control.getDisplay(), ground.getRGB());
+    }
+
+    /**
      * Sorts {@code items} in descending order, as {@code Control.sort} must for
      * {@code List.remove(int[])} and {@code Table.remove(int[])}: Arrays.sort and an in-place reverse,
      * O(n log n) where upstream's shell sort was O(n^2) (eclipse-platform/eclipse.platform.swt#3640).

@@ -36,6 +36,7 @@ public final class SystemAppearance {
 
     private volatile String reported;
     private volatile String appVariant;
+    private volatile String appGround;
     private CompletableFuture<String> desktop;
     private final CountDownLatch clientReported = new CountDownLatch(1);
     private final long clientDeadline;
@@ -106,6 +107,23 @@ public final class SystemAppearance {
     }
 
     /**
+     * Records {@code variant}, "dark" or "light", as the one the application's own ground is of, when the
+     * session paints the application's colours ({@link Config#followAppGround}). The first ground stands
+     * for the session: the application chose the rest of its colours against it. Returns whether it was
+     * recorded.
+     */
+    public synchronized boolean followGround(String variant) {
+        if (appGround != null || Config.themeVariant(variant) == null) return false;
+        appGround = Config.themeVariant(variant);
+        return true;
+    }
+
+    /** The variant of the application's own ground, "dark" or "light"; null while it set none. */
+    public String appGround() {
+        return appGround;
+    }
+
+    /**
      * Records what {@code picked} sets of the theme flags as this session's pick over {@code launch}, the
      * application's flags: a null field is left as it is, an empty one clears the flag, and the
      * application's own value drops the pick, so the session follows the application's flag again.
@@ -121,6 +139,7 @@ public final class SystemAppearance {
 
     private void applyPick(Set<String> changed, String flag, String launch, String picked) {
         if (picked == null) return;
+        launch = appValue(flag, launch);
         String trimmed = picked.trim();
         String value = trimmed.isEmpty() ? null : trimmed;
         boolean changes = !Objects.equals(themeFlag(flag, launch), value);
@@ -129,9 +148,16 @@ public final class SystemAppearance {
         if (changes) changed.add(flag);
     }
 
-    /** {@code launch}, the application's value of theme flag {@code flag}, unless this session's user picked another. */
+    /**
+     * {@code launch}, the application's value of theme flag {@code flag}, unless this session's user
+     * picked another. The application's variant is its ground's where it set one ({@link #followGround}).
+     */
     public synchronized String themeFlag(String flag, String launch) {
-        return picks.containsKey(flag) ? picks.get(flag) : launch;
+        return picks.containsKey(flag) ? picks.get(flag) : appValue(flag, launch);
+    }
+
+    private String appValue(String flag, String launch) {
+        return FORCE_THEME.equals(flag) && appGround != null ? appGround : launch;
     }
 
     /** {@code flags} with the theme this session's user picked, in a copy; as given when nothing was picked. */

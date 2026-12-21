@@ -1452,11 +1452,48 @@ public class Config {
 
     /**
      * The theme {@code system}'s session paints in, "dark" or "light": the one its user picked, else
-     * the application's; null when neither names one. A pick belongs to its session alone.
+     * the application's, which is its ground's where it paints its own colours
+     * ({@link #followAppGround}); null when neither names one. A pick belongs to its session alone.
      */
     public static String sessionTheme(SystemAppearance system) {
         String app = appTheme();
         return system != null ? themeVariant(system.themeFlag(SystemAppearance.FORCE_THEME, app)) : app;
+    }
+
+    /**
+     * "light" or "dark" for a colour an application fills a ground with; null for a saturated one,
+     * which is a band or an accent, not a ground. The same rule the client tells grounds by.
+     */
+    static String groundVariant(RGB rgb) {
+        int max = Math.max(rgb.red, Math.max(rgb.green, rgb.blue));
+        int min = Math.min(rgb.red, Math.min(rgb.green, rgb.blue));
+        if (max - min > 0.2 * 255) return null;
+        return max + min >= 255 ? "light" : "dark";
+    }
+
+    /**
+     * Follows {@code ground}, a background the application set on a shell or on a composite directly
+     * in one, as the variant {@code display}'s session paints while {@code use_swt_colors} has it paint
+     * the application's colours: the controls the application left uncoloured then take the defaults of
+     * the variant its ground is of, and read on it. The first ground stands for the session
+     * ({@link SystemAppearance#followGround}); a pick its user makes still outranks it. Nothing happens
+     * without the flag.
+     */
+    public static void followAppGround(Display display, RGB ground) {
+        if (!getConfigFlags().use_swt_colors) return;
+        SystemAppearance appearance = ThemedSystemColors.appearanceOf(display);
+        String variant = groundVariant(ground);
+        if (appearance == null || variant == null) return;
+        String painted = paintedVariant(appearance);
+        if (!appearance.followGround(variant) || variant.equals(painted)) return;
+        // Off the setter's own call, as a pick's follow is: the system colours and every control
+        // coloured from them move, and the client is told, once the application's own call is done.
+        display.asyncExec(() -> {
+            ThemedSystemColors.followVariant(display);
+            if (display.isDisposed()) return;
+            FlutterBridge bridge = ((DartDisplay) display.getImpl()).getDisplayBridge();
+            if (bridge != null) bridge.broadcastSwtEvolveProperties();
+        });
     }
 
     /** The named theme {@code system}'s session paints in: the one its user picked, else the application's. */

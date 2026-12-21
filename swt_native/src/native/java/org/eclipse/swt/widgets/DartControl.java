@@ -2507,6 +2507,7 @@ public abstract class DartControl extends DartWidget implements Drawable, IContr
         if (!java.util.Objects.equals(shownBefore, getExplicitBackground())) {
             markBackgroundInheritors();
         }
+        ControlHelper.appGroundSet(this);
         dev.equo.swt.ChangeMarks.ifChanged(this, VControl.BACKGROUND, wasBackground, self -> self.getValue().getBackground());
         dev.equo.swt.ChangeMarks.ifChanged(this, VControl.BACKGROUND_IMAGE, wasBackgroundImage, self -> self.getValue().getBackgroundImage());
         dev.equo.swt.ChangeMarks.ifChanged(this, VControl.HAS_OWN_BACKGROUND, wasHasOwnBackground, self -> self.getValue().getHasOwnBackground());
