@@ -1191,13 +1191,17 @@ public func FlutterNative_takeOpenedDocuments(env: UnsafeMutablePointer<JNIEnv?>
     }
 }
 
-// The monitors are asked of the Linux runner only; here they answer FlutterNative's "unknown".
+// The monitors and the zoom of every window are the Linux runner's only; here they answer
+// FlutterNative's "unknown" and do nothing.
 @_cdecl("Java_dev_equo_swt_FlutterNative_GetMonitors")
 public func FlutterNative_getMonitors(env: UnsafeMutablePointer<JNIEnv?>, cls: jclass) -> jintArray? {
     return jniCall { () -> jintArray? in
         return nil
     }
 }
+
+@_cdecl("Java_dev_equo_swt_FlutterNative_SetWindowSystemZoom")
+public func FlutterNative_setWindowSystemZoom(env: UnsafeMutablePointer<JNIEnv?>, cls: jclass, zoom: jint) {}
 
 // The work area, and reading or moving the pointer, are asked of the Windows runner only; here they
 // answer FlutterNative's "unknown".

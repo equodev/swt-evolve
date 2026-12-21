@@ -1,5 +1,6 @@
 import 'src/impl/utils/translucent_chrome.dart';
 import 'src/impl/utils/theme_mode_override.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'src/impl/widget_ops.dart';
 import 'package:swtflutter/src/impl/config_flags.dart';
@@ -578,14 +579,33 @@ Size? _currentLogicalMonitorSize(FlutterView? view) {
     return null;
   }
   final display = _displayOf(view) ?? _displayOf(WindowViews.appView(view.platformDispatcher));
-  if (display == null || display.devicePixelRatio <= 0) {
+  if (display == null) {
     return null;
   }
-  final size = logicalToSwtSize(display.size / display.devicePixelRatio);
+  final logical = logicalDisplaySize(display.size, display.devicePixelRatio, view.devicePixelRatio);
+  if (logical == null) {
+    return null;
+  }
+  final size = logicalToSwtSize(logical);
   if (!_isFinitePositiveSize(size.width, size.height)) {
     return null;
   }
   return Size(size.width.roundToDouble(), size.height.roundToDouble());
+}
+
+/// A [Display.size] in the view's logical pixels. Flutter documents it as physical, and the Windows
+/// and macOS embedders send it so, but the Linux one sends the GDK monitor geometry, which is already
+/// logical at [displayRatio]. That embedder reads the monitors again only when one is added or removed,
+/// so once a library resets GDK's window scale the view's [viewRatio] is the one in force.
+@visibleForTesting
+Size? logicalDisplaySize(Size reported, double displayRatio, double viewRatio,
+    {TargetPlatform? platform}) {
+  if (displayRatio <= 0) {
+    return null;
+  }
+  final sentLogical = !kIsWeb && (platform ?? defaultTargetPlatform) == TargetPlatform.linux;
+  if (!sentLogical) return reported / displayRatio;
+  return viewRatio > 0 ? reported * (displayRatio / viewRatio) : reported;
 }
 
 /// The display [view] is on. A view added to a running engine may have none until it is first

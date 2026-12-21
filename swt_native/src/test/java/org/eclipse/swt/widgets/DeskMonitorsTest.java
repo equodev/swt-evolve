@@ -27,13 +27,16 @@ class DeskMonitorsTest {
         else ConfigFlags.setMode(modeBefore);
     }
 
-    /** Two 1920x1080 monitors side by side, each with a 40-pixel panel at the bottom, the left one primary. */
-    private static final int[] SIDE_BY_SIDE = {
-            0, 0, 1920, 1080, 0, 0, 1920, 1040,
-            1920, 0, 1920, 1080, 1920, 0, 1920, 1040,
+    /**
+     * Two 1920x1080 monitors side by side, each with a 40-pixel panel at the bottom, the left one
+     * primary at 100 %, the right one at 200 %.
+     */
+    static final int[] SIDE_BY_SIDE = {
+            0, 0, 1920, 1080, 0, 0, 1920, 1040, 100,
+            1920, 0, 1920, 1080, 1920, 0, 1920, 1040, 200,
     };
 
-    private static DeskDisplayBridge monitorsAnswering(int[] logical) {
+    static DeskDisplayBridge monitorsAnswering(int[] logical) {
         return new DeskDisplayBridge(null) {
             @Override
             protected int[] nativeMonitors() {
@@ -43,7 +46,7 @@ class DeskMonitorsTest {
     }
 
     /** The real monitor queries of a Display whose window is 1920x1080 and whose bridge is {@code bridge}. */
-    private static DartDisplay displayWith(DisplayBridge bridge) {
+    static DartDisplay displayWith(DisplayBridge bridge) {
         DartDisplay display = mock(DartDisplay.class);
         display.bounds = new Rectangle(0, 0, 1920, 1080);
         display.displayBridge = bridge;
@@ -77,8 +80,8 @@ class DeskMonitorsTest {
     @Test
     void the_primary_monitor_is_the_one_the_window_system_names() {
         int[] primaryOnTheRight = {
-                1920, 0, 1920, 1080, 1920, 0, 1920, 1040,
-                0, 0, 1920, 1080, 0, 0, 1920, 1040,
+                1920, 0, 1920, 1080, 1920, 0, 1920, 1040, 100,
+                0, 0, 1920, 1080, 0, 0, 1920, 1040, 100,
         };
         DartDisplay display = displayWith(monitorsAnswering(primaryOnTheRight));
 

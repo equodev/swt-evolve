@@ -64,6 +64,9 @@ Java_dev_equo_swt_FlutterNative_GetWorkAreaTop(JNIEnv *env, jclass cls, jlong co
 JNIEXPORT jintArray JNICALL
 Java_dev_equo_swt_FlutterNative_GetMonitors(JNIEnv *env, jclass cls);
 
+JNIEXPORT void JNICALL
+Java_dev_equo_swt_FlutterNative_SetWindowSystemZoom(JNIEnv *env, jclass cls, jint zoom);
+
 JNIEXPORT jlong JNICALL
 Java_dev_equo_swt_FlutterNative_GetCursorLocation(JNIEnv *env, jclass cls);
 

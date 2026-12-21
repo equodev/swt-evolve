@@ -1095,13 +1095,14 @@ public class Config {
     }
 
     /**
-     * The monitor's own zoom, as the client reported it.
+     * The monitor's own zoom, as the client reported it or, before that, as the window system told it
+     * (Linux desktop only).
      *
-     * <p>100 until it does, rather than "unknown": the scale has to be right for the <em>first</em>
-     * measurement, not just eventually. Upstream {@code DPIUtil} makes the same assumption — its
-     * {@code nativeDeviceZoom} starts at 100 and the whole autoscale calculation runs off that — so
-     * this reads the zoom the same way SWT itself does before a display exists, and the client's
-     * report only corrects it on a monitor that is not at 100 %.
+     * <p>100 until one of them does, rather than "unknown": the scale has to be right for the
+     * <em>first</em> measurement, not just eventually. Upstream {@code DPIUtil} makes the same
+     * assumption — its {@code nativeDeviceZoom} starts at 100 and the whole autoscale calculation runs
+     * off that — so this reads the zoom the same way SWT itself does before a display exists, and what
+     * they tell only corrects it on a monitor that is not at 100 %.
      *
      * <p>Waiting for the report is not a safe default. A control that measures text while the scale
      * still reads 1.0 can cache the result for the rest of the run — {@code FormText} does, in
@@ -1109,7 +1110,7 @@ public class Config {
      * and then lays those stale widths out inside a box that has since been divided by the zoom, so
      * the text wraps at about two thirds of the width it should.
      *
-     * <p>Held as 0 until the report, so the field also says whether one arrived; read it through
+     * <p>Held as 0 until then, so the field also says whether the zoom is known; read it through
      * {@link #clientDeviceZoom()}.
      */
     private static volatile int clientDeviceZoom;
@@ -1127,17 +1128,17 @@ public class Config {
         if (listener != null) uiScaleListeners.add(listener);
     }
 
-    /** The monitor's zoom the client reported, in percent; 100 until it does. */
+    /** The monitor's zoom in percent; 100 until the client or the window system tells it. */
     public static int clientDeviceZoom() {
         int zoom = clientDeviceZoom;
         return zoom > 0 ? zoom : 100;
     }
 
     /**
-     * The UI zoom the render side is told, in percent: {@link #uiZoom()} once the client has
-     * reported its monitor's zoom, 0 ("not known yet", drawn at 1.0) before that.
+     * The UI zoom the render side is told, in percent: {@link #uiZoom()} once the client or
+     * the window system has told the monitor's zoom, 0 ("not known yet", drawn at 1.0) before that.
      *
-     * <p>Before the report, {@link #uiZoom()} rests on the assumed 100 % monitor. Sent as is, it has
+     * <p>Until then {@link #uiZoom()} rests on the assumed 100 % monitor. Sent as is, it has
      * a HiDPI client draw at half size and measure its monitor at twice its size until the answer to
      * its report arrives, and a shell placed on that monitor meanwhile opens off screen.
      */

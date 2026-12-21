@@ -4037,10 +4037,14 @@ public class DartDisplay extends DartDevice implements Executor, IDisplay {
 
     Shell awaitedActivation;
 
-    int deviceZoom = 100;
+    int deviceZoom;
 
     public int getDeviceZoom() {
         return deviceZoom > 0 ? deviceZoom : 100;
+    }
+
+    static void setMonitorZoom(Monitor monitor, int zoom) {
+        monitor.zoom = zoom;
     }
 
     void applyClientDeviceZoom(int zoom) {

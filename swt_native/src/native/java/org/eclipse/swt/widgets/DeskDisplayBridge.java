@@ -469,7 +469,7 @@ public class DeskDisplayBridge extends DisplayBridge {
 
     /** Asked of the runner: ClientReady reports the size of the window's monitor but not where it is. */
     @Override
-    protected Rectangle[] windowSystemMonitors() {
+    protected MonitorInfo[] windowSystemMonitors() {
         if (!canAskMonitors) return null;
         int[] logical;
         try {
@@ -478,13 +478,20 @@ public class DeskDisplayBridge extends DisplayBridge {
             canAskMonitors = false;
             return null;
         }
-        if (logical == null || logical.length == 0 || logical.length % 8 != 0) return null;
-        Rectangle[] areas = new Rectangle[logical.length / 4];
-        for (int i = 0; i < areas.length; i++) {
-            areas[i] = new Rectangle(Config.logicalToSwt(logical[4 * i]), Config.logicalToSwt(logical[4 * i + 1]),
-                    Config.logicalToSwt(logical[4 * i + 2]), Config.logicalToSwt(logical[4 * i + 3]));
+        int each = FlutterNative.MONITOR_VALUES;
+        if (logical == null || logical.length == 0 || logical.length % each != 0) return null;
+        MonitorInfo[] monitors = new MonitorInfo[logical.length / each];
+        for (int i = 0; i < monitors.length; i++) {
+            int at = i * each;
+            monitors[i] = new MonitorInfo(swtRectangle(logical, at), swtRectangle(logical, at + 4), logical[at + 8]);
         }
-        return areas;
+        return monitors;
+    }
+
+    /** The logical x, y, width, height that start at {@code at}, in SWT coordinates. */
+    private static Rectangle swtRectangle(int[] logical, int at) {
+        return new Rectangle(Config.logicalToSwt(logical[at]), Config.logicalToSwt(logical[at + 1]),
+                Config.logicalToSwt(logical[at + 2]), Config.logicalToSwt(logical[at + 3]));
     }
 
     /** Seam: tests stand in the OS's monitors without JNI. */

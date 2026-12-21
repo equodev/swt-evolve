@@ -1,6 +1,8 @@
 package javafx.embed.swt;
 
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.IntConsumer;
+import java.util.function.IntSupplier;
 
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.events.KeyEvent;
@@ -495,11 +497,14 @@ public class FXCanvas extends Canvas {
             // edge would open away from what it belongs to.
             setIfAbsent("headless.geometry", headlessGeometry(display == null ? null : display.getBounds()));
         } else if (gtkGlassSharesSwtThread(System.getProperty("os.name", ""), dev.equo.swt.ConfigFlags.isDesktopMode())) {
-            // The SWT thread already runs the process's GTK main loop. Glass Gtk on a thread of its
-            // own would run a second loop on the same default main context, and the two block each
-            // other; on the SWT thread, as upstream FXCanvas runs it, SWT's loop dispatches its work.
-            setIfAbsent("javafx.embed.isEventThread", "true");
+            shareGtkWithGlass();
+            keepWindowScale(FXCanvas::startPlatform, FXCanvas::windowSystemZoom, dev.equo.swt.FlutterNative::setWindowSystemZoom);
+            return;
         }
+        startPlatform();
+    }
+
+    private static void startPlatform() {
         setIfAbsent("prism.vsync", "false");
         try {
             Platform.startup(() -> {});
@@ -573,6 +578,41 @@ public class FXCanvas extends Canvas {
         // Linux: Monocle wherever the host carries it. Without it, the Gtk backend serves only on
         // the desktop, where it shares the SWT thread (see gtkGlassSharesSwtThread).
         return true;
+    }
+
+    /** Sets Glass Gtk up to run in the process whose GTK this canvas's desktop window already uses. */
+    static void shareGtkWithGlass() {
+        // The SWT thread already runs the process's GTK main loop. Glass Gtk on a thread of its
+        // own would run a second loop on the same default main context, and the two block each
+        // other; on the SWT thread, as upstream FXCanvas runs it, SWT's loop dispatches its work.
+        setIfAbsent("javafx.embed.isEventThread", "true");
+        // Upstream FXCanvas declares itself so. Some vendors' JavaFX builds then set GDK's window scale
+        // to SWT's device zoom instead of 1, so it never changes; OpenJFX's own ignores the type, and
+        // keepWindowScale puts the scale back.
+        setIfAbsent("com.sun.javafx.application.type", "FXCanvas");
+    }
+
+    /**
+     * Runs {@code start}, then gives the window system back the zoom it had. OpenJFX's Gtk Glass sets
+     * GDK's window scale to 1 as it starts, for every window of the process, before
+     * {@code Platform.startup} returns on the SWT thread.
+     *
+     * @param zoom    the zoom in percent, 0 when unknown
+     */
+    static void keepWindowScale(Runnable start, IntSupplier zoom, IntConsumer setZoom) {
+        int before = zoom.getAsInt();
+        try {
+            start.run();
+        } finally {
+            if (before > 0 && zoom.getAsInt() != before) setZoom.accept(before);
+        }
+    }
+
+    /** The primary monitor's zoom in percent, 0 when the runner cannot tell. */
+    private static int windowSystemZoom() {
+        int[] monitors = dev.equo.swt.FlutterNative.getMonitors();
+        return monitors == null || monitors.length < dev.equo.swt.FlutterNative.MONITOR_VALUES
+                ? 0 : monitors[dev.equo.swt.FlutterNative.MONITOR_VALUES - 1];
     }
 
     /**

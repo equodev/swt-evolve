@@ -236,13 +236,24 @@ public final class FlutterNative {
         return GetWorkAreaTop(context, x, y, w, h);
     }
 
+    /** How many values {@link #getMonitors} answers for each monitor. */
+    public static final int MONITOR_VALUES = 9;
+
     /**
-     * Every monitor's bounds then its work area, each as x, y, width, height, the primary monitor
-     * first, in the units {@link #getOrigin} answers in; null when the runner cannot tell. Linux
-     * runner only.
+     * {@link #MONITOR_VALUES} for every monitor, the primary first: its bounds then its work area,
+     * each as x, y, width, height in the units {@link #getOrigin} answers in, then its zoom in
+     * percent. Null when the runner cannot tell. Linux runner only.
      */
     public static int[] getMonitors() {
         return GetMonitors();
+    }
+
+    /**
+     * Draws every window of the process at {@code zoom} percent, a multiple of 100 as
+     * {@link #getMonitors} answers it. X11 on the Linux runner only.
+     */
+    public static void setWindowSystemZoom(int zoom) {
+        SetWindowSystemZoom(zoom);
     }
 
     public static final long CURSOR_UNKNOWN = Long.MIN_VALUE;
@@ -288,6 +299,8 @@ public final class FlutterNative {
     private static native int GetWorkAreaTop(long context, int x, int y, int w, int h);
 
     private static native int[] GetMonitors();
+
+    private static native void SetWindowSystemZoom(int zoom);
 
     private static native long GetCursorLocation();
 

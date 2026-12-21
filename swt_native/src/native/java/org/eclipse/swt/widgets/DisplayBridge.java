@@ -182,7 +182,22 @@ public abstract class DisplayBridge extends FlutterBridge implements WindowBridg
      * surface starts its page when the Display opens it instead.
      */
     public static void startEarly(DartDisplay display) {
-        if (isDesktopMode()) initForDisplay(display);
+        if (!isDesktopMode()) return;
+        initForDisplay(display);
+        adoptWindowSystemZoom(display);
+    }
+
+    /**
+     * Takes the primary monitor's zoom from the window system, where it answers, instead of assuming
+     * 100 % until the client reports. What starts meanwhile reads it: JavaFX's Gtk Glass sets GDK's
+     * window scale from it, for every window of the process.
+     */
+    private static void adoptWindowSystemZoom(DartDisplay display) {
+        MonitorInfo[] monitors = display.displayBridge == null ? null : display.displayBridge.windowSystemMonitors();
+        if (monitors == null || monitors[0].zoom <= 0) return;
+        int zoom = monitors[0].zoom;
+        display.applyClientDeviceZoom(zoom);
+        dev.equo.swt.Config.setClientDeviceZoom(zoom);
     }
 
     /**
@@ -258,15 +273,17 @@ public abstract class DisplayBridge extends FlutterBridge implements WindowBridg
 
     /**
      * {@link Display#getMonitors()}: the window system's monitors, the primary first, or the Display's
-     * bounds as the only one where they cannot be read. Each has its own handle, which is what
-     * {@link Monitor#equals} compares.
+     * bounds at the Display's zoom as the only one where they cannot be read. Each has its own handle,
+     * which is what {@link Monitor#equals} compares.
      */
     static Monitor[] monitors(DartDisplay display) {
-        Rectangle[] areas = display.displayBridge == null ? null : display.displayBridge.windowSystemMonitors();
-        if (areas == null || areas.length < 2) areas = new Rectangle[] { display.bounds, display.bounds };
-        Monitor[] monitors = new Monitor[areas.length / 2];
+        MonitorInfo[] infos = display.displayBridge == null ? null : display.displayBridge.windowSystemMonitors();
+        if (infos == null) {
+            infos = new MonitorInfo[] { new MonitorInfo(display.bounds, display.bounds, display.getDeviceZoom()) };
+        }
+        Monitor[] monitors = new Monitor[infos.length];
         for (int i = 0; i < monitors.length; i++) {
-            Rectangle bounds = areas[2 * i], client = areas[2 * i + 1];
+            Rectangle bounds = infos[i].bounds, client = infos[i].clientArea;
             Monitor m = new Monitor();
             m.handle = i + 1;
             m.x = bounds.x;
@@ -277,16 +294,30 @@ public abstract class DisplayBridge extends FlutterBridge implements WindowBridg
             m.clientY = client.y;
             m.clientWidth = client.width;
             m.clientHeight = client.height;
+            DartDisplay.setMonitorZoom(m, infos[i].zoom);
             monitors[i] = m;
         }
         return monitors;
     }
 
+    /** A window system's monitor: its bounds and client area in SWT coordinates, and its zoom in percent. */
+    static final class MonitorInfo {
+        final Rectangle bounds;
+        final Rectangle clientArea;
+        final int zoom;
+
+        MonitorInfo(Rectangle bounds, Rectangle clientArea, int zoom) {
+            this.bounds = bounds;
+            this.clientArea = clientArea;
+            this.zoom = zoom;
+        }
+    }
+
     /**
-     * The window system's monitors as their bounds then client area, in SWT coordinates, the primary
-     * first; null when this surface cannot read them. A browser client's screens are not the server's.
+     * The window system's monitors, the primary first; null when this surface cannot read them. A
+     * browser client's screens are not the server's.
      */
-    protected Rectangle[] windowSystemMonitors() {
+    protected MonitorInfo[] windowSystemMonitors() {
         return null;
     }
 

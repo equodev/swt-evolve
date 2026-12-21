@@ -437,10 +437,13 @@ JNIEXPORT jint JNICALL Java_dev_equo_swt_FlutterNative_GetWorkAreaTop(JNIEnv* en
     return static_cast<jint>(std::lround(monitor.rcWork.top / scale));
 }
 
-// The monitors are asked of the Linux runner only; here they answer FlutterNative's "unknown".
+// The monitors and the zoom of every window are the Linux runner's only; here they answer
+// FlutterNative's "unknown" and do nothing.
 JNIEXPORT jintArray JNICALL Java_dev_equo_swt_FlutterNative_GetMonitors(JNIEnv* env, jclass cls) {
     return nullptr;
 }
+
+JNIEXPORT void JNICALL Java_dev_equo_swt_FlutterNative_SetWindowSystemZoom(JNIEnv* env, jclass cls, jint zoom) {}
 
 // The scale the runner gives a window on this monitor (Win32Window::Create, WM_DPICHANGED).
 static double MonitorScale(HMONITOR monitor) {

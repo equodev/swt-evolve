@@ -1171,9 +1171,9 @@ Java_dev_equo_swt_FlutterNative_GetOrigin(JNIEnv *env, jclass cls, jlong context
          | (static_cast<jlong>(static_cast<guint32>(cache->y)));
 }
 
-// Every monitor's geometry then its work area, as x, y, width, height, the primary first; null when
-// GDK knows of none. In the application pixels gdk_window_get_origin reports, so a window's origin
-// and the monitors it sits on compare directly.
+// Every monitor's geometry then its work area, as x, y, width, height, then the scale GDK draws it
+// at in percent, the primary first; null when GDK knows of none. In the application pixels
+// gdk_window_get_origin reports, so a window's origin and the monitors it sits on compare directly.
 JNIEXPORT jintArray JNICALL
 Java_dev_equo_swt_FlutterNative_GetMonitors(JNIEnv *env, jclass cls) {
   GdkDisplay *display = gdk_display_get_default();
@@ -1188,7 +1188,8 @@ Java_dev_equo_swt_FlutterNative_GetMonitors(JNIEnv *env, jclass cls) {
     gdk_monitor_get_geometry(monitor, &bounds);
     gdk_monitor_get_workarea(monitor, &work);
     areas.insert(areas.end(), {bounds.x, bounds.y, bounds.width, bounds.height,
-                               work.x, work.y, work.width, work.height});
+                               work.x, work.y, work.width, work.height,
+                               gdk_monitor_get_scale_factor(monitor) * 100});
   };
   if (primary) add(primary);
   for (int i = 0; i < count; i++) {
@@ -1199,6 +1200,14 @@ Java_dev_equo_swt_FlutterNative_GetMonitors(JNIEnv *env, jclass cls) {
   if (!result) return nullptr;
   env->SetIntArrayRegion(result, 0, static_cast<jsize>(areas.size()), areas.data());
   return result;
+}
+
+// Sets GDK's window scale, which only its X11 backend lets an application change.
+JNIEXPORT void JNICALL
+Java_dev_equo_swt_FlutterNative_SetWindowSystemZoom(JNIEnv *env, jclass cls, jint zoom) {
+  GdkDisplay *display = gdk_display_get_default();
+  if (!display || !GDK_IS_X11_DISPLAY(display) || zoom < 100) return;
+  gdk_x11_display_set_window_scale(display, zoom / 100);
 }
 
 // The work area, and reading or moving the pointer, are asked of the Windows runner only; here they

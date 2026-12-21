@@ -86,11 +86,15 @@ class DeskWindowUnitsTest {
             DeskDisplayBridge desk = new DeskDisplayBridge(null) {
                 @Override
                 protected int[] nativeMonitors() {
-                    return new int[] {1280, 0, 1280, 720, 1280, 0, 1280, 700};
+                    return new int[] {1280, 0, 1280, 720, 1280, 0, 1280, 700, 150};
                 }
             };
 
-            assertThat(desk.windowSystemMonitors()).containsExactly(new Rectangle(1920, 0, 1920, 1080), new Rectangle(1920, 0, 1920, 1050));
+            assertThat(desk.windowSystemMonitors()).singleElement().satisfies(monitor -> {
+                assertThat(monitor.bounds).isEqualTo(new Rectangle(1920, 0, 1920, 1080));
+                assertThat(monitor.clientArea).isEqualTo(new Rectangle(1920, 0, 1920, 1050));
+                assertThat(monitor.zoom).isEqualTo(150);
+            });
         });
     }
 
