@@ -161,13 +161,20 @@ public final class SystemAppearance {
         return FORCE_THEME.equals(flag) && appGround != null ? appGround : launch;
     }
 
-    /** {@code flags} with the theme this session's user picked, in a copy; as given when nothing was picked. */
+    /**
+     * {@code flags} with the theme flags in force on this session ({@link #themeFlag}: its user's picks,
+     * and the application's ground as its variant), in a copy; as given when they are already its own.
+     */
     public synchronized ConfigFlags withPicks(ConfigFlags flags) {
-        if (picks.isEmpty()) return flags;
+        String forceTheme = themeFlag(FORCE_THEME, flags.force_theme);
+        String themeName = themeFlag(THEME_NAME, flags.theme_name);
+        String themeColor = themeFlag(THEME_COLOR, flags.theme_color);
+        if (Objects.equals(forceTheme, flags.force_theme) && Objects.equals(themeName, flags.theme_name)
+                && Objects.equals(themeColor, flags.theme_color)) return flags;
         ConfigFlags session = flags.copy();
-        session.force_theme = themeFlag(FORCE_THEME, flags.force_theme);
-        session.theme_name = themeFlag(THEME_NAME, flags.theme_name);
-        session.theme_color = themeFlag(THEME_COLOR, flags.theme_color);
+        session.force_theme = forceTheme;
+        session.theme_name = themeName;
+        session.theme_color = themeColor;
         return session;
     }
 

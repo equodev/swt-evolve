@@ -3,6 +3,7 @@ package org.eclipse.swt.widgets;
 import dev.equo.swt.Config;
 import dev.equo.swt.ConfigFlags;
 import dev.equo.swt.FlutterBridge;
+import dev.equo.swt.harness.RecordingComm;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.Color;
 import org.junit.jupiter.api.AfterEach;
@@ -12,6 +13,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.eclipse.swt.widgets.RecordingDisplayBridge.drainEventLoop;
@@ -95,6 +97,31 @@ class AppGroundFollowsShellNativeTest {
         assertThat(bridge.themesSent).isNotEmpty().containsOnly("light");
         assertThat(bridge.comm.sent).as("an uncoloured control is sent again, for the variant's defaults")
                 .anyMatch(f -> f.event.startsWith("Label/" + beside.hashCode()));
+    }
+
+    @Test
+    void theDisplaysOwnRecordCarriesTheGroundsVariant() {
+        clientReady();
+        Shell shell = new Shell(display);
+        shell.setBackground(light());
+        shell.open();
+        drainEventLoop(display);
+
+        assertThat(DialogPresentation.flagsFor(display).force_theme).as("the flags the Display's record is built from").isEqualTo("light");
+        Map<String, Object> config = configSent();
+        assertThat(config.get("force_theme")).as("the client applies the Display's record after the properties, and on every flush").isEqualTo("light");
+        assertThat(Config.getConfigFlags().force_theme).as("the flags every session shares").isEqualTo("dark");
+    }
+
+    /** The {@code config} of the last Display record sent. */
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> configSent() {
+        Map<String, Object> state = Map.of();
+        for (RecordingComm.Frame frame : bridge.comm.sent) {
+            if (frame.event.equals("Display/" + display.hashCode()) && frame.state().containsKey("config")) state = frame.state();
+        }
+        assertThat(state).as("no Display record carrying flags was sent").isNotEmpty();
+        return (Map<String, Object>) state.get("config");
     }
 
     private Color light() {

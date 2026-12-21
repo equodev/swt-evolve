@@ -1549,9 +1549,10 @@ public class Config {
     }
 
     /**
-     * The flags of {@code system}'s session: the application's, with the theme its user picked and,
-     * once that left the variant the application chose its colours for, that variant. A copy only
-     * when they differ: the global flags serve every session.
+     * The flags of {@code system}'s session: the application's, with the theme its user picked, the
+     * variant of the application's own ground ({@link #followAppGround}) and, once a pick left the
+     * variant the application chose its colours for, that variant. The Display's own record carries
+     * them to the client. A copy only when they differ: the global flags serve every session.
      */
     public static ConfigFlags sessionFlags(SystemAppearance system) {
         ConfigFlags flags = getConfigFlags();

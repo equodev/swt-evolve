@@ -104,9 +104,11 @@ class ConfigAppGroundTest {
         light.force_theme = "light";
         assertThat(session.applyPicks(Config.getConfigFlags(), light)).containsExactly(SystemAppearance.FORCE_THEME);
         assertThat(Config.darkTheme(session)).isFalse();
-        assertThat(session.withPicks(Config.getConfigFlags()))
-                .as("the ground's variant is the application's own value, so it is no pick").isSameAs(Config.getConfigFlags());
+        ConfigFlags forSession = session.withPicks(Config.getConfigFlags());
+        assertThat(forSession.force_theme).as("the ground's variant is the application's own value: no pick, still the session's").isEqualTo("light");
+        assertThat(Config.sessionFlags(session).force_theme).isEqualTo("light");
         assertThat(Config.clientProperties(session).force_theme).isEqualTo("light");
+        assertThat(Config.getConfigFlags().force_theme).as("the flags every session shares").isEqualTo("dark");
     }
 
     @Test
