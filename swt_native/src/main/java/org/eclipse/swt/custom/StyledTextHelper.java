@@ -1568,11 +1568,12 @@ public class StyledTextHelper {
      * Asks the PaintObject listener to paint each object in the painted area, as the renderer does
      * where it draws the lines itself: a StyleRange whose GlyphMetrics reserve a placeholder, and a
      * line whose bullet is ST.BULLET_CUSTOM. The drawing lands on the GC the client composites over
-     * the text, at the position the client laid the object out at.
+     * the text, at the position the client laid the object out at. With a LineStyleListener each
+     * Paint asks it again about every damaged line, after the flush asked it for the wire: cheap next
+     * to the paint itself, and only while a PaintObject listener is registered.
      */
     public static void paintObjects(DartStyledText text, Event event) {
-        if (event.gc == null || event.width <= 0 || event.height <= 0
-                || !text.getApi().isListening(ST.PaintObject))
+        if (event.gc == null || !text.getApi().isListening(ST.PaintObject))
             return;
         DartStyledTextRenderer renderer = (DartStyledTextRenderer) text.renderer.getImpl();
         StyledTextContent content = text.content;
@@ -1608,6 +1609,15 @@ public class StyledTextHelper {
                 text.paintObject(event.gc, at.x, at.y, ascent, descent, clipped, null, 0);
             }
         }
+    }
+
+    /**
+     * A LineBackgroundListener was added or removed: the lines go to the client again, with the
+     * listener's answers while there is one and the renderer's own backgrounds once there is none.
+     */
+    public static void lineBackgroundListenersChanged(DartStyledText text) {
+        if (text.renderer != null)
+            markRendererDirty((DartStyledTextRenderer) text.renderer.getImpl());
     }
 
     /** The line attributes to paint, with a LineBackgroundListener's answer filled in. */

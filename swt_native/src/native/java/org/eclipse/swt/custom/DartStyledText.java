@@ -989,6 +989,7 @@ public class DartStyledText extends DartCanvas implements IStyledText {
             getValue().markDirty(VStyledText.SELECTION_RANGES);
         }
         addListener(ST.LineGetBackground, new StyledTextListener(listener));
+        StyledTextHelper.lineBackgroundListenersChanged(this);
     }
 
     /**
@@ -8208,6 +8209,7 @@ public class DartStyledText extends DartCanvas implements IStyledText {
         if (listener == null)
             SWT.error(SWT.ERROR_NULL_ARGUMENT);
         removeTypedListener(ST.LineGetBackground, listener);
+        StyledTextHelper.lineBackgroundListenersChanged(this);
     }
 
     /**

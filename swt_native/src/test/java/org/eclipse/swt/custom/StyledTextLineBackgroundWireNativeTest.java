@@ -55,4 +55,22 @@ public class StyledTextLineBackgroundWireNativeTest {
         assertThat(lines[2]).isNull();
         assertThat(lines[3]).isNull();
     }
+
+    /** The listener answers on the wire, so lines already sent are sent again when it comes or goes. */
+    @Test
+    void aListenerAddedOrRemovedAfterTheLinesWereSentSendsThemAgain() {
+        StyledText text = new StyledText(DartMocks.dartShell(display), SWT.MULTI);
+        text.setText("one\ntwo");
+        VStyledText value = ((DartStyledText) text.getImpl()).getValue();
+        value.clearDirty();
+        LineBackgroundListener listener = e -> {
+        };
+
+        text.addLineBackgroundListener(listener);
+        assertThat(value.changedNames()).contains("renderer");
+
+        value.clearDirty();
+        text.removeLineBackgroundListener(listener);
+        assertThat(value.changedNames()).contains("renderer");
+    }
 }
