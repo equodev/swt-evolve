@@ -1765,7 +1765,7 @@ public class ControlHelper {
     public static void appGroundSet(DartControl c) {
         Color ground = c._background;
         Control control = c.getApi();
-        if (ground == null || ground.isDisposed() || !(control instanceof Shell || control.getParent() instanceof Shell))
+        if (ground == null || !(control instanceof Shell || control.getParent() instanceof Shell))
             return;
         dev.equo.swt.Config.followAppGround(control.getDisplay(), ground.getRGB());
     }
