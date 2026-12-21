@@ -3,22 +3,29 @@ package org.eclipse.swt.widgets;
 import dev.equo.swt.Config;
 import dev.equo.swt.ConfigFlags;
 import dev.equo.swt.FlutterBridge;
+import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.Color;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.eclipse.swt.widgets.RecordingDisplayBridge.drainEventLoop;
 
 /**
  * The background an application sets on its shell is its own ground: where the application's colours
- * are painted, the session's variant follows it.
+ * are painted, the session's variant follows it, the controls the application left uncoloured are sent
+ * again for that variant's defaults, and the client is sent the flags it paints with.
  */
 @Tag("native-unit")
 class AppGroundFollowsShellNativeTest {
 
     private ConfigFlags savedFlags;
+    private ThemeRecordingBridge bridge;
     private Display display;
     private DartDisplay impl;
 
@@ -29,7 +36,7 @@ class AppGroundFollowsShellNativeTest {
         flags.force_theme = "dark";
         flags.use_swt_colors = true;
         Config.setConfigFlags(flags);
-        RecordingDisplayBridge.install(RecordingDisplayBridge::new);
+        bridge = RecordingDisplayBridge.install(ThemeRecordingBridge::new);
         display = Display.getCurrent();
         impl = (DartDisplay) display.getImpl();
     }
@@ -46,10 +53,63 @@ class AppGroundFollowsShellNativeTest {
         Shell shell = new Shell(display);
         assertThat(impl.darkTheme()).as("the application's variant").isTrue();
 
-        shell.setBackground(new Color(display, 0xF5, 0xF6, 0xF8));
+        shell.setBackground(light());
 
         assertThat(impl.darkTheme()).isFalse();
         assertThat(Config.clientProperties(impl.systemAppearance).force_theme).isEqualTo("light");
         assertThat(Config.getConfigFlags().force_theme).as("the flags every session shares").isEqualTo("dark");
+    }
+
+    @Test
+    void theUncolouredChildrenAreSentAgainAndTheClientIsSentTheVariant() {
+        clientReady();
+        Shell shell = new Shell(display);
+        Composite top = new Composite(shell, SWT.NONE);
+        // Beside the ground, not on it: the ground's own inheritors are sent again by setBackground itself.
+        Label beside = new Label(shell, SWT.NONE);
+        shell.open();
+        drainEventLoop(display);
+        bridge.comm.sent.clear();
+        bridge.themesSent.clear();
+
+        top.setBackground(light());
+
+        assertThat(bridge.themesSent).as("told once the application's own call is done").isEmpty();
+        drainEventLoop(display);
+        assertThat(bridge.themesSent).isNotEmpty().containsOnly("light");
+        assertThat(bridge.comm.sent).as("an uncoloured control is sent again, for the variant's defaults")
+                .anyMatch(f -> f.event.startsWith("Label/" + beside.hashCode()));
+    }
+
+    private Color light() {
+        return new Color(display, 0xF5, 0xF6, 0xF8);
+    }
+
+    /** A client on a dark system connects: widgets are flushed to it from here on. */
+    private void clientReady() {
+        ClientReadyPayload p = new ClientReadyPayload();
+        p.wireFingerprint = dev.equo.swt.WireTable.FINGERPRINT;
+        p.width = 1280;
+        p.height = 800;
+        p.isFirst = true;
+        p.appearance = "dark";
+        bridge.comm.fireContaining("Display/" + display.hashCode() + "/ClientReady", p);
+        drainEventLoop(display);
+    }
+
+    /** Records the variant of each set of flags the bridge sends its client. */
+    static final class ThemeRecordingBridge extends RecordingDisplayBridge {
+        final List<String> themesSent = new ArrayList<>();
+
+        ThemeRecordingBridge(DartDisplay display) {
+            super(display);
+        }
+
+        @Override
+        protected ConfigFlags swtEvolveProperties() {
+            ConfigFlags flags = super.swtEvolveProperties();
+            themesSent.add(flags.force_theme);
+            return flags;
+        }
     }
 }
