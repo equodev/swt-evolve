@@ -109,8 +109,9 @@ public final class SystemAppearance {
     /**
      * Records {@code variant}, "dark" or "light", as the one the application's own ground is of, when the
      * session paints the application's colours ({@link Config#followAppGround}). The first ground stands
-     * for the session: the application chose the rest of its colours against it. Returns whether it was
-     * recorded.
+     * for the session: the application chose the rest of its colours against it. A ground of the variant
+     * painted now is recorded too, and from then on the session's variant is the ground's, not what the
+     * system reports. Returns whether it was recorded.
      */
     public synchronized boolean followGround(String variant) {
         if (appGround != null || Config.themeVariant(variant) == null) return false;
