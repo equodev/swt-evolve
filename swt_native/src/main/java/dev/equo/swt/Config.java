@@ -1490,10 +1490,14 @@ public class Config {
         // coloured from them move, and the client is told, once the application's own call is done.
         display.asyncExec(() -> {
             ThemedSystemColors.followVariant(display);
-            if (display.isDisposed()) return;
-            FlutterBridge bridge = ((DartDisplay) display.getImpl()).getDisplayBridge();
-            if (bridge != null) bridge.broadcastSwtEvolveProperties();
+            if (!display.isDisposed()) tellClient(display);
         });
+    }
+
+    /** Sends {@code display}'s client the flags its session paints with ({@link #clientProperties}). */
+    static void tellClient(Display display) {
+        FlutterBridge bridge = ((DartDisplay) display.getImpl()).getDisplayBridge();
+        if (bridge != null) bridge.broadcastSwtEvolveProperties();
     }
 
     /** The named theme {@code system}'s session paints in: the one its user picked, else the application's. */
@@ -1586,10 +1590,7 @@ public class Config {
             case SystemAppearance.THEME_COLOR: picked.theme_color = set; break;
             default: throw new IllegalArgumentException("not a theme flag: " + flag);
         }
-        return pickTheme(display, picked, (d, variant, done) -> done.run(), () -> {
-            FlutterBridge bridge = ((DartDisplay) display.getImpl()).getDisplayBridge();
-            if (bridge != null) bridge.broadcastSwtEvolveProperties();
-        });
+        return pickTheme(display, picked, (d, variant, done) -> done.run(), () -> tellClient(display));
     }
 
     /** Moves what else follows a session's light/dark variant, then runs {@code done}: on the UI thread, once. */
