@@ -71,3 +71,7 @@ palette. Add `swt.use_swt_font_colors=true` when the text colours it sets with `
 matter, and `swt.use_swt_fonts=true` when its font sizes do. A library that ships a light and a
 dark palette sets the shell's or top composite's background for the palette in use, or names the
 variant with `swt.evolve.force_theme`.
+
+`examples/src/main/java/dev/equo/internal/AppLightPaletteSnippet.java` is this case in one shell: a
+light palette with GC-painted widgets next to a plain `Label`, `Button`, `Text` and `Combo`. Run it
+with and without the flag; it prints, per control, the ground and ink on screen and their contrast.
