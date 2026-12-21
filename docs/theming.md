@@ -35,8 +35,10 @@ names. The controls the application left uncoloured (a `Label`, `Button`, `Text`
 `setBackground`) then take the defaults of that variant and read on the application's ground.
 A colour is light from mid-lightness up (`#808080` and lighter, by its brightest and darkest
 channel) and dark below it; a mid grey gets the light variant's defaults. A saturated colour, such
-as a navy band, is not a ground and does not count. A later ground does not change the variant; the
-user's light/dark pick still can.
+as a navy band, is not a ground and does not count. Nor does a theme-dependent system colour
+(`COLOR_WIDGET_BACKGROUND`, `COLOR_LIST_BACKGROUND`, ...): it is the theme's value, not one the
+application chose, so a JFace dialog's banner leaves the variant alone. A later ground does not
+change the variant; the user's light/dark pick still can.
 
 Without the flag nothing of this happens: the theme's variant stands, and the application's colours
 are replaced as before.

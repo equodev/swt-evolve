@@ -4,6 +4,7 @@ import dev.equo.swt.FlutterBridge;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.GC;
+import org.eclipse.swt.graphics.GraphicsUtils;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.graphics.Rectangle;
 import java.util.ArrayList;
@@ -1757,15 +1758,17 @@ public class ControlHelper {
     }
 
     /**
-     * After the application set {@code c}'s background: one set on a shell, or on a composite directly
-     * in one, is the application's own ground, which a session that paints the application's colours
-     * takes its variant from ({@code Config.followAppGround}). Called by the generated
-     * {@code Control.setBackground}.
+     * After the application set {@code c}'s background: a colour of its own set on a shell, or on a
+     * composite directly in one, is the application's ground, which a session that paints the
+     * application's colours takes its variant from ({@code Config.followAppGround}). A theme-dependent
+     * system colour is the theme's value, not the application's (JFace fills its dialog banners with
+     * one), and is no ground. Called by the generated {@code Control.setBackground}.
      */
     public static void appGroundSet(DartControl c) {
         Color ground = c._background;
         Control control = c.getApi();
-        if (ground == null || !(control instanceof Composite) || !(control instanceof Shell || control.getParent() instanceof Shell))
+        if (ground == null || GraphicsUtils.systemColorId(ground) != 0 || !(control instanceof Composite)
+                || !(control instanceof Shell || control.getParent() instanceof Shell))
             return;
         dev.equo.swt.Config.followAppGround(control.getDisplay(), ground.getRGB());
     }

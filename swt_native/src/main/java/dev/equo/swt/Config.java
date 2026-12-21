@@ -1473,8 +1473,8 @@ public class Config {
     }
 
     /**
-     * Follows {@code ground}, a background the application set on a shell or on a composite directly
-     * in one, as the variant {@code display}'s session paints while {@code use_swt_colors} has it paint
+     * Follows {@code ground}, a colour of the application's own set on a shell or on a composite
+     * directly in one, as the variant {@code display}'s session paints while {@code use_swt_colors} has it paint
      * the application's colours: the controls the application left uncoloured then take the defaults of
      * the variant its ground is of, and read on it. The first ground stands for the session
      * ({@link SystemAppearance#followGround}); a pick its user makes still outranks it. Nothing happens

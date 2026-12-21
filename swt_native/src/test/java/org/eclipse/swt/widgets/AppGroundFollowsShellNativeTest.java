@@ -61,6 +61,22 @@ class AppGroundFollowsShellNativeTest {
     }
 
     @Test
+    void aThemedSystemColourGroundIsNotTheApplicationsAndItsOwnColourStillIs() {
+        Shell shell = new Shell(display);
+        // JFace's TitleAreaDialog fills the composite directly in the dialog shell with a system colour.
+        Composite banner = new Composite(shell, SWT.NONE);
+
+        banner.setBackground(display.getSystemColor(SWT.COLOR_LIST_BACKGROUND));
+        shell.setBackground(display.getSystemColor(SWT.COLOR_WIDGET_BACKGROUND));
+
+        assertThat(impl.darkTheme()).as("a system colour is the theme's value, not the application's").isTrue();
+
+        shell.setBackground(light());
+
+        assertThat(impl.darkTheme()).as("the application's own ground is still the first").isFalse();
+    }
+
+    @Test
     void theUncolouredChildrenAreSentAgainAndTheClientIsSentTheVariant() {
         clientReady();
         Shell shell = new Shell(display);
