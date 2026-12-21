@@ -1,4 +1,4 @@
-package dev.equo;
+package dev.equo.internal;
 
 import dev.equo.swt.Config;
 import org.eclipse.swt.SWT;
@@ -50,7 +50,7 @@ import javax.imageio.ImageIO;
  * AppLightPalette-&lt;variant&gt;[-&lt;control&gt;].png.
  *
  * <pre>
- * ./gradlew :examples:runDeskExample -PmainClass=dev.equo.AppLightPaletteSnippet \
+ * ./gradlew :examples:runDeskExample -PmainClass=dev.equo.internal.AppLightPaletteSnippet \
  *   -Dswt.evolve.force_theme=dark -Dswt.use_swt_colors=true
  * </pre>
  */
