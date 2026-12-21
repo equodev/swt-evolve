@@ -12,7 +12,7 @@ first `Display` is created.
 | --- | --- | --- |
 | `swt.evolve.force_theme` | `dark`, `light` | The variant the application defines. Unset, Evolve takes the variant of the Eclipse workspace theme when the application has one, else the system's: the OS appearance on the desktop, the browser's on the web. `system` leaves it to the system as well. |
 | `swt.evolve.theme_name` | a theme name | The named theme to draw. `standard` is the one shipped; a build on top of Evolve may register others. An unknown name draws the default theme. |
-| `swt.evolve.system_colors` | `light` | Keeps the theme-dependent system colours (`COLOR_WIDGET_BACKGROUND`, `COLOR_LIST_BACKGROUND`, their foregrounds, ...) in the light scheme under a dark theme. For an application that mixes them with fixed colours such as `COLOR_WHITE`. Without it, a dark theme hands out the dark scheme, as a dark desktop does natively. |
+| `swt.evolve.system_colors` | `light` | Keeps the theme-dependent system colours (`COLOR_WIDGET_BACKGROUND`, `COLOR_LIST_BACKGROUND`, their foregrounds, ...) in the light scheme under a dark theme. For an application that mixes them with fixed colours such as `COLOR_WHITE`. Without it, a dark theme hands out the dark scheme, as a dark desktop does natively. It has no effect under `swt.evolve.disable_swt_canvas_colors`, which hands out the dark scheme whatever this says. |
 
 The light/dark button in the window chrome switches one session's variant over these; the flags
 stay as set, and the next launch opens in the application's variant again.
