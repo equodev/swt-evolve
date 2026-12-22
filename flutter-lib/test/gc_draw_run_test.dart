@@ -268,20 +268,13 @@ void main() {
 
   for (final width in [0.0, 1.0, 2.0, 3.0]) {
     for (final scale in [1.0, 2.0]) {
-      // A hairline is one device pixel: at a device scale of 2 that is half a unit, off the grid.
-      final batched = width > 0 || scale == 1;
-      test(
-          'fills and outlines of width $width at scale $scale are '
-          '${batched ? "one triangle list" : "drawn one by one"}, and paint the same pixels', () async {
+      // A thin outline is put on whole device pixels at any scale; a wide one lies on them here.
+      test('fills and outlines of width $width at scale $scale are one triangle list, and paint the same pixels',
+          () async {
         final shapes = rects(width);
         final calls = _Calls(scale);
         drawShapeRun(calls, shapes);
-        // Off the grid, a hairline is drawn on its own; fills it does not touch may still join a run past it.
-        if (batched) {
-          expect(calls.log.toSet(), {'triangles'});
-        } else {
-          expect(calls.log, contains('rect'));
-        }
+        expect(calls.log.toSet(), {'triangles'});
 
         await expectSamePixels(shapes, (c) => c.scale(scale));
       });
@@ -324,15 +317,16 @@ void main() {
     expect(painted(ratio: 1.5).toSet(), {'rect'});
     expect(painted(ratio: 1, zoom: 1.25).toSet(), {'rect'});
     expect(painted(ratio: 1, shapes: rects(0)).toSet(), {'triangles'});
-    expect(painted(ratio: 2, shapes: rects(0)), contains('rect'),
-        reason: 'a hairline is half a unit at a device scale of 2');
-    expect(painted(ratio: 1, zoom: 2, shapes: rects(0)), contains('rect'));
+    expect(painted(ratio: 2, shapes: rects(0)).toSet(), {'triangles'},
+        reason: 'a hairline is put on the device grid at any scale');
+    expect(painted(ratio: 1, zoom: 2, shapes: rects(0)).toSet(), {'triangles'});
   });
 
-  test('without antialiasing, a hairline is drawn on its own', () {
+  test('without antialiasing, a hairline joins the run and paints the same pixels', () async {
     final calls = _Calls();
     RenderHintsShape(false, null, rects(0)).draw(calls);
-    expect(calls.log, contains('rect'));
+    expect(calls.log.toSet(), {'triangles'});
+    await expectSamePixels([RenderHintsShape(false, null, rects(0))], (c) {});
   });
 
   test('a clipped focus rectangle leaves the run its clip, and every save its restore', () {

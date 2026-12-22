@@ -1,6 +1,7 @@
 // An odd-width stroke sits on pixel centres. A polyline or polygon moves its own points by the half
 // pixel instead of moving the canvas, which paints the same pixels in fewer canvas calls.
 
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -12,6 +13,9 @@ import 'package:swtflutter/src/impl/gcdrawer_evolve.dart';
 /// Records the canvas calls a shape makes.
 class _Calls implements ui.Canvas {
   final List<String> log = [];
+
+  @override
+  Float64List getTransform() => Float64List.fromList([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 
   @override
   void save() => log.add('save');
@@ -40,7 +44,9 @@ Future<Uint8List> _render(double scale, void Function(ui.Canvas) paint) async {
 }
 
 /// The stroke as it was drawn before: the canvas moved by the half pixel around a path of the points.
-void _reference(ui.Canvas c, List<int> points, double width, bool filled, bool closed) {
+/// A thin stroke (width 0 or 1) is not antialiased and is whole device pixels wide, one for a
+/// hairline and else its width rounded at [scale], as [_ThinStroke] makes it.
+void _reference(ui.Canvas c, List<int> points, double width, bool filled, bool closed, double scale) {
   final path = Path()
     ..fillType = PathFillType.evenOdd
     ..moveTo(points[0].toDouble(), points[1].toDouble());
@@ -53,15 +59,29 @@ void _reference(ui.Canvas c, List<int> points, double width, bool filled, bool c
     c.save();
     c.translate(0.5, 0.5);
   }
+  final thin = _thin(width, filled);
+  final device = width <= 0 ? 1 : math.max(1, (width * scale).round());
   c.drawPath(
       path,
       Paint()
+        ..isAntiAlias = !thin
         ..color = const Color(0xFF203040)
         ..style = filled ? PaintingStyle.fill : PaintingStyle.stroke
-        ..strokeWidth = width
+        ..strokeWidth = thin ? device / scale : width
         ..strokeCap = getStrokeCap(SWT.CAP_FLAT)
         ..strokeJoin = getStrokeJoin(SWT.JOIN_MITER));
   if (odd) c.restore();
+}
+
+bool _thin(double width, bool filled) => !filled && width <= 1;
+
+/// Pixels of [rgba] that are neither the white background nor the full stroke colour.
+int _soft(Uint8List rgba) {
+  var soft = 0;
+  for (var i = 0; i < rgba.length; i += 4) {
+    if (rgba[i] != 0xFF && rgba[i] != 0x20) soft++;
+  }
+  return soft;
 }
 
 void main() {
@@ -79,8 +99,9 @@ void main() {
         for (final filled in closed ? [false, true] : [false]) {
           test('a $kind of width $width${filled ? ', filled,' : ''} at scale $scale paints as before', () async {
             final drawn = await _render(scale, shape(width, filled).draw);
-            final before = await _render(scale, (c) => _reference(c, points, width, filled, closed));
+            final before = await _render(scale, (c) => _reference(c, points, width, filled, closed, scale));
             expect(drawn, before);
+            if (_thin(width, filled)) expect(_soft(drawn), 0, reason: 'a thin stroke is antialiased');
           });
         }
       }

@@ -1295,9 +1295,11 @@ class GCDrawer extends GCDrawerBase {
 
   /// [shape] under the GC's anti-aliasing and interpolation, when either differs from the default.
   Shape _hinted(Shape shape) {
-    final antiAlias = _antiAlias;
+    final antiAlias = _antiAlias, antiAliasThin = state.antialias == SWT.ON;
     final filter = _filterQuality;
-    return antiAlias && filter == null ? shape : RenderHintsShape(antiAlias, filter, [shape]);
+    return antiAlias && !antiAliasThin && filter == null
+        ? shape
+        : RenderHintsShape(antiAlias, filter, [shape], antiAliasThin: antiAliasThin);
   }
 
   /// Whether [shape] is drawn with the foreground: those take the foreground pattern.
@@ -1348,6 +1350,19 @@ class GCDrawer extends GCDrawerBase {
     }
     shape = _hinted(shape);
     final transform = currentTransform;
+    if (transform == null && shape is RenderHintsShape) {
+      // Shapes under the same hints share one wrapper, so they still form runs.
+      final open = _openHints;
+      if (open != null && _staging.isNotEmpty && identical(_staging.last, open) && open.sameHints(shape) &&
+          !_wrapsOwnTransform) {
+        open.children.addAll(shape.children);
+        return;
+      }
+      final staged = _clipped(_xored(shape));
+      _openHints = identical(staged, shape) ? shape : null;
+      _staging.add(staged);
+      return;
+    }
     final moved = transform == null ? shape : _translated(shape, transform);
     if (moved != null) {
       _staging.add(_clipped(_xored(moved)));
@@ -1370,6 +1385,9 @@ class GCDrawer extends GCDrawerBase {
 
   /// The transform [_addShape] staged last, while nothing has been wrapped around it.
   TransformShape? _openTransform;
+
+  /// The hints wrapper [_addShape] staged last, while nothing has been wrapped around it.
+  RenderHintsShape? _openHints;
 
   bool get _wrapsOwnTransform => state.XORMode == true || textClipMask != null || clipShape != null;
 
@@ -3417,7 +3435,10 @@ bool _mayJoinRun(Shape s) =>
 _Piece? _pieceOf(Shape s, double px) {
   if (s is LineShape && s.lineCap != SWT.CAP_ROUND) {
     if (!_approximate) return s._fillsGridQuad() ? s : null;
-    if (_TriangleList.sdfLines && !s._fillsGridQuad() && !_TriangleList.sdfFits(s.strokeWidth, s._length, s.lineCap, px)) {
+    if (_TriangleList.sdfLines &&
+        !_thinAliased(s.strokeWidth) &&
+        !s._fillsGridQuad() &&
+        !_TriangleList.sdfFits(s.strokeWidth, s._length, s.lineCap, px)) {
       return null;
     }
     return s;
@@ -4013,6 +4034,13 @@ Float64List tileMatrix(VImage vImage, ui.Image image) {
 /// without carrying it; outside one the defaults apply.
 class _RenderHints {
   static bool antiAlias = true;
+
+  /// Whether a stroke no wider than a pixel is antialiased too: only under `SWT.ON`. By default it
+  /// lands on whole device pixels, as a GDI pen does: antialiased, a one-pixel outline is a lighter
+  /// blur over two pixels and the arcs of a small round rectangle leave its corners looking open.
+  /// The default is the same on every platform, chosen over the antialiased thin stroke GTK and
+  /// Cocoa draw.
+  static bool antiAliasThin = false;
   static FilterQuality? filterQuality;
 
   /// What the canvas transform is scaled by to reach device pixels: 1 where it already maps to them
@@ -4022,30 +4050,51 @@ class _RenderHints {
 
 Paint _paint() => Paint()..isAntiAlias = _RenderHints.antiAlias;
 
+/// Whether a stroke [strokeWidth] wide goes on whole device pixels under the hints in force.
+bool _thinAliased(double strokeWidth) => !_RenderHints.antiAliasThin && strokeWidth <= 1;
+
+/// Whether a stroke [strokeWidth] wide is antialiased under the hints in force.
+bool _strokeAntiAlias(double strokeWidth) => _RenderHints.antiAlias && !_thinAliased(strokeWidth);
+
+/// A paint for a shape stroked [strokeWidth] wide, or filled when not [stroked].
+Paint _strokePaint(double strokeWidth, bool stroked) =>
+    Paint()..isAntiAlias = stroked ? _strokeAntiAlias(strokeWidth) : _RenderHints.antiAlias;
+
 /// Ops drawn under a non-default anti-aliasing or interpolation setting.
 class RenderHintsShape extends Shape {
-  RenderHintsShape(this.antiAlias, this.filterQuality, this.children);
+  RenderHintsShape(this.antiAlias, this.filterQuality, this.children, {bool? antiAliasThin})
+      : antiAliasThin = antiAliasThin ?? antiAlias;
 
   final bool antiAlias;
+
+  /// [_RenderHints.antiAliasThin] while the children draw.
+  final bool antiAliasThin;
   final FilterQuality? filterQuality;
   final List<Shape> children;
+
+  bool sameHints(RenderHintsShape other) =>
+      other.antiAlias == antiAlias && other.antiAliasThin == antiAliasThin && other.filterQuality == filterQuality;
 
   @override
   void draw(ui.Canvas c) {
     final antiAliasBefore = _RenderHints.antiAlias;
+    final thinBefore = _RenderHints.antiAliasThin;
     final filterBefore = _RenderHints.filterQuality;
     _RenderHints.antiAlias = antiAlias;
+    _RenderHints.antiAliasThin = antiAliasThin;
     _RenderHints.filterQuality = filterQuality;
     try {
       drawShapeRun(c, children);
     } finally {
       _RenderHints.antiAlias = antiAliasBefore;
+      _RenderHints.antiAliasThin = thinBefore;
       _RenderHints.filterQuality = filterBefore;
     }
   }
 
   @override
-  String toString() => 'Hints(aa: $antiAlias, filter: $filterQuality) [${children.length} shapes]';
+  String toString() =>
+      'Hints(aa: $antiAlias${antiAliasThin ? " thin" : ""}, filter: $filterQuality) [${children.length} shapes]';
 
   @override
   String describe() => 'Hints aa=$antiAlias filter=$filterQuality [${_dn(children)}]';
@@ -4167,6 +4216,60 @@ void _strokeAligned(ui.Canvas c, double strokeWidth, bool stroked, void Function
   c.translate(0.5, 0.5);
   draw();
   c.restore();
+}
+
+/// Where a stroke no wider than a pixel lands under default antialiasing: on whole device pixels.
+/// It is [device] pixels wide, one for a hairline and else its width rounded as a scaled pen is;
+/// along each axis it covers the pixel its coordinate rounds to and, when [device] is even, the one
+/// before it as well, as a GDI pen does. One instance, read anew for each stroke.
+class _ThinStroke {
+  _ThinStroke._();
+  static final _ThinStroke _one = _ThinStroke._();
+
+  double _scale = 1, _dx = 0, _dy = 0;
+  int device = 1;
+
+  /// The width to stroke with, in canvas units.
+  double width = 1;
+
+  /// Half a device pixel in canvas units: a flat cap grows by it at each end, so a line's last
+  /// point is drawn as SWT draws it and a line of no length is one pixel.
+  double get halfPixel => 0.5 / _scale;
+
+  /// The stroke [strokeWidth] wide on [c], or null when it is not drawn this way: it is not thin,
+  /// or [c] is rotated, skewed or scaled unevenly, so there is no device grid to land on and the
+  /// stroke keeps its width.
+  static _ThinStroke? of(ui.Canvas c, double strokeWidth) {
+    if (!_thinAliased(strokeWidth)) return null;
+    final m = c.getTransform();
+    if (m[1] != 0 || m[4] != 0 || m[0] != m[5] || m[0] <= 0) return null;
+    final ratio = _RenderHints.devicePixelRatio;
+    return _one.._read(m[0] * ratio, m[12] * ratio, m[13] * ratio, strokeWidth);
+  }
+
+  /// As [of], on the canvas [_grid] has been read for; null there too when the grid is unknown.
+  static _ThinStroke? onGrid(double strokeWidth) {
+    if (_grid.scale == 0 || !_thinAliased(strokeWidth)) return null;
+    return _one.._read(_grid.scale, _grid.dx, _grid.dy, strokeWidth);
+  }
+
+  void _read(double scale, double dx, double dy, double strokeWidth) {
+    _scale = scale;
+    _dx = dx;
+    _dy = dy;
+    device = strokeWidth <= 0 ? 1 : math.max(1, (strokeWidth * scale).round());
+    width = device / scale;
+  }
+
+  double x(double v) => _snap(v, _dx);
+  double y(double v) => _snap(v, _dy);
+
+  /// The middle of the pixels covered along one axis, in canvas units.
+  double _snap(double v, double d) =>
+      ((v * _scale + d + 0.5).floorToDouble() - (device ~/ 2) + device / 2 - d) / _scale;
+
+  Offset point(Offset p) => Offset(x(p.dx), y(p.dy));
+  Rect rect(Rect r) => Rect.fromLTRB(x(r.left), y(r.top), x(r.right), y(r.bottom));
 }
 
 class TransformShape extends Shape {
@@ -4385,30 +4488,49 @@ class LineShape extends Shape implements _Piece {
 
   @override
   void paintBody(ui.Canvas c) {
-    c.drawLine(_from, _to, _linePaint
-      ..isAntiAlias = _RenderHints.antiAlias
+    final thin = _ThinStroke.of(c, strokeWidth);
+    if (thin == null) {
+      c.drawLine(_from, _to, _linePaint
+        ..isAntiAlias = _strokeAntiAlias(strokeWidth)
+        ..color = color
+        ..strokeWidth = strokeWidth
+        ..strokeCap = getStrokeCap(lineCap)
+        ..strokeJoin = getStrokeJoin(lineJoin));
+      return;
+    }
+    var from = thin.point(p1), to = thin.point(p2);
+    if (lineCap == SWT.CAP_FLAT) {
+      final d = to - from;
+      final grow = d == Offset.zero ? Offset(thin.halfPixel, 0) : d / d.distance * thin.halfPixel;
+      from -= grow;
+      to += grow;
+    }
+    c.drawLine(from, to, _linePaint
+      ..isAntiAlias = false
       ..color = color
-      ..strokeWidth = strokeWidth
+      ..strokeWidth = thin.width
       ..strokeCap = getStrokeCap(lineCap)
       ..strokeJoin = getStrokeJoin(lineJoin));
   }
 
+  bool get _sdf => _TriangleList.sdfLines && !_thinAliased(strokeWidth);
+
   // As a piece of a triangle run: one straight segment with a flat or square cap.
   @override
-  int get vertices => _TriangleList.sdfLines ? _TriangleList.sdfLineVertices : _TriangleList.verticesFor(4);
+  int get vertices => _sdf ? _TriangleList.sdfLineVertices : _TriangleList.verticesFor(4);
   @override
-  int get indices => _TriangleList.sdfLines ? _TriangleList.sdfLineIndices : _TriangleList.indicesFor(4);
+  int get indices => _sdf ? _TriangleList.sdfLineIndices : _TriangleList.indicesFor(4);
   @override
   void addTo(_TriangleList list) {
     if (_fillsGridQuad()) {
       list.addQuad(_quad[0], _quad[1], _quad[2], _quad[3], _argbOf(color));
       return;
     }
-    if (_TriangleList.sdfLines) {
+    if (_sdf) {
       list.addSdfLine(_from.dx, _from.dy, _to.dx, _to.dy, strokeWidth, lineCap, color);
       return;
     }
-    list.addSegment(p1.dx, p1.dy, p2.dx, p2.dy, strokeWidth, lineCap, color);
+    list.addSegment(p1.dx, p1.dy, p2.dx, p2.dy, strokeWidth, lineCap, color, thin: _thinAliased(strokeWidth));
   }
 
   /// The rectangle [_fillsGridQuad] found: left, top, right and bottom.
@@ -4416,9 +4538,30 @@ class LineShape extends Shape implements _Piece {
 
   /// Whether this is a horizontal or vertical line whose edges land on whole device pixels, which it
   /// covers wholly, as the stroke drawn on its own does: one quad, with no ring to antialias it, put
-  /// in [_quad]. [_grid] has been read for the run's canvas.
+  /// in [_quad]. A thin stroke is put on them; any other must lie there already. [_grid] has been
+  /// read for the run's canvas.
   bool _fillsGridQuad() {
-    if (strokeWidth > 0 && (p1.dx == p2.dx || p1.dy == p2.dy) && _grid.scale != 0) {
+    if (!(p1.dx == p2.dx || p1.dy == p2.dy) || _grid.scale == 0) return false;
+    final thin = _ThinStroke.onGrid(strokeWidth);
+    if (thin != null) {
+      final half = thin.width / 2;
+      final cap = lineCap == SWT.CAP_SQUARE ? half : thin.halfPixel;
+      if (p1.dy == p2.dy) {
+        _quad
+          ..[0] = thin.x(math.min(p1.dx, p2.dx)) - cap
+          ..[1] = thin.y(p1.dy) - half
+          ..[2] = thin.x(math.max(p1.dx, p2.dx)) + cap
+          ..[3] = thin.y(p1.dy) + half;
+      } else {
+        _quad
+          ..[0] = thin.x(p1.dx) - half
+          ..[1] = thin.y(math.min(p1.dy, p2.dy)) - cap
+          ..[2] = thin.x(p1.dx) + half
+          ..[3] = thin.y(math.max(p1.dy, p2.dy)) + cap;
+      }
+      return true;
+    }
+    if (strokeWidth > 0) {
       final half = strokeWidth / 2;
       final cap = lineCap == SWT.CAP_SQUARE ? half : 0.0;
       final width = strokeWidth.round();
@@ -4476,10 +4619,12 @@ class OvalShape extends Shape {
 
   @override
   void paintBody(ui.Canvas c) {
-    c.drawOval(_alignedRect(rect, strokeWidth, !isFilled), _paint()
-      ..color = color
-      ..style = isFilled ? PaintingStyle.fill : PaintingStyle.stroke
-      ..strokeWidth = strokeWidth);
+    final thin = isFilled ? null : _ThinStroke.of(c, strokeWidth);
+    c.drawOval(thin == null ? _alignedRect(rect, strokeWidth, !isFilled) : thin.rect(rect),
+        _strokePaint(strokeWidth, !isFilled)
+          ..color = color
+          ..style = isFilled ? PaintingStyle.fill : PaintingStyle.stroke
+          ..strokeWidth = thin?.width ?? strokeWidth);
   }
 
   @override
@@ -4614,19 +4759,20 @@ class RectShape extends Shape implements _Piece {
 
   @override
   void paintBody(ui.Canvas c) {
+    final thin = isFilled ? null : _ThinStroke.of(c, strokeWidth);
     final paint = _rectPaint
-      ..isAntiAlias = _RenderHints.antiAlias
+      ..isAntiAlias = thin == null && _RenderHints.antiAlias
       ..color = color;
     if (isFilled) {
       paint.style = PaintingStyle.fill;
     } else {
       paint
         ..style = PaintingStyle.stroke
-        ..strokeWidth = strokeWidth
+        ..strokeWidth = thin?.width ?? strokeWidth
         ..strokeCap = getStrokeCap(lineCap)
         ..strokeJoin = getStrokeJoin(lineJoin);
     }
-    c.drawRect(_drawn, paint);
+    c.drawRect(thin == null ? _drawn : thin.rect(rect), paint);
   }
 
   /// Whether a triangle run draws it exactly as [paintBody] does: every edge on a whole device pixel,
@@ -4637,6 +4783,8 @@ class RectShape extends Shape implements _Piece {
     if (!mayJoinRun) return false;
     final scale = _grid.scale;
     if (scale == 0) return false;
+    // A thin outline is put on whole device pixels.
+    if (_thin) return true;
     final r = _drawn;
     final l = math.min(r.left, r.right), t = math.min(r.top, r.bottom);
     final rr = math.max(r.left, r.right), b = math.max(r.top, r.bottom);
@@ -4662,35 +4810,53 @@ class RectShape extends Shape implements _Piece {
 
   bool get _hairline => !isFilled && strokeWidth <= 0;
 
+  /// Whether the outline goes on whole device pixels under the hints in force.
+  bool get _thin => !isFilled && _thinAliased(strokeWidth);
+
   /// The pixels it paints while [joinsRun]: its edges then lie on whole device pixels, so nothing is
   /// antialiased past them.
   Rect get exactArea {
-    final r = _drawn;
+    final thin = _thin ? _ThinStroke.onGrid(strokeWidth) : null;
+    final r = thin == null ? _drawn : thin.rect(rect);
     final l = math.min(r.left, r.right), t = math.min(r.top, r.bottom);
     final rr = math.max(r.left, r.right), b = math.max(r.top, r.bottom);
     if (isFilled) return Rect.fromLTRB(l, t, rr, b);
-    final half = _hairline ? 0.5 : strokeWidth / 2;
+    final half = thin != null ? thin.width / 2 : (_hairline ? 0.5 : strokeWidth / 2);
     return Rect.fromLTRB(l - half, t - half, rr + half, b + half);
   }
 
   // As a piece of a triangle run: the fill, or the outline as bands that do not overlap.
-  int get _quads => isFilled ? 1 : (_hairline ? 12 : 4);
+  int get _quads => isFilled ? 1 : (_hairline && !_thin ? 12 : 4);
+  bool get _ring => !isFilled && !_hairline && !_thin;
   @override
-  int get vertices => !isFilled && !_hairline ? _TriangleList.ringVertices : _quads * _TriangleList.quadVertices;
+  int get vertices => _ring ? _TriangleList.ringVertices : _quads * _TriangleList.quadVertices;
   @override
-  int get indices => !isFilled && !_hairline ? _TriangleList.ringIndices : _quads * _TriangleList.quadIndices;
+  int get indices => _ring ? _TriangleList.ringIndices : _quads * _TriangleList.quadIndices;
   @override
   void addTo(_TriangleList list) {
     final argb = _argbOf(color);
-    final r = _drawn;
+    final thin = _thin ? _ThinStroke.onGrid(strokeWidth) : null;
+    final r = thin == null ? _drawn : thin.rect(rect);
     final l = math.min(r.left, r.right), t = math.min(r.top, r.bottom);
     final rr = math.max(r.left, r.right), b = math.max(r.top, r.bottom);
     if (isFilled) {
       if (rr > l && b > t) list.addQuad(l, t, rr, b, argb);
       return;
     }
-    final half = _hairline ? 0.5 : strokeWidth / 2;
+    final half = thin != null ? thin.width / 2 : (_hairline ? 0.5 : strokeWidth / 2);
     final ol = l - half, ot = t - half, or = rr + half, ob = b + half;
+    if (thin != null) {
+      final il = l + half, it = t + half, ir = rr - half, ib = b - half;
+      if (ir <= il || ib <= it) {
+        list.addQuad(ol, ot, or, ob, argb);
+        return;
+      }
+      list.addQuad(ol, ot, or, it, argb);
+      list.addQuad(ol, ib, or, ob, argb);
+      list.addQuad(ol, it, il, ib, argb);
+      list.addQuad(ir, it, or, ib, argb);
+      return;
+    }
     if (_hairline) {
       final corner = ((argb >>> 24) >> 1) << 24 | (argb & 0xFFFFFF);
       for (var pass = 0; pass < 2; pass++) {
@@ -5179,17 +5345,29 @@ class _TriangleList {
 
   /// Adds the segment from (x1, y1) to (x2, y2), stroked [strokeWidth] wide in [color]. A hairline
   /// is one device pixel; an odd width is shifted half a pixel onto the pixel grid, as a stroke is.
-  void addSegment(double x1, double y1, double x2, double y2, double strokeWidth, int lineCap, Color color) {
+  /// A [thin] stroke is not antialiased and lands where [_ThinStroke] puts the line drawn on its own.
+  void addSegment(double x1, double y1, double x2, double y2, double strokeWidth, int lineCap, Color color,
+      {bool thin = false}) {
+    final snapped = thin ? _ThinStroke.onGrid(strokeWidth) : null;
+    var shift = 0.0;
+    if (snapped == null) {
+      final width = strokeWidth.round();
+      shift = width.isEven && width != 0 ? 0.0 : 0.5;
+    } else {
+      x1 = snapped.x(x1);
+      y1 = snapped.y(y1);
+      x2 = snapped.x(x2);
+      y2 = snapped.y(y2);
+    }
     final segment = math.sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1));
-    if (segment == 0) return;
+    // Snapped onto one pixel, a thin line still draws it, as the line on its own does.
+    if (segment == 0 && snapped == null) return;
     final rgb = _argbOf(color) & 0xFFFFFF;
-    final f = _RenderHints.antiAlias ? px / 2 : 0.0;
-    final half = (strokeWidth > 0 ? strokeWidth : px) / 2;
-    final cap = lineCap == SWT.CAP_SQUARE ? half : 0.0;
-    final width = strokeWidth.round();
-    final shift = width.isEven && width != 0 ? 0.0 : 0.5;
+    final f = _RenderHints.antiAlias && !thin ? px / 2 : 0.0;
+    final half = snapped != null ? snapped.width / 2 : (strokeWidth > 0 ? strokeWidth : px) / 2;
+    final cap = lineCap == SWT.CAP_SQUARE ? half : (snapped?.halfPixel ?? 0.0);
     final hi = math.max(half - f, 0.0), ho = half + f;
-    final ux = (x2 - x1) / segment, uy = (y2 - y1) / segment;
+    final ux = segment == 0 ? 1.0 : (x2 - x1) / segment, uy = segment == 0 ? 0.0 : (y2 - y1) / segment;
     final along = segment / 2 + cap;
     // Inset half a pixel for the core and outset half for the ring; a dash thinner or shorter
     // than a pixel keeps an empty core, and its coverage goes into the core's alpha.
@@ -5790,10 +5968,11 @@ class PathShape extends Shape {
 
   @override
   void paintBody(ui.Canvas c) {
-    _strokeAligned(c, strokeWidth, !isFilled, () => c.drawPath(path, _paint()
+    final thin = isFilled ? null : _ThinStroke.of(c, strokeWidth);
+    _strokeAligned(c, strokeWidth, !isFilled, () => c.drawPath(path, _strokePaint(strokeWidth, !isFilled)
       ..color = color
       ..style = isFilled ? PaintingStyle.fill : PaintingStyle.stroke
-      ..strokeWidth = strokeWidth
+      ..strokeWidth = thin?.width ?? strokeWidth
       ..strokeCap = getStrokeCap(lineCap)
       ..strokeJoin = getStrokeJoin(lineJoin)));
   }
@@ -6080,10 +6259,11 @@ class PolygonShape extends Shape {
     if (points.length < (isFilled ? 6 : 4)) return;
     // The points carry the stroke's half-pixel shift; the canvas is not moved.
     final shift = _strokeShift(strokeWidth, !isFilled).dx;
-    c.drawPath(_KeptPaths.ofPoints(points, shift, true, fillType), _paint()
+    final thin = isFilled ? null : _ThinStroke.of(c, strokeWidth);
+    c.drawPath(_KeptPaths.ofPoints(points, shift, true, fillType), _strokePaint(strokeWidth, !isFilled)
       ..color = color
       ..style = isFilled ? PaintingStyle.fill : PaintingStyle.stroke
-      ..strokeWidth = strokeWidth
+      ..strokeWidth = thin?.width ?? strokeWidth
       ..strokeCap = getStrokeCap(lineCap)
       ..strokeJoin = getStrokeJoin(lineJoin));
   }
@@ -6118,10 +6298,11 @@ class PolylineShape extends Shape {
     if (points.length < 4) return;
     // The points carry the stroke's half-pixel shift; the canvas is not moved.
     final shift = _strokeShift(strokeWidth, !isFilled).dx;
-    c.drawPath(_KeptPaths.ofPoints(points, shift, false, PathFillType.nonZero), _paint()
+    final thin = isFilled ? null : _ThinStroke.of(c, strokeWidth);
+    c.drawPath(_KeptPaths.ofPoints(points, shift, false, PathFillType.nonZero), _strokePaint(strokeWidth, !isFilled)
       ..color = color
       ..style = isFilled ? PaintingStyle.fill : PaintingStyle.stroke
-      ..strokeWidth = strokeWidth
+      ..strokeWidth = thin?.width ?? strokeWidth
       ..strokeCap = getStrokeCap(lineCap)
       ..strokeJoin = getStrokeJoin(lineJoin));
   }
@@ -6168,20 +6349,20 @@ class ArcShape extends Shape {
 
   @override
   void paintBody(ui.Canvas c) {
-    final paint = _paint()
+    final paint = _strokePaint(strokeWidth, !isFilled)
       ..color = color
       ..style = isFilled ? PaintingStyle.fill : PaintingStyle.stroke;
-    if (!isFilled) {
-      paint
-        ..strokeWidth = strokeWidth
-        ..strokeCap = getStrokeCap(lineCap)
-        ..strokeJoin = getStrokeJoin(lineJoin);
-    }
     if (isFilled) {
       c.drawPath(_KeptPaths.ofPie(rect, startAngle, sweepAngle), paint);
-    } else {
-      c.drawArc(_alignedRect(rect, strokeWidth, true), startAngle, sweepAngle, false, paint);
+      return;
     }
+    final thin = _ThinStroke.of(c, strokeWidth);
+    paint
+      ..strokeWidth = thin?.width ?? strokeWidth
+      ..strokeCap = getStrokeCap(lineCap)
+      ..strokeJoin = getStrokeJoin(lineJoin);
+    c.drawArc(thin == null ? _alignedRect(rect, strokeWidth, true) : thin.rect(rect), startAngle, sweepAngle,
+        false, paint);
   }
 
   @override
@@ -6214,16 +6395,17 @@ class RoundRectShape extends Shape {
 
   @override
   void paintBody(ui.Canvas c) {
-    final rrect = RRect.fromRectAndCorners(rect,
+    final thin = isFilled ? null : _ThinStroke.of(c, strokeWidth);
+    final rrect = RRect.fromRectAndCorners(
+        thin == null ? _alignedRect(rect, strokeWidth, !isFilled) : thin.rect(rect),
         topLeft: Radius.elliptical(radiusX, radiusY),
         topRight: Radius.elliptical(radiusX, radiusY),
         bottomLeft: Radius.elliptical(radiusX, radiusY),
         bottomRight: Radius.elliptical(radiusX, radiusY));
-    final shift = _strokeShift(strokeWidth, !isFilled);
-    c.drawRRect(identical(shift, Offset.zero) ? rrect : rrect.shift(shift), _paint()
+    c.drawRRect(rrect, _strokePaint(strokeWidth, !isFilled)
       ..color = color
       ..style = isFilled ? PaintingStyle.fill : PaintingStyle.stroke
-      ..strokeWidth = strokeWidth
+      ..strokeWidth = thin?.width ?? strokeWidth
       ..strokeCap = getStrokeCap(lineCap)
       ..strokeJoin = getStrokeJoin(lineJoin));
   }

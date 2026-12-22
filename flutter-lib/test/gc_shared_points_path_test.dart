@@ -15,6 +15,9 @@ class _Paths implements ui.Canvas {
   final List<Path> drawn = [];
 
   @override
+  Float64List getTransform() => Float64List.fromList([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+
+  @override
   void drawPath(Path path, Paint paint) => drawn.add(path);
 
   @override
@@ -34,7 +37,8 @@ ui.Picture _record(void Function(ui.Canvas) paint) {
   return recorder.endRecording();
 }
 
-/// Each shape as it was drawn before, from a path of its own.
+/// Each shape as it was drawn before, from a path of its own. A thin stroke (width 0 or 1) is not
+/// antialiased and one device pixel wide at this scale of 1, as [_ThinStroke] makes it.
 void _reference(ui.Canvas c, List<int> points, double width, bool filled, bool closed, PathFillType fillType) {
   final shift = !filled && (width.round().isOdd || width.round() == 0) ? 0.5 : 0.0;
   final path = Path()
@@ -44,12 +48,14 @@ void _reference(ui.Canvas c, List<int> points, double width, bool filled, bool c
     path.lineTo(points[i] + shift, points[i + 1] + shift);
   }
   if (closed) path.close();
+  final thin = !filled && width <= 1;
   c.drawPath(
       path,
       Paint()
+        ..isAntiAlias = !thin
         ..color = const Color(0xFF203040)
         ..style = filled ? PaintingStyle.fill : PaintingStyle.stroke
-        ..strokeWidth = width
+        ..strokeWidth = thin ? 1 : width
         ..strokeCap = getStrokeCap(SWT.CAP_FLAT)
         ..strokeJoin = getStrokeJoin(SWT.JOIN_MITER));
 }
@@ -98,6 +104,17 @@ void main() {
       }
     });
     expect(await _pixels(drawn), await _pixels(before));
+  });
+
+  test('a thin outline covers whole pixels', () async {
+    for (final i in [2, 4]) {
+      final rgba = await _pixels(_record(shapes()[i].draw));
+      var soft = 0;
+      for (var p = 0; p < rgba.length; p += 4) {
+        if (rgba[p] != 0xFF && rgba[p] != 0x20) soft++;
+      }
+      expect(soft, 0, reason: 'shape $i has antialiased pixels');
+    }
   });
 
   test('a picture keeps its shape when the next shape rebuilds the path', () async {
