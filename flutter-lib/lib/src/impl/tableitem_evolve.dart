@@ -138,9 +138,9 @@ class TableItemImpl<T extends TableItemSwt, V extends VTableItem>
         isSelected,
         hasCheckStyle,
         hasCheckStyle && columnIndex == 0 ? (state.checked, state.grayed) : null,
-        _cellImageForColumn(columnIndex),
+        tableCellImage(state, columnIndex),
         // An image can arrive as a reference whose data fills it in place later.
-        _cellImageForColumn(columnIndex)?.imageData,
+        tableCellImage(state, columnIndex)?.imageData,
         getCellBackgroundColor(columnIndex, theme),
         width is FixedColumnWidth ? width.value : null,
         cellPadding,
@@ -186,18 +186,6 @@ class TableItemImpl<T extends TableItemSwt, V extends VTableItem>
       (_context?.parentTableValue.firstColumnImage ?? false) &&
       !_overlayDraws(state.paintedImages, columnIndex);
 
-  VImage? _cellImageForColumn(int columnIndex) {
-    if (_overlayDraws(state.paintedImages, columnIndex)) return null;
-    final imgs = state.images;
-    if (imgs != null && columnIndex < imgs.length) {
-      return imgs[columnIndex];
-    }
-    if (imgs == null && columnIndex == 0) {
-      return state.image;
-    }
-    return null;
-  }
-
   Widget buildCell(
     BuildContext context,
     int columnIndex,
@@ -209,15 +197,16 @@ class TableItemImpl<T extends TableItemSwt, V extends VTableItem>
     EdgeInsets cellPadding, [
     int columnAlignment = SWT.LEFT,
   ]) {
-    final cellImage = _cellImageForColumn(columnIndex);
+    final cellImage = tableCellImage(state, columnIndex);
     final enabled = _context?.parentTableValue.enabled ?? true;
     final cellBackgroundColor = getCellBackgroundColor(columnIndex, theme);
     // Rows share one height; the parent's cached value already honours an owner-draw row that asked
     // for more than the font line (VTable.ownerDrawItemHeight), so the cell matches the slot.
     final rowHeight = _context?.tableImpl?.cachedRowHeight ??
         calculateRowHeight(textStyle, theme);
-    final checkboxOnly = showCheckbox && cellText.isEmpty && cellImage == null;
-    final imageOnly = !showCheckbox && cellText.isEmpty && cellImage != null;
+    final shape = tableCellShape(cellText, cellImage, checkbox: showCheckbox);
+    final checkboxOnly = shape == TableCellShape.checkboxOnly;
+    final imageOnly = shape == TableCellShape.imageOnly;
     final cellAlignment = _swtToAlignment(columnAlignment);
     final label = ColorCachedText(
       cellText,
@@ -326,16 +315,16 @@ class TableItemImpl<T extends TableItemSwt, V extends VTableItem>
             theme: theme,
             alignment: checkboxOnly || imageOnly ? cellAlignment : Alignment.centerLeft,
             child: checkboxOnly
-              ? buildCheckbox(theme, enabled)
+              ? buildCheckbox(theme, enabled, trailingGap: false)
               : imageOnly
-                  ? buildImageIcon(cellImage!, enabled, textStyle, theme)
+                  ? buildImageIcon(cellImage!, enabled, textStyle, theme, trailingGap: false)
                   : Row(
                       children: [
                         if (showCheckbox) buildCheckbox(theme, enabled),
                         if (cellImage != null)
                           buildImageIcon(cellImage, enabled, textStyle, theme)
                         else if (_keepsEmptyImageSlot(columnIndex, cellImage))
-                          SizedBox(width: cellImageWidth(textStyle, theme)),
+                          SizedBox(width: emptyImageSlotWidth(textStyle, theme)),
                         Expanded(child: label),
                       ],
                     ),
@@ -390,12 +379,12 @@ class TableItemImpl<T extends TableItemSwt, V extends VTableItem>
     return (headerOffset + rowIndex * rowHeight + rowHeight / 2 - scrolled).round();
   }
 
-  Widget buildCheckbox(TableThemeExtension theme, bool enabled) {
+  Widget buildCheckbox(TableThemeExtension theme, bool enabled, {bool trailingGap = true}) {
     final checked = state.checked ?? false;
     final grayed = state.grayed ?? false;
 
     return Container(
-      margin: EdgeInsets.only(right: theme.cellPadding.left),
+      margin: trailingGap ? EdgeInsets.only(right: theme.cellPadding.left) : null,
       child: _TableCheckboxButtonWrapper(
         ownerId: state.id,
         checked: checked,
@@ -424,9 +413,10 @@ class TableItemImpl<T extends TableItemSwt, V extends VTableItem>
     VImage image,
     bool enabled,
     TextStyle textStyle,
-    TableThemeExtension theme,
-  ) {
-    final iconHeight = textStyle.fontSize ?? 16.0;
+    TableThemeExtension theme, {
+    bool trailingGap = true,
+  }) {
+    final iconHeight = cellImageSize(textStyle);
     return FutureBuilder<Widget?>(
       future: ImageUtils.buildVImageAsync(
         image,
@@ -440,12 +430,14 @@ class TableItemImpl<T extends TableItemSwt, V extends VTableItem>
         useBinaryImage: true,
         renderAsIcon: false,
       ),
-      builder: (context, snapshot) => Padding(
-        padding: EdgeInsets.only(right: theme.cellPadding.left),
-        child: snapshot.connectionState == ConnectionState.done && snapshot.data != null
+      builder: (context, snapshot) {
+        final icon = snapshot.connectionState == ConnectionState.done && snapshot.data != null
             ? snapshot.data!
-            : SizedBox(width: iconHeight, height: iconHeight),
-      ),
+            : SizedBox(width: iconHeight, height: iconHeight);
+        return trailingGap
+            ? Padding(padding: EdgeInsets.only(right: theme.cellPadding.left), child: icon)
+            : icon;
+      },
     );
   }
 

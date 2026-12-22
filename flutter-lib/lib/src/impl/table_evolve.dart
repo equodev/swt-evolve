@@ -1466,7 +1466,9 @@ class TableImpl<T extends TableSwt, V extends VTable>
         final text = texts != null && columnIndex < texts.length
             ? (texts[columnIndex] ?? '')
             : (columnIndex == 0 ? (item.text ?? '') : '');
-        if (text.isEmpty) continue;
+        final image = tableCellImage(item, columnIndex);
+        final shape = tableCellShape(text, image, checkbox: checkbox > 0.0);
+        if (text.isEmpty && image == null && checkbox == 0.0) continue;
         // A row with a font of its own measures in it, as its cell renders.
         final font = cellValue(item.fonts, columnIndex) ?? item.font;
         final cellStyle = font == null
@@ -1476,17 +1478,18 @@ class TableImpl<T extends TableSwt, V extends VTable>
                 font: font,
                 textColor: style.color ?? Colors.black,
                 baseTextStyle: theme.rowTextStyle);
-        final images = item.images;
-        final overlayPaintsImage = (item.paintedImages?.contains(columnIndex) ?? false) &&
-            OwnerDrawnRowOverlay.isShown(item.id);
-        final hasImage = !overlayPaintsImage &&
-            ((columnIndex == 0 && (state.firstColumnImage ?? false)) ||
-                (images != null
-                    ? columnIndex < images.length && images[columnIndex] != null
-                    : columnIndex == 0 && item.image != null));
-        final content = checkbox +
-            (hasImage ? cellImageWidth(cellStyle, theme) : 0.0) +
-            measureTableText(text, cellStyle);
+        final keepsEmptySlot = columnIndex == 0 &&
+            (state.firstColumnImage ?? false) &&
+            !((item.paintedImages?.contains(columnIndex) ?? false) && OwnerDrawnRowOverlay.isShown(item.id));
+        final content = switch (shape) {
+          TableCellShape.checkboxOnly => checkboxSize,
+          TableCellShape.imageOnly => cellImageDrawnWidth(image!, cellStyle),
+          TableCellShape.row => checkbox +
+              (image != null
+                  ? cellImageWidth(image, cellStyle, theme)
+                  : keepsEmptySlot ? emptyImageSlotWidth(cellStyle, theme) : 0.0) +
+              measureTableText(text, cellStyle),
+        };
         if (content > width.value) continue;
         final fitted = fitCellPadding(theme.cellPadding,
             available: width.value, contentWidth: content);
@@ -1563,11 +1566,51 @@ class TableItemSwtWrapper {
 }
 
 /// The width a CHECK table's check box takes before the first cell's content, its gap included.
-double checkboxCellWidth(TableThemeExtension theme) => 20.0 + theme.cellPadding.left;
+double checkboxCellWidth(TableThemeExtension theme) => checkboxSize + theme.cellPadding.left;
 
-/// The width a cell's image takes before its text, its gap included.
-double cellImageWidth(TextStyle style, TableThemeExtension theme) =>
-    (style.fontSize ?? 16.0) + theme.cellPadding.left;
+/// The width a CHECK table's check box takes on its own.
+const double checkboxSize = 20.0;
+
+/// How a Table cell lays out its content: a check box or an image alone is sized to itself and
+/// aligned as its column, with no gap after it; anything else is a row ending in the text.
+enum TableCellShape { checkboxOnly, imageOnly, row }
+
+TableCellShape tableCellShape(String text, VImage? image, {required bool checkbox}) {
+  if (text.isNotEmpty) return TableCellShape.row;
+  if (checkbox) return image == null ? TableCellShape.checkboxOnly : TableCellShape.row;
+  return image == null ? TableCellShape.row : TableCellShape.imageOnly;
+}
+
+/// The image [item] shows in [column]'s cell: none where the row's owner-draw overlay paints it.
+VImage? tableCellImage(VTableItem item, int column) {
+  if ((item.paintedImages?.contains(column) ?? false) && OwnerDrawnRowOverlay.isShown(item.id)) {
+    return null;
+  }
+  final images = item.images;
+  if (images != null) return column < images.length ? images[column] : null;
+  return column == 0 ? item.image : null;
+}
+
+/// The height a cell's image is drawn at.
+double cellImageSize(TextStyle style) => style.fontSize ?? 16.0;
+
+/// The width a cell's [image] is drawn at: [cellImageSize] high, keeping its aspect ratio up to
+/// 6:1, as TableItemImpl.buildImageIcon draws it. An image of unknown size counts as square.
+double cellImageDrawnWidth(VImage image, TextStyle style) {
+  final height = cellImageSize(style);
+  final w = image.width ?? image.imageData?.width;
+  final h = image.height ?? image.imageData?.height;
+  if (w == null || h == null || w <= 0 || h <= 0) return height;
+  return math.min(height * w / h, height * 6);
+}
+
+/// The width a cell's [image] takes before its text, its gap included.
+double cellImageWidth(VImage image, TextStyle style, TableThemeExtension theme) =>
+    cellImageDrawnWidth(image, style) + theme.cellPadding.left;
+
+/// The width an empty icon slot of the first column takes, its gap included.
+double emptyImageSlotWidth(TextStyle style, TableThemeExtension theme) =>
+    cellImageSize(style) + theme.cellPadding.left;
 
 double measureTableText(String text, TextStyle style) {
   if (text.isEmpty) return 0.0;

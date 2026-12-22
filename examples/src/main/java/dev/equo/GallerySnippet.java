@@ -439,6 +439,34 @@ public class GallerySnippet {
             new TableItem(pinnedTable, SWT.NONE).setText(site);
         }
 
+        // Image Column — a centred column of images with no text, a few pixels wider than its
+        // 16 px images, as a JFace viewer builds a ticked/unticked column.
+        Group imageColumnGroup = section(root, "Image Column");
+        imageColumnGroup.setLayout(new FillLayout());
+        GridData imageColumnData = new GridData(SWT.FILL, SWT.CENTER, false, false);
+        imageColumnData.widthHint = SECTION_WIDTH;
+        imageColumnData.heightHint = 90;
+        imageColumnGroup.setLayoutData(imageColumnData);
+        Table imageColumnTable = new Table(imageColumnGroup, SWT.BORDER | SWT.FULL_SELECTION);
+        imageColumnTable.setHeaderVisible(true);
+        imageColumnTable.setLinesVisible(true);
+        TableColumn tickColumn = new TableColumn(imageColumnTable, SWT.CENTER);
+        tickColumn.setText("Tick");
+        tickColumn.setWidth(24);
+        TableColumn datasetColumn = new TableColumn(imageColumnTable, SWT.NONE);
+        datasetColumn.setText("Dataset");
+        datasetColumn.setWidth(200);
+        Image tick = new Image(display, 16, 16);
+        GC tickGc = new GC(tick);
+        tickGc.setBackground(display.getSystemColor(SWT.COLOR_RED));
+        tickGc.fillRectangle(0, 0, 16, 16);
+        tickGc.dispose();
+        for (String dataset : new String[] {"dataset A", "dataset B"}) {
+            TableItem item = new TableItem(imageColumnTable, SWT.NONE);
+            item.setImage(0, tick);
+            item.setText(1, dataset);
+        }
+
         // Tree
         Group treeGroup = section(root, "Tree");
         treeGroup.setLayout(new FillLayout());

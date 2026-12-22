@@ -25,6 +25,7 @@ import 'utils/column_order.dart';
 import 'utils/dnd_utils.dart';
 import 'utils/widget_utils.dart';
 import 'owner_draw_overlay.dart';
+import 'table_evolve.dart' show TableCellShape, tableCellShape;
 import 'utils/dnd_session.dart' show ActiveDragTracker;
 import 'menu_evolve.dart' show OwnPressListener;
 
@@ -632,9 +633,12 @@ class TreeItemImpl<T extends TreeItemSwt, V extends VTreeItem>
             final column = entry.value;
             final String columnText = _getColumnText(texts, columnIndex);
             final double w = effectiveWidths[columnIndex];
+            final imageOnly = _isImageOnly(columnText, columnIndex);
             return TreeCellBox(
               key: ValueKey('tree_cell_${state.id}_$columnIndex'),
               width: w,
+              minContentWidth: imageOnly ? widgetTheme.itemIconSize : 0.0,
+              hasLabel: !imageOnly,
               child: _buildCellText(
                 context: context,
                 text: columnText,
@@ -1304,6 +1308,14 @@ class TreeItemImpl<T extends TreeItemSwt, V extends VTreeItem>
     );
   }
 
+  /// The image [column]'s cell shows: none in the tree column, whose icon is the row prefix's, nor
+  /// where the row's owner-draw overlay paints it.
+  VImage? _cellImage(int column) =>
+      column > 0 && !_overlayDraws(state.paintedImages, column) ? cellValue(state.images, column) : null;
+
+  bool _isImageOnly(String text, int column) =>
+      tableCellShape(text, _cellImage(column), checkbox: false) == TableCellShape.imageOnly;
+
   Widget _buildCellText({
     required BuildContext context,
     required String text,
@@ -1349,16 +1361,35 @@ class TreeItemImpl<T extends TreeItemSwt, V extends VTreeItem>
 
     // The tree column's icon belongs to the row prefix; any other column draws its own, and Java
     // lays the cell's text out after it.
-    final icon = columnIndex > 0
-        ? _buildItemIcon(
-            theme,
-            _context?.parentTreeValue.enabled ?? true,
-            selected,
-            /* hasChildren */ false,
-            /* expanded */ false,
-            _overlayDraws(state.paintedImages, columnIndex) ? null : cellValue(state.images, columnIndex),
-          )
-        : null;
+    final icon = _buildItemIcon(
+      theme,
+      _context?.parentTreeValue.enabled ?? true,
+      selected,
+      /* hasChildren */ false,
+      /* expanded */ false,
+      _cellImage(columnIndex),
+    );
+    if (icon != null && _isImageOnly(text, columnIndex)) {
+      // An image alone sits where its column aligns it, with no gap after it, and the padding
+      // yields before the image does.
+      final padding = adjustPaddingForAlignment(
+        basePadding: cellPadding,
+        alignment: columnAlignment,
+        extraPadding: 4.0,
+      );
+      return LayoutBuilder(
+        builder: (context, constraints) => Container(
+          padding: constraints.hasBoundedWidth
+              ? fitCellPadding(padding,
+                  available: constraints.maxWidth, contentWidth: theme.itemIconSize)
+              : padding,
+          alignment: getAlignmentFromTextAlign(
+              getTextAlignFromStyle(columnAlignment ?? 0, TextAlign.left)),
+          color: state.paintedTexts != null ? null : cellDataBackground(cell, selected: selected),
+          child: icon,
+        ),
+      );
+    }
     if (icon != null) {
       final text = textWidget;
       final paddedIcon = Padding(

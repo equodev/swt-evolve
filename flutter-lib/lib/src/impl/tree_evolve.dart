@@ -2652,12 +2652,14 @@ class TreeHeaderCellProvider extends InheritedWidget {
 
 /// A cell [width] wide, as a tree column lays it out. Its [child] is laid out at least
 /// [minContentWidth] plus room for a label wide and clipped to the cell, so a column narrower than
-/// what it holds clips it, as natively, instead of overflowing into the next one.
+/// what it holds clips it, as natively, instead of overflowing into the next one. A cell with no
+/// label ([hasLabel] false, an image alone) takes no label room: its padding yields to its content.
 class TreeCellBox extends StatelessWidget {
   const TreeCellBox({
     super.key,
     required this.width,
     this.minContentWidth = 0.0,
+    this.hasLabel = true,
     required this.child,
   });
 
@@ -2666,11 +2668,12 @@ class TreeCellBox extends StatelessWidget {
 
   final double width;
   final double minContentWidth;
+  final bool hasLabel;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final needed = minContentWidth + labelRoom;
+    final needed = minContentWidth + (hasLabel ? labelRoom : 0.0);
     final layoutWidth = width < needed ? needed : width;
     return SizedBox(
       width: width,
