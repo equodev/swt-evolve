@@ -104,6 +104,9 @@ public class SerializeTestBase {
         // that comes back — which, for a mock, never completes. One class is enough to hang the
         // rest of the suite, so the widgets die with the test that made them.
         FlutterBridge.clearDirty();
+        // Records written here go out in no flush, so the sends held behind them never run; left on the
+        // thread, they hold every later send of the next test on it behind them.
+        FlutterBridge.forgetHeldSends();
     }
 
     /** {@code p} as the wire describes it; see {@link dev.equo.swt.harness.WireFrames#describe}. */
