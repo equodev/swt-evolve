@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.net.ServerSocket;
 
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -44,11 +43,7 @@ public class Win32EngineStartupNativeTest {
 
     @Test
     void aShellWindowStartsItsEngineInAFewHundredMilliseconds() throws Exception {
-        try {
-            FlutterLibraryLoader.initialize();
-        } catch (FlutterLibraryLoader.LibraryLoaderException e) {
-            Assumptions.abort("no Windows runner built here: " + e.getMessage());
-        }
+        NativeRunner.loadOrAbort();
         try (ServerSocket nobody = new ServerSocket(0)) {
             // Warm the process-wide state the first engine pays for once (the Dart VM, the library).
             dispose(start(nobody.getLocalPort()));

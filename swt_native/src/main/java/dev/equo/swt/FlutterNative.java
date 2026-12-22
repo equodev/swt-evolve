@@ -135,7 +135,9 @@ public final class FlutterNative {
     /**
      * Pumps a window surface's event loop once (driven from the SWT event loop). Returns
      * {@link #PUMP_CLOSE_REQUESTED} when the user asked to close and the window is still up, and any
-     * other negative value once the window is gone, so the bridge can shut the SWT side down.
+     * other negative value once the window is gone, so the bridge can shut the SWT side down. On
+     * Windows and Linux it takes no new event after about a frame, so it can return with some still
+     * queued for the next call.
      */
     public static int pump(long context) {
         return Pump(context);

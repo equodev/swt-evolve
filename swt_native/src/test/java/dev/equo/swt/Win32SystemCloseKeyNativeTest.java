@@ -8,7 +8,6 @@ import java.util.List;
 
 import org.eclipse.swt.internal.Callback;
 import org.eclipse.swt.internal.win32.OS;
-import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledOnOs;
@@ -28,8 +27,11 @@ public class Win32SystemCloseKeyNativeTest {
     private static final long F5_SCAN = 0x3FL << 16;
     private static final long ALT_DOWN = 1L << 29;
     private static final long RELEASE = (1L << 30) | (1L << 31);
+    private static final int MARKER = OS.WM_APP + 1;
+    private static final long PUMPING_LIMIT_NANOS = 20_000_000_000L;
 
     private final List<String> keysAtView = new ArrayList<>();
+    private int markersAtView;
     private long viewProc;
 
     @Test
@@ -38,7 +40,7 @@ public class Win32SystemCloseKeyNativeTest {
             OS.PostMessage(view, OS.WM_SYSKEYDOWN, OS.VK_F4, 1 | F4_SCAN | ALT_DOWN);
             OS.PostMessage(view, OS.WM_SYSKEYUP, OS.VK_F4, 1 | F4_SCAN | ALT_DOWN | RELEASE);
 
-            assertThat(FlutterNative.pump(context)).as("pump result").isEqualTo(FlutterNative.PUMP_CLOSE_REQUESTED);
+            assertThat(pumpPostedKeys(context, view)).as("close requested").isTrue();
             assertThat(keysAtView).as("keys the view got").isEmpty();
         });
     }
@@ -51,14 +53,36 @@ public class Win32SystemCloseKeyNativeTest {
             OS.PostMessage(view, OS.WM_KEYDOWN, OS.VK_F4, 1 | F4_SCAN);
             OS.PostMessage(view, OS.WM_KEYUP, OS.VK_F4, 1 | F4_SCAN | RELEASE);
 
-            assertThat(FlutterNative.pump(context)).as("pump result").isNotEqualTo(FlutterNative.PUMP_CLOSE_REQUESTED);
+            assertThat(pumpPostedKeys(context, view)).as("close requested").isFalse();
             assertThat(keysAtView).as("keys the view got").startsWith(
                     key(OS.WM_SYSKEYDOWN, OS.VK_F5), key(OS.WM_SYSKEYUP, OS.VK_F5),
                     key(OS.WM_KEYDOWN, OS.VK_F4), key(OS.WM_KEYUP, OS.VK_F4));
         });
     }
 
+    /**
+     * Pumps as an event loop does, until the view has had all that was posted before a marker, and
+     * returns whether a pump reported a close. The second marker follows what the keys queue
+     * themselves: Alt+F4 queues the close.
+     */
+    private boolean pumpPostedKeys(long context, long view) {
+        boolean closeRequested = false;
+        long start = System.nanoTime();
+        for (int marker = 1; marker <= 2; marker++) {
+            OS.PostMessage(view, MARKER, 0, 0);
+            while (markersAtView < marker) {
+                closeRequested |= FlutterNative.pump(context) == FlutterNative.PUMP_CLOSE_REQUESTED;
+                assertThat(System.nanoTime() - start).as("ns spent pumping").isLessThan(PUMPING_LIMIT_NANOS);
+            }
+        }
+        return closeRequested;
+    }
+
     long viewProc(long hwnd, long msg, long wParam, long lParam) {
+        if (msg == MARKER) {
+            markersAtView++;
+            return 0;
+        }
         if (msg == OS.WM_KEYDOWN || msg == OS.WM_KEYUP || msg == OS.WM_SYSKEYDOWN || msg == OS.WM_SYSKEYUP) {
             keysAtView.add(key(msg, wParam));
         }
@@ -76,11 +100,7 @@ public class Win32SystemCloseKeyNativeTest {
     }
 
     private void withView(ViewCheck check) throws Exception {
-        try {
-            FlutterLibraryLoader.initialize();
-        } catch (FlutterLibraryLoader.LibraryLoaderException e) {
-            Assumptions.abort("no Windows runner built here: " + e.getMessage());
-        }
+        NativeRunner.loadOrAbort();
         try (ServerSocket nobody = new ServerSocket(0)) {
             long context = FlutterNative.initialize(nobody.getLocalPort(), 0, 1, "Shell", "light", 0, 0, 400, 300);
             assertThat(context).as("window created").isNotZero();

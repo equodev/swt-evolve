@@ -8,7 +8,6 @@ import org.eclipse.swt.internal.win32.MONITORINFO;
 import org.eclipse.swt.internal.win32.OS;
 import org.eclipse.swt.internal.win32.RECT;
 
-import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledOnOs;
@@ -176,11 +175,7 @@ public class Win32WindowBoundsNativeTest {
     }
 
     private static void withWindow(String csd, WindowCheck check) throws Exception {
-        try {
-            FlutterLibraryLoader.initialize();
-        } catch (FlutterLibraryLoader.LibraryLoaderException e) {
-            Assumptions.abort("no Windows runner built here: " + e.getMessage());
-        }
+        NativeRunner.loadOrAbort();
         ConfigFlags saved = Config.getConfigFlags();
         ConfigFlags flags = new ConfigFlags();
         flags.csd_placement = csd;

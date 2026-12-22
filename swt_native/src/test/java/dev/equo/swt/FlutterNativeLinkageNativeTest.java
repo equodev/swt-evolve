@@ -14,7 +14,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledOnOs;
@@ -40,11 +39,7 @@ public class FlutterNativeLinkageNativeTest {
 
     @Test
     void everyNativeMethodIsBound() throws Exception {
-        try {
-            FlutterLibraryLoader.initialize();
-        } catch (FlutterLibraryLoader.LibraryLoaderException e) {
-            Assumptions.abort("no runner built here: " + e.getMessage());
-        }
+        NativeRunner.loadOrAbort();
         List<String> unbound = new ArrayList<>();
         for (Method m : FlutterNative.class.getDeclaredMethods()) {
             // Every entry point called here ignores a null surface.

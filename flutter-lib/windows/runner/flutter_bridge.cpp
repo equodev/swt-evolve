@@ -3,6 +3,7 @@
 #include <flutter/flutter_view_controller.h>
 #include <flutter_windows.h>
 #include <windows.h>
+#include <chrono>
 #include <climits>
 #include <cmath>
 #include <string>
@@ -342,6 +343,9 @@ JNIEXPORT jint JNICALL Java_dev_equo_swt_FlutterNative_PumpMessages(JNIEnv* env,
     return pumpMessages(maxMessages);
 }
 
+// Pump takes no new message after this long: about one frame at 60 Hz.
+static constexpr std::chrono::milliseconds kPumpBudget(16);
+
 // Pumps a window surface's event loop. Returns -2 once per user close gesture (the window is still
 // up — WM_CLOSE was vetoed, see Win32Window::MessageHandler) and -1 once the window is really gone
 // (WM_QUIT seen). Both are FlutterNative's pump contract; -2 is PUMP_CLOSE_REQUESTED there.
@@ -350,6 +354,11 @@ JNIEXPORT jint JNICALL Java_dev_equo_swt_FlutterNative_Pump(JNIEnv* env, jclass 
     int count = 0;
     Surface* s = reinterpret_cast<Surface*>(context);
     const bool owns_exit = s && s->window && s->window->OwnsAppExit();
+    // Bounded in time: a message can queue another (a frame drawn here can make the next one ready),
+    // and then the queue never reads empty and the application's readAndDispatch loop never gets control
+    // back. What is left waits for the next call; an idle WaitEvents returns at once for it. Posted
+    // messages come before input, so input waits while frames keep queuing each other.
+    const auto deadline = std::chrono::steady_clock::now() + kPumpBudget;
     while (::PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE)) {
         if (msg.message == WM_QUIT) {
             // The queue is the thread's, so this message reaches whichever window pumps next rather
@@ -369,6 +378,9 @@ JNIEXPORT jint JNICALL Java_dev_equo_swt_FlutterNative_Pump(JNIEnv* env, jclass 
         ::TranslateMessage(&msg);
         ::DispatchMessage(&msg);
         count++;
+        if (std::chrono::steady_clock::now() >= deadline) {
+            break;
+        }
     }
     if (s && s->window && s->window->TakeCloseRequest()) {
         return -2;
