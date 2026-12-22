@@ -10,24 +10,13 @@
 constexpr const gchar *kLinuxWebViewInstanceKey = "webview_all_linux_instance";
 
 class DownloadPolicy;
-
-// One Flutter view the WebViews of the engine can be shown in: each window of a multi-view engine
-// is a view of its own, with its own overlay and input surface.
-typedef struct {
-  WebviewAllLinuxPlugin *plugin;
-  GtkWidget *flutter_view;
-  GtkOverlay *overlay;
-  GtkWidget *flutter_input_widget;
-  guint input_region_update_source_id;
-} LinuxViewHost;
+struct OffscreenPage;
 
 struct _WebviewAllLinuxPlugin {
   GObject parent_instance;
 
   FlPluginRegistrar *registrar;
   FlMethodChannel *root_channel;
-  // FlView widget -> LinuxViewHost.
-  GHashTable *hosts;
   GHashTable *webviews;
   gint next_webview_id;
   gboolean disposing;
@@ -35,14 +24,10 @@ struct _WebviewAllLinuxPlugin {
 
 typedef struct {
   WebviewAllLinuxPlugin *plugin;
-  // The view the WebView is shown in; null until its first frame.
-  LinuxViewHost *host;
   gint id;
   WebKitUserContentManager *content_manager;
   WebKitWebView *web_view;
-  GtkWidget *clip_container;
-  // Whether clip_container is out of any view, held by a reference of its own.
-  gboolean clip_container_orphaned;
+  OffscreenPage *page;
   FlMethodChannel *method_channel;
   FlEventChannel *event_channel;
   gboolean event_listening;
@@ -72,10 +57,6 @@ typedef struct {
   gint frame_y;
   gint frame_width;
   gint frame_height;
-  gint clip_x;
-  gint clip_y;
-  gint clip_width;
-  gint clip_height;
   gint64 frame_sequence;
   gboolean visible;
   double last_scroll_x;
@@ -103,11 +84,9 @@ LinuxWebView *create_linux_webview(WebviewAllLinuxPlugin *self);
 void destroy_linux_webview(gpointer data);
 void root_method_call_cb(FlMethodChannel *channel, FlMethodCall *method_call,
                          gpointer user_data);
-// The host of the Flutter view [view_id] (FlView ids), or of the registrar's view for a negative id.
-LinuxViewHost *ensure_view_host(WebviewAllLinuxPlugin *self, gint64 view_id);
-void schedule_flutter_view_input_region_update(WebviewAllLinuxPlugin *self);
-void detach_linux_webview_host(WebviewAllLinuxPlugin *self);
-void release_linux_webview_focus(LinuxWebView *webview);
+// The widget that takes the input of the Flutter view [view_id] (FlView ids), or of the registrar's view for a
+// negative id: each window of a multi-view engine is a view of its own.
+GtkWidget *flutter_view_surface(WebviewAllLinuxPlugin *self, gint64 view_id);
 void cancel_pending_request_timeout(LinuxWebView *webview, gint request_id);
 
 #endif // WEBVIEW_ALL_LINUX_PLUGIN_PRIVATE_H_

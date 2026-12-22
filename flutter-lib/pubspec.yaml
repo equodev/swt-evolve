@@ -57,10 +57,9 @@ dependency_overrides:
   webview_all_wkwebview:
     path: third_party/webview_all_wkwebview
   # webview_all_linux 1.4.4 from pub.dev (github.com/abandoft/webview_all), without its docs and
-  # tests, and with two changes: a WebView is shown in the window of the Flutter view it is drawn in
-  # (setFrame's viewId) instead of always the engine's first one, so a Browser in a second window of
-  # a multi-view engine shows there; and one drawn scaled, or under a rounded clip, as a workbench
-  # panel draws its views, is shown at the rect it is drawn in instead of hidden.
+  # tests, and with one change: the page is drawn off screen and shown as a Flutter texture, instead
+  # of in a GTK widget over the Flutter view. So whatever Flutter draws over a Browser is seen over
+  # it, and the page is clipped, scaled and shown in any window of a multi-view engine as any widget.
   webview_all_linux:
     path: third_party/webview_all_linux
 

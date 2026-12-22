@@ -10,6 +10,7 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(WEBKIT REQUIRED IMPORTED_TARGET webkit2gtk-4.1)
 # The sources include <libsoup/soup.h>: link libsoup-3.0 explicitly, which webkit's target leaves out.
 pkg_check_modules(SOUP REQUIRED IMPORTED_TARGET libsoup-3.0)
+pkg_check_modules(EPOXY REQUIRED IMPORTED_TARGET epoxy)
 
 add_library(${PLUGIN_NAME} SHARED
   "src/common/method_channel_utils.cc"
@@ -20,6 +21,7 @@ add_library(${PLUGIN_NAME} SHARED
   "src/webview/download_policy.cc"
   "src/webview/webview_javascript.cc"
   "src/webview/webview_method_handler.cc"
+  "src/webview/offscreen_page.cc"
 )
 
 apply_standard_settings(${PLUGIN_NAME})
@@ -36,4 +38,4 @@ target_include_directories(${PLUGIN_NAME} PRIVATE
 )
 target_link_libraries(${PLUGIN_NAME} PRIVATE flutter)
 target_link_libraries(${PLUGIN_NAME} PRIVATE PkgConfig::GTK)
-target_link_libraries(${PLUGIN_NAME} PRIVATE PkgConfig::WEBKIT PkgConfig::SOUP)
+target_link_libraries(${PLUGIN_NAME} PRIVATE PkgConfig::WEBKIT PkgConfig::SOUP PkgConfig::EPOXY)

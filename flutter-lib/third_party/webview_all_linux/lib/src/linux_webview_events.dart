@@ -98,6 +98,9 @@ extension LinuxWebViewControllerEventHandling on LinuxWebViewController {
           );
         }
         break;
+      case 'takeFocus':
+        onTakeFocus?.call(event['forward'] as bool? ?? true);
+        break;
       case 'scrollPositionChange':
         final callback = _onScrollPositionChange;
         if (callback != null) {

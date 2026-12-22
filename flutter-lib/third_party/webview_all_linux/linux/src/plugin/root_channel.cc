@@ -1,5 +1,6 @@
 #include "plugin/webview_all_linux_plugin_private.h"
 #include "common/method_channel_utils.h"
+#include "webview/offscreen_page.h"
 
 #include <libsoup/soup.h>
 
@@ -114,7 +115,12 @@ void root_method_call_cb(FlMethodChannel* channel,
                                           "Unable to create Linux WebView."));
       return;
     }
-    respond(method_call, success_response(fl_value_new_int(webview->id)));
+    FlValue* created = fl_value_new_map();
+    fl_value_set_string_take(created, "id", fl_value_new_int(webview->id));
+    fl_value_set_string_take(
+        created, "textureId",
+        fl_value_new_int(offscreen_page_texture_id(webview->page)));
+    respond(method_call, success_response(created));
     return;
   }
 

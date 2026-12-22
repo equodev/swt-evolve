@@ -60,6 +60,13 @@ class LinuxWebViewController extends PlatformWebViewController {
     r'^[A-Za-z_$][A-Za-z0-9_$]*$',
   );
 
+  /// The Flutter texture the page is drawn on, once the WebView exists.
+  final ValueNotifier<int?> textureId = ValueNotifier<int?>(null);
+
+  /// Called when Tab, or Shift+Tab when not forward, leaves the page's last
+  /// field: the focus moves on to the widget after, or before, the page.
+  void Function(bool forward)? onTakeFocus;
+
   Future<void>? _readyFuture;
   MethodChannel? _channel;
   EventChannel? _eventChannel;
@@ -98,9 +105,11 @@ class LinuxWebViewController extends PlatformWebViewController {
   Future<void> _initialize(
     WeakReference<LinuxWebViewController> weakThis,
   ) async {
-    final int id =
-        await rootChannel.invokeMethod<int>('createWebView') ??
+    final Map<String, Object?> created =
+        await rootChannel.invokeMapMethod<String, Object?>('createWebView') ??
         (throw StateError('Failed to create Linux WebView instance.'));
+    final int id = created['id']! as int;
+    weakThis.target?.textureId.value = created['textureId'] as int?;
     _channel = MethodChannel('$linuxWebViewChannelPrefix/$id');
     _eventChannel = EventChannel('$linuxWebViewChannelPrefix/$id/events');
     _eventSubscription = _eventChannel!.receiveBroadcastStream().listen(
@@ -649,9 +658,7 @@ class LinuxWebViewController extends PlatformWebViewController {
   ///
   /// [viewId] is the Flutter view the frame is in; the WebView moves to that
   /// view's window when it changes. Null for the implicit view.
-  Future<void> setFrame(Rect rect,
-      {Rect? clipRect, required bool visible, int? viewId}) {
-    final Rect effectiveClip = clipRect ?? rect;
+  Future<void> setFrame(Rect rect, {required bool visible, int? viewId}) {
     final int sequence = ++_frameSequence;
     return _invoke<void>('setFrame', <String, Object?>{
       if (viewId != null) 'viewId': viewId,
@@ -659,14 +666,35 @@ class LinuxWebViewController extends PlatformWebViewController {
       'y': rect.top,
       'width': rect.width,
       'height': rect.height,
-      'clipX': effectiveClip.left,
-      'clipY': effectiveClip.top,
-      'clipWidth': effectiveClip.width,
-      'clipHeight': effectiveClip.height,
       'visible': visible,
       'sequence': sequence,
     });
   }
+
+  /// Hands the page a pointer event at [position], in the page's coordinates.
+  Future<void> sendPointer(
+    String type,
+    Offset position, {
+    int button = 0,
+    int buttons = 0,
+    Offset scroll = Offset.zero,
+    bool stop = false,
+  }) {
+    return _invoke<void>('pointer', <String, Object?>{
+      'type': type,
+      'x': position.dx,
+      'y': position.dy,
+      'button': button,
+      'buttons': buttons,
+      'dx': scroll.dx,
+      'dy': scroll.dy,
+      'stop': stop,
+    });
+  }
+
+  /// Gives the page the keyboard, or takes it back.
+  Future<void> setFocused(bool focused) =>
+      _invoke<void>('setFocused', <String, Object?>{'focused': focused});
 
   /// Enables WebKitGTK developer extras for this WebView.
   Future<void> setDeveloperExtrasEnabled(bool enabled) {

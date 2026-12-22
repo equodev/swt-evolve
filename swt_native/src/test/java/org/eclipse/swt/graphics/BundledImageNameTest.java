@@ -12,6 +12,8 @@ import org.eclipse.swt.widgets.DartWidget;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
+import org.eclipse.swt.widgets.Table;
+import org.eclipse.swt.widgets.TableItem;
 import org.eclipse.swt.widgets.Tree;
 import org.eclipse.swt.widgets.TreeItem;
 import org.example.icons.PixelIconLoader;
@@ -240,6 +242,26 @@ class BundledImageNameTest {
         assertThat(((DartImage) image.getImpl())._filename()).isEqualTo("rebuild");
         assertThat(bridge.dirtied).as("the widgets showing the image are sent again, with its name")
                 .contains(label.getImpl(), row.getImpl()).doesNotContain(other.getImpl());
+    }
+
+    @Test
+    void aTableRowShownBeforeItsFilesWereIndexedIsDescribedAgain() throws Exception {
+        byte[] rebuild = png(0xFF0000, 0x00FF00);
+        write(dir.resolve("icons/act16/rebuild.png"), rebuild);
+        Image image = loadWith(dir.toUri().toURL(), rebuild);
+        Table table = new Table(DartMocks.dartShell(display), SWT.NONE);
+        TableItem row = new TableItem(table, SWT.NONE);
+        TableItem other = new TableItem(table, SWT.NONE);
+        CountDownLatch release = holdTheIndexer();
+        row.setImage(image);
+        RecordingBridge bridge = (RecordingBridge) ((DartWidget) row.getImpl()).getBridge();
+        bridge.dirtied.clear();
+
+        release.countDown();
+        posted.runWhenIndexed();
+
+        assertThat(bridge.dirtied).as("the row showing the image is sent again, with its name")
+                .contains(row.getImpl()).doesNotContain(other.getImpl());
     }
 
     @Test

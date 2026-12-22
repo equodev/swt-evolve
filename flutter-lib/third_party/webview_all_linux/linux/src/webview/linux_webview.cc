@@ -1,6 +1,7 @@
 #include "common/method_channel_utils.h"
 #include "plugin/webview_all_linux_plugin_private.h"
 #include "webview/download_policy.h"
+#include "webview/offscreen_page.h"
 #include "webview/webview_internal.h"
 
 #include <libsoup/soup.h>
@@ -708,18 +709,6 @@ event_cancel_cb(FlEventChannel *channel, FlValue *args, gpointer user_data) {
   return nullptr;
 }
 
-static void webview_size_allocate_cb(GtkWidget *widget,
-                                     GtkAllocation *allocation,
-                                     gpointer user_data) {
-  LinuxWebView *webview = static_cast<LinuxWebView *>(user_data);
-  schedule_flutter_view_input_region_update(webview->plugin);
-}
-
-static void webview_mapping_changed_cb(GtkWidget *widget, gpointer user_data) {
-  LinuxWebView *webview = static_cast<LinuxWebView *>(user_data);
-  schedule_flutter_view_input_region_update(webview->plugin);
-}
-
 void destroy_linux_webview(gpointer data) {
   LinuxWebView *webview = static_cast<LinuxWebView *>(data);
   if (webview == nullptr) {
@@ -730,28 +719,11 @@ void destroy_linux_webview(gpointer data) {
     delete webview->download_policy;
     webview->download_policy = nullptr;
     webview->visible = FALSE;
-    release_linux_webview_focus(webview);
-    if (webview->plugin != nullptr && !webview->plugin->disposing) {
-      schedule_flutter_view_input_region_update(webview->plugin);
-    }
     resolve_all_pending_requests(webview);
     g_object_set_data(G_OBJECT(webview->web_view), kLinuxWebViewInstanceKey,
                       nullptr);
-    if (webview->clip_container != nullptr) {
-      g_object_set_data(G_OBJECT(webview->clip_container),
-                        kLinuxWebViewInstanceKey, nullptr);
-      g_object_remove_weak_pointer(
-          G_OBJECT(webview->clip_container),
-          reinterpret_cast<gpointer *>(&webview->clip_container));
-      GtkWidget *container = webview->clip_container;
-      webview->clip_container = nullptr;
-      gtk_widget_destroy(container);
-      if (webview->clip_container_orphaned) {
-        g_object_unref(container);
-      }
-    } else {
-      gtk_widget_destroy(GTK_WIDGET(webview->web_view));
-    }
+    offscreen_page_free(webview->page);
+    webview->page = nullptr;
     g_object_unref(webview->web_view);
   }
   g_clear_object(&webview->method_channel);
@@ -881,12 +853,6 @@ LinuxWebView *create_linux_webview(WebviewAllLinuxPlugin *self) {
                    G_CALLBACK(zoom_scroll_event_cb), webview);
   g_signal_connect(webview->web_view, "key-press-event",
                    G_CALLBACK(zoom_key_press_event_cb), webview);
-  g_signal_connect(webview->web_view, "size-allocate",
-                   G_CALLBACK(webview_size_allocate_cb), webview);
-  g_signal_connect(webview->web_view, "map",
-                   G_CALLBACK(webview_mapping_changed_cb), webview);
-  g_signal_connect(webview->web_view, "unmap",
-                   G_CALLBACK(webview_mapping_changed_cb), webview);
 
   gtk_widget_set_halign(GTK_WIDGET(webview->web_view), GTK_ALIGN_START);
   gtk_widget_set_valign(GTK_WIDGET(webview->web_view), GTK_ALIGN_START);
@@ -902,6 +868,7 @@ LinuxWebView *create_linux_webview(WebviewAllLinuxPlugin *self) {
                             GDK_POINTER_MOTION_MASK);
   gtk_widget_set_size_request(GTK_WIDGET(webview->web_view), 1, 1);
   gtk_widget_hide(GTK_WIDGET(webview->web_view));
+  webview->page = offscreen_page_new(webview);
 
   g_hash_table_insert(self->webviews, GINT_TO_POINTER(webview->id), webview);
   return webview;

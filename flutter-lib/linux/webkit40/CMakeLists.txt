@@ -4,7 +4,7 @@
 # Built only where the 4.0 development files are installed. Mirrors the build in the plugin's own
 # linux/CMakeLists.txt: recheck it when webview_all_linux is upgraded.
 find_package(PkgConfig REQUIRED)
-pkg_check_modules(WEBKIT40 IMPORTED_TARGET webkit2gtk-4.0 libsoup-2.4)
+pkg_check_modules(WEBKIT40 IMPORTED_TARGET webkit2gtk-4.0 libsoup-2.4 epoxy)
 
 set(WEBVIEW_PLUGIN_SOURCE_DIR
   "${CMAKE_CURRENT_SOURCE_DIR}/flutter/ephemeral/.plugin_symlinks/webview_all_linux/linux")

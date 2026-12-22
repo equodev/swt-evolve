@@ -1,11 +1,8 @@
 #include "common/method_channel_utils.h"
 #include "webview/download_policy.h"
+#include "webview/offscreen_page.h"
 #include "webview/webview_internal.h"
 
-#include <gdk/gdk.h>
-#ifdef GDK_WINDOWING_X11
-#include <gdk/gdkx.h>
-#endif
 #include <libsoup/soup.h>
 
 #include <algorithm>
@@ -58,66 +55,6 @@ gint frame_extent(double origin, double extent, gint rounded_origin) {
   const double rounded_extent =
       rounded_edge - static_cast<double>(rounded_origin);
   return static_cast<gint>(clamp_double(rounded_extent, 0.0, maximum));
-}
-
-gint clamp_int64_to_gint(gint64 value) {
-  return static_cast<gint>(CLAMP(value, static_cast<gint64>(G_MININT),
-                                 static_cast<gint64>(G_MAXINT)));
-}
-
-// On X11 the window GtkOverlay keeps the page in becomes an X window of its own. Without one GTK draws the page
-// into the toplevel, whose Flutter frames are OpenGL: every frame then reads the page's area back from the X
-// server and uploads it again, changed or not (12 ms a frame with NVIDIA's driver). It has to be the overlay's
-// window: GTK leaves out a widget that is *in* another X window, not one that only has its own. The page is above
-// the Flutter view either way.
-void give_own_x_window(GtkWidget *container, gpointer) {
-#ifdef GDK_WINDOWING_X11
-  GdkWindow *window = gtk_widget_get_window(container);
-  GdkWindow *holder = window != nullptr ? gdk_window_get_parent(window) : nullptr;
-  if (holder != nullptr && GDK_IS_X11_WINDOW(holder) &&
-      holder != gdk_window_get_toplevel(holder)) {
-    gdk_window_ensure_native(holder);
-  }
-#endif
-}
-
-GtkWidget *ensure_clip_container(LinuxWebView *webview, GtkOverlay *overlay) {
-  if (webview->clip_container != nullptr) {
-    return webview->clip_container;
-  }
-
-  GtkWidget *container = gtk_layout_new(nullptr, nullptr);
-  g_signal_connect_after(container, "realize", G_CALLBACK(give_own_x_window), nullptr);
-  gtk_widget_set_halign(container, GTK_ALIGN_START);
-  gtk_widget_set_valign(container, GTK_ALIGN_START);
-  gtk_widget_set_hexpand(container, FALSE);
-  gtk_widget_set_vexpand(container, FALSE);
-  g_object_set_data(G_OBJECT(container), kLinuxWebViewInstanceKey, webview);
-  webview->clip_container = container;
-  g_object_add_weak_pointer(
-      G_OBJECT(container),
-      reinterpret_cast<gpointer *>(&webview->clip_container));
-
-  gtk_layout_put(GTK_LAYOUT(container), GTK_WIDGET(webview->web_view), 0, 0);
-  gtk_overlay_add_overlay(overlay, container);
-  gtk_overlay_set_overlay_pass_through(overlay, container, FALSE);
-  return container;
-}
-
-// Shows the WebView's widgets in [overlay], another view's, keeping the page.
-void move_clip_container(LinuxWebView *webview, GtkOverlay *overlay) {
-  GtkWidget *container = webview->clip_container;
-  if (!webview->clip_container_orphaned) {
-    g_object_ref(container);
-    GtkWidget *parent = gtk_widget_get_parent(container);
-    if (parent != nullptr) {
-      gtk_container_remove(GTK_CONTAINER(parent), container);
-    }
-  }
-  gtk_overlay_add_overlay(overlay, container);
-  gtk_overlay_set_overlay_pass_through(overlay, container, FALSE);
-  g_object_unref(container);
-  webview->clip_container_orphaned = FALSE;
 }
 
 void append_header_to_map(const char *name, const char *value,
@@ -421,95 +358,46 @@ void instance_method_call_cb(FlMethodChannel *channel,
   FlValue *args = fl_method_call_get_args(method_call);
 
   if (strcmp(method, "setFrame") == 0) {
-    GtkWidget *widget = GTK_WIDGET(webview->web_view);
     const gint64 frame_sequence =
         map_lookup_int(args, "sequence", webview->frame_sequence + 1);
     if (frame_sequence <= webview->frame_sequence) {
       respond(method_call, success_response());
       return;
     }
-    LinuxViewHost *host =
-        ensure_view_host(webview->plugin, map_lookup_int(args, "viewId", -1));
-    if (host == nullptr || host->overlay == nullptr) {
+    GtkWidget *surface = flutter_view_surface(
+        webview->plugin, map_lookup_int(args, "viewId", -1));
+    const bool visible = map_lookup_bool(args, "visible", TRUE);
+    if (surface == nullptr && visible) {
       respond(method_call,
-              error_response("attachment_error",
+              error_response("webview_attach_failed",
                              "Unable to attach the Linux WebView."));
       return;
     }
-    if (webview->clip_container == nullptr) {
-      ensure_clip_container(webview, host->overlay);
-    } else if (webview->host != host) {
-      move_clip_container(webview, host->overlay);
-    }
-    webview->host = host;
     webview->frame_sequence = frame_sequence;
     const double x = map_lookup_double(args, "x", 0);
     const double y = map_lookup_double(args, "y", 0);
     const double width = map_lookup_double(args, "width", 0);
     const double height = map_lookup_double(args, "height", 0);
-    const double clip_x = map_lookup_double(args, "clipX", x);
-    const double clip_y = map_lookup_double(args, "clipY", y);
-    const double clip_width = map_lookup_double(args, "clipWidth", width);
-    const double clip_height = map_lookup_double(args, "clipHeight", height);
     webview->frame_x = floor_to_gint(x);
     webview->frame_y = floor_to_gint(y);
     webview->frame_width = frame_extent(x, width, webview->frame_x);
     webview->frame_height = frame_extent(y, height, webview->frame_y);
-    const gint requested_clip_x = floor_to_gint(clip_x);
-    const gint requested_clip_y = floor_to_gint(clip_y);
-    const gint requested_clip_width =
-        frame_extent(clip_x, clip_width, requested_clip_x);
-    const gint requested_clip_height =
-        frame_extent(clip_y, clip_height, requested_clip_y);
-    const gint64 clip_left =
-        MAX(static_cast<gint64>(webview->frame_x),
-            static_cast<gint64>(requested_clip_x));
-    const gint64 clip_top =
-        MAX(static_cast<gint64>(webview->frame_y),
-            static_cast<gint64>(requested_clip_y));
-    const gint64 clip_right =
-        MIN(static_cast<gint64>(webview->frame_x) + webview->frame_width,
-            static_cast<gint64>(requested_clip_x) + requested_clip_width);
-    const gint64 clip_bottom =
-        MIN(static_cast<gint64>(webview->frame_y) + webview->frame_height,
-            static_cast<gint64>(requested_clip_y) + requested_clip_height);
-    webview->clip_x = clamp_int64_to_gint(clip_left);
-    webview->clip_y = clamp_int64_to_gint(clip_top);
-    webview->clip_width = clip_right > clip_left
-                              ? clamp_int64_to_gint(clip_right - clip_left)
-                              : 0;
-    webview->clip_height = clip_bottom > clip_top
-                               ? clamp_int64_to_gint(clip_bottom - clip_top)
-                               : 0;
-    webview->visible = map_lookup_bool(args, "visible", TRUE) &&
-                       webview->frame_width > 0 && webview->frame_height > 0 &&
-                       webview->clip_width > 0 && webview->clip_height > 0;
-    gtk_widget_set_halign(widget, GTK_ALIGN_START);
-    gtk_widget_set_valign(widget, GTK_ALIGN_START);
-    gtk_widget_set_size_request(widget, webview->frame_width,
-                                webview->frame_height);
-    GtkWidget *clip_container = webview->clip_container;
-    // Keep WebKit at the full Flutter widget size and move it inside a smaller
-    // GtkLayout viewport. Resizing WebKit to the clip would reflow the page.
-    gtk_widget_set_size_request(clip_container, webview->clip_width,
-                                webview->clip_height);
-    gtk_layout_set_size(GTK_LAYOUT(clip_container), webview->clip_width,
-                        webview->clip_height);
-    gtk_layout_move(
-        GTK_LAYOUT(clip_container), widget,
-        clamp_int64_to_gint(static_cast<gint64>(webview->frame_x) -
-                            webview->clip_x),
-        clamp_int64_to_gint(static_cast<gint64>(webview->frame_y) -
-                            webview->clip_y));
-    gtk_widget_queue_resize(GTK_WIDGET(host->overlay));
-    if (webview->visible) {
-      gtk_widget_show(widget);
-      gtk_widget_show(clip_container);
-    } else {
-      release_linux_webview_focus(webview);
-      gtk_widget_hide(clip_container);
-    }
-    schedule_flutter_view_input_region_update(webview->plugin);
+    webview->visible = visible && webview->frame_width > 0 &&
+                       webview->frame_height > 0;
+    offscreen_page_set_frame(webview->page, surface);
+    respond(method_call, success_response());
+    return;
+  }
+
+  if (strcmp(method, "pointer") == 0) {
+    offscreen_page_pointer(webview->page, args);
+    respond(method_call, success_response());
+    return;
+  }
+
+  if (strcmp(method, "setFocused") == 0) {
+    offscreen_page_set_focused(webview->page,
+                               map_lookup_bool(args, "focused", FALSE));
     respond(method_call, success_response());
     return;
   }
@@ -792,7 +680,7 @@ void instance_method_call_cb(FlMethodChannel *channel,
     GdkRGBA color = {
         map_lookup_double(args, "r", 1.0), map_lookup_double(args, "g", 1.0),
         map_lookup_double(args, "b", 1.0), map_lookup_double(args, "a", 1.0)};
-    webkit_web_view_set_background_color(webview->web_view, &color);
+    offscreen_page_set_background(webview->page, &color);
     respond(method_call, success_response());
     return;
   }
@@ -1107,9 +995,6 @@ void instance_method_call_cb(FlMethodChannel *channel,
 
   if (strcmp(method, "dispose") == 0) {
     webview->visible = FALSE;
-    release_linux_webview_focus(webview);
-    gtk_widget_hide(GTK_WIDGET(webview->web_view));
-    schedule_flutter_view_input_region_update(webview->plugin);
     WebviewAllLinuxPlugin *plugin = webview->plugin;
     const gint identifier = webview->id;
     respond(method_call, success_response());

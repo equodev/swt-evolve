@@ -15,7 +15,7 @@ struct _MyApplication {
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
 
 // Shows the top-level window once the Flutter view has rendered its first
-// frame (required by webview_all's GtkOverlay hosting on Linux).
+// frame.
 static void first_frame_cb(MyApplication* self, FlView* view) {
   gtk_widget_show(gtk_widget_get_toplevel(GTK_WIDGET(view)));
 }
@@ -62,9 +62,8 @@ static void my_application_activate(GApplication* application) {
   FlView* view = fl_view_new(project);
   gtk_widget_show(GTK_WIDGET(view));
 //  gtk_container_add(GTK_CONTAINER(window), GTK_WIDGET(view)); //
-  // webview_all on Linux hosts the WebKitGTK surface in a GtkOverlay sibling of
-  // the FlView; the window is shown on the view's first frame (see
-  // first_frame_cb) so the overlay is laid out before it becomes visible.
+  // The webview_all plugin adds what lists a page for screen readers to the overlay, beside the
+  // FlView. The window is shown on the view's first frame (see first_frame_cb).
   GtkWidget* overlay = gtk_overlay_new();
   gtk_widget_show(overlay);
   gtk_container_add(GTK_CONTAINER(overlay), GTK_WIDGET(view));

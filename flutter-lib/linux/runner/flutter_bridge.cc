@@ -407,15 +407,8 @@ uintptr_t InitializeFlutterWindow(jint port, void *parentWnd, jlong widget_id,
   EngineVsyncInstall(fl_view_get_engine(view), GTK_IS_WINDOW(parent_top) ? parent_top : parent_widget);
   SystemCursorInstall(view);
 
-  // Pre-wrap the FlView in a GtkOverlay and embed THAT into the SWT composite.
-  // The webview_all (WebKitGTK) plugin's ensure_overlay() needs the FlView to
-  // live inside a GtkOverlay; when it doesn't, the plugin destructively
-  // reparents the already-realized FlView (gtk_container_remove + re-add),
-  // which recreates its GdkWindow and invalidates Flutter's live GL context —
-  // the X server then aborts the process with GLX BadAccess on
-  // glXMakeContextCurrent (request_code 151, minor_code 26). By providing the
-  // overlay up front, the plugin takes its non-destructive "parent is already
-  // an overlay" path and the context survives.
+  // The FlView goes in a GtkOverlay, and THAT is embedded into the SWT composite: the webview_all
+  // plugin adds what lists a Browser's page for screen readers to the overlay, beside the view.
   GtkWidget *overlay = gtk_overlay_new();
   gtk_widget_set_hexpand(view_widget, TRUE);
   gtk_widget_set_vexpand(view_widget, TRUE);
@@ -780,10 +773,7 @@ FlutterWindow *createDisplayWindow(int port, int64_t displayId, const char *widg
   // And GDK keeps reading events while its frame clock waits to paint (motion_on_arrival.h).
   boot_step("EventsUnpausedInstall", [&] { return EventsUnpausedInstall(window); });
 
-  // Pre-wrap the FlView in a GtkOverlay, exactly as the embedded path does: otherwise
-  // webview_all's ensure_overlay() destructively reparents the realized FlView when a
-  // Browser is created, invalidating Flutter's GL context and aborting the process with
-  // GLX BadAccess on glXMakeContextCurrent. See InitializeFlutterWindow for the details.
+  // The FlView goes in a GtkOverlay, as in the embedded path. See InitializeFlutterWindow.
   GtkWidget *overlay = gtk_overlay_new();
   gtk_widget_set_hexpand(view_widget, TRUE);
   gtk_widget_set_vexpand(view_widget, TRUE);

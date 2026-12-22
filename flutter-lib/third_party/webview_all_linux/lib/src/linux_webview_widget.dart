@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:webview_platform_interface/webview_platform_interface.dart';
@@ -34,40 +36,13 @@ class _LinuxPlatformWebView extends StatefulWidget {
   State<_LinuxPlatformWebView> createState() => _LinuxPlatformWebViewState();
 }
 
-class _LinuxViewGeometry {
-  const _LinuxViewGeometry({required this.frame, required this.clip});
-
-  static const _LinuxViewGeometry hidden = _LinuxViewGeometry(
-    frame: Rect.zero,
-    clip: Rect.zero,
-  );
-
-  final Rect frame;
-  final Rect clip;
-
-  bool get isVisible =>
-      _isUsableRect(frame) && _isUsableRect(clip) && frame.overlaps(clip);
-
-  static bool _isUsableRect(Rect rect) =>
-      rect.left.isFinite &&
-      rect.top.isFinite &&
-      rect.right.isFinite &&
-      rect.bottom.isFinite &&
-      rect.width > 0 &&
-      rect.height > 0;
-
-  @override
-  bool operator ==(Object other) =>
-      other is _LinuxViewGeometry && other.frame == frame && other.clip == clip;
-
-  @override
-  int get hashCode => Object.hash(frame, clip);
-}
-
 class _LinuxPlatformWebViewState extends State<_LinuxPlatformWebView>
     with WidgetsBindingObserver {
-  _LinuxViewGeometry _lastGeometry = _LinuxViewGeometry.hidden;
-  bool _geometryVisible = false;
+  /// Where the page is drawn in its view; null while it is not.
+  Rect? _frame;
+
+  /// Whether the page was last told that it is seen.
+  final ValueNotifier<bool> _shown = ValueNotifier<bool>(false);
   bool _applicationVisible = true;
   bool _visibilityCheckScheduled = false;
 
@@ -96,9 +71,9 @@ class _LinuxPlatformWebViewState extends State<_LinuxPlatformWebView>
     }
     _applicationVisible = applicationVisible;
     if (applicationVisible) {
-      // Keep the native view hidden until Flutter paints its current geometry.
-      // The window may have moved or resized while the app was suspended.
-      _geometryVisible = false;
+      // Keep the page hidden until Flutter paints it where it is now. The
+      // window may have moved or resized while the app was suspended.
+      _frame = null;
       _markGeometryNeedsUpdate();
       _scheduleVisibilityCheck();
     } else {
@@ -113,46 +88,28 @@ class _LinuxPlatformWebViewState extends State<_LinuxPlatformWebView>
       return;
     }
 
-    final _LinuxViewGeometry currentGeometry = _lastGeometry;
-    _setFrameSafely(
-      oldWidget.controller,
-      _LinuxViewGeometry.hidden,
-      visible: false,
-    );
-    _setFrameSafely(
-      widget.controller,
-      _geometryVisible && _applicationVisible
-          ? currentGeometry
-          : _LinuxViewGeometry.hidden,
-      visible: _geometryVisible && _applicationVisible,
-    );
+    _setFrameSafely(oldWidget.controller, null);
+    _syncFrame(widget.controller);
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _setFrameSafely(
-      widget.controller,
-      _LinuxViewGeometry.hidden,
-      visible: false,
-    );
+    _setFrameSafely(widget.controller, null);
+    _shown.dispose();
     super.dispose();
   }
 
-  void _pushGeometry(_LinuxViewGeometry geometry, {required bool visible}) {
-    _lastGeometry = geometry;
-    _geometryVisible = visible;
+  void _pushFrame(Rect? frame) {
+    _frame = frame;
     _syncFrame(widget.controller);
     _scheduleVisibilityCheck();
   }
 
   void _syncFrame(LinuxWebViewController controller) {
-    final bool visible = _geometryVisible && _applicationVisible;
-    _setFrameSafely(
-      controller,
-      visible ? _lastGeometry : _LinuxViewGeometry.hidden,
-      visible: visible,
-    );
+    final Rect? frame = _applicationVisible ? _frame : null;
+    _setFrameSafely(controller, frame);
+    _shown.value = frame != null;
   }
 
   void _markGeometryNeedsUpdate() {
@@ -189,17 +146,12 @@ class _LinuxPlatformWebViewState extends State<_LinuxPlatformWebView>
         state == AppLifecycleState.inactive;
   }
 
-  void _setFrameSafely(
-    LinuxWebViewController controller,
-    _LinuxViewGeometry geometry, {
-    required bool visible,
-  }) {
+  void _setFrameSafely(LinuxWebViewController controller, Rect? frame) {
     unawaited(() async {
       try {
         await controller.setFrame(
-          geometry.frame,
-          clipRect: geometry.clip,
-          visible: visible,
+          frame ?? Rect.zero,
+          visible: frame != null,
           viewId: _viewId,
         );
       } on StateError catch (error) {
@@ -216,13 +168,9 @@ class _LinuxPlatformWebViewState extends State<_LinuxPlatformWebView>
     }());
   }
 
-  void _handleGeometryChanged(_LinuxViewGeometry geometry) {
-    final bool visible = geometry.isVisible;
-    if (_geometryVisible != visible || geometry != _lastGeometry) {
-      _pushGeometry(
-        visible ? geometry : _LinuxViewGeometry.hidden,
-        visible: visible,
-      );
+  void _handleFrameChanged(Rect? frame) {
+    if (frame != _frame) {
+      _pushFrame(frame);
     }
   }
 
@@ -233,28 +181,200 @@ class _LinuxPlatformWebViewState extends State<_LinuxPlatformWebView>
   Widget build(BuildContext context) {
     _viewId = View.maybeOf(context)?.viewId;
     return _LinuxGeometryObserver(
-      onGeometryChanged: _handleGeometryChanged,
-      onDetached: () =>
-          _pushGeometry(_LinuxViewGeometry.hidden, visible: false),
-      child: const SizedBox.expand(),
+      onFrameChanged: _handleFrameChanged,
+      onDetached: () => _pushFrame(null),
+      child: _LinuxPage(
+        controller: widget.controller,
+        shown: _shown,
+        drawnSize: () => _frame?.size ?? Size.zero,
+      ),
+    );
+  }
+}
+
+/// The page's texture, and the input handed to the page.
+class _LinuxPage extends StatefulWidget {
+  const _LinuxPage({
+    required this.controller,
+    required this.shown,
+    required this.drawnSize,
+  });
+
+  final LinuxWebViewController controller;
+
+  /// Whether the page is seen. One that is not leaves the keyboard alone.
+  final ValueListenable<bool> shown;
+
+  /// The size the page is laid out at. Not this widget's when it is drawn
+  /// scaled.
+  final Size Function() drawnSize;
+
+  @override
+  State<_LinuxPage> createState() => _LinuxPageState();
+}
+
+class _LinuxPageState extends State<_LinuxPage> {
+  final FocusNode _focus = FocusNode(debugLabel: 'LinuxWebView');
+  int _buttons = 0;
+
+  /// What the page was last told. The node has lost its focus by [dispose].
+  bool _focused = false;
+
+  /// The pixels Flutter scrolls for one step of GDK's scroll delta.
+  static const double _scrollStep = 53;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.onTakeFocus = _takeFocus;
+    widget.shown.addListener(_syncFocus);
+  }
+
+  @override
+  void didUpdateWidget(_LinuxPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.controller, widget.controller)) {
+      oldWidget.controller.onTakeFocus = null;
+      widget.controller.onTakeFocus = _takeFocus;
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.controller.onTakeFocus = null;
+    widget.shown.removeListener(_syncFocus);
+    if (_focused) {
+      // The page outlives this widget, and would go on taking the window's keys.
+      widget.controller.setFocused(false).ignore();
+    }
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _syncFocus() {
+    final bool focused = _focus.hasFocus && widget.shown.value;
+    if (focused != _focused) {
+      _focused = focused;
+      widget.controller.setFocused(focused).ignore();
+    }
+  }
+
+  void _takeFocus(bool forward) {
+    if (_focus.hasFocus) {
+      forward ? _focus.nextFocus() : _focus.previousFocus();
+    }
+  }
+
+  void _send(
+    String type,
+    PointerEvent event, {
+    int button = 0,
+    Offset scroll = Offset.zero,
+    bool stop = false,
+  }) {
+    final Size box = context.size ?? Size.zero;
+    final Size drawn = widget.drawnSize();
+    if (box.isEmpty || drawn.isEmpty) {
+      return;
+    }
+    widget.controller
+        .sendPointer(
+          type,
+          Offset(
+            event.localPosition.dx * drawn.width / box.width,
+            event.localPosition.dy * drawn.height / box.height,
+          ),
+          button: button,
+          buttons: _buttons,
+          scroll: scroll,
+          stop: stop,
+        )
+        .ignore();
+  }
+
+  /// Sends a press or a release for each button that changed.
+  void _sendButtons(PointerEvent event, int buttons) {
+    for (final (int flutter, int gdk) in const <(int, int)>[
+      (kPrimaryButton, 1),
+      (kSecondaryButton, 3),
+      (kMiddleMouseButton, 2),
+      (kBackMouseButton, 8),
+      (kForwardMouseButton, 9),
+    ]) {
+      if ((buttons ^ _buttons) & flutter != 0) {
+        _send(buttons & flutter != 0 ? 'down' : 'up', event, button: gdk);
+      }
+    }
+    _buttons = buttons;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Focus(
+      focusNode: _focus,
+      onFocusChange: (bool _) => _syncFocus(),
+      child: MouseRegion(
+        cursor: MouseCursor.uncontrolled,
+        onEnter: (PointerEnterEvent event) => _send('enter', event),
+        onExit: (PointerExitEvent event) => _send('leave', event),
+        child: Listener(
+          behavior: HitTestBehavior.opaque,
+          onPointerDown: (PointerDownEvent event) {
+            _focus.requestFocus();
+            _sendButtons(event, event.buttons);
+          },
+          onPointerMove: (PointerMoveEvent event) {
+            _sendButtons(event, event.buttons);
+            _send('move', event);
+          },
+          onPointerHover: (PointerHoverEvent event) => _send('move', event),
+          onPointerUp: (PointerUpEvent event) => _sendButtons(event, 0),
+          onPointerCancel: (PointerCancelEvent event) => _sendButtons(event, 0),
+          onPointerSignal: (PointerSignalEvent event) {
+            if (event is PointerScrollEvent) {
+              GestureBinding.instance.pointerSignalResolver.register(
+                event,
+                (PointerSignalEvent _) => _send(
+                  'scroll',
+                  event,
+                  scroll: event.scrollDelta / _scrollStep,
+                ),
+              );
+            }
+          },
+          onPointerPanZoomUpdate: (PointerPanZoomUpdateEvent event) => _send(
+            'scroll',
+            event,
+            scroll: -event.localPanDelta / _scrollStep,
+          ),
+          onPointerPanZoomEnd: (PointerPanZoomEndEvent event) =>
+              _send('scroll', event, stop: true),
+          child: ValueListenableBuilder<int?>(
+            valueListenable: widget.controller.textureId,
+            builder: (BuildContext context, int? id, Widget? _) => id == null
+                ? const SizedBox.expand()
+                : Texture(textureId: id),
+          ),
+        ),
+      ),
     );
   }
 }
 
 class _LinuxGeometryObserver extends SingleChildRenderObjectWidget {
   const _LinuxGeometryObserver({
-    required this.onGeometryChanged,
+    required this.onFrameChanged,
     required this.onDetached,
     required Widget child,
   }) : super(child: child);
 
-  final ValueChanged<_LinuxViewGeometry> onGeometryChanged;
+  final ValueChanged<Rect?> onFrameChanged;
   final VoidCallback onDetached;
 
   @override
   RenderObject createRenderObject(BuildContext context) {
     return _LinuxGeometryRenderBox(
-      onGeometryChanged: onGeometryChanged,
+      onFrameChanged: onFrameChanged,
       onDetached: onDetached,
     );
   }
@@ -265,22 +385,19 @@ class _LinuxGeometryObserver extends SingleChildRenderObjectWidget {
     covariant _LinuxGeometryRenderBox renderObject,
   ) {
     renderObject
-      ..onGeometryChanged = onGeometryChanged
+      ..onFrameChanged = onFrameChanged
       ..onDetached = onDetached;
   }
 }
 
 class _LinuxGeometryRenderBox extends RenderProxyBox {
   _LinuxGeometryRenderBox({
-    required ValueChanged<_LinuxViewGeometry> onGeometryChanged,
-    required VoidCallback onDetached,
-  }) : _onGeometryChanged = onGeometryChanged,
-       _onDetached = onDetached;
+    required this.onFrameChanged,
+    required this.onDetached,
+  });
 
-  ValueChanged<_LinuxViewGeometry> _onGeometryChanged;
-  VoidCallback _onDetached;
-  bool _reportedUnsupportedTransform = false;
-  bool _reportedUnsupportedClip = false;
+  ValueChanged<Rect?> onFrameChanged;
+  VoidCallback onDetached;
 
   bool get isEffectivelyPainted {
     RenderObject child = this;
@@ -305,176 +422,51 @@ class _LinuxGeometryRenderBox extends RenderProxyBox {
     return root is RenderView ? root : null;
   }
 
-  set onGeometryChanged(ValueChanged<_LinuxViewGeometry> value) {
-    _onGeometryChanged = value;
-  }
-
-  set onDetached(VoidCallback value) {
-    _onDetached = value;
-  }
-
   @override
   void detach() {
-    _onDetached();
+    onDetached();
     super.detach();
   }
 
-  /// Recomputes the on-screen rect of this box and reports it.
+  /// Reports where this box is drawn in its view, or null when no part of it is.
   ///
-  /// Called from [paint] and from each already-scheduled Flutter frame so the
-  /// native overlay keeps tracking composited movement during sliver scrolling
-  /// and can detect when a previously clipped child re-enters the viewport.
-  void syncGeometry() {
-    if (!attached) {
-      _onGeometryChanged(_LinuxViewGeometry.hidden);
-      return;
-    }
-    if (!isEffectivelyPainted) {
-      _onGeometryChanged(_LinuxViewGeometry.hidden);
-      return;
+  /// Called from [paint] and from each already-scheduled Flutter frame, so the
+  /// page follows a movement that repaints nothing, and is laid out again once
+  /// it is back in sight.
+  void syncGeometry() => onFrameChanged(_drawnRect());
+
+  Rect? _drawnRect() {
+    if (!attached || size.isEmpty || !isEffectivelyPainted) {
+      return null;
     }
     final RenderView? renderView = _renderView;
     final RenderBox? renderRoot = renderView?.child;
     if (renderView == null || renderRoot == null) {
-      _onGeometryChanged(_LinuxViewGeometry.hidden);
-      return;
+      return null;
     }
     // GTK and RenderView layout both use logical pixels. Targeting the
     // RenderView child deliberately excludes RenderView's root DPR transform.
-    final Matrix4 transform = getTransformTo(renderRoot);
-    final Offset topLeft = MatrixUtils.transformPoint(transform, Offset.zero);
-    final Offset topRight = MatrixUtils.transformPoint(
-      transform,
-      Offset(size.width, 0),
+    final Rect frame = MatrixUtils.transformRect(
+      getTransformTo(renderRoot),
+      Offset.zero & size,
     );
-    final Offset bottomLeft = MatrixUtils.transformPoint(
-      transform,
-      Offset(0, size.height),
-    );
-    final Offset bottomRight = MatrixUtils.transformPoint(
-      transform,
-      Offset(size.width, size.height),
-    );
-    const double epsilon = 0.000001;
-    // A translation, scaled or not: the WebView is laid out at the size it is
-    // drawn at.
-    final bool axisAligned =
-        (topLeft.dy - topRight.dy).abs() <= epsilon &&
-        (topLeft.dx - bottomLeft.dx).abs() <= epsilon &&
-        (topRight.dx - bottomRight.dx).abs() <= epsilon &&
-        (bottomLeft.dy - bottomRight.dy).abs() <= epsilon &&
-        topRight.dx > topLeft.dx &&
-        bottomLeft.dy > topLeft.dy;
-    if (!axisAligned) {
-      if (!_reportedUnsupportedTransform) {
-        debugPrint(
-          'webview_all_linux: rotated, skewed, perspective, and '
-          'mirrored WebViewWidget transforms cannot be represented by a '
-          'native GTK overlay; the native WebView was hidden.',
-        );
-        _reportedUnsupportedTransform = true;
-      }
-      _onGeometryChanged(_LinuxViewGeometry.hidden);
-      return;
+    if (!frame.isFinite || frame.isEmpty) {
+      return null;
     }
-
-    final Rect frame = Rect.fromPoints(topLeft, bottomRight);
-    Rect clip = frame.intersect(Offset.zero & renderView.size);
-
+    Rect seen = frame.intersect(Offset.zero & renderView.size);
     RenderObject child = this;
     RenderObject? ancestor = parent;
-    while (ancestor != null && ancestor != renderView) {
-      final Rect? localClip = ancestor.describeApproximatePaintClip(child);
-      if (localClip != null) {
-        if (_hasNonRectangularClip(ancestor)) {
-          _reportUnsupportedClip();
-          _onGeometryChanged(_LinuxViewGeometry.hidden);
-          return;
-        }
-        final Rect? transformedClip = _transformAxisAlignedRect(
-          ancestor.getTransformTo(renderRoot),
-          localClip,
+    while (ancestor != null && ancestor != renderView && !seen.isEmpty) {
+      final Rect? clip = ancestor.describeApproximatePaintClip(child);
+      if (clip != null) {
+        seen = seen.intersect(
+          MatrixUtils.transformRect(ancestor.getTransformTo(renderRoot), clip),
         );
-        if (transformedClip == null) {
-          _reportUnsupportedClip();
-          _onGeometryChanged(_LinuxViewGeometry.hidden);
-          return;
-        }
-        clip = clip.intersect(transformedClip);
-        if (!_LinuxViewGeometry._isUsableRect(clip)) {
-          _onGeometryChanged(_LinuxViewGeometry.hidden);
-          return;
-        }
-      }
-      if (identical(ancestor, renderRoot)) {
-        break;
       }
       child = ancestor;
       ancestor = ancestor.parent;
     }
-
-    _onGeometryChanged(_LinuxViewGeometry(frame: frame, clip: clip));
-  }
-
-  // A rounded rectangle clips the WebView to its bounds: only its corners,
-  // a few pixels, are not cut.
-  bool _hasNonRectangularClip(RenderObject ancestor) {
-    if (ancestor is RenderClipOval ||
-        ancestor is RenderClipPath ||
-        ancestor is RenderPhysicalShape) {
-      return true;
-    }
-    if (ancestor is RenderPhysicalModel) {
-      return ancestor.shape != BoxShape.rectangle;
-    }
-    return false;
-  }
-
-  Rect? _transformAxisAlignedRect(Matrix4 transform, Rect rect) {
-    final List<Offset> corners = <Offset>[
-      MatrixUtils.transformPoint(transform, rect.topLeft),
-      MatrixUtils.transformPoint(transform, rect.topRight),
-      MatrixUtils.transformPoint(transform, rect.bottomRight),
-      MatrixUtils.transformPoint(transform, rect.bottomLeft),
-    ];
-    if (corners.any(
-      (Offset point) => !point.dx.isFinite || !point.dy.isFinite,
-    )) {
-      return null;
-    }
-
-    const double epsilon = 0.000001;
-    bool horizontal(Offset first, Offset second) =>
-        (first.dy - second.dy).abs() <= epsilon;
-    bool vertical(Offset first, Offset second) =>
-        (first.dx - second.dx).abs() <= epsilon;
-
-    final bool horizontalFirst =
-        horizontal(corners[0], corners[1]) &&
-        vertical(corners[1], corners[2]) &&
-        horizontal(corners[2], corners[3]) &&
-        vertical(corners[3], corners[0]);
-    final bool verticalFirst =
-        vertical(corners[0], corners[1]) &&
-        horizontal(corners[1], corners[2]) &&
-        vertical(corners[2], corners[3]) &&
-        horizontal(corners[3], corners[0]);
-    if (!horizontalFirst && !verticalFirst) {
-      return null;
-    }
-
-    return MatrixUtils.transformRect(transform, rect);
-  }
-
-  void _reportUnsupportedClip() {
-    if (_reportedUnsupportedClip) {
-      return;
-    }
-    debugPrint(
-      'webview_all_linux: non-rectangular or transformed Flutter clips cannot '
-      'be represented by a native GTK overlay; the native WebView was hidden.',
-    );
-    _reportedUnsupportedClip = true;
+    return seen.isEmpty ? null : frame;
   }
 
   @override

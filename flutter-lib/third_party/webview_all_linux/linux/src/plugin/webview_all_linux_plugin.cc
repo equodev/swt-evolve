@@ -14,11 +14,6 @@ static void webview_all_linux_plugin_dispose(GObject* object) {
     g_hash_table_destroy(self->webviews);
     self->webviews = nullptr;
   }
-  detach_linux_webview_host(self);
-  if (self->hosts != nullptr) {
-    g_hash_table_destroy(self->hosts);
-    self->hosts = nullptr;
-  }
   g_clear_object(&self->root_channel);
   g_clear_object(&self->registrar);
 
@@ -32,7 +27,6 @@ static void webview_all_linux_plugin_class_init(
 
 static void webview_all_linux_plugin_init(WebviewAllLinuxPlugin* self) {
   self->next_webview_id = 1;
-  self->hosts = g_hash_table_new(g_direct_hash, g_direct_equal);
   self->webviews = g_hash_table_new_full(g_direct_hash, g_direct_equal, nullptr,
                                          destroy_linux_webview);
 }
