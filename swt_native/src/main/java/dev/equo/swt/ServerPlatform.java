@@ -2,8 +2,8 @@ package dev.equo.swt;
 
 /**
  * The platform of the machine the application runs on, named as {@code SWT.getPlatform()} names
- * platforms ({@code win32}, {@code gtk}, {@code cocoa}). Unlike {@code SWT.getPlatform()}, which
- * on the web platform answers for the user's machine, this one never depends on the session.
+ * platforms ({@code win32}, {@code gtk}, {@code cocoa}). On the web platform it is what
+ * {@code SWT.getPlatform()} answers, for every session, whatever OS the user's browser runs on.
  */
 public final class ServerPlatform {
 

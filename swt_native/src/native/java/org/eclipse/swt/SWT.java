@@ -4901,7 +4901,7 @@ public class SWT {
      * @return the SWT platform name
      */
     public static String getPlatform() {
-        return dev.equo.swt.ClientPlatform.current();
+        return dev.equo.swt.ServerPlatform.get();
     }
 
     /**
@@ -5087,7 +5087,7 @@ public class SWT {
 	* Therefore they are not initialized in the declaration
 	* to stop the compiler from inlining.
 	*/
-        String platform = dev.equo.swt.ServerPlatform.get();
+        String platform = getPlatform();
         if ("cocoa".equals(platform)) {
             //$NON-NLS-1$
             MOD1 = COMMAND;

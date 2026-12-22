@@ -1,17 +1,13 @@
 package dev.equo.swt;
 
-import org.eclipse.swt.internal.cloudready.DefaultDisplayResolver;
 import org.eclipse.swt.widgets.DartDisplay;
 import org.eclipse.swt.widgets.Display;
 
 /**
  * The platform of the machine the user is on, named as {@code SWT.getPlatform()} names platforms
- * ({@code win32}, {@code gtk}, {@code cocoa}).
- *
- * <p>On the web platform {@code SWT.getPlatform()} answers with this for the calling thread's
- * session, and with the application's own platform where there is no session or the client has not
- * reported its OS yet. Code that needs the application's machine whatever the session asks
- * {@link ServerPlatform}.
+ * ({@code win32}, {@code gtk}, {@code cocoa}). On the web platform it can differ from
+ * {@code SWT.getPlatform()}, which always names the application's machine ({@link ServerPlatform}):
+ * only code about the user's keyboard and input conventions asks this one.
  */
 public final class ClientPlatform {
 
@@ -22,21 +18,6 @@ public final class ClientPlatform {
     public static final String DISPLAY_DATA_KEY = "dev.equo.swt.client";
 
     private ClientPlatform() {
-    }
-
-    /**
-     * The platform of the current thread's session client: the one {@code SWT.getPlatform()}
-     * answers with on the web platform. A worker thread that carries a session but is not its UI
-     * thread has no {@code Display.getCurrent()}, so the session's display is asked instead.
-     */
-    public static String current() {
-        Display display = Display.getCurrent();
-        if (display == null) {
-            Object session = DefaultDisplayResolver.get();
-            if (session instanceof Display)
-                display = (Display) session;
-        }
-        return of(display);
     }
 
     /**
