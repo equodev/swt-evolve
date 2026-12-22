@@ -38,6 +38,7 @@ import 'src/impl/display_evolve.dart';
 import 'src/impl/focus_requests.dart';
 import 'src/impl/window_views.dart';
 import 'src/impl/utils/perf_inspect.dart';
+import 'src/impl/utils/browser_park.dart';
 import 'fontSize.dart' as font_size;
 import 'imageSize.dart' as image_size;
 import 'widgetSize.dart' as widget_size;
@@ -817,7 +818,7 @@ class EvolveApp extends StatelessWidget {
             backgroundColor: effectiveThemeMode == ThemeMode.dark
                 ? darkTheme.scaffoldBackgroundColor
                 : lightTheme.scaffoldBackgroundColor,
-            body: _maybeWrapCsd(contentWidget),
+            body: BrowserPark(child: _maybeWrapCsd(contentWidget)),
           ),
         );
       },

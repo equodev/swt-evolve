@@ -21,6 +21,7 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 
 import '../gen/widget.dart';
+import '../gen/composite.dart';
 import '../gen/display.dart';
 import '../gen/image.dart';
 import '../gen/item.dart';
@@ -183,6 +184,35 @@ class VRegistry {
   void addGoneListener(void Function(int id) listener) => _goneListeners.add(listener);
 
   void removeGoneListener(void Function(int id) listener) => _goneListeners.remove(listener);
+
+  final Set<void Function(int key)> _letGoListeners = {};
+
+  /// Calls [listener] with the key of each widget a holder stops naming, as that holder's new value
+  /// is applied: a later frame of the same run may name it again.
+  void addLetGoListener(void Function(int key) listener) => _letGoListeners.add(listener);
+
+  void removeLetGoListener(void Function(int key) listener) => _letGoListeners.remove(listener);
+
+  /// Whether the control at [key] hangs, through its parents' children lists, from a shell or from a
+  /// widget nothing holds. A control SWT disposed is in no parent's children list, though a CTabItem,
+  /// a TabItem or a ScrolledComposite may still name it.
+  bool attachedAt(int key) {
+    final seen = <int>{};
+    for (var at = key; seen.add(at);) {
+      final node = nodeAt(at);
+      if (node == null) return false;
+      if (node.value is VShell) return true;
+      final held = _referrers[at];
+      if (held == null) return true;
+      final parent = (held is int ? [held] : held as Set<int>).where((holder) {
+        final value = _nodes[holder]?.value;
+        return value is VComposite && (value.children?.any((child) => keyOf(child) == at) ?? false);
+      }).firstOrNull;
+      if (parent == null) return false;
+      at = parent;
+    }
+    return false;
+  }
 
   /// The widgets being walked right now, so a reference leading back to something already on the
   /// path stops there instead of going round forever.
@@ -987,6 +1017,11 @@ class VRegistry {
   /// A widget that moves is dropped by its old parent and taken by its new one, and the two frames
   /// can arrive in either order in one run: applied in between, it is held by nothing.
   void _release(int holder, int key, int? writtenAt) {
+    if (_letGoListeners.isNotEmpty) {
+      for (final listener in [..._letGoListeners]) {
+        listener(key);
+      }
+    }
     if (!_letGo(holder, key, writtenAt)) return;
     if (_unheld.isEmpty) EquoCommBase.whenApplied(_evictUnheld);
     _unheld[key] = writtenAt;

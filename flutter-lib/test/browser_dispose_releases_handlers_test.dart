@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:swtflutter/main.dart';
 import 'package:swtflutter/src/comm/comm_ws.dart';
+import 'package:swtflutter/src/comm/v_registry.dart';
 import 'package:swtflutter/src/gen/browser.dart';
 import 'package:swtflutter/src/gen/rectangle.dart';
 import 'package:swtflutter/src/gen/swt.dart';
@@ -36,6 +37,8 @@ void main() {
     await tester.pump();
 
     _FakeController.calls.clear();
+    // Disposed, Java stops carrying the Browser: a Browser only left out of the tree keeps its page.
+    VRegistry.instance.evict(VRegistry.channelOf(browser));
     await tester.pumpWidget(EvolveApp(theme: ThemeMode.light, contentWidget: const SizedBox()));
     await tester.pump();
     expect(EquoCommService.commForTesting.handledChannels.where(ownChannel), isEmpty);

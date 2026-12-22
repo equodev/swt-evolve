@@ -27,6 +27,7 @@ import 'widget_config.dart';
 import 'browser_frame_params_stub.dart'
     if (dart.library.js_interop) 'browser_frame_params_web.dart';
 import 'key_mapping.dart';
+import 'utils/browser_park.dart';
 import 'utils/held_size.dart';
 import 'utils/theme_mode_override.dart' show appColorRemapAnchors;
 import 'utils/non_empty_size.dart';
@@ -114,6 +115,7 @@ class BrowserImpl<T extends BrowserSwt, V extends VBrowser>
   void initState() {
     super.initState();
     appScaleNotifier.addListener(_applyContentZoom);
+    _park = BrowserPark.maybeOf(context);
 
     // On web, stamp the iframe name so a hosting Chromium standalone window can
     // identify this Browser's sub-frame for cancellable LocationListener.changing.
@@ -475,8 +477,30 @@ class BrowserImpl<T extends BrowserSwt, V extends VBrowser>
     _load(Uri.parse(url));
   }
 
+  // Where this Browser waits out of the built tree, with its page (see BrowserPark).
+  BrowserParkState? _park;
+
+  @override
+  void activate() {
+    super.activate();
+    // Moved into another window, it waits in that window's park from now on.
+    final park = BrowserPark.maybeOf(context);
+    if (!identical(park, _park)) {
+      _park?.release(state.id);
+      _park = park;
+    }
+    if (!BrowserParkState.holds(context)) _park?.release(state.id);
+  }
+
+  @override
+  void deactivate() {
+    _park?.keep(state, widget);
+    super.deactivate();
+  }
+
   @override
   void dispose() {
+    _park?.release(state.id);
     appScaleNotifier.removeListener(_applyContentZoom);
     _scrollbarSettle?.cancel();
     _inlineDocuments.dispose();
