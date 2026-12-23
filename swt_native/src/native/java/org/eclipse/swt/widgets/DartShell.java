@@ -2096,19 +2096,7 @@ public class DartShell extends DartDecorations implements IShell {
                     getDisplay().asyncExec(() -> {
                         if (isDisposed())
                             return;
-                        _suppressNextFlutterDeactivate = false;
-                        if (getBridge() instanceof DisplayBridge)
-                            ((DisplayBridge) getBridge()).noteClientActivated(this);
-                        DartDisplay _dd = (DartDisplay) display.getImpl();
-                        boolean _awaited = _dd.awaitedActivation == getApi();
-                        _dd.awaitedActivation = null;
-                        if (_awaited) {
-                            _takeFocusHolder(false);
-                            return;
-                        }
-                        sendEvent(SWT.Activate, e);
-                        if (!isDisposed())
-                            _takeFocusHolder(false);
+                        ShellActivation.onClientActivate(this, e);
                     });
                     return;
                 }

@@ -2673,6 +2673,11 @@ public abstract class DisplayBridge extends FlutterBridge implements WindowBridg
         clientActivated = shell;
     }
 
+    /** Whether {@code shell} is the one the client last reported activating, and has not deactivated since. */
+    public boolean isClientActivated(DartShell shell) {
+        return clientActivated == shell;
+    }
+
     /** Forget the shell the client just deactivated, unless another one has been activated since. */
     public void noteClientDeactivated(DartShell shell) {
         MenuHelper.forgetLoneAlt(shell.getDisplay());

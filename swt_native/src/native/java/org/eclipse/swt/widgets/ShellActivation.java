@@ -75,6 +75,75 @@ final class ShellActivation {
     }
 
     /**
+     * The client reports that {@code shell} became active. As native windowDidBecomeKey / WM_ACTIVATE,
+     * Activate is sent before the saved focus is restored. An activation this side already reported
+     * (Shell.open() reports its own) is the client's echo of it, which can come as late as the first
+     * click on the window: it fires nothing.
+     *
+     * <p>A shell a modal shell blocks is never activated: natively Cocoa's becomeKeyWindow makes the
+     * modal shell key instead, Win32 disables the blocked window and GTK's window group refuses it.
+     * The client can report one late, after the click that opened the modal shell, and the modal shell
+     * then keeps the activation and its focus. An activation of the shell that holds the focus already
+     * moves nothing and goes on as any other.
+     */
+    static void onClientActivate(DartShell shell, Event e) {
+        shell._suppressNextFlutterDeactivate = false;
+        Shell modal = blockingModal(shell);
+        if (modal != null) {
+            DartDisplay display = (DartDisplay) shell.getDisplay().getImpl();
+            if (display.awaitedActivation == shell.getApi())
+                display.awaitedActivation = null;
+            activateInstead((DartShell) modal.getImpl());
+            return;
+        }
+        activate(shell, e);
+    }
+
+    private static Shell blockingModal(DartShell shell) {
+        Shell modal = shell.getModalShell();
+        if (modal == null || modal.isDisposed() || !modal.isVisible())
+            return null;
+        Control focus = shell.getDisplay().getFocusControl();
+        if (focus != null && !focus.isDisposed() && focus.getShell() == shell.getApi())
+            return null;
+        return modal;
+    }
+
+    private static void activate(DartShell shell, Event e) {
+        if (shell.getBridge() instanceof DisplayBridge)
+            ((DisplayBridge) shell.getBridge()).noteClientActivated(shell);
+        DartDisplay display = (DartDisplay) shell.getDisplay().getImpl();
+        boolean awaited = display.awaitedActivation == shell.getApi();
+        display.awaitedActivation = null;
+        if (awaited) {
+            shell._takeFocusHolder(false);
+            return;
+        }
+        shell.sendEvent(SWT.Activate, e);
+        if (!shell.isDisposed())
+            shell._takeFocusHolder(false);
+    }
+
+    /**
+     * The modal shell takes the activation the client reported for a shell it blocks. Still active on
+     * the client, or its own activation still to be reported, it keeps it and only the client's keyboard
+     * goes back to its focus control; deactivated, it is activated as if the client had reported it.
+     */
+    private static void activateInstead(DartShell modal) {
+        DisplayBridge bridge = modal.getBridge() instanceof DisplayBridge ? (DisplayBridge) modal.getBridge() : null;
+        DartDisplay display = (DartDisplay) modal.getDisplay().getImpl();
+        if (display.awaitedActivation == modal.getApi() || (bridge != null && bridge.isClientActivated(modal)))
+            modal.getApi().setActive();
+        else
+            activate(modal, null);
+        if (modal.isDisposed() || bridge == null)
+            return;
+        Control focus = modal.getDisplay().getFocusControl();
+        if (focus != null && !focus.isDisposed() && focus.getShell() == modal.getApi() && focus.getImpl() instanceof DartControl)
+            bridge.focusClient((DartControl) focus.getImpl());
+    }
+
+    /**
      * Gives the activation back to {@code to} once the active shell is gone: its Activate, then its
      * focus, as Win32 and GTK announce them. The client reports the same activation afterwards.
      */
