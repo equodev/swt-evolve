@@ -109,7 +109,9 @@ class SwingIslandWindowBoundsTest {
         display = new Display();
         main = new Shell(display, SWT.SHELL_TRIM);
         main.setBounds(0, 32, 1920, 1168);
+        main.setVisible(true);
         when(frame.getWidth()).thenReturn(400);
+        when(frame.getHeight()).thenAnswer(call -> frame.getWidth() * 3 / 4);
         doAnswer(call -> told.add("at " + call.getArgument(0) + "," + call.getArgument(1)))
                 .when(frame).setLocation(anyInt(), anyInt());
     }
@@ -127,6 +129,7 @@ class SwingIslandWindowBoundsTest {
     /** A dialog at 524,359 with a 400x300 island, in a window of its own when {@code window} is given. */
     private Composite islandIn(Shell dialog, Rectangle window) {
         dialog.setBounds(524, 359, 873, 497);
+        dialog.setVisible(true);
         if (window != null) bridge.windows.put(dialog, window);
         Composite island = new Composite(dialog, SWT.NONE);
         island.setBounds(0, 0, 400, 300);

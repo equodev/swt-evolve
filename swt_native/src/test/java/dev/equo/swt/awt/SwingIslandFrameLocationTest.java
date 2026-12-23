@@ -57,6 +57,7 @@ class SwingIslandFrameLocationTest {
         when(island.getParent()).thenReturn(shell);
         when(island.getDisplay()).thenReturn(display);
         when(island.getSize()).thenReturn(new Point(371, 1055));
+        when(island.isVisible()).thenReturn(true);
         when(island.toDisplay(anyInt(), anyInt()))
                 .thenAnswer(call -> new Point(at[0] + (int) call.getArgument(0), at[1] + (int) call.getArgument(1)));
     }
@@ -64,6 +65,7 @@ class SwingIslandFrameLocationTest {
     private static Frame frameOf(int width) {
         Frame frame = mock(Frame.class);
         when(frame.getWidth()).thenReturn(width);
+        when(frame.getHeight()).thenReturn(1055 * width / 371);
         return frame;
     }
 
@@ -122,10 +124,25 @@ class SwingIslandFrameLocationTest {
         // The mirror gave the frame two Swing pixels per SWT unit: its position scales the same way.
         Frame frame = frameOf(742);
 
-        SwingIslandHost.placeFrame(island, frame, (of, bounds) -> { });
+        SwingIslandHost.placeFrame(island, frame, new SwingIslandHost.SwingScale(), (of, bounds) -> { });
         drainEdt();
 
         verify(frame).setLocation(2 * SCREEN_X, 2 * SCREEN_Y);
+    }
+
+    @Test
+    void aFrameStillAtItsOldSizeKeepsThePositionInSwingPixels() throws Exception {
+        // SWT narrows the island first; the frame follows once the client has laid the island out.
+        Frame frame = frameOf(742);
+        SwingIslandHost.followIsland(island, frame);
+        drainEdt();
+
+        when(island.getSize()).thenReturn(new Point(200, 1055));
+        at[0] = SCREEN_X + 171;
+        listenerOn(island, SWT.Resize).handleEvent(new Event());
+        drainEdt();
+
+        verify(frame).setLocation(2 * (SCREEN_X + 171), 2 * SCREEN_Y);
     }
 
     @Test
@@ -133,7 +150,7 @@ class SwingIslandFrameLocationTest {
         Frame frame = frameOf(371);
         when(island.isDisposed()).thenReturn(true);
 
-        SwingIslandHost.placeFrame(island, frame, (of, bounds) -> { });
+        SwingIslandHost.placeFrame(island, frame, new SwingIslandHost.SwingScale(), (of, bounds) -> { });
         drainEdt();
 
         verify(frame, never()).setLocation(anyInt(), anyInt());
@@ -170,6 +187,8 @@ class SwingIslandFrameLocationTest {
         verify(island).removeListener(SWT.Move, follower);
         verify(island).removeListener(SWT.Resize, follower);
         verify(shell).removeListener(SWT.Move, follower);
+        verify(island).removeListener(SWT.Hide, follower);
+        verify(shell).removeListener(SWT.Hide, follower);
     }
 
     @Test
@@ -221,7 +240,7 @@ class SwingIslandFrameLocationTest {
             layOut();
             Frame frame = frameOf(VIEW_W);
 
-            SwingIslandHost.placeFrame(islandInPanel, frame, (of, bounds) -> { });
+            SwingIslandHost.placeFrame(islandInPanel, frame, new SwingIslandHost.SwingScale(), (of, bounds) -> { });
             drainEdt();
 
             Point painted = islandInPanel.toDisplay(0, 0);

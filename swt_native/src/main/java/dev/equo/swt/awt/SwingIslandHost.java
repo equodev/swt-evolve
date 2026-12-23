@@ -1,5 +1,6 @@
 package dev.equo.swt.awt;
 
+import java.awt.Dimension;
 import java.awt.EventQueue;
 import java.awt.Frame;
 import java.awt.Window;
@@ -231,8 +232,9 @@ public final class SwingIslandHost {
         private final Frame frame;
         private final BiConsumer<Frame, java.awt.Rectangle> windowBounds;
         private final Display display;
+        private final SwingScale scale = new SwingScale();
 
-        /** The controls carrying this follower's {@code Move} listener: the island and its ancestors. */
+        /** The controls carrying this follower's {@code Move} and {@code Hide} listeners: the island and its ancestors. */
         private final List<Control> watched = new ArrayList<>();
 
         /** Says when Shells get and lose windows of their own, or null on a surface without any. */
@@ -255,7 +257,7 @@ public final class SwingIslandHost {
             place();
         }
 
-        /** A move of the island or of one of its ancestors, the island's own resize, and a Shell's. */
+        /** A move or hide of the island or of one of its ancestors, the island's own resize, and a Shell's. */
         @Override
         public void handleEvent(Event event) {
             place();
@@ -273,7 +275,7 @@ public final class SwingIslandHost {
                 return;
             }
             watch(ancestry());
-            placeFrame(island, frame, windowBounds);
+            placeFrame(island, frame, scale, windowBounds);
         }
 
         private List<Control> ancestry() {
@@ -282,7 +284,7 @@ public final class SwingIslandHost {
             return chain;
         }
 
-        /** Moves the {@code Move} listener onto {@code chain}, off whatever it was on before. */
+        /** Moves the {@code Move} and {@code Hide} listeners onto {@code chain}, off whatever they were on before. */
         private void watch(List<Control> chain) {
             for (Control c : watched) {
                 if (!chain.contains(c)) unwatch(c);
@@ -290,6 +292,7 @@ public final class SwingIslandHost {
             for (Control c : chain) {
                 if (watched.contains(c)) continue;
                 c.addListener(SWT.Move, this);
+                c.addListener(SWT.Hide, this);
                 // A Shell's window can change size and leave the island the size it was.
                 if (c instanceof Shell) c.addListener(SWT.Resize, this);
             }
@@ -300,6 +303,7 @@ public final class SwingIslandHost {
         private void unwatch(Control c) {
             if (c.isDisposed()) return;
             c.removeListener(SWT.Move, this);
+            c.removeListener(SWT.Hide, this);
             if (c instanceof Shell) c.removeListener(SWT.Resize, this);
         }
 
@@ -314,26 +318,94 @@ public final class SwingIslandHost {
     }
 
     /**
-     * Puts {@code frame} at {@code island}'s screen position in Swing's pixels: SWT's, times the
-     * Swing pixels per SWT unit the mirror gave the frame (its width over the island's), the ratio
-     * native {@code SWT_AWT} gives a frame's position as it does its size. 1 until the mirror has
-     * laid the frame out.
+     * Swing's pixels per SWT unit: the frame's size over the island's. Read only while the two are
+     * sizes of one layout, since the frame follows a resize of the island a client frame later, and
+     * never off a size {@link #size} gave the frame, which is this scale rounded. Used on AWT's thread.
+     */
+    static final class SwingScale {
+
+        private double perSwt;
+        /** The two sizes {@link #perSwt} was read off. */
+        private Point islandRead;
+        private Dimension frameRead;
+        /** The size SWT gave the frame, or null once the client gave it another. */
+        private Dimension fromSwt;
+
+        boolean sizedBySwt(Frame frame) {
+            if (fromSwt != null && (fromSwt.width != frame.getWidth() || fromSwt.height != frame.getHeight())) {
+                fromSwt = null;
+            }
+            return fromSwt != null;
+        }
+
+        /** An empty size is a control that is not laid out, and leaves the frame as it is. */
+        void size(Frame frame, Point island) {
+            if (!known() || island.x <= 0 || island.y <= 0) return;
+            // The client cuts its sizes to whole pixels, so its own is not always the scaled one.
+            Dimension to = island.equals(islandRead) ? frameRead
+                    : new Dimension((int) Math.round(island.x * perSwt), (int) Math.round(island.y * perSwt));
+            if (to.width == frame.getWidth() && to.height == frame.getHeight()) return;
+            fromSwt = to;
+            frame.setSize(to.width, to.height);
+        }
+
+        void read(Point island, Frame frame) {
+            if (island.x <= 0 || island.y <= 0 || frame.getWidth() <= 0 || frame.getHeight() <= 0) return;
+            double across = (double) frame.getWidth() / island.x;
+            double down = (double) frame.getHeight() / island.y;
+            // The client's sizes are cut to whole pixels, up to one on each axis.
+            if (Math.abs(across - down) <= 1d / island.x + 1d / island.y) {
+                perSwt = island.x >= island.y ? across : down;
+                islandRead = island;
+                frameRead = new Dimension(frame.getWidth(), frame.getHeight());
+            }
+        }
+
+        boolean known() {
+            return perSwt > 0;
+        }
+
+        /**
+         * 1 until the client gives the frame another ratio: a frame opens at the island's SWT size,
+         * and stays in SWT units until the client's first layout.
+         */
+        double perSwt() {
+            return known() ? perSwt : 1;
+        }
+    }
+
+    /**
+     * Puts {@code frame} at {@code island}'s screen position in Swing's pixels: SWT's, times
+     * {@code scale}, the ratio native {@code SWT_AWT} gives a frame's position as it does its size.
+     *
+     * <p>The client sizes the frame of an island it draws. One it does not draw, in a tab that is not
+     * selected, takes SWT's size here, as native {@code SWT_AWT}'s does: the client reports a size
+     * only once it draws the island again, and nothing at all if the island is back at its last size
+     * by then. An application that placed something for the size in between is never told to place it
+     * again. SWT goes on sizing an island shown again until the client gives it a size, for the same
+     * reason: one hidden and shown between two client frames is back at the size the client last
+     * reported.
      *
      * <p>Tells {@code windowBounds}, in the same task and pixels, where the window that draws the island
      * is when it is not the bridge's own: the one {@link WindowBridge#windowOf} names for its Shell, the
      * Shell's own or, for a Shell drawn inline, the one its parent is drawn in. What the island hangs
      * past that window is cut, and Swing fits its popups to the screen alone.
      */
-    static void placeFrame(Control island, Frame frame, BiConsumer<Frame, java.awt.Rectangle> windowBounds) {
+    static void placeFrame(Control island, Frame frame, SwingScale scale,
+            BiConsumer<Frame, java.awt.Rectangle> windowBounds) {
         if (island.isDisposed()) return;
         Point at = island.toDisplay(0, 0);
-        int width = island.getSize().x;
+        Point size = island.getSize();
+        boolean drawn = island.isVisible();
         WindowBridge windows = windowsOf(island);
         Rectangle window = windows == null ? null : windows.ownWindowBounds(windows.windowOf(island.getShell()));
         EventQueue.invokeLater(() -> {
-            boolean laidOut = width > 0 && frame.getWidth() > 0;
-            double swingPerSwt = laidOut ? (double) frame.getWidth() / width : 1;
+            boolean clientSizes = drawn && !scale.sizedBySwt(frame);
+            if (clientSizes) scale.read(size, frame);
+            else scale.size(frame, size);
+            double swingPerSwt = scale.perSwt();
             frame.setLocation((int) Math.round(at.x * swingPerSwt), (int) Math.round(at.y * swingPerSwt));
+            boolean laidOut = size.x > 0 && frame.getWidth() > 0;
             windowBounds.accept(frame, laidOut && window != null ? scaled(window, swingPerSwt) : null);
         });
     }
