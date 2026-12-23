@@ -389,9 +389,11 @@ public class CTabFolderHelper {
      */
     public static Rectangle drawnCloseButton(CTabFolder folder, int index) {
         if (!(folder.getImpl() instanceof DartCTabFolder)) return null;
-        int[] close = ((DartCTabFolder) folder.getImpl()).drawnCloseButtons;
-        int i = 4 * index;
-        if (close == null || index < 0 || i + 3 >= close.length || close[i + 2] <= 0) return null;
+        DartCTabFolder impl = (DartCTabFolder) folder.getImpl();
+        int[] close = impl.drawnCloseButtons;
+        int slot = drawnSlot(impl, index);
+        int i = 4 * slot;
+        if (close == null || slot < 0 || i + 3 >= close.length || close[i + 2] <= 0) return null;
         return new Rectangle(close[i], close[i + 1], close[i + 2], close[i + 3]);
     }
 
@@ -410,9 +412,20 @@ public class CTabFolderHelper {
      */
     static boolean onCloseButton(DartCTabFolder folder, DartCTabItem item, int x, int y) {
         int[] close = folder.drawnCloseButtons;
-        int i = 4 * folder.getApi().indexOf(item.getApi());
+        int slot = drawnSlot(folder, folder.getApi().indexOf(item.getApi()));
+        if (slot < 0) return false;
+        int i = 4 * slot;
         if (close == null || i + 3 >= close.length) return item.closeRect.contains(x, y);
         return onDrawnCloseButton(close, i, x, y);
+    }
+
+    /**
+     * Where tab {@code index} is in the render side's report of its strip: a {@code SWT.SINGLE}
+     * folder draws its selected tab alone, so that tab is the first and the others are not there (-1).
+     */
+    private static int drawnSlot(DartCTabFolder folder, int index) {
+        if (!folder.single) return index;
+        return index == folder.selectedIndex ? 0 : -1;
     }
 
     /** Whether a point lies on the drawn close button that starts at {@code i} in {@code close}. */
@@ -470,12 +483,28 @@ public class CTabFolderHelper {
             }
             return null;
         }
+        if (folder.single) {
+            // The render side draws the selected tab alone, so the strip holds that tab only.
+            int selected = folder.selectedIndex;
+            if (selected < 0 || selected >= items.length || drawn.length < 2) return null;
+            return drawn[1] > 0 && pt.x >= drawn[0] && pt.x < drawn[0] + drawn[1] ? items[selected] : null;
+        }
         for (int i = 0; i < items.length && 2 * i + 1 < drawn.length; i++) {
             if (items[i].isDisposed()) continue;
             int left = drawn[2 * i], width = drawn[2 * i + 1];
             if (width > 0 && pt.x >= left && pt.x < left + width) return items[i];
         }
         return null;
+    }
+
+    /**
+     * Whether {@code item} is the tab {@link #itemAt} finds at a point. Upstream's press, release and
+     * hover test the point against the bounds this side laid out, which put the tabs of a scrolled
+     * strip elsewhere than they are drawn: a press there selects the tab laid out under the pointer
+     * before the render side reports the click on the tab drawn under it.
+     */
+    static boolean isTabAt(DartCTabFolder folder, CTabItem item, int x, int y) {
+        return itemAt(folder, new Point(x, y)) == item;
     }
 
     public static void handleReorderItems(DartCTabFolder obj, Event e) {

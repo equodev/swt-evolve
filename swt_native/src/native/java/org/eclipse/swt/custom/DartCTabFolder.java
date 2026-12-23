@@ -1938,13 +1938,13 @@ public class DartCTabFolder extends DartComposite implements ICTabFolder {
                     if (single) {
                         if (selectedIndex != -1) {
                             CTabItem selectedItem = items[selectedIndex];
-                            if (containsPoint(selectedItem, x, y)) {
+                            if (CTabFolderHelper.isTabAt(this, selectedItem, x, y)) {
                                 item = selectedItem;
                             }
                         }
                     } else {
                         for (CTabItem tabItem : items) {
-                            if (containsPoint(tabItem, x, y)) {
+                            if (CTabFolderHelper.isTabAt(this, tabItem, x, y)) {
                                 item = tabItem;
                                 break;
                             }
@@ -1982,7 +1982,7 @@ public class DartCTabFolder extends DartComposite implements ICTabFolder {
                     for (int i = 0; i < items.length; i++) {
                         CTabItem item = items[i];
                         close = false;
-                        if (containsPoint(item, x, y)) {
+                        if (CTabFolderHelper.isTabAt(this, item, x, y)) {
                             close = true;
                             if (CTabFolderHelper.onCloseButton(this, (DartCTabItem) item.getImpl(), x, y)) {
                                 if (((DartCTabItem) item.getImpl()).closeImageState != SWT.SELECTED && ((DartCTabItem) item.getImpl()).closeImageState != SWT.HOT) {
@@ -2023,13 +2023,13 @@ public class DartCTabFolder extends DartComposite implements ICTabFolder {
                     if (single) {
                         if (selectedIndex != -1) {
                             CTabItem selectedItem = items[selectedIndex];
-                            if (containsPoint(selectedItem, x, y)) {
+                            if (CTabFolderHelper.isTabAt(this, selectedItem, x, y)) {
                                 item = selectedItem;
                             }
                         }
                     } else {
                         for (CTabItem tabItem : items) {
-                            if (containsPoint(tabItem, x, y)) {
+                            if (CTabFolderHelper.isTabAt(this, tabItem, x, y)) {
                                 item = tabItem;
                                 break;
                             }

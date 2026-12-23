@@ -1297,6 +1297,9 @@ class _CTabBarState extends State<_CTabBar> {
 
     final displayTabs = _applyPendingReorder(tabs);
     final effectiveSelected = _computeEffectiveSelected(widget.selectedIndex);
+    // A single-tab folder draws its selected tab alone, at strip index 0.
+    final isSingle = widget.state.single ?? false;
+    int folderIndex(int strip) => isSingle ? widget.selectedIndex : strip;
 
     final tabChildren = displayTabs.asMap().entries.map((entry) {
       final index = entry.key;
@@ -1307,10 +1310,10 @@ class _CTabBarState extends State<_CTabBar> {
       return _buildAdvancedTab(
         context: context,
         widgetTheme: widgetTheme,
-        isSelected: index == effectiveSelected,
+        isSelected: folderIndex(index) == effectiveSelected,
         isHovered: index == _hoveredTabIndex,
         tab: tab,
-        onTap: () => widget.onTabSelected(index),
+        onTap: () => widget.onTabSelected(folderIndex(index)),
         // A view header closes from its controls, beside minimize and maximize.
         onClose: tab.showCloseButton && !widget.viewHeader ? () => widget.onTabClose(tab.vItem) : null,
         isTabBottom: isTabBottom,
@@ -1353,7 +1356,9 @@ class _CTabBarState extends State<_CTabBar> {
         widget.onTabReorder?.call(from, to);
       },
       onDrop: widget.onTabDrop,
-      onTabDragStarted: widget.onTabDragStarted,
+      onTabDragStarted: widget.onTabDragStarted == null
+          ? null
+          : (index) => widget.onTabDragStarted!(folderIndex(index)),
       onDragStart: () => setState(() => _hoveredTabIndex = null),
     );
 
