@@ -2281,6 +2281,11 @@ public abstract class DisplayBridge extends FlutterBridge implements WindowBridg
 
     @Override
     public void focusClient(DartControl widget) {
+        Shell shell = shellOf(widget);
+        if (shell != null) {
+            ClientFocus before = clientFocusByShell.get(shell);
+            clientFocusByShell.put(shell, new ClientFocus(before == null ? null : before.reported.get(), widget));
+        }
         requestClientFocus(widget, true);
     }
 
@@ -2447,7 +2452,50 @@ public abstract class DisplayBridge extends FlutterBridge implements WindowBridg
         if (widget == echoedUnreported)
             echoedUnreported = null;
         clientReportedFocus = widget;
-        return stale;
+        return resumesFocusJavaMoved(widget) || stale;
+    }
+
+    /**
+     * What the client may hold the focus on in a shell, and whether it has deactivated that shell since:
+     * the control it last reported, or the one a press sent it to after that, which it may focus without
+     * a report (a Tree) or not at all (a bare Canvas).
+     */
+    private static final class ClientFocus {
+        private final java.lang.ref.WeakReference<DartControl> reported;
+        private final java.lang.ref.WeakReference<DartControl> pressed;
+        private boolean deactivated;
+
+        ClientFocus(DartControl reported, DartControl pressed) {
+            this.reported = new java.lang.ref.WeakReference<>(reported);
+            this.pressed = new java.lang.ref.WeakReference<>(pressed);
+        }
+
+        boolean mayBeOn(DartControl control) {
+            return reported.get() == control || pressed.get() == control;
+        }
+    }
+
+    private final java.util.Map<Shell, ClientFocus> clientFocusByShell = new java.util.WeakHashMap<>();
+
+    /**
+     * Whether {@code widget} is only the control the client held when its shell was deactivated, which
+     * it focuses again by itself when the shell returns, while Java had moved the focus to another one.
+     * Java's is the one the shell saved and restores, so the client is sent to it.
+     */
+    private boolean resumesFocusJavaMoved(DartControl widget) {
+        Shell shell = shellOf(widget);
+        if (shell == null)
+            return false;
+        ClientFocus before = clientFocusByShell.put(shell, new ClientFocus(widget, null));
+        if (before == null || !before.deactivated || !before.mayBeOn(widget))
+            return false;
+        Control saved = ((DartDecorations) shell.getImpl()).savedFocus;
+        if (saved == null || saved == widget.getApi() || saved.isDisposed() || saved.getShell() != shell
+                || !saved.isVisible() || !saved.isEnabled()
+                || org.eclipse.swt.custom.CComboHelper.focusedThroughField(saved, widget.getApi()))
+            return false;
+        requestClientFocus((DartControl) saved.getImpl(), true);
+        return true;
     }
 
     /**
@@ -2684,6 +2732,9 @@ public abstract class DisplayBridge extends FlutterBridge implements WindowBridg
         MenuHelper.forgetLoneAlt(shell.getDisplay());
         if (clientActivated == shell)
             clientActivated = null;
+        ClientFocus held = clientFocusByShell.get(shell.getApi());
+        if (held != null)
+            held.deactivated = true;
     }
 
     /**
