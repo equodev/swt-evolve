@@ -35,6 +35,14 @@ public class DisplayHelper {
     }
 
     /**
+     * Whether {@code display} has a filter for events of {@code eventType} ({@link Display#addFilter}): one
+     * that hears every such event of the application, whichever widget it goes to.
+     */
+    public static boolean hasFilter(Display display, int eventType) {
+        return ((DartDisplay) display.getImpl()).filters(eventType);
+    }
+
+    /**
      * What a new Display reads for {@link #compactRows}. Its own field, as Cocoa's useNativeItemHeight is missing
      * from older SWT versions.
      */

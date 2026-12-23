@@ -1710,6 +1710,27 @@ public abstract class FlutterBridge {
         return null;
     }
 
+    /**
+     * Delivers {@code event} to {@code widget} as if its client had sent it on {@code channel}
+     * ("Mouse/MouseDown"), for input made by a program, such as a UI test tool. Unlike
+     * {@link DartWidget#clientEvent}, it prepares the event as the client's are: a current event
+     * time, the debug log, merging of queued mouse moves, a key's control character, and a blank
+     * Event for a null one.
+     *
+     * <p>Any thread may call it: the widget handles the event later, on its display's thread, so each
+     * call needs an {@code Event} of its own. The caller checks that a user could reach the widget
+     * (enabled, visible, not behind a modal shell), as the client does for its own events.
+     *
+     * @throws IllegalArgumentException if the widget's class takes events from its client and
+     *         {@code channel} is not one of them, as no listener would hear it
+     */
+    public static void deliverEvent(DartWidget widget, String channel, Event event) {
+        ClientEvents events = CLIENT_EVENTS.get(widget.getClass());
+        if (events != null && !events.has(ChannelHeader.number(channel)))
+            throw new IllegalArgumentException(widgetName(widget) + " takes no client event on " + channel);
+        deliverClientEvent(widget, channel, event);
+    }
+
     private static void deliverClientEvent(DartWidget widget, String channel, Event ev) {
         if (widget.isDisposed()) {
             TAP.skipped(widget, channel, "skipped: widget disposed");
