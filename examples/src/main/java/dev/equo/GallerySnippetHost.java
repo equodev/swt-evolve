@@ -48,6 +48,7 @@ final class GallerySnippetHost {
 
     private static final Map<String, Hosted> SNIPPETS = Map.ofEntries(
             entry("CanvasWheelZoom", new Hosted(CanvasWheelZoomSnippet::build)),
+            entry("ScrolledCompositeWheel", new Hosted(ScrolledCompositeWheelSnippet::build)),
             entry("TabFolderOverflow", new Hosted(TabFolderOverflowSnippet::build)),
             entry("StyledTextLightColorsDarkTheme",
                     new Hosted(StyledTextLightColorsDarkThemeSnippet::build, flags -> flags.force_theme = "dark")),

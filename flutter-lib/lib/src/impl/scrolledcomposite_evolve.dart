@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderProxyBox, ScrollDirection;
 import '../comm/v_registry.dart';
@@ -16,6 +17,7 @@ import 'utils/timed_layout_builder.dart';
 import 'utils/at_least.dart';
 import 'utils/quiet_animations.dart';
 import 'utils/steady_scrollbar.dart';
+import 'utils/wheel_input.dart' show isWheelNotch, wheelLinesPerEvent;
 
 class ScrolledCompositeImpl<
   T extends ScrolledCompositeSwt,
@@ -176,6 +178,18 @@ class ScrolledCompositeImpl<
     sendBarSelection(bar, offset);
   }
 
+  /// The device of the wheel signal being dispatched, read when the view scrolls by it.
+  PointerDeviceKind? _wheelKind;
+
+  /// The scroll a wheel signal moving [delta] makes: a mouse notch moves [wheelLinesPerEvent] steps of
+  /// the bar's increment, as SWT scrolls a Scrollable on Win32 and Cocoa, and a trackpad keeps its travel.
+  double _wheelStep(double delta, VScrollBar? bar) {
+    final increment = bar?.increment ?? 0;
+    final kind = _wheelKind;
+    if (increment <= 0 || kind == null || !isWheelNotch(kind, delta)) return delta;
+    return delta.sign * wheelLinesPerEvent * increment;
+  }
+
   @protected
   void sendBarSelection(VScrollBar bar, int selection) =>
       sendScrollBarSelectionEvent(bar, selection);
@@ -183,8 +197,8 @@ class ScrolledCompositeImpl<
   @override
   void initState() {
     super.initState();
-    _horizontalController = _NoRevealScrollController();
-    _verticalController = _NoRevealScrollController();
+    _horizontalController = _NoRevealScrollController((delta) => _wheelStep(delta, state.horizontalBar));
+    _verticalController = _NoRevealScrollController((delta) => _wheelStep(delta, state.verticalBar));
     _takenRequest = state.originRequest ?? 0;
     _requestedOrigin = state.origin;
     VRegistry.instance.drawsHeldAt(_heldKey, _drawsHeld);
@@ -242,18 +256,21 @@ class ScrolledCompositeImpl<
     return wrap(
       NotificationListener<ScrollNotification>(
         onNotification: _onScroll,
-        child: _ThemedScrolledComposite(
-          horizontalController: _horizontalController!,
-          verticalController: _verticalController!,
-          hasHScroll: hasHScroll,
-          hasVScroll: hasVScroll,
-          expandHorizontal: expandHorizontal,
-          expandVertical: expandVertical,
-          minContentSize: minContentSize,
-          alwaysShowScrollBars: alwaysShowScrollBars,
-          widgetTheme: widgetTheme,
-          backgroundColor: backgroundColor,
-          child: contentWidget,
+        child: Listener(
+          onPointerSignal: (signal) => _wheelKind = signal.kind,
+          child: _ThemedScrolledComposite(
+            horizontalController: _horizontalController!,
+            verticalController: _verticalController!,
+            hasHScroll: hasHScroll,
+            hasVScroll: hasVScroll,
+            expandHorizontal: expandHorizontal,
+            expandVertical: expandVertical,
+            minContentSize: minContentSize,
+            alwaysShowScrollBars: alwaysShowScrollBars,
+            widgetTheme: widgetTheme,
+            backgroundColor: backgroundColor,
+            child: contentWidget,
+          ),
         ),
       ),
     );
@@ -294,14 +311,19 @@ class ScrolledCompositeImpl<
 /// The application decides when the focused control is shown (`setShowFocusedControl`) and moves the
 /// view with a request. Flutter reveals a widget in two ways, and neither scrolls the view: the focus
 /// traversal through these positions, and a widget asking to be shown on screen (a focused field's
-/// caret) through [_NoReveal].
+/// caret) through [_NoReveal]. A wheel scrolls these positions by [wheelStep] of its delta.
 class _NoRevealScrollController extends ScrollController {
+  _NoRevealScrollController(this.wheelStep);
+
+  final double Function(double delta) wheelStep;
+
   @override
   ScrollPosition createScrollPosition(
     ScrollPhysics physics,
     ScrollContext context,
     ScrollPosition? oldPosition,
   ) => _NoRevealScrollPosition(
+    wheelStep: wheelStep,
     physics: physics,
     context: context,
     initialPixels: initialScrollOffset,
@@ -313,6 +335,7 @@ class _NoRevealScrollController extends ScrollController {
 
 class _NoRevealScrollPosition extends ScrollPositionWithSingleContext {
   _NoRevealScrollPosition({
+    required this.wheelStep,
     required super.physics,
     required super.context,
     super.initialPixels,
@@ -320,6 +343,11 @@ class _NoRevealScrollPosition extends ScrollPositionWithSingleContext {
     super.oldPosition,
     super.debugLabel,
   });
+
+  final double Function(double delta) wheelStep;
+
+  @override
+  void pointerScroll(double delta) => super.pointerScroll(wheelStep(delta));
 
   @override
   Future<void> ensureVisible(

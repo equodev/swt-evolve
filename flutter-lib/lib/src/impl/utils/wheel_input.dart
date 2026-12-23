@@ -59,6 +59,10 @@ const double wheelPixelsPerEvent = 40;
 /// trackpad that the browser reports as a mouse, and gathers travel like a trackpad.
 const double wheelNotchPixels = 4;
 
+/// Whether a wheel signal of [kind] moving [delta] along one axis is a mouse wheel notch.
+bool isWheelNotch(PointerDeviceKind kind, double delta) =>
+    kind != PointerDeviceKind.trackpad && delta.abs() >= wheelNotchPixels;
+
 /// A gap between wheel signals that ends a gesture: the next signal reports at once.
 const Duration wheelGesturePause = Duration(milliseconds: 100);
 
@@ -99,7 +103,7 @@ List<VEvent> wheelEvents(PointerScrollEvent event, {required int stateMask, Whee
   final trackpad = event.kind == PointerDeviceKind.trackpad;
   VEvent? wheel(int type, WheelTravel? travel, double along) {
     if (along == 0) return null;
-    final notch = !trackpad && along.abs() >= wheelNotchPixels;
+    final notch = isWheelNotch(event.kind, along);
     final lines = travel == null
         ? wheelLines(along)
         : travel.report(along, event.timeStamp, notch: notch);
