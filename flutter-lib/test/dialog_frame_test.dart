@@ -358,6 +358,21 @@ void main() {
       expect(moved.last, 74 - 120);
     });
 
+    testWidgets('a page taller than the window scrolls to its end', (tester) async {
+      await _show(tester, [page(2, 'New Plug-in Project')..pageStrip = 34..bounds = _rect(200, 74, 560, 900)]);
+      EquoCommService.commForTesting.clearSentFrames();
+      final pointer = TestPointer(1, PointerDeviceKind.mouse);
+      await tester.sendEventToBinding(pointer.hover(const Offset(400, 300)));
+      await tester.sendEventToBinding(pointer.scroll(const Offset(0, 5000)));
+      await tester.pump();
+      final moved = EquoCommService.commForTesting.sentFrames
+          .where((f) => EquoCommBase.decodeFrame(f).$1.contains('Bounds'))
+          .map((f) => EquoCommBase.decodeEvent(f))
+          .last;
+      expect(moved.y, 540 - 900, reason: 'its last row is at the bottom of the editor area');
+      expect(moved.height, 900);
+    });
+
     testWidgets('a page tab is a rounded button by default', (tester) async {
       await _show(tester, [page(2, 'New Java Project')]);
       expect(find.descendant(of: find.byKey(const ValueKey('dialogFrame.pageTab.2')), matching: find.byType(PillTab)),

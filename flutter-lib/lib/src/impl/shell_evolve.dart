@@ -658,9 +658,10 @@ class ShellImpl<T extends ShellSwt, V extends VShell> extends DecorationsImpl<T,
     // the shell is sized) gets one here, since drawn at that size the shell would not be there.
     // The ceiling is what fits in the viewport under the title bar and inside the border: Java sizes
     // a shell against the monitor, which on this surface is the viewport, and its bounds include
-    // neither.
+    // neither. A page has no such ceiling: one taller than its editor area scrolls inside it.
     double bodySize(double raw, double fallback, int? minimum, double fits) {
-      final wanted = math.max(raw > 0 ? raw : fallback, hostedPage ? 0.0 : (minimum ?? 0).toDouble());
+      if (hostedPage) return raw > 0 ? raw : fallback;
+      final wanted = math.max(raw > 0 ? raw : fallback, (minimum ?? 0).toDouble());
       return math.min(wanted, math.max(fallback, fits));
     }
 
