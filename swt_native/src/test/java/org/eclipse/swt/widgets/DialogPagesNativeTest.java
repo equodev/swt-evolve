@@ -832,6 +832,11 @@ class DialogPagesNativeTest {
 
     /** A wizard whose pages need the given heights, all created with the dialog, as JFace does. */
     private org.eclipse.jface.wizard.WizardDialog openWizardOf(int... heights) {
+        return openWizardOf(null, heights);
+    }
+
+    /** {@code pageSize} is the size the application gives its steps with {@code setPageSize}, or null. */
+    private org.eclipse.jface.wizard.WizardDialog openWizardOf(Point pageSize, int... heights) {
         jfaceReady();
         org.eclipse.jface.wizard.Wizard wizard = new org.eclipse.jface.wizard.Wizard() {
             @Override
@@ -860,9 +865,20 @@ class DialogPagesNativeTest {
         };
         org.eclipse.jface.wizard.WizardDialog dialog = new org.eclipse.jface.wizard.WizardDialog(main, wizard);
         dialog.setBlockOnOpen(false);
+        if (pageSize != null) dialog.setPageSize(pageSize);
         dialog.create();
         dialog.getShell().open();
         return dialog;
+    }
+
+    @Test
+    @DisplayName("a step of a wizard given a page size is not cut for the taller steps not shown")
+    void pageSizeSetByTheApplicationIsKept() {
+        int visible = area().height - DialogPages.TAB_STRIP;
+        org.eclipse.jface.wizard.WizardDialog dialog = openWizardOf(new Point(400, visible), visible - 50, 2 * visible);
+        Control step = dialog.getCurrentPage().getControl();
+        assertThat(step.getSize().y).as("the step has the height it needs")
+                .isGreaterThanOrEqualTo(step.computeSize(step.getSize().x, SWT.DEFAULT).y);
     }
 
     @Test

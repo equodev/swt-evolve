@@ -126,7 +126,8 @@ public final class DialogPageParts {
 
     /**
      * How much of {@code page}'s preferred height at {@code width} is there only for wizard steps not
-     * shown: JFace's container asks for the height of the tallest step it has created.
+     * shown: JFace's container asks for the height of the tallest step it has created, or for the one
+     * the application set ({@code WizardDialog.setPageSize}), which no step adds to.
      */
     static int hiddenStepsHeight(Shell page, int width) {
         Object dialog = page.getData();
@@ -137,12 +138,18 @@ public final class DialogPageParts {
         Control step = (Control) shown;
         Composite steps = (Composite) container;
         if (step.isDisposed() || step.getParent() != steps) return 0;
+        Object data = steps.getLayoutData();
+        if (data instanceof org.eclipse.swt.layout.GridData
+                && ((org.eclipse.swt.layout.GridData) data).heightHint != SWT.DEFAULT) return 0;
         int inner = Math.max(0, width - (page.getSize().x - steps.getSize().x));
         int tallest = 0;
+        int needed = 0;
         for (Control control : steps.getChildren()) {
-            tallest = Math.max(tallest, control.computeSize(inner, SWT.DEFAULT).y);
+            int height = control.computeSize(inner, SWT.DEFAULT).y;
+            tallest = Math.max(tallest, height);
+            if (control == step) needed = height;
         }
-        return tallest - step.computeSize(inner, SWT.DEFAULT).y;
+        return tallest - needed;
     }
 
     private static List<Object> wizardPages(Object dialog) {

@@ -104,7 +104,10 @@ public final class DialogPages {
         setMaximized(host, !isAreaMaximized(page), window(page));
     }
 
-    /** Whether {@code page}'s content fits the editor area at the size it would be placed at. */
+    /**
+     * Whether {@code page}'s content fits the editor area at the area's width. Every wizard step created
+     * counts, shown or not: the area is maximized only when the page opens, so for its tallest step.
+     */
     private static boolean fits(Shell page, Control host) {
         Rectangle area = ControlHelper.insideOwnPanel(host, displayBounds(host));
         org.eclipse.swt.graphics.Point wanted = page.computeSize(area.width, SWT.DEFAULT);
