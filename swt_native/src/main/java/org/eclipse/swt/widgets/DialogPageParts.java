@@ -43,7 +43,7 @@ public final class DialogPageParts {
                 Object listener = Proxy.newProxyInstance(listenerType.getClassLoader(), new Class<?>[] { listenerType },
                         (proxy, method, args) -> {
                             if ("pageChanged".equals(method.getName())) {
-                                if (!page.isDisposed()) DialogPages.forgetScroll(page);
+                                DialogPages.forgetScroll(page);
                                 changed(page);
                             }
                             return method.getName().equals("hashCode") ? System.identityHashCode(proxy)
@@ -134,22 +134,21 @@ public final class DialogPageParts {
         if (!is(dialog, WIZARD_DIALOG)) return 0;
         Object shown = invoke(invoke(dialog, "getCurrentPage"), "getControl");
         Object container = field(dialog, WIZARD_DIALOG, "pageContainer");
-        if (!(shown instanceof Control) || !(container instanceof Composite)) return 0;
-        Control step = (Control) shown;
+        if (!(container instanceof Composite)) return 0;
         Composite steps = (Composite) container;
-        if (step.isDisposed() || step.getParent() != steps) return 0;
         Object data = steps.getLayoutData();
         if (data instanceof org.eclipse.swt.layout.GridData
                 && ((org.eclipse.swt.layout.GridData) data).heightHint != SWT.DEFAULT) return 0;
         int inner = Math.max(0, width - (page.getSize().x - steps.getSize().x));
         int tallest = 0;
-        int needed = 0;
+        int needed = SWT.DEFAULT;
         for (Control control : steps.getChildren()) {
             int height = control.computeSize(inner, SWT.DEFAULT).y;
             tallest = Math.max(tallest, height);
-            if (control == step) needed = height;
+            if (control == shown) needed = height;
         }
-        return tallest - needed;
+        // A step may name a control deeper in what it created; which child is shown is then not known.
+        return needed == SWT.DEFAULT ? 0 : tallest - needed;
     }
 
     private static List<Object> wizardPages(Object dialog) {

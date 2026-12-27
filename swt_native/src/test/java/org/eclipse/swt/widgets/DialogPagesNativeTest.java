@@ -837,25 +837,40 @@ class DialogPagesNativeTest {
 
     /** {@code pageSize} is the size the application gives its steps with {@code setPageSize}, or null. */
     private org.eclipse.jface.wizard.WizardDialog openWizardOf(Point pageSize, int... heights) {
+        org.eclipse.jface.wizard.IWizardPage[] steps = new org.eclipse.jface.wizard.IWizardPage[heights.length];
+        for (int i = 0; i < heights.length; i++) steps[i] = new Step(i, heights[i], false);
+        return openWizard(pageSize, steps);
+    }
+
+    /** A step whose content is {@code height} tall; {@code inner} makes its control one inside what it created. */
+    private static class Step extends org.eclipse.jface.wizard.WizardPage {
+        private final int height;
+        private final boolean inner;
+
+        Step(int index, int height, boolean inner) {
+            super("page" + index, "Page " + index, null);
+            this.height = height;
+            this.inner = inner;
+        }
+
+        @Override
+        public void createControl(Composite parent) {
+            Composite control = new Composite(parent, SWT.NONE);
+            control.setLayout(new org.eclipse.swt.layout.GridLayout());
+            Composite content = new Composite(control, SWT.NONE);
+            org.eclipse.swt.layout.GridData data = new org.eclipse.swt.layout.GridData();
+            data.heightHint = height;
+            content.setLayoutData(data);
+            setControl(inner ? content : control);
+        }
+    }
+
+    private org.eclipse.jface.wizard.WizardDialog openWizard(Point pageSize, org.eclipse.jface.wizard.IWizardPage... steps) {
         jfaceReady();
         org.eclipse.jface.wizard.Wizard wizard = new org.eclipse.jface.wizard.Wizard() {
             @Override
             public void addPages() {
-                for (int i = 0; i < heights.length; i++) {
-                    int height = heights[i];
-                    addPage(new org.eclipse.jface.wizard.WizardPage("page" + i, "Page " + i, null) {
-                        @Override
-                        public void createControl(Composite parent) {
-                            Composite control = new Composite(parent, SWT.NONE);
-                            control.setLayout(new org.eclipse.swt.layout.GridLayout());
-                            Composite content = new Composite(control, SWT.NONE);
-                            org.eclipse.swt.layout.GridData data = new org.eclipse.swt.layout.GridData();
-                            data.heightHint = height;
-                            content.setLayoutData(data);
-                            setControl(control);
-                        }
-                    });
-                }
+                for (org.eclipse.jface.wizard.IWizardPage step : steps) addPage(step);
             }
 
             @Override
@@ -896,6 +911,13 @@ class DialogPagesNativeTest {
         assertThat(page.getBounds().height).as("the tall step scrolls").isGreaterThan(2000);
         dialog.showPage(steps[2]);
         assertThat(page.getBounds().height).as("and the next short one fits again").isEqualTo(visible);
+    }
+
+    @Test
+    @DisplayName("a step whose control is inside what it created leaves the page as tall as the tallest step")
+    void stepWithAnInnerControlKeepsTheTallestHeight() {
+        Shell page = openWizard(null, new Step(0, 100, true), new Step(1, 2000, false)).getShell();
+        assertThat(page.getBounds().height).isGreaterThan(2000);
     }
 
     @Test
