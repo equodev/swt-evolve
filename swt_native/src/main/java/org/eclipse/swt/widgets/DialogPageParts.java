@@ -42,7 +42,10 @@ public final class DialogPageParts {
                 Class<?> listenerType = dialog.getClass().getClassLoader().loadClass("org.eclipse.jface.dialogs.IPageChangedListener");
                 Object listener = Proxy.newProxyInstance(listenerType.getClassLoader(), new Class<?>[] { listenerType },
                         (proxy, method, args) -> {
-                            if ("pageChanged".equals(method.getName())) changed(page);
+                            if ("pageChanged".equals(method.getName())) {
+                                if (!page.isDisposed()) DialogPages.forgetScroll(page);
+                                changed(page);
+                            }
                             return method.getName().equals("hashCode") ? System.identityHashCode(proxy)
                                     : method.getName().equals("equals") ? proxy == args[0] : null;
                         });
@@ -119,6 +122,27 @@ public final class DialogPageParts {
         if (steps(page) == null) return -1;
         Object current = invoke(page.getData(), "getCurrentPage");
         return wizardPages(page.getData()).indexOf(current);
+    }
+
+    /**
+     * How much of {@code page}'s preferred height at {@code width} is there only for wizard steps not
+     * shown: JFace's container asks for the height of the tallest step it has created.
+     */
+    static int hiddenStepsHeight(Shell page, int width) {
+        Object dialog = page.getData();
+        if (!is(dialog, WIZARD_DIALOG)) return 0;
+        Object shown = invoke(invoke(dialog, "getCurrentPage"), "getControl");
+        Object container = field(dialog, WIZARD_DIALOG, "pageContainer");
+        if (!(shown instanceof Control) || !(container instanceof Composite)) return 0;
+        Control step = (Control) shown;
+        Composite steps = (Composite) container;
+        if (step.isDisposed() || step.getParent() != steps) return 0;
+        int inner = Math.max(0, width - (page.getSize().x - steps.getSize().x));
+        int tallest = 0;
+        for (Control control : steps.getChildren()) {
+            tallest = Math.max(tallest, control.computeSize(inner, SWT.DEFAULT).y);
+        }
+        return tallest - step.computeSize(inner, SWT.DEFAULT).y;
     }
 
     private static List<Object> wizardPages(Object dialog) {

@@ -830,6 +830,73 @@ class DialogPagesNativeTest {
         assertThat(DialogPageParts.title(page)).isEqualTo("Name it");
     }
 
+    /** A wizard whose pages need the given heights, all created with the dialog, as JFace does. */
+    private org.eclipse.jface.wizard.WizardDialog openWizardOf(int... heights) {
+        jfaceReady();
+        org.eclipse.jface.wizard.Wizard wizard = new org.eclipse.jface.wizard.Wizard() {
+            @Override
+            public void addPages() {
+                for (int i = 0; i < heights.length; i++) {
+                    int height = heights[i];
+                    addPage(new org.eclipse.jface.wizard.WizardPage("page" + i, "Page " + i, null) {
+                        @Override
+                        public void createControl(Composite parent) {
+                            Composite control = new Composite(parent, SWT.NONE);
+                            control.setLayout(new org.eclipse.swt.layout.GridLayout());
+                            Composite content = new Composite(control, SWT.NONE);
+                            org.eclipse.swt.layout.GridData data = new org.eclipse.swt.layout.GridData();
+                            data.heightHint = height;
+                            content.setLayoutData(data);
+                            setControl(control);
+                        }
+                    });
+                }
+            }
+
+            @Override
+            public boolean performFinish() {
+                return true;
+            }
+        };
+        org.eclipse.jface.wizard.WizardDialog dialog = new org.eclipse.jface.wizard.WizardDialog(main, wizard);
+        dialog.setBlockOnOpen(false);
+        dialog.create();
+        dialog.getShell().open();
+        return dialog;
+    }
+
+    @Test
+    @DisplayName("a wizard page is as tall as the step it shows needs, not as its tallest step: the button bar stays in view")
+    void hiddenWizardPagesDoNotMakeItTaller() {
+        org.eclipse.jface.wizard.WizardDialog dialog = openWizardOf(100, 2000, 100);
+        Shell page = dialog.getShell();
+        int top = area().y + DialogPages.TAB_STRIP;
+        int visible = area().height - DialogPages.TAB_STRIP;
+        assertThat(page.getBounds()).as("the short first step fits")
+                .isEqualTo(new Rectangle(area().x, top, area().width, visible));
+
+        org.eclipse.jface.wizard.IWizardPage[] steps = dialog.getCurrentPage().getWizard().getPages();
+        dialog.showPage(steps[1]);
+        assertThat(page.getBounds().height).as("the tall step scrolls").isGreaterThan(2000);
+        dialog.showPage(steps[2]);
+        assertThat(page.getBounds().height).as("and the next short one fits again").isEqualTo(visible);
+    }
+
+    @Test
+    @DisplayName("a wizard's next step opens at its top, though the previous one was scrolled")
+    void nextWizardStepOpensUnscrolled() {
+        org.eclipse.jface.wizard.WizardDialog dialog = openWizardOf(2000, 2000);
+        Shell page = dialog.getShell();
+        int top = area().y + DialogPages.TAB_STRIP;
+        page.setLocation(page.getBounds().x, top - 300);
+        assertThat(page.getBounds().y).isEqualTo(top - 300);
+        dialog.setErrorMessage("Not yet");
+        assertThat(page.getBounds().y).as("a new message keeps the scroll").isEqualTo(top - 300);
+
+        dialog.showPage(dialog.getCurrentPage().getNextPage());
+        assertThat(page.getBounds().y).isEqualTo(top);
+    }
+
     @Test
     @DisplayName("a wizard of one page has no steps, and a page with no title is named by its name")
     void oneStepWizard() {

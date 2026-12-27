@@ -260,7 +260,7 @@ public final class DialogPages {
     private static int preferredHeight(Shell page, int width) {
         Object cached = page.getData(PREFERRED_KEY);
         if (cached instanceof int[] && ((int[]) cached)[0] == width) return ((int[]) cached)[1];
-        int height = page.computeSize(width, SWT.DEFAULT).y;
+        int height = page.computeSize(width, SWT.DEFAULT).y - DialogPageParts.hiddenStepsHeight(page, width);
         page.setData(PREFERRED_KEY, new int[] { width, height });
         return height;
     }
@@ -269,6 +269,11 @@ public final class DialogPages {
     static void contentChanged(Shell page) {
         page.setData(PREFERRED_KEY, null);
         place(page);
+    }
+
+    /** Forgets how far {@code page} was scrolled: it is next placed at its top. */
+    static void forgetScroll(Shell page) {
+        page.setData(PLACED_KEY, null);
     }
 
     private static Rectangle displayBounds(Control control) {
