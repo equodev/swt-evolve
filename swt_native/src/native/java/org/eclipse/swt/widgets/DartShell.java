@@ -2056,8 +2056,7 @@ public class DartShell extends DartDecorations implements IShell {
         if (savedFocus != null && savedFocus.isDisposed()) {
             savedFocus = null;
         }
-        // Natively the restore goes through setFocus, which refuses a hidden, disabled or NO_FOCUS control.
-        if (savedFocus != null && savedFocus.isVisible() && savedFocus.isEnabled() && (savedFocus.getStyle() & SWT.NO_FOCUS) == 0) {
+        if (ShellActivation.canRestoreFocusTo(savedFocus)) {
             db.setFocus((DartControl) savedFocus.getImpl());
         } else if (!focusFirstFocusable()) {
             // Nothing focusable yet: mark the shell itself as focus so getActiveShell()

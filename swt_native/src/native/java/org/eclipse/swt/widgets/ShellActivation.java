@@ -23,6 +23,15 @@ final class ShellActivation {
         return display.getFocusControl();
     }
 
+    /**
+     * Whether a shell gives the focus back to the control it saved: natively that goes through setFocus,
+     * which refuses a hidden, disabled or NO_FOCUS control.
+     */
+    static boolean canRestoreFocusTo(Control saved) {
+        return saved != null && !saved.isDisposed() && saved.isVisible() && saved.isEnabled()
+                && (saved.getStyle() & SWT.NO_FOCUS) == 0;
+    }
+
     /** A shell taking the activation deactivates the visible one it takes it from. */
     static void deactivatePrevious(Shell previous, Shell next) {
         if (previous != null && previous != next && !previous.isDisposed() && previous.isVisible())
