@@ -164,10 +164,12 @@ class GlyphTone {
   static final Map<String, GlyphTone?> _encodedVerdicts = {};
 
   /// The tone of an encoded PNG or GIF, or null when it is not a glyph. Only an image within
-  /// [GlyphTintLimits.maxSide] is decoded. Other formats never read as one: JPEG is lossy, and
+  /// [GlyphTintLimits.maxSide] is decoded, by its size in [points] when given: at a UI zoom above
+  /// 100 % it holds more pixels than that. Other formats never read as one: JPEG is lossy, and
   /// naming the decoders keeps the unused ones out of the bundle.
-  static GlyphTone? ofEncoded(Uint8List bytes, GlyphTintLimits limits) {
-    final key = '${contentKey(bytes)}-${limits.maxSide}x${limits.channelTolerance}';
+  static GlyphTone? ofEncoded(Uint8List bytes, GlyphTintLimits limits, {Size? points}) {
+    if (points != null && points.longestSide > limits.maxSide) return null;
+    final key = '${contentKey(bytes)}-${points == null ? limits.maxSide : 'sized'}x${limits.channelTolerance}';
     if (_encodedVerdicts.containsKey(key)) return _encodedVerdicts[key];
 
     GlyphTone? tone;
@@ -175,8 +177,7 @@ class GlyphTone {
       final decoder = _decoderFor(bytes);
       final info = decoder?.startDecode(bytes);
       if (info != null &&
-          info.width <= limits.maxSide &&
-          info.height <= limits.maxSide) {
+          (points != null || info.width <= limits.maxSide && info.height <= limits.maxSide)) {
         final decoded = _decodeRgba(decoder!, bytes);
         if (decoded != null) {
           final rgba = decoded.getBytes(order: img.ChannelOrder.rgba);

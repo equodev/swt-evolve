@@ -155,6 +155,22 @@ void main() {
         reason: '16x16 is past a theme that admits 8px glyphs');
   });
 
+  test('a glyph is measured by its size, not by the pixels of its picture', () async {
+    applyConfigFlags(_appBitmaps()..disable_swt_canvas_colors = true);
+
+    final image = _blittedImage(_greyBoxPng)
+      ..width = 16
+      ..height = 16
+      ..logicalWidth = 8
+      ..logicalHeight = 8;
+    final shape = await ImageShape.fromVImageDetailed(image, _naturalSizeBlit, null,
+        tint: _tint,
+        glyphLimits: const GlyphTintLimits(maxSide: 8, channelTolerance: 4),
+        useThemeColors: canvasUsesThemeColors);
+
+    expect(shape.colorFilter, const ColorFilter.mode(_tint, BlendMode.srcIn));
+  });
+
   test('use_swt_colors keeps the application in charge of the whole canvas', () async {
     applyConfigFlags(_appBitmaps()
       ..disable_swt_canvas_colors = true

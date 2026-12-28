@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
@@ -67,12 +66,18 @@ class ImageUtils {
     final data = image?.imageData?.data;
     if (data == null) return null;
 
-    final cacheKey = 'tiled-${stableImageKey(image)}';
+    // Above 1 for an image holding more pixels than its size, as one drawn at the UI zoom does.
+    final pixels = image!.width ?? image.imageData?.width;
+    final size = logicalSize(image);
+    final scale = pixels == null || pixels <= 0 || size == null ? 1.0 : pixels / size.width;
+
+    final cacheKey = 'tiled-${stableImageKey(image)}-$scale';
     final cached = _backgroundImageCache[cacheKey];
     if (cached != null) return cached;
 
     final decorationImage = DecorationImage(
       image: MemoryImage(asBytes(data)),
+      scale: scale,
       repeat: ImageRepeat.repeat,
       alignment: Alignment.topLeft,
       // Without an explicit fit, repeat defaults to BoxFit.scaleDown per tile.
@@ -228,8 +233,8 @@ class ImageUtils {
   }
 
   static Widget? _buildBinaryImage({
-    Uint8List? bytes,
-    String? file,
+    required List<int> data,
+    Size? points,
     double? size,
     double? width,
     double? height,
@@ -239,20 +244,20 @@ class ImageUtils {
     double? disabledOpacity,
     bool renderAsIcon = true,
   }) {
+    final bytes = asBytes(data);
+    final source = _contentKeyOf(data);
     final preserveColors = preserveIconColors;
     final fade = disabledOpacity ?? AppOpacities.disabled;
     // Only a monochrome glyph takes the tint: color artwork would be flattened into a silhouette.
     // Preserved colors still give way to the tint where the glyph would not read on the ground.
-    final tone = renderAsIcon && bytes != null
-        ? GlyphTone.ofEncoded(bytes, GlyphTintLimits.fallback)
+    final tone = renderAsIcon
+        ? GlyphTone.ofEncoded(bytes, GlyphTintLimits.fallback, points: points)
         : null;
     final tinted = tone != null &&
         (!preserveColors || !tone.readsOn(AppColors.getBackgroundColor()));
     final cacheKey = renderAsIcon
-        ? 'icon-${bytes != null ? GlyphTone.contentKey(bytes) : file ?? 'none'}-${size ?? 'default'}-${color?.value ?? 'default'}-$enabled-$tinted-$fade'
-        : (file != null)
-        ? 'img-${file}-${width ?? 'default'}-${height ?? 'default'}-$enabled-$fade'
-        : 'img-${bytes?.length ?? 'none'}-$enabled-$fade';
+        ? 'icon-$source-${size ?? 'default'}-${color?.value ?? 'default'}-$enabled-$tinted-$fade'
+        : 'img-$source-${width ?? 'default'}-${height ?? 'default'}-$enabled-$fade';
 
     if (_imageCache.containsKey(cacheKey)) {
       return _imageCache[cacheKey];
@@ -260,7 +265,7 @@ class ImageUtils {
 
     try {
       Widget imageWidget;
-      ImageProvider? bitmap;
+      final ImageProvider bitmap;
 
       if (renderAsIcon) {
         // Icon rendering (for toolbars)
@@ -274,7 +279,7 @@ class ImageUtils {
             width: imageSize,
             height: imageSize,
             child: ImageIcon(
-              bitmap = MemoryImage(tone!.inkStencil(bytes!) ?? bytes),
+              bitmap = MemoryImage(tone!.inkStencil(bytes) ?? bytes),
               size: imageSize,
               color: imageColor,
             ),
@@ -287,7 +292,7 @@ class ImageUtils {
           }
         } else {
           final image = Image.memory(
-            bytes!,
+            bytes,
             width: imageSize,
             height: imageSize,
             fit: BoxFit.contain,
@@ -322,31 +327,15 @@ class ImageUtils {
         }
       } else {
         // Real image rendering (for labels)
-        // Prefer file path for now (most reliable for tests)
-        Image image;
-        if (bytes != null) {
-          image = Image.memory(
-            bytes,
-            width: width,
-            height: height,
-            fit: BoxFit.contain,
-            errorBuilder: (context, error, stackTrace) =>
-                Icon(Icons.broken_image, size: width ?? height ?? 32),
-          );
-        } else if (file != null) {
-          image = Image.file(
-            File(file),
-            width: width,
-            height: height,
-            fit: BoxFit.contain,
-            errorBuilder: (context, error, stackTrace) =>
-                Icon(Icons.broken_image, size: width ?? height ?? 32),
-          );
-        } else {
-          print("ERROR: No image source");
-          image = Image.memory(Uint8List(0)); // fallback
-        }
-        if (bytes != null) bitmap = image.image;
+        final image = Image.memory(
+          bytes,
+          width: width,
+          height: height,
+          fit: BoxFit.contain,
+          errorBuilder: (context, error, stackTrace) =>
+              Icon(Icons.broken_image, size: width ?? height ?? 32),
+        );
+        bitmap = image.image;
         imageWidget = ConstrainedBox(
           constraints:
               constraints ??
@@ -355,7 +344,7 @@ class ImageUtils {
         );
       }
 
-      if (bitmap != null) _bitmaps[imageWidget] = bitmap;
+      _bitmaps[imageWidget] = bitmap;
       _imageCache[cacheKey] = imageWidget;
       return imageWidget;
     } catch (e) {
@@ -710,7 +699,8 @@ class ImageUtils {
     // Try binary image data (encoded PNG/JPG bytes sent from Java)
     if (useBinaryImage && image.imageData?.data != null) {
       final widget = _buildBinaryImage(
-        bytes: asBytes(image.imageData!.data!),
+        data: image.imageData!.data!,
+        points: logicalSize(image),
         size: size,
         width: width,
         height: height,
@@ -797,10 +787,9 @@ class ImageUtils {
         disabledOpacity: disabledOpacity,
       );
       if (syncFallback == null && useBinaryImage && image.imageData?.data != null) {
-        // A dimmed copy's pixels are not the named file's: they must not share its cache entry.
         syncFallback = _buildBinaryImage(
-          bytes: asBytes(image.imageData!.data!),
-          file: dimmed ? null : filename,
+          data: image.imageData!.data!,
+          points: logicalSize(image),
           size: size, width: width, height: height,
           color: color, enabled: enabled,
           constraints: constraints, renderAsIcon: renderAsIcon,
@@ -831,8 +820,8 @@ class ImageUtils {
 
     if (useBinaryImage && image.imageData?.data != null) {
       return _buildBinaryImage(
-        bytes: asBytes(image.imageData!.data!),
-        file: image.filename,
+        data: image.imageData!.data!,
+        points: logicalSize(image),
         size: size, width: width, height: height,
         color: color, enabled: enabled,
         constraints: constraints, renderAsIcon: renderAsIcon,
@@ -889,7 +878,11 @@ class ImageUtils {
   /// key from the content instead of the object reference (which changes each rebuild).
   static String stableImageKey(VImage? image) {
     if (image == null) return 'no-image';
-    if (image.filename?.isNotEmpty ?? false) return image.filename!;
+    final data = image.imageData?.data;
+    if (image.filename?.isNotEmpty ?? false) {
+      // With its pixels: a file's image has others at another UI zoom.
+      return data == null || data.isEmpty ? image.filename! : '${image.filename}-${_contentKeyOf(data)}';
+    }
     if (image.svgContent?.isNotEmpty ?? false) {
       return 'svg-${image.svgContent!.hashCode}';
     }
@@ -897,15 +890,16 @@ class ImageUtils {
     if (_isDimmed(image)) {
       return 'dimmed-${image.dimmedFilename}-${stableImageKey(VImage()..imageData = image.imageData)}';
     }
-    final data = image.imageData?.data;
-    if (data != null && data.isNotEmpty) {
-      return _contentKeys[data] ??= GlyphTone.contentKey(asBytes(data));
-    }
+    if (data != null && data.isNotEmpty) return _contentKeyOf(data);
     final ref = image.remoteRef;
     // The variant is part of the key: a render is shown in the colours painted now.
     if (ref != null) return 'remote-$ref-${appColorsInverted ? 'inverted' : 'app'}';
     return 'no-image';
   }
+
+  /// [GlyphTone.contentKey] of [data], worked out once for as long as [data] is held.
+  static String _contentKeyOf(List<int> data) =>
+      _contentKeys[data] ??= GlyphTone.contentKey(asBytes(data));
 
   // Cache management
   static void clearCache() {

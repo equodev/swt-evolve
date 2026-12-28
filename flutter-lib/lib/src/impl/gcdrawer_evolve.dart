@@ -6589,7 +6589,9 @@ class ImageShape extends Shape {
 
   static Future<GlyphTone?> _monochromeGlyphTone(
       ui.Image image, VImage vImage, GlyphTintLimits limits) async {
-    if (image.width > limits.maxSide || image.height > limits.maxSide) {
+    final size = ImageUtils.logicalSize(vImage) ??
+        Size(image.width.toDouble(), image.height.toDouble());
+    if (size.longestSide > limits.maxSide) {
       return null;
     }
     final key = _glyphCacheKey(vImage, limits);

@@ -612,7 +612,7 @@ public abstract class DisplayBridge extends FlutterBridge implements WindowBridg
                     // A refreshed page draws every shell from the bounds held here, so no report it sends is stale.
                     if (!first && p.isFirst) repositionedShells.clear();
                     display.applyClientTouchEnabled(p.touchEnabled);
-                    int uiZoomBefore = dev.equo.swt.Config.publishedUiZoom();
+                    int uiZoomBefore = dev.equo.swt.Config.publishedUiZoom(), drawnZoomBefore = dev.equo.swt.Config.uiZoom();
                     display.applyClientDeviceZoom(p.zoom);
                     // After applyClientDeviceZoom, not before: the scale it publishes is the UI zoom over
                     // this one, and the UI zoom is what that call just derived.
@@ -623,6 +623,7 @@ public abstract class DisplayBridge extends FlutterBridge implements WindowBridg
                     if (dev.equo.swt.Config.publishedUiZoom() != uiZoomBefore) {
                         broadcastSwtEvolveProperties();
                     }
+                    if (dev.equo.swt.Config.uiZoom() != drawnZoomBefore) dev.equo.swt.FlutterBridge.showAtNewZoom(api);
                     display.applyClientLocale(p.locale);
                     applyClientInsetTop(p.insetTop);
                     boolean changed = applyClientViewport(display,

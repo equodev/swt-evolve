@@ -15,6 +15,7 @@ import '../gen/toolbar.dart';
 import '../gen/toolitem.dart';
 import '../gen/widgets.dart';
 import '../impl/composite_evolve.dart';
+import '../impl/utils/image_utils.dart';
 import '../impl/utils/widget_utils.dart';
 import '../impl/widget_config.dart';
 import '../impl/decorations_evolve.dart';
@@ -857,7 +858,7 @@ class SideBarCompositeImpl extends CompositeImpl<SideBarComposite, VComposite> {
     var widest = 0.0;
     if (control is VToolBar) {
       for (final item in control.items ?? const <VToolItem>[]) {
-        widest = math.max(widest, (item.image?.imageData?.width ?? 0).toDouble());
+        widest = math.max(widest, ImageUtils.logicalSize(item.image)?.width ?? 0);
       }
     } else if (control is VComposite) {
       for (final child in control.children ?? const <VControl>[]) {

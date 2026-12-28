@@ -188,6 +188,49 @@ class GCRasterScaleNativeTest {
         image.dispose();
     }
 
+    /** {@code size} pixels square at 100%. */
+    private static ImageData square(int size, int zoom) {
+        return new ImageData(size * zoom / 100, size * zoom / 100, 24, new PaletteData(0xFF0000, 0xFF00, 0xFF));
+    }
+
+    @Test
+    @DisplayName("a provider image is drawn from the pixels its provider has for the device zoom")
+    void providerImageIsDrawnAtTheDeviceZoom() {
+        Image image = new Image(display, (ImageDataProvider) zoom -> square(16, zoom));
+        GC gc = new GC(canvas);
+        bridge.comm.sent.clear();
+
+        gc.drawImage(image, 5, 6);
+        gc.dispose();
+
+        assertThat(image.getBounds()).as("its size in points").isEqualTo(new Rectangle(0, 0, 16, 16));
+        assertThat(blitted(0, 0, 32, 32, 5, 6, 16, 16)).as("the 200% pixels, into 16 points").isTrue();
+        image.dispose();
+    }
+
+    @Test
+    @DisplayName("a Label's provider image sends the pixels its provider has for the device zoom")
+    void providerImageOnAWidgetIsSentAtTheDeviceZoom() {
+        Image image = new Image(display, (ImageDataProvider) zoom -> square(16, zoom));
+        Label label = new Label(canvas.getShell(), SWT.NONE);
+        label.setImage(image);
+
+        VImage sent = ((DartImage) label.getImage().getImpl()).getValue();
+        assertThat(new int[] { sent.getWidth(), sent.getHeight() }).as("the 200% pixels").containsExactly(32, 32);
+        assertThat(new int[] { sent.getLogicalWidth(), sent.getLogicalHeight() }).as("the image's size").containsExactly(16, 16);
+        image.dispose();
+    }
+
+    @Test
+    @DisplayName("a provider with nothing for the device zoom is drawn from its 100% pixels")
+    void providerWithoutTheDeviceZoom() {
+        Image image = new Image(display, (ImageDataProvider) zoom -> zoom == 100 ? square(16, 100) : null);
+
+        assertThat(image.getBounds()).isEqualTo(new Rectangle(0, 0, 16, 16));
+        assertThat(((DartImage) image.getImpl())._wireWidth()).isEqualTo(16);
+        image.dispose();
+    }
+
     @Test
     @DisplayName("a copy into an off-screen image lands at its pixels")
     void copyIntoTheBuffer() throws Exception {

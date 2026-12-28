@@ -51,13 +51,18 @@ VComposite _stack() => VComposite()
   ..children = [_toolBar()]
   ..bounds = rectOf(_stackX, 0, 23, 44);
 
-VImage _icon16() {
-  final image = img.Image(width: 16, height: 16, numChannels: 4);
+/// A 16-point icon of [pixels] a side.
+VImage _icon16({int pixels = 16}) {
+  final image = img.Image(width: pixels, height: pixels, numChannels: 4);
   img.fill(image, color: img.ColorRgba8(0, 0, 0, 255));
   return VImage()
+    ..width = pixels
+    ..height = pixels
+    ..logicalWidth = pixels == 16 ? null : 16
+    ..logicalHeight = pixels == 16 ? null : 16
     ..imageData = (VImageData()
-      ..width = 16
-      ..height = 16
+      ..width = pixels
+      ..height = pixels
       ..data = Uint8List.fromList(img.encodePng(image)));
 }
 
@@ -98,9 +103,14 @@ void main() {
     expect(icon.center.dx, toolBar.center.dx, reason: 'centred in the toolbar Java measured');
   });
 
-  for (final (side, barX, sign) in [('left', 0, 1), ('right', 900, -1)]) {
-    testWidgets('a $side side bar centres its icons over the bar and the panel gap', (tester) async {
-      await _pumpIconBar(tester, barX: barX);
+  for (final (side, barX, sign, pixels) in [
+    ('left', 0, 1, 16),
+    ('right', 900, -1, 16),
+    ('left', 0, 1, 32),
+  ]) {
+    testWidgets('a $side side bar centres its $pixels px icons over the bar and the panel gap',
+        (tester) async {
+      await _pumpIconBar(tester, barX: barX, pixels: pixels);
 
       final bar = tester.getRect(find.byWidgetPredicate(
           (w) => w is SideBarComposite && w.value.id == _barId));
@@ -112,16 +122,16 @@ void main() {
   }
 }
 
-/// A side bar at [barX] whose minimized stack holds a vertical wrapping toolbar with one 16 px
+/// A side bar at [barX] whose minimized stack holds a vertical wrapping toolbar with one 16-point
 /// icon, narrower than the toolbar.
-Future<void> _pumpIconBar(WidgetTester tester, {required int barX}) async {
+Future<void> _pumpIconBar(WidgetTester tester, {required int barX, int pixels = 16}) async {
   freshClient();
   final bar = _sideBar()..bounds = rectOf(barX, 0, _barWidth.toInt(), 400);
   final toolBar = (bar.children!.single as VComposite).children!.single as VToolBar;
   toolBar.style = SWT.FLAT | SWT.VERTICAL | SWT.WRAP;
   toolBar.items!.single
     ..text = null
-    ..image = _icon16();
+    ..image = _icon16(pixels: pixels);
   await tester.pumpWidget(EvolveApp(
     theme: ThemeMode.light,
     contentWidget: Align(

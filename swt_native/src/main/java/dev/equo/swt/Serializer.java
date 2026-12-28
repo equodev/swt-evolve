@@ -1421,7 +1421,9 @@ public class Serializer {
         String svg = value.getSvgContent();
         if (svg != null) return ImageDataCodec.contentKey(svg);
         org.eclipse.swt.graphics.ImageData data = value.getImageData();
-        return data == null || data.data == null ? 0 : ImageDataCodec.contentKey(data);
+        if (data == null || data.data == null) return 0;
+        // The same pixels drawn at another size are another image.
+        return ImageDataCodec.contentKey(data) + 31L * (31L * value.getLogicalWidth() + value.getLogicalHeight());
     }
 
     /**
@@ -1447,7 +1449,7 @@ public class Serializer {
     }
 
     /** Gives {@code each} the Dart images {@code value}'s image properties hold. */
-    private static void imagesNamedBy(VWidget value, java.util.function.Consumer<org.eclipse.swt.graphics.Image> each) {
+    static void imagesNamedBy(VWidget value, java.util.function.Consumer<org.eclipse.swt.graphics.Image> each) {
         if (value == null) return;
         WidgetWire w = WidgetWire.borrow();
         try {

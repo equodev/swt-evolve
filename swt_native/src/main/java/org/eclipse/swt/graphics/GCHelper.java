@@ -478,6 +478,7 @@ public class GCHelper {
         data.image = image;
         Image swtSource = null;
         if (image.getImpl() instanceof DartImage) { DartImage di = (DartImage) image.getImpl();
+            DevicePicture.drop(di);
             di.memGC = gcApi;
         } else if (!(image.getImpl() instanceof DartImage)) {
             swtSource = image;

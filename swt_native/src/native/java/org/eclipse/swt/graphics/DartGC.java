@@ -322,6 +322,7 @@ public final class DartGC extends DartResource implements IGC {
         // (see Image#_allocateScratchBuffer) takes it scaled up to its pixels.
         if (image.getImpl() instanceof DartImage) {
             DartImage buffer = (DartImage) image.getImpl();
+            DevicePicture.drop(buffer);
             int logicalWidth = buffer._logicalWidth(), logicalHeight = buffer._logicalHeight();
             int pixelWidth = buffer._wireWidth(), pixelHeight = buffer._wireHeight();
             if (logicalWidth > 0 && logicalHeight > 0 && (logicalWidth != pixelWidth || logicalHeight != pixelHeight)) {
@@ -542,11 +543,12 @@ public final class DartGC extends DartResource implements IGC {
             imageCapture.accept(image);
             return;
         }
-        // A draw at natural size of a zoom-aware double buffer (see
-        // Image#_allocateScratchBuffer) goes out as a scaled blit instead: the buffer is
-        // the source, the size the application drew at is the destination.
+        // A draw at natural size of an image with more pixels than its size, such as a
+        // zoom-aware double buffer (see Image#_allocateScratchBuffer), goes out as a scaled
+        // blit instead: its pixels are the source, its size in points is the destination.
         if (image.getImpl() instanceof DartImage) {
             DartImage buffer = (DartImage) image.getImpl();
+            DevicePicture.takeForDraw(getDisplay(), buffer);
             int logicalWidth = buffer._logicalWidth(), logicalHeight = buffer._logicalHeight();
             int pixelWidth = buffer._wireWidth(), pixelHeight = buffer._wireHeight();
             if (logicalWidth > 0 && logicalHeight > 0 && (logicalWidth != pixelWidth || logicalHeight != pixelHeight)) {
@@ -691,14 +693,17 @@ public final class DartGC extends DartResource implements IGC {
         // Image#_allocateScratchBuffer) has more pixels than that, and the pixels go out.
         if (srcImage.getImpl() instanceof DartImage) {
             DartImage buffer = (DartImage) srcImage.getImpl();
+            DevicePicture.takeForDraw(getDisplay(), buffer);
             int logicalWidth = buffer._logicalWidth(), logicalHeight = buffer._logicalHeight();
             int pixelWidth = buffer._wireWidth(), pixelHeight = buffer._wireHeight();
             if (logicalWidth > 0 && logicalHeight > 0 && (logicalWidth != pixelWidth || logicalHeight != pixelHeight)) {
                 float sx = (float) pixelWidth / logicalWidth, sy = (float) pixelHeight / logicalHeight;
-                srcX = Math.round(srcX * sx);
-                srcY = Math.round(srcY * sy);
-                srcWidth = Math.round(srcWidth * sx);
-                srcHeight = Math.round(srcHeight * sy);
+                // Each edge is rounded, not the size, so an area never reaches past the pixels.
+                int right = Math.max(1, Math.round((srcX + srcWidth) * sx)), bottom = Math.max(1, Math.round((srcY + srcHeight) * sy));
+                srcX = Math.min(Math.round(srcX * sx), right - 1);
+                srcY = Math.min(Math.round(srcY * sy), bottom - 1);
+                srcWidth = right - srcX;
+                srcHeight = bottom - srcY;
             }
         }
         GCHelper.sendDrawImage(this, dev.equo.swt.WireTable.CHANNEL_DRAW_IMAGE_IMAGEINTINTINTINTINTINTINTINT, srcImage, srcX, srcY, srcWidth, srcHeight, destX, destY, destWidth, destHeight);

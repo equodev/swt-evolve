@@ -273,6 +273,7 @@ public final class DartImage extends DartResource implements Drawable, IImage {
         // A source held at the raster scale keeps its size in the copy, not its pixel count.
         logicalWidth = ((DartImage) srcImage.getImpl()).logicalWidth;
         logicalHeight = ((DartImage) srcImage.getImpl()).logicalHeight;
+        devicePicture = DevicePicture.forCopy((DartImage) srcImage.getImpl(), ((DartImage) srcImage.getImpl()).styleFlag | flag);
         GraphicsUtils.applyImageStyleFlag(this, ((DartImage) srcImage.getImpl()).styleFlag | flag);
         try {
             this.getApi().type = srcImage.type;
@@ -1388,16 +1389,38 @@ public final class DartImage extends DartResource implements Drawable, IImage {
     }
 
     public ImageData _imageDataForWire() {
-        return (remoteRef != null || renderOwnsPixels) ? null : imageData;
+        if (remoteRef != null || renderOwnsPixels)
+            return null;
+        ImageData picture = DevicePicture.heldBy(this);
+        return picture != null ? picture : imageData;
+    }
+
+    DevicePicture devicePicture;
+
+    java.util.function.IntFunction<ImageData> _pictureProvider() {
+        ImageDataProvider data = imageDataProvider;
+        if (data != null)
+            return data::getImageData;
+        ImageFileNameProvider file = imageFileNameProvider;
+        return file == null ? null : zoom -> {
+            String path = file.getImagePath(zoom);
+            return path == null ? null : new ImageData(path);
+        };
     }
 
     public int _wireWidth() {
+        ImageData picture = DevicePicture.heldBy(this);
+        if (picture != null)
+            return picture.width;
         if (width != -1)
             return width;
         return imageData != null ? imageData.width : 0;
     }
 
     public int _wireHeight() {
+        ImageData picture = DevicePicture.heldBy(this);
+        if (picture != null)
+            return picture.height;
         if (height != -1)
             return height;
         return imageData != null ? imageData.height : 0;
@@ -1415,19 +1438,19 @@ public final class DartImage extends DartResource implements Drawable, IImage {
     }
 
     public int _logicalWidth() {
-        return logicalWidth;
+        return DevicePicture.heldBy(this) != null ? width : logicalWidth;
     }
 
     public int _logicalHeight() {
-        return logicalHeight;
+        return DevicePicture.heldBy(this) != null ? height : logicalHeight;
     }
 
     int wireLogicalWidth() {
-        return logicalWidth > 0 && logicalWidth != _wireWidth() ? logicalWidth : 0;
+        return _logicalWidth() > 0 && _logicalWidth() != _wireWidth() ? _logicalWidth() : 0;
     }
 
     int wireLogicalHeight() {
-        return logicalHeight > 0 && logicalHeight != _wireHeight() ? logicalHeight : 0;
+        return _logicalHeight() > 0 && _logicalHeight() != _wireHeight() ? _logicalHeight() : 0;
     }
 
     dev.equo.swt.comm.CommService remoteComm;

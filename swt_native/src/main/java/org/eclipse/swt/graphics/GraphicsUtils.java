@@ -71,21 +71,11 @@ public class GraphicsUtils {
      * @param styleFlag the merged style flag, as {@code source.styleFlag | flag}
      */
     public static void applyImageStyleFlag(DartImage image, int styleFlag) {
-        if (image == null || image.imageData == null) {
+        if (image == null || image.imageData == null
+                || styleFlag != SWT.IMAGE_DISABLE && styleFlag != SWT.IMAGE_GRAY) {
             return;
         }
-        ImageData transformed;
-        switch (styleFlag) {
-            case SWT.IMAGE_DISABLE:
-                transformed = applyDisableImageData(image.imageData);
-                break;
-            case SWT.IMAGE_GRAY:
-                transformed = applyGrayImageData(image.imageData);
-                break;
-            default:
-                return;
-        }
-        image.imageData = transformed;
+        image.imageData = styled(image.imageData, styleFlag);
         if (image.filename != null) {
             image.dimmedFilename = image.filename;
         }
@@ -94,6 +84,19 @@ public class GraphicsUtils {
         // would be painted from it — i.e. as the untransformed original.
         image.filename = null;
         image.svgContent = null;
+    }
+
+    /** {@code data} as an image of {@code styleFlag} shows it; it may be changed in place. */
+    static ImageData styled(ImageData data, int styleFlag) {
+        if (data == null) return null;
+        switch (styleFlag) {
+            case SWT.IMAGE_DISABLE:
+                return applyDisableImageData(data);
+            case SWT.IMAGE_GRAY:
+                return applyGrayImageData(data);
+            default:
+                return data;
+        }
     }
 
     private static ImageData applyDisableImageData(ImageData data) {
@@ -261,6 +264,7 @@ public class GraphicsUtils {
             return dartImage.getApi();
         } else if (image.getImpl() instanceof DartImage) {
             nameFromItsCreators(image, LateImageNames.of(display));
+            DevicePicture.take(image);
             return image;
         } else {
             return image;
@@ -550,6 +554,7 @@ public class GraphicsUtils {
                 imgData.data = bytes;
                 target.imageData = imgData;
             }
+            DevicePicture.drop(target);
             return true;
         } catch (Exception e) {
             return false;

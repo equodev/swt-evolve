@@ -315,15 +315,51 @@ public abstract class FlutterBridge {
      * last reached it; what a control paints itself is painted again. On the Display thread.
      */
     public static void showAgain(Display display, java.util.Set<org.eclipse.swt.graphics.Image> images) {
-        if (images.isEmpty()) return;
-        List<DartWidget> shown = new ArrayList<>();
+        if (!images.isEmpty()) showAgain(widgetsOf(display), images);
+    }
+
+    /**
+     * Shows what {@code display} draws from images again after the UI zoom changed: a widget's images
+     * with the pictures their providers have for the new zoom, and what a control paints itself by
+     * painting it again. On the Display thread.
+     */
+    public static void showAtNewZoom(Display display) {
+        List<DartWidget> widgets = widgetsOf(display);
+        java.util.Set<org.eclipse.swt.graphics.Image> shown = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        for (DartWidget widget : widgets) {
+            if (!org.eclipse.swt.widgets.ControlHelper.paintedByItsControl(widget)) {
+                Serializer.imagesNamedBy(widget.getValue(), shown::add);
+            }
+        }
+        // After the walk: this runs the application's providers.
+        shown.removeIf(image -> !tookPicture(image));
+        showAgain(widgets, shown);
+    }
+
+    /** One image whose provider throws leaves the others, and the caller, to go on; it is shown with its 100 % picture. */
+    private static boolean tookPicture(org.eclipse.swt.graphics.Image image) {
+        try {
+            return org.eclipse.swt.graphics.DevicePicture.take(image);
+        } catch (RuntimeException | org.eclipse.swt.SWTError | LinkageError e) {
+            FlutterBridgeSpi.reportFailure("asking an image's provider for the UI zoom", e);
+            return true;
+        }
+    }
+
+    private static List<DartWidget> widgetsOf(Display display) {
+        List<DartWidget> widgets = new ArrayList<>();
         widgetsById.forEach(ref -> {
             Object w = ref.get();
             // The display first: the table holds every session's widgets, and another session's are
             // not this thread's to read.
-            if (w instanceof DartWidget && ((DartWidget) w)._display() == display && !isDisposed(w)) shown.add((DartWidget) w);
+            if (w instanceof DartWidget && ((DartWidget) w)._display() == display && !isDisposed(w)) widgets.add((DartWidget) w);
         });
-        for (DartWidget widget : shown) {
+        return widgets;
+    }
+
+    private static void showAgain(List<DartWidget> widgets, java.util.Set<org.eclipse.swt.graphics.Image> images) {
+        for (DartWidget widget : widgets) {
+            if (isDisposed(widget)) continue;
             if (widget instanceof DartControl) {
                 org.eclipse.swt.widgets.ControlHelper.markDamaged((DartControl) widget);
             }

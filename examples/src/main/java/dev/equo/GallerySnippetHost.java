@@ -73,6 +73,7 @@ final class GallerySnippetHost {
             })),
             entry("PopupDialogMenu", new Hosted(PopupDialogMenuSnippet::build, flags -> flags.force_theme = "light")),
             entry("ToolBarSeparator", new Hosted(ToolBarSeparatorSnippet::build, flags -> flags.force_theme = "light")),
+            entry("ProviderImageZoom", new Hosted(ProviderImageZoomSnippet::build)),
             entry("QuickAccessPopup", new Hosted(QuickAccessPopupSnippet::build, flags -> { },
                     Map.of("dev.equo.swt.windows", "all", "dev.equo.swt.windows.modal", "inline"))),
             entry("ThemePickAppGrounds", new Hosted(ThemePickAppGroundsSnippet::build,
