@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.custom.ScrolledComposite;
 import org.eclipse.swt.graphics.Point;
 
 /**
@@ -27,7 +28,64 @@ public final class DialogPageParts {
     private static final String WIZARD_DIALOG = "org.eclipse.jface.wizard.WizardDialog";
     private static final String PREFERENCE_DIALOG = "org.eclipse.jface.preference.PreferenceDialog";
 
+    /** The shell data holding the view a wizard page's steps scroll in. */
+    private static final String STEP_VIEW_KEY = "swt.evolve.pageStepView";
+
     private DialogPageParts() {
+    }
+
+    /**
+     * Puts the steps of a wizard {@code page} in a view of their own that scrolls, as the Preferences dialog
+     * does with its pages: the buttons under it stay in view whatever a step needs.
+     */
+    static void scrollSteps(Shell page) {
+        Object container = field(page.getData(), WIZARD_DIALOG, "pageContainer");
+        if (!(container instanceof Composite)) return;
+        Composite steps = (Composite) container;
+        Composite parent = steps.getParent();
+        ScrolledComposite view = new ScrolledComposite(parent, SWT.V_SCROLL);
+        // Shared, not copied: WizardDialog.setPageSize changes the one the steps have.
+        view.setLayoutData(steps.getLayoutData());
+        view.moveAbove(steps);
+        steps.setParent(view);
+        view.setExpandHorizontal(true);
+        view.setExpandVertical(true);
+        view.setShowFocusedControl(true);
+        view.setContent(steps);
+        view.addListener(SWT.Resize, e -> fitStep(page));
+        page.setData(STEP_VIEW_KEY, view);
+        parent.layout();
+    }
+
+    /** Whether {@code page}'s dialog scrolls its own content, so the page needs no more than the height it is given. */
+    static boolean scrollsItsContent(Shell page) {
+        return page.getData(STEP_VIEW_KEY) != null || field(page.getData(), PREFERENCE_DIALOG, "scrolled") != null;
+    }
+
+    /** Gives the shown wizard step the height it needs at the width it has. */
+    private static void fitStep(Shell page) {
+        ScrolledComposite view = (ScrolledComposite) page.getData(STEP_VIEW_KEY);
+        if (view == null) return;
+        Point size = view.getSize();
+        int height = stepHeight(page, view, size.x);
+        // The bar a taller step brings takes some of its width.
+        if (height > size.y) height = stepHeight(page, view, size.x - view.getVerticalBar().getSize().x);
+        view.setMinHeight(height);
+    }
+
+    /** The height the shown step needs in a view of {@code width}, with the margins around it. */
+    private static int stepHeight(Shell page, ScrolledComposite view, int width) {
+        Object shown = invoke(invoke(page.getData(), "getCurrentPage"), "getControl");
+        int tallest = 0;
+        for (Control step : ((Composite) view.getContent()).getChildren()) {
+            // JFace places a step at its container's margins, the same on the opposite sides.
+            Point margin = step.getLocation();
+            int height = step.computeSize(Math.max(0, width - 2 * margin.x), SWT.DEFAULT).y + 2 * margin.y;
+            if (step == shown) return height;
+            tallest = Math.max(tallest, height);
+        }
+        // A step may name a control deeper in what it created; which child is shown is then not known.
+        return tallest;
     }
 
     /** Called once a page is placed: keeps its heading, steps and columns current. */
@@ -43,7 +101,7 @@ public final class DialogPageParts {
                 Object listener = Proxy.newProxyInstance(listenerType.getClassLoader(), new Class<?>[] { listenerType },
                         (proxy, method, args) -> {
                             if ("pageChanged".equals(method.getName())) {
-                                DialogPages.forgetScroll(page);
+                                ((ScrolledComposite) page.getData(STEP_VIEW_KEY)).setOrigin(0, 0);
                                 changed(page);
                             }
                             return method.getName().equals("hashCode") ? System.identityHashCode(proxy)
@@ -66,6 +124,7 @@ public final class DialogPageParts {
         DialogPages.markChanged(page, VShell.PAGE_MESSAGE_TYPE, messageType(page));
         DialogPages.markChanged(page, VShell.PAGE_STEPS, steps(page));
         DialogPages.markChanged(page, VShell.PAGE_STEP, step(page));
+        fitStep(page);
         DialogPages.contentChanged(page);
     }
 
@@ -122,33 +181,6 @@ public final class DialogPageParts {
         if (steps(page) == null) return -1;
         Object current = invoke(page.getData(), "getCurrentPage");
         return wizardPages(page.getData()).indexOf(current);
-    }
-
-    /**
-     * How much of {@code page}'s preferred height at {@code width} is there only for wizard steps not
-     * shown: JFace's container asks for the height of the tallest step it has created, or for the one
-     * the application set ({@code WizardDialog.setPageSize}), which no step adds to.
-     */
-    static int hiddenStepsHeight(Shell page, int width) {
-        Object dialog = page.getData();
-        if (!is(dialog, WIZARD_DIALOG)) return 0;
-        Object shown = invoke(invoke(dialog, "getCurrentPage"), "getControl");
-        Object container = field(dialog, WIZARD_DIALOG, "pageContainer");
-        if (!(container instanceof Composite)) return 0;
-        Composite steps = (Composite) container;
-        Object data = steps.getLayoutData();
-        if (data instanceof org.eclipse.swt.layout.GridData
-                && ((org.eclipse.swt.layout.GridData) data).heightHint != SWT.DEFAULT) return 0;
-        int inner = Math.max(0, width - (page.getSize().x - steps.getSize().x));
-        int tallest = 0;
-        int needed = SWT.DEFAULT;
-        for (Control control : steps.getChildren()) {
-            int height = control.computeSize(inner, SWT.DEFAULT).y;
-            tallest = Math.max(tallest, height);
-            if (control == shown) needed = height;
-        }
-        // A step may name a control deeper in what it created; which child is shown is then not known.
-        return needed == SWT.DEFAULT ? 0 : tallest - needed;
     }
 
     private static List<Object> wizardPages(Object dialog) {

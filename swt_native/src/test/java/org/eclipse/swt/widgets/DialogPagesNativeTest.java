@@ -886,53 +886,99 @@ class DialogPagesNativeTest {
         return dialog;
     }
 
-    @Test
-    @DisplayName("a step of a wizard given a page size is not cut for the taller steps not shown")
-    void pageSizeSetByTheApplicationIsKept() {
-        int visible = area().height - DialogPages.TAB_STRIP;
-        org.eclipse.jface.wizard.WizardDialog dialog = openWizardOf(new Point(400, visible), visible - 50, 2 * visible);
+    /** The view the shown step of {@code dialog} scrolls in. */
+    private static org.eclipse.swt.custom.ScrolledComposite stepView(org.eclipse.jface.wizard.WizardDialog dialog) {
+        Control c = dialog.getCurrentPage().getControl();
+        while (c != null && !(c instanceof org.eclipse.swt.custom.ScrolledComposite)) c = c.getParent();
+        return (org.eclipse.swt.custom.ScrolledComposite) c;
+    }
+
+    private static Button button(Composite under, String text) {
+        for (Control child : under.getChildren()) {
+            if (child instanceof Button && ((Button) child).getText().replace("&", "").equals(text)) return (Button) child;
+            Button found = child instanceof Composite ? button((Composite) child, text) : null;
+            if (found != null) return found;
+        }
+        return null;
+    }
+
+    /** The page covers the editor area under the tab strip, no taller, with its Cancel button inside it. */
+    private void assertButtonsInView(Shell page) {
+        assertThat(page.getBounds()).isEqualTo(new Rectangle(area().x, area().y + DialogPages.TAB_STRIP,
+                area().width, area().height - DialogPages.TAB_STRIP));
+        Button cancel = button(page, org.eclipse.jface.dialogs.IDialogConstants.CANCEL_LABEL);
+        assertThat(page.toControl(cancel.toDisplay(0, cancel.getSize().y)).y).as("where Cancel ends")
+                .isPositive().isLessThanOrEqualTo(page.getClientArea().height);
+    }
+
+    private void assertStepHasWhatItNeeds(org.eclipse.jface.wizard.WizardDialog dialog) {
         Control step = dialog.getCurrentPage().getControl();
         assertThat(step.getSize().y).as("the step has the height it needs")
                 .isGreaterThanOrEqualTo(step.computeSize(step.getSize().x, SWT.DEFAULT).y);
     }
 
     @Test
-    @DisplayName("a wizard page is as tall as the step it shows needs, not as its tallest step: the button bar stays in view")
-    void hiddenWizardPagesDoNotMakeItTaller() {
+    @DisplayName("a wizard step taller than the page scrolls on its own: the page keeps its height and the buttons stay in view")
+    void tallWizardStepScrollsUnderTheButtons() {
         org.eclipse.jface.wizard.WizardDialog dialog = openWizardOf(100, 2000, 100);
         Shell page = dialog.getShell();
-        int top = area().y + DialogPages.TAB_STRIP;
-        int visible = area().height - DialogPages.TAB_STRIP;
-        assertThat(page.getBounds()).as("the short first step fits")
-                .isEqualTo(new Rectangle(area().x, top, area().width, visible));
+        assertButtonsInView(page);
+        assertThat(stepView(dialog).getVerticalBar().getVisible()).as("the short first step fits").isFalse();
 
         org.eclipse.jface.wizard.IWizardPage[] steps = dialog.getCurrentPage().getWizard().getPages();
         dialog.showPage(steps[1]);
-        assertThat(page.getBounds().height).as("the tall step scrolls").isGreaterThan(2000);
+        assertButtonsInView(page);
+        assertStepHasWhatItNeeds(dialog);
+        org.eclipse.swt.custom.ScrolledComposite view = stepView(dialog);
+        assertThat(view.getVerticalBar().getVisible()).as("the tall step scrolls").isTrue();
+        view.setOrigin(0, 5000);
+        Control step = dialog.getCurrentPage().getControl();
+        assertThat(step.toDisplay(0, step.getSize().y).y).as("down to its end")
+                .isLessThanOrEqualTo(view.toDisplay(0, view.getSize().y).y);
+
         dialog.showPage(steps[2]);
-        assertThat(page.getBounds().height).as("and the next short one fits again").isEqualTo(visible);
+        assertThat(stepView(dialog).getVerticalBar().getVisible()).as("the next short one fits again").isFalse();
     }
 
     @Test
-    @DisplayName("a step whose control is inside what it created leaves the page as tall as the tallest step")
-    void stepWithAnInnerControlKeepsTheTallestHeight() {
-        Shell page = openWizard(null, new Step(0, 100, true), new Step(1, 2000, false)).getShell();
-        assertThat(page.getBounds().height).isGreaterThan(2000);
+    @DisplayName("a wizard given a page size keeps its buttons in view, and its step what it needs")
+    void pageSizeSetByTheApplicationIsKept() {
+        org.eclipse.jface.wizard.WizardDialog dialog = openWizardOf(new Point(400, 3000), area().height, 2000);
+        assertButtonsInView(dialog.getShell());
+        assertStepHasWhatItNeeds(dialog);
+    }
+
+    @Test
+    @DisplayName("a step whose control is inside what it created has the height of the tallest step to scroll in")
+    void stepWithAnInnerControlHasRoomForTheTallest() {
+        org.eclipse.jface.wizard.WizardDialog dialog = openWizard(null, new Step(0, 100, true), new Step(1, 2000, false));
+        assertThat(stepView(dialog).getContent().getSize().y).isGreaterThan(2000);
+        assertButtonsInView(dialog.getShell());
     }
 
     @Test
     @DisplayName("a wizard's next step opens at its top, though the previous one was scrolled")
     void nextWizardStepOpensUnscrolled() {
         org.eclipse.jface.wizard.WizardDialog dialog = openWizardOf(2000, 2000);
-        Shell page = dialog.getShell();
-        int top = area().y + DialogPages.TAB_STRIP;
-        page.setLocation(page.getBounds().x, top - 300);
-        assertThat(page.getBounds().y).isEqualTo(top - 300);
+        org.eclipse.swt.custom.ScrolledComposite view = stepView(dialog);
+        view.setOrigin(0, 300);
+        assertThat(view.getOrigin().y).isEqualTo(300);
         dialog.setErrorMessage("Not yet");
-        assertThat(page.getBounds().y).as("a new message keeps the scroll").isEqualTo(top - 300);
+        assertThat(view.getOrigin().y).as("a new message keeps the scroll").isEqualTo(300);
 
         dialog.showPage(dialog.getCurrentPage().getNextPage());
-        assertThat(page.getBounds().y).isEqualTo(top);
+        assertThat(stepView(dialog).getOrigin().y).isEqualTo(0);
+    }
+
+    @Test
+    @DisplayName("a wizard's step follows the editor area: it scrolls once the area is too short for it")
+    void stepScrollsOnceTheAreaIsTooShort() {
+        org.eclipse.jface.wizard.WizardDialog dialog = openWizardOf(400);
+        assertThat(stepView(dialog).getVerticalBar().getVisible()).isFalse();
+        editorArea.setSize(1500, 400);
+        assertThat(stepView(dialog).getVerticalBar().getVisible()).isTrue();
+        assertStepHasWhatItNeeds(dialog);
+        assertButtonsInView(dialog.getShell());
     }
 
     @Test
@@ -1123,5 +1169,37 @@ class DialogPagesNativeTest {
         assertThat(DialogPresentation.of(page)).isEqualTo(DialogPresentation.PAGE);
         assertThat(DialogPresentation.pageHost(page)).isNotNull();
         assertThat(dialog.getTreeViewer().getTree().getItemCount()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("a Preferences page taller than the editor area scrolls inside the dialog, whose buttons stay in view")
+    void tallPreferencesPageScrollsUnderTheButtons() {
+        jfaceReady();
+        org.eclipse.jface.preference.PreferenceManager manager = new org.eclipse.jface.preference.PreferenceManager();
+        manager.addToRoot(new org.eclipse.jface.preference.PreferenceNode("tall",
+                new org.eclipse.jface.preference.PreferencePage("Tall") {
+                    @Override
+                    protected Control createContents(Composite parent) {
+                        Composite contents = new Composite(parent, SWT.NONE);
+                        contents.setLayout(new org.eclipse.swt.layout.GridLayout());
+                        org.eclipse.swt.layout.GridData data = new org.eclipse.swt.layout.GridData();
+                        data.heightHint = 2000;
+                        new Composite(contents, SWT.NONE).setLayoutData(data);
+                        return contents;
+                    }
+                }));
+        org.eclipse.jface.preference.PreferenceDialog dialog = new org.eclipse.jface.preference.PreferenceDialog(main, manager);
+        dialog.setBlockOnOpen(false);
+        dialog.create();
+        dialog.getShell().open();
+        assertButtonsInView(dialog.getShell());
+    }
+
+    @Test
+    @DisplayName("in an editor area too short for any step the wizard page keeps a least height and scrolls as a whole")
+    void wizardInATinyArea() {
+        Shell page = openWizardOf(400).getShell();
+        editorArea.setSize(1500, 150);
+        assertThat(page.getBounds().height).isEqualTo(DialogPages.MIN_HEIGHT);
     }
 }

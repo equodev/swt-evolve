@@ -25,6 +25,9 @@ public final class DialogPages {
     /** A page with no editor area to go to takes this share of its window, as a sheet. */
     public static final int LARGE_SHEET_PERCENT = 85;
 
+    /** The least height of a page whose dialog scrolls its own content; in a shorter editor area the page scrolls too. */
+    static final int MIN_HEIGHT = 300;
+
     static final String EDITOR_AREA = "org.eclipse.ui.editorss";
 
     /** The shell data holding a placed page's editor area. */
@@ -61,6 +64,7 @@ public final class DialogPages {
             return;
         }
         page.setData(HOST_KEY, host);
+        DialogPageParts.scrollSteps(page);
         Listener follow = e -> place(page);
         int[] events = { SWT.Resize, SWT.Move };
         for (int type : events) {
@@ -209,7 +213,8 @@ public final class DialogPages {
     }
 
     /**
-     * Places {@code page} over its editor area, as tall as the area or as its content when that is taller.
+     * Places {@code page} over its editor area, as tall as the area, or as its content when that is taller
+     * and the dialog does not scroll it itself.
      * A taller page scrolls by moving up inside the area, which the client clips it to: Java then knows
      * where every control is, for a popup or a caret. A position the client moved it to within that
      * range is the scroll; anything else is put back.
@@ -220,7 +225,7 @@ public final class DialogPages {
         int width = area.width;
         int top = area.y + TAB_STRIP;
         int visible = Math.max(0, area.height - TAB_STRIP);
-        int height = Math.max(visible, preferredHeight(page, width));
+        int height = Math.max(visible, neededHeight(page, width));
         boolean placed = page.getData(PLACED_KEY) != null;
         page.setData(PLACED_KEY, Boolean.TRUE);
         int scroll = placed ? Math.max(0, Math.min(height - visible, top - page.getBounds().y)) : 0;
@@ -260,10 +265,11 @@ public final class DialogPages {
     /** The shell data caching a page's preferred height, by the width it was measured at. */
     private static final String PREFERRED_KEY = "swt.evolve.pagePreferred";
 
-    private static int preferredHeight(Shell page, int width) {
+    private static int neededHeight(Shell page, int width) {
+        if (DialogPageParts.scrollsItsContent(page)) return MIN_HEIGHT;
         Object cached = page.getData(PREFERRED_KEY);
         if (cached instanceof int[] && ((int[]) cached)[0] == width) return ((int[]) cached)[1];
-        int height = page.computeSize(width, SWT.DEFAULT).y - DialogPageParts.hiddenStepsHeight(page, width);
+        int height = page.computeSize(width, SWT.DEFAULT).y;
         page.setData(PREFERRED_KEY, new int[] { width, height });
         return height;
     }
@@ -272,11 +278,6 @@ public final class DialogPages {
     static void contentChanged(Shell page) {
         page.setData(PREFERRED_KEY, null);
         place(page);
-    }
-
-    /** Forgets how far {@code page} was scrolled: it is next placed at its top. */
-    static void forgetScroll(Shell page) {
-        page.setData(PLACED_KEY, null);
     }
 
     private static Rectangle displayBounds(Control control) {
