@@ -127,6 +127,28 @@ class ScrolledCompositeScrollFromFlutterNativeTest {
     }
 
     @Test
+    @DisplayName("a request for the origin the user scrolled to, as showing a control in view makes, names it once")
+    void requestForTheUsersOriginNamesIt() {
+        ScrolledComposite sc = new ScrolledComposite(shell, SWT.H_SCROLL | SWT.V_SCROLL);
+        sc.setSize(200, 100);
+        Composite content = new Composite(sc, SWT.NONE);
+        content.setSize(300, 400);
+        sc.setContent(content);
+        scrolledTo(sc.getVerticalBar(), 70);
+        DartScrolledComposite impl = (DartScrolledComposite) sc.getImpl();
+        impl.getValue().clearDirty();
+
+        sc.setOrigin(sc.getOrigin());
+
+        assertThat(sc.getOrigin()).isEqualTo(new Point(0, 70));
+        assertThat(impl.getValue().changedKeys()).contains(org.eclipse.swt.custom.VScrolledComposite.ORIGIN);
+
+        impl.getValue().clearDirty();
+        sc.setOrigin(sc.getOrigin());
+        assertThat(impl.getValue().changedKeys()).doesNotContain(org.eclipse.swt.custom.VScrolledComposite.ORIGIN);
+    }
+
+    @Test
     @DisplayName("setOrigin after a scroll by the user is a request")
     void setOriginAfterAUserScrollIsARequest() {
         ScrolledComposite sc = new ScrolledComposite(shell, SWT.H_SCROLL | SWT.V_SCROLL);

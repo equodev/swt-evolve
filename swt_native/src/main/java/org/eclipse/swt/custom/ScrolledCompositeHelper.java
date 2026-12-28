@@ -22,6 +22,17 @@ public class ScrolledCompositeHelper {
         dev.equo.swt.ChangeMarks.ifChanged(sc, VScrolledComposite.ORIGIN, origin, self -> self.getValue().getOrigin());
     }
 
+    /**
+     * Names the origin with a request to move the view when the user scrolled it since: the client moves to the
+     * origin it was last sent, and a scroll by the user is never sent back to it.
+     */
+    static void nameOrigin(DartScrolledComposite sc) {
+        if (!sc.scrolledByUser) return;
+        sc.scrolledByUser = false;
+        // Marked here: a mark in the recipe is made only when the value differs, and this one is the same.
+        sc.getValue().markDirty(VScrolledComposite.ORIGIN);
+    }
+
     /** The origin the client is sent: a content disposed under the composite has none, as no content has. */
     public static org.eclipse.swt.graphics.Point wireOrigin(DartScrolledComposite sc) {
         org.eclipse.swt.widgets.Control content = sc.content;

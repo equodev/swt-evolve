@@ -334,6 +334,7 @@ public class DartScrolledComposite extends DartComposite implements IScrolledCom
     }
 
     void hScroll() {
+        scrolledByUser = true;
         if (content == null)
             return;
         Point location = content.getLocation();
@@ -464,6 +465,7 @@ public class DartScrolledComposite extends DartComposite implements IScrolledCom
         this.origin = newValue;
         content.setLocation(x, y);
         originRequest++;
+        ScrolledCompositeHelper.nameOrigin(this);
         dev.equo.swt.ChangeMarks.ifChanged(this, VScrolledComposite.ORIGIN_REQUEST, wasOriginRequest, self -> self.getValue().getOriginRequest());
         dev.equo.swt.ChangeMarks.ifChanged(this, VScrolledComposite.ORIGIN, wasOrigin, self -> self.getValue().getOrigin());
     }
@@ -784,6 +786,7 @@ public class DartScrolledComposite extends DartComposite implements IScrolledCom
     }
 
     void vScroll() {
+        scrolledByUser = true;
         if (content == null)
             return;
         Point location = content.getLocation();
@@ -839,6 +842,8 @@ public class DartScrolledComposite extends DartComposite implements IScrolledCom
     }
 
     int originRequest;
+
+    boolean scrolledByUser;
 
     int wireOriginRequest() {
         return originRequest;
