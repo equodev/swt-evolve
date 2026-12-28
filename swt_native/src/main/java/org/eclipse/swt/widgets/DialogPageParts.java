@@ -39,12 +39,14 @@ public final class DialogPageParts {
      * does with its pages: the buttons under it stay in view whatever a step needs.
      */
     static void scrollSteps(Shell page) {
+        // A dialog opened again while it is open has its view already.
+        if (page.getData(STEP_VIEW_KEY) != null) return;
         Object container = field(page.getData(), WIZARD_DIALOG, "pageContainer");
         if (!(container instanceof Composite)) return;
         Composite steps = (Composite) container;
         Composite parent = steps.getParent();
         ScrolledComposite view = new ScrolledComposite(parent, SWT.V_SCROLL);
-        // Shared, not copied: WizardDialog.setPageSize changes the one the steps have.
+        // The view takes the steps' place in the parent, so it takes their layout data.
         view.setLayoutData(steps.getLayoutData());
         view.moveAbove(steps);
         steps.setParent(view);
@@ -53,6 +55,8 @@ public final class DialogPageParts {
         view.setShowFocusedControl(true);
         view.setContent(steps);
         view.addListener(SWT.Resize, e -> fitStep(page));
+        // A step that grew asks for a taller window (WizardDialog.updateSize), which a page does not become.
+        page.addListener(SWT.Resize, e -> fitStep(page));
         page.setData(STEP_VIEW_KEY, view);
         parent.layout();
     }

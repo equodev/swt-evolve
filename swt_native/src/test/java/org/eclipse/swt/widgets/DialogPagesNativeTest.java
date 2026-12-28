@@ -982,6 +982,30 @@ class DialogPagesNativeTest {
     }
 
     @Test
+    @DisplayName("a wizard step that grows and asks for room scrolls to its end")
+    void stepThatGrowsHasWhatItNeeds() {
+        org.eclipse.jface.wizard.WizardDialog dialog = openWizardOf(100);
+        Composite step = (Composite) dialog.getCurrentPage().getControl();
+        ((org.eclipse.swt.layout.GridData) step.getChildren()[0].getLayoutData()).heightHint = 2000;
+        dialog.updateSize();
+        assertStepHasWhatItNeeds(dialog);
+        assertThat(stepView(dialog).getVerticalBar().getVisible()).isTrue();
+        assertButtonsInView(dialog.getShell());
+    }
+
+    @Test
+    @DisplayName("a wizard opened again while it is open keeps its steps in one view")
+    void wizardOpenedTwiceScrollsItsStepsOnce() {
+        org.eclipse.jface.wizard.WizardDialog dialog = openWizardOf(100, 2000);
+        dialog.open();
+        dialog.showPage(dialog.getCurrentPage().getNextPage());
+        assertThat(stepView(dialog).getParent()).isNotInstanceOf(org.eclipse.swt.custom.ScrolledComposite.class);
+        assertStepHasWhatItNeeds(dialog);
+        assertThat(stepView(dialog).getVerticalBar().getVisible()).isTrue();
+        assertButtonsInView(dialog.getShell());
+    }
+
+    @Test
     @DisplayName("a wizard of one page has no steps, and a page with no title is named by its name")
     void oneStepWizard() {
         jfaceReady();
