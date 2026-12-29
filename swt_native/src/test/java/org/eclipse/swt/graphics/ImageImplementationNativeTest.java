@@ -230,6 +230,52 @@ class ImageImplementationNativeTest {
     }
 
     @Test
+    @DisplayName("an image showing what an earlier one showed takes its pixels without asking the render side again")
+    void samePixelsAreNotAskedTwice() {
+        assumeTrue(readsBackTheRenderSide(), "this SWT release answers from the buffer only");
+        ImageData blue = new ImageData(2, 2, 24, new PaletteData(0xFF0000, 0xFF00, 0xFF));
+        for (int x = 0; x < 2; x++)
+            for (int y = 0; y < 2; y++)
+                blue.setPixel(x, y, 0xFF);
+        ImageLoader loader = new ImageLoader();
+        loader.data = new ImageData[] {blue};
+        java.io.ByteArrayOutputStream png = new java.io.ByteArrayOutputStream();
+        loader.save(png, SWT.IMAGE_PNG);
+        long key = 0x5EED_0001L;
+
+        Image first = new Image(display, 2, 2);
+        dev.equo.swt.harness.RecordingComm firstComm = (dev.equo.swt.harness.RecordingComm) answering(png.toByteArray());
+        impl(first)._adoptRemoteRender(11L, firstComm, key);
+        ImageData read = first.getImageData();
+        assertThat(firstComm.messages()).as("the first read asks").isEqualTo(1);
+
+        Image second = new Image(display, 2, 2);
+        dev.equo.swt.harness.RecordingComm secondComm = (dev.equo.swt.harness.RecordingComm) answering(new byte[0]);
+        impl(second)._adoptRemoteRender(12L, secondComm, key);
+        ImageData again = second.getImageData();
+        assertThat(secondComm.messages()).as("the same content is not asked for again").isZero();
+        assertThat(again.data).isEqualTo(read.data);
+        again.setPixel(0, 0, 0);
+        assertThat(second.getImageData().getPixel(0, 0)).as("each read is a copy").isEqualTo(read.getPixel(0, 0));
+
+        Image other = new Image(display, 2, 2);
+        dev.equo.swt.harness.RecordingComm otherComm = (dev.equo.swt.harness.RecordingComm) answering(png.toByteArray());
+        impl(other)._adoptRemoteRender(13L, otherComm, key + 1);
+        other.getImageData();
+        assertThat(otherComm.messages()).as("other content is asked for").isEqualTo(1);
+
+        Image unnamed = new Image(display, 2, 2);
+        dev.equo.swt.harness.RecordingComm unnamedComm = (dev.equo.swt.harness.RecordingComm) answering(png.toByteArray());
+        impl(unnamed)._adoptRemoteRender(14L, unnamedComm, 0);
+        unnamed.getImageData();
+        assertThat(unnamedComm.messages()).as("a render that is not named is always asked for").isEqualTo(1);
+        first.dispose();
+        second.dispose();
+        other.dispose();
+        unnamed.dispose();
+    }
+
+    @Test
     @DisplayName("a copy waits for a render of its source in flight")
     void copyWaitsForTheSourcesRenderInFlight() {
         Image source = new Image(display, 2, 2);

@@ -94,6 +94,8 @@ static constexpr char kA11yOffArg[] = "a11y=off";
 // shells get windows of their own, each with its own engine; text is then measured off it too.
 static flutter::DartProject EngineProject(bool impeller) {
     flutter::DartProject project(BundleBase() + L"\\data");
+    // With two GPUs, Windows otherwise renders on the power-saving one.
+    project.set_gpu_preference(flutter::GpuPreference::HighPerformancePreference);
     if (!impeller) {
         project.set_impeller_switch(flutter::ImpellerSwitch::Disabled);
     }

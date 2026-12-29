@@ -434,13 +434,17 @@ Future<Map<String, Object?>> pointerOp(Map<String, dynamic> map) async {
         _moveTo(points.first);
         if (press) _press();
         var last = first;
+        // Each move is due [interval] after the one before it was due, not after it was sent: a
+        // wait that only starts once the frame in between is done would slow the pointer down.
+        Future<void> until(int step) => Future<void>.delayed(
+            Duration(microseconds: first + step * interval.inMicroseconds - clock.elapsedMicroseconds));
         for (var i = 1; i < points.length; i++) {
-          await Future<void>.delayed(interval);
+          await until(i);
           last = clock.elapsedMicroseconds;
           _moveTo(points[i]);
         }
         if (press) {
-          await Future<void>.delayed(interval);
+          await until(points.length);
           last = clock.elapsedMicroseconds;
           _release();
         }

@@ -30,6 +30,9 @@ class ActiveDragTracker {
 
   static bool get isSuppressingHover => _pointerDown;
 
+  /// Whether a pointer button is held.
+  static bool get isPointerDown => _pointerDown;
+
   static void ensureInitialized() {
     if (_initialized) return;
     _initialized = true;

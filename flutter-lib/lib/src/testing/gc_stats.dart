@@ -23,13 +23,26 @@ class GcStats {
   static int shapesInRuns = 0;
   static int clips = 0;
   static int drawnAfterRuns = 0;
+  /// Layers opened for XOR-mode drawing, and the XOR shapes drawn in them.
+  static int xorLayers = 0;
+  static int xorShapes = 0;
+  /// The area those layers were bounded to, in thousands of device pixels.
+  static double xorLayerKpx = 0;
+  /// Frames drawn from a [RetainedScene]'s image, and images it kept.
+  static int retainedFrames = 0;
+  static int retainedKeeps = 0;
+  /// Layers drawn over a [RetainedScene]'s image, and the ops they held.
+  static int layersOver = 0;
+  static int opsOver = 0;
   static final Map<Type, int> alone = {};
 
   static int now() => _clock.elapsedMicroseconds;
 
   static void start() {
     frames = bytes = applyMicros = commits = commitMicros = shapesHeld = 0;
-    paints = recordMicros = runs = shapesInRuns = clips = drawnAfterRuns = 0;
+    paints = recordMicros = runs = shapesInRuns = clips = drawnAfterRuns = xorLayers = xorShapes = retainedFrames = retainedKeeps = 0;
+    xorLayerKpx = 0;
+    layersOver = opsOver = 0;
     alone.clear();
     on = true;
   }
@@ -61,6 +74,13 @@ class GcStats {
       'shapesInRuns': shapesInRuns,
       'clips': clips,
       'drawnAfterRuns': drawnAfterRuns,
+      'xorLayers': xorLayers,
+      'xorShapes': xorShapes,
+      'xorLayerKpx': xorLayerKpx,
+      'retainedFrames': retainedFrames,
+      'retainedKeeps': retainedKeeps,
+      'layersOver': layersOver,
+      'opsOver': opsOver,
     };
     alone.forEach((type, n) => out['alone $type'] = n);
     return out;

@@ -121,4 +121,56 @@ void main() {
     expect(askedAt, isNull,
         reason: 'the layers replay less than two full scenes, so Java is not asked for one ($counts)');
   });
+
+  test('a dragged XOR ghost leaves each earlier layer once it is erased there', () async {
+    const id = 862101;
+    final d = GCDrawer.embedded(VGC.empty()..id = id, onShapesUpdated: (_) {}, onFullRepaintNeeded: () {});
+    addTearDown(d.dispose);
+
+    void xor(int gc, bool on) =>
+        receive('GC/$gc/b', GcFrame().change(VGC.empty()..XORMode = on, {WireKey.k_GC_XORMode}).bytes);
+    void outline(int gc, Rect r) => receive('GC/$gc/b',
+        gcOp('drawRectangleintintintint', [r.left.toInt(), r.top.toInt(), r.width.toInt(), r.height.toInt()]));
+    // GEF's drag feedback: the scene under the damage, then the ghost filled and outlined in XOR.
+    void paintWithGhost(int gc, Rect area, Rect ghost) {
+      paintScene(gc, area, const Rect.fromLTWH(200, 200, 40, 40));
+      xor(gc, true);
+      fill(gc, ghost);
+      outline(gc, ghost);
+      xor(gc, false);
+    }
+
+    const everything = Rect.fromLTWH(0, 0, 400, 300);
+    var ghost = const Rect.fromLTWH(40, 100, 120, 80);
+    paintWithGhost(id, everything, ghost);
+    await end(id);
+    final fullOps = heldOps(d);
+
+    for (var frame = 0; frame < 60; frame++) {
+      final next = ghost.shift(const Offset(3, 1));
+      final damage = ghost.inflate(1).expandToInclude(next.inflate(1));
+      ghost = next;
+      clip(id, damage);
+      paintWithGhost(id, damage, ghost);
+      clip(id, null);
+      await end(id, damage: damage);
+    }
+    final held = heldOps(d);
+    var heldGhosts = 0;
+    for (final s in d.shapes) {
+      for (final op in s is RegionShape ? s.ops : [s]) {
+        if (op is XorShape) heldGhosts++;
+      }
+    }
+
+    final reference = GCDrawer.embedded(VGC.empty()..id = id + 1, onShapesUpdated: (_) {});
+    addTearDown(reference.dispose);
+    paintWithGhost(id + 1, everything, ghost);
+    await end(id + 1);
+
+    expect(await pixels(await render(d)), await pixels(await render(reference)),
+        reason: 'the layers held show the ghost where one full paint of the last frame shows it');
+    expect(heldGhosts, 2, reason: 'only the last ghost, its fill and its outline, still shows; every earlier one was erased');
+    expect(held, lessThan(fullOps * 2), reason: 'held $held ops, full scene $fullOps');
+  });
 }

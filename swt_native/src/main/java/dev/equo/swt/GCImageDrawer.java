@@ -339,9 +339,19 @@ public class GCImageDrawer extends EmbeddedBridge {
             DartImage dart = (DartImage) image.getImpl();
             // Its pixels change, so a client must be sent the image again, not just its name.
             Serializer.forgetResource(dart.getValue());
-            dart._adoptRemoteRender(remoteRef, c);
+            dart._adoptRemoteRender(remoteRef, c, RenderedPixels.key(contentKey));
         }
         return wantPixels;
+    }
+
+    /**
+     * What the image shows once {@code gc}'s drawing so far is rendered over what it started from:
+     * {@link #contentKey} of the two, at the current raster scale (see {@link RenderedPixels#key}).
+     * Starts the drawer, which names the start.
+     */
+    public long renderedKey(org.eclipse.swt.graphics.DartGC gc) {
+        start();
+        return RenderedPixels.key(contentKey(baseKey, FlutterBridge.paintContent(gc)));
     }
 
     /** The key of a render that drew {@code drawn} over a base named {@code base}; 0 when either is unnamed. */

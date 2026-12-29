@@ -10,6 +10,7 @@ import '../assets_manager.dart';
 import '../icons_map.dart';
 import '../widget_config.dart';
 import 'glyph_tone.dart';
+import 'read_back_floats.dart';
 import 'svg_tint.dart';
 import 'theme_mode_override.dart';
 import '../../testing/wire_stats.dart' show WireStats;
@@ -142,9 +143,9 @@ class ImageUtils {
   /// The render behind [ref], still as a picture where it never needed to be pixels.
   static RemoteRender? remoteRender(int ref) => _remoteImageCache[ref];
 
-  /// The rendered pixels behind [ref], PNG-encoded — the answer to Java's explicit
+  /// The rendered pixels behind [ref], as [readBackBytes] gives them — the answer to Java's explicit
   /// `Image/requestPixels`. Null when nothing is registered under that ref in time.
-  static Future<Uint8List?> encodeRemoteImagePng(int ref) async {
+  static Future<Uint8List?> encodeRemoteImagePixels(int ref) async {
     // A page that has just connected can be asked before the render it was sent is in.
     final render = await _awaitRemoteRender(ref, timeout: const Duration(seconds: 20));
     if (render == null) {
@@ -152,7 +153,75 @@ class ImageUtils {
       return null;
     }
     // Java reads the application's own colours, whichever variant this client paints.
-    return toBytes(await render.rasterise(inverted: false), ui.ImageByteFormat.png);
+    return readBackBytes(await render.rasterise(inverted: false));
+  }
+
+  /// Marks a [readBackBytes] answer laid out as SWT's PNG reader lays out an RGBA image; a PNG starts
+  /// with 0x89.
+  static const int swtRows = 2;
+
+  /// The bytes before a [swtRows] answer's pixels: its mark, width and height (big-endian int32s) and
+  /// whether every pixel is opaque.
+  static const int swtRowsHeader = 10;
+
+  /// [image]'s pixels for Java to read back (dev.equo.swt.ReadBackPixels): a PNG, or where renders
+  /// are stored in more than 8 bits a channel ([rendersDeep]) [swtRows]: the bytes Java would read
+  /// from its PNG, as the ImageData it would make of them holds them. That is 24-bit RGB rows padded
+  /// to 4 bytes, then the alpha bytes, which are left out when all are 255.
+  ///
+  /// The PNG encoder writes such an image as 16-bit unpremultiplied samples: each of these floats
+  /// clamped to 0..1 of 65535 and rounded half to even (Skia's to_unorm), and Java's PNG reader keeps
+  /// the high byte of each. The same steps here, in float32 lanes, give the same bytes without
+  /// compressing them, which was most of a read-back's time.
+  static Future<Uint8List?> readBackBytes(ui.Image image) async {
+    final floatFormat = readBackFloatFormat;
+    if (floatFormat == null || !await rendersDeep()) return toBytes(image, ui.ImageByteFormat.png);
+    final floats = await toBytes(image, floatFormat);
+    if (floats == null) return null;
+    final width = image.width, height = image.height;
+    final rgb = (width * 3 + 3) ~/ 4 * 4 * height;
+    final out = Uint8List(swtRowsHeader + rgb + width * height);
+    final opaque = swtRowsOf16BitSamples(
+        Float32x4List.view(floats.buffer, floats.offsetInBytes, floats.length ~/ 16), width, out, swtRowsHeader,
+        swtRowsHeader + rgb);
+    ByteData.sublistView(out)
+      ..setUint8(0, swtRows)
+      ..setUint32(1, width)
+      ..setUint32(5, height)
+      ..setUint8(9, opaque ? 1 : 0);
+    return opaque ? Uint8List.sublistView(out, 0, swtRowsHeader + rgb) : out;
+  }
+
+  /// Writes the high byte of the 16-bit sample of each float of [pixels], [width] to a row: red, green
+  /// and blue in rows from [rgbAt] of [out], each padded to 4 bytes, alpha from [alphaAt]. True when
+  /// every alpha byte is 255.
+  @visibleForTesting
+  static bool swtRowsOf16BitSamples(Float32x4List pixels, int width, Uint8List out, int rgbAt, int alphaAt) {
+    final zero = Float32x4.zero();
+    final top = Float32x4.splat(65535);
+    // Added to a float32 in 0..65535, 2^23 leaves its integer part, rounded half to even, in the
+    // low bits of the sum.
+    final shift = Float32x4.splat(8388608);
+    final exponent = Int32x4(0x4B000000, 0x4B000000, 0x4B000000, 0x4B000000);
+    final bytesPerLine = (width * 3 + 3) ~/ 4 * 4;
+    var alphas = 0xFF;
+    var a = alphaAt;
+    var i = 0;
+    for (var row = rgbAt; i < pixels.length; row += bytesPerLine) {
+      var o = row;
+      for (final end = i + width; i < end; i++) {
+        final scaled = (pixels[i] * top).max(zero).min(top);
+        final n = Int32x4.fromFloat32x4Bits(scaled + shift) - exponent;
+        out[o] = n.x >> 8;
+        out[o + 1] = n.y >> 8;
+        out[o + 2] = n.z >> 8;
+        final alpha = n.w >> 8;
+        out[a++] = alpha;
+        alphas &= alpha;
+        o += 3;
+      }
+    }
+    return alphas == 0xFF;
   }
 
   /// [image]'s pixels in [format]; null if the engine cannot produce them.

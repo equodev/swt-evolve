@@ -1457,16 +1457,23 @@ public final class DartImage extends DartResource implements Drawable, IImage {
 
     boolean remotePixelsStale;
 
+    long remoteRenderedKey;
+
     public void _adoptRemoteRender(Long ref, dev.equo.swt.comm.CommService comm) {
+        _adoptRemoteRender(ref, comm, 0);
+    }
+
+    public void _adoptRemoteRender(Long ref, dev.equo.swt.comm.CommService comm, long renderedKey) {
         remoteComm = comm;
         remotePixelsStale = true;
+        remoteRenderedKey = renderedKey;
         _setRemoteRef(ref);
     }
 
     void _ensureRemotePixels() {
         if (!remotePixelsStale || remoteRef == null || remoteComm == null)
             return;
-        ImageData read = GCHelper.readRemotePixels(device, remoteComm, remoteRef, getBounds());
+        ImageData read = dev.equo.swt.RenderedPixels.of(device).getOrRead(remoteRenderedKey, () -> GCHelper.readRemotePixels(device, remoteComm, remoteRef, getBounds()));
         if (read == null)
             return;
         this.imageData = read;

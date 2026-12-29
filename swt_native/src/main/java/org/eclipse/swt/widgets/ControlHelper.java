@@ -1526,13 +1526,23 @@ public class ControlHelper {
      * Text set while this relayout runs schedules none: a layout that sets its children's text as it
      * lays them out (restoring a label, then shortening it to fit) would otherwise be laid out again
      * for that text, and schedule the next relayout, forever.
+     * <p>
+     * A control has at most one relayout pending, however often its text changes before it runs. The
+     * chain stops at the first control whose preferred size is the one it had at its last relayout:
+     * the composites above it would be laid out with the same sizes as before. A status line field
+     * updated on every pointer move then lays out its own line, not the whole window.
      */
     public static void relayoutAfterTextChange(Control control) {
         DartDisplay display = (DartDisplay) control.getDisplay().getImpl();
         if (display.inTextRelayout)
             return;
+        if (display.pendingTextRelayouts == null)
+            display.pendingTextRelayouts = new java.util.HashSet<>();
+        if (!display.pendingTextRelayouts.add(control))
+            return;
         control.getDisplay().asyncExec(() -> {
-            if (control.isDisposed())
+            display.pendingTextRelayouts.remove(control);
+            if (control.isDisposed() || !preferredSizeChanged(display, control))
                 return;
             Shell shell = control.getShell();
             List<Composite> chain = new ArrayList<>();
@@ -1542,6 +1552,8 @@ public class ControlHelper {
                 Composite composite = child.getParent();
                 composite.getImpl().markLayout(layoutChanged(composite.getLayout(), child), false);
                 chain.add(composite);
+                if (composite != shell && !preferredSizeChanged(display, composite))
+                    break;
                 child = composite;
             }
             display.inTextRelayout = true;
@@ -1553,6 +1565,28 @@ public class ControlHelper {
                 display.inTextRelayout = false;
             }
         });
+    }
+
+    /**
+     * Whether {@code control}'s preferred size differs from the one recorded at its last text
+     * relayout, recording the new one. Taken unconstrained and at the control's current width, so a
+     * wrapping control that keeps its width but changes height counts as changed, and so does a
+     * composite whose layout cannot size a child's foreign layout data (SWT 3.103's FillLayout casts
+     * it to FillData).
+     */
+    private static boolean preferredSizeChanged(DartDisplay display, Control control) {
+        int[] now;
+        try {
+            Point free = control.computeSize(SWT.DEFAULT, SWT.DEFAULT, false);
+            int width = control.getSize().x;
+            Point fitted = width > 0 ? control.computeSize(width, SWT.DEFAULT, false) : free;
+            now = new int[] { free.x, free.y, fitted.x, fitted.y };
+        } catch (ClassCastException foreignLayoutData) {
+            return true;
+        }
+        if (display.textRelayoutSizes == null)
+            display.textRelayoutSizes = new WeakHashMap<>();
+        return !Arrays.equals(display.textRelayoutSizes.put(control, now), now);
     }
 
     private static boolean layoutChanged(Layout layout, Control child) {

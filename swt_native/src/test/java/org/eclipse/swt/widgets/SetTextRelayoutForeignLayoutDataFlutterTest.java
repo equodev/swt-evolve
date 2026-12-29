@@ -84,6 +84,25 @@ class SetTextRelayoutForeignLayoutDataFlutterTest {
         }
     }
 
+    /** A layout that casts its children's data while it sizes them, as SWT 3.103's FillLayout does. */
+    static final class StrictSizingLayout extends Layout {
+        @Override
+        protected Point computeSize(Composite composite, int wHint, int hHint, boolean flushCache) {
+            for (Control child : composite.getChildren()) {
+                Object data = child.getLayoutData();
+                if (data != null) ((StrictData) data).flushCache();
+            }
+            return new Point(100, 100);
+        }
+
+        @Override
+        protected void layout(Composite composite, boolean flushCache) {
+            for (Control child : composite.getChildren()) {
+                child.setBounds(composite.getClientArea());
+            }
+        }
+    }
+
     private Composite parent(Layout layout) {
         Shell shell = new Shell(display);
         shell.setSize(400, 300);
@@ -125,6 +144,11 @@ class SetTextRelayoutForeignLayoutDataFlutterTest {
     @Test
     void labelWithGridDataUnderStrictLayout() {
         assertSetTextAndDrainDoNotThrow(new StrictLayout(), c -> new Label(c, SWT.NONE));
+    }
+
+    @Test
+    void labelWithGridDataUnderStrictSizingLayout() {
+        assertSetTextAndDrainDoNotThrow(new StrictSizingLayout(), c -> new Label(c, SWT.NONE));
     }
 
     @Test

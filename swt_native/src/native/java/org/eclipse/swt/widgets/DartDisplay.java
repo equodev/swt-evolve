@@ -4163,6 +4163,10 @@ public class DartDisplay extends DartDevice implements Executor, IDisplay {
 
     boolean inTextRelayout;
 
+    java.util.Set<Control> pendingTextRelayouts;
+
+    java.util.Map<Control, int[]> textRelayoutSizes;
+
     volatile String clientPlatform;
 
     ThemedSystemColors themedSystemColors;

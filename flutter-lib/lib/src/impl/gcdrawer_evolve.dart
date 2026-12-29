@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show kIsWasm, kIsWeb, listEquals;
+import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_svg/flutter_svg.dart';
@@ -13,6 +14,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../comm/channel_header.dart';
 import '../comm/comm.dart';
 import '../gen/widgets.dart' show WireChannel, WireType;
+import 'utils/dnd_session.dart' show ActiveDragTracker;
+import 'utils/prompt_frame.dart';
 import 'utils/perf_marks.dart';
 import 'utils/text_utils.dart';
 import '../gen/color.dart';
@@ -51,6 +54,9 @@ const double _midLstar = 50;
 
 class GCDrawer extends GCDrawerBase {
   final List<Shape> shapes = [];
+
+  /// The scene as last drawn whole, kept while only scoped Paints change it (see [RetainedScene]).
+  final RetainedScene retained = RetainedScene();
   final void Function(List<Shape>)? onShapesUpdated;
 
   /// What this drawer does with its own channels' frames, by mode: a standalone (image) drawer and an
@@ -404,7 +410,7 @@ class GCDrawer extends GCDrawerBase {
       // whatever was painted entirely inside it is gone; anything whose area is unknown stays.
       _dropInside(damage, keep);
       _dropErasedFromLayers(damage, keep);
-      shapes.add(RegionShape(damage, [...cycleStaging, ..._lateLoadedImages]));
+      shapes.add(RegionShape(damage, [...cycleStaging, ..._lateLoadedImages], ++retained.lastSerial));
       _lateLoadedImages.clear();
       if (!_fullRepaintRequested && _pastLayerBudget()) {
         _fullRepaintRequested = true;
@@ -413,6 +419,8 @@ class GCDrawer extends GCDrawerBase {
     } else {
       // A full-area Paint repaints the whole client area, so nothing the previous cycle left
       // survives it; a GC opened outside one (draw2d/GEF feedback) composites on top instead.
+      // Not a layer over the scene: the kept image then differs from what lies under the layers.
+      retained.epoch++;
       if (fullRepaint) {
         _fullRepaintRequested = false;
         _sceneTheme = cycleTheme;
@@ -433,6 +441,7 @@ class GCDrawer extends GCDrawerBase {
     onGCDispose?.call(List.of(shapes, growable: false));
     onShapesUpdated?.call(shapes);
     _reportInFrame();
+    _showPromptly();
     if (GcStats.on) {
       GcStats.commits++;
       GcStats.commitMicros += GcStats.now() - startedAt;
@@ -481,6 +490,18 @@ class GCDrawer extends GCDrawerBase {
       }
     }
     return layers > _maxRegionLayers && draws > 2 * _fullSceneDraws;
+  }
+
+  /// While a button is held, has the frame that shows this paint start now instead of at the next
+  /// vsync: the paint answers the pointer that drags the figure, and native SWT draws as soon as it
+  /// handles the event. Where the host takes no [askPromptFrame], the frame is built at once. Not in
+  /// a browser, which shows a frame only on its own animation frame: one drawn out of turn shows no
+  /// sooner and holds the page's thread.
+  static void _showPromptly() {
+    if (kIsWeb || !ActiveDragTracker.isPointerDown || askPromptFrame()) return;
+    final binding = SchedulerBinding.instance;
+    if (binding.schedulerPhase != SchedulerPhase.idle) return;
+    binding.scheduleWarmUpFrame();
   }
 
   /// Tells Java the frame that shows this paint has begun, which is when it sends the control's next
@@ -601,7 +622,7 @@ class GCDrawer extends GCDrawerBase {
           kept?.add(op);
         }
       }
-      if (kept != null) shapes[k] = RegionShape(layer.rect, kept);
+      if (kept != null) shapes[k] = RegionShape(layer.rect, kept, layer.serial);
     }
     if (dropped.isEmpty) return;
     collectShapeImages(shapes, keep);
@@ -993,13 +1014,78 @@ class GCDrawer extends GCDrawerBase {
 
   /// [_addDashedStroke] for an outline of straight segments, which is walked directly: the same
   /// runs as through path metrics, at a fraction of the cost.
-  bool _addDashedPolyline(List<Offset> points, Color color, {bool close = false}) {
+  ///
+  /// The outline of a [rectangle] (its corners clockwise from the top left) also carries its dashes
+  /// as rectangles, for [PathShape.gridQuads].
+  bool _addDashedPolyline(List<Offset> points, Color color, {bool close = false, bool rectangle = false}) {
     final pattern = _dashPattern;
     if (pattern == null) return false;
     _addShape(PathShape(_dashedPolyline(points, pattern, close: close), color, lineWidth, lineCap,
         lineJoin,
-        clipRect: _childClip));
+        clipRect: _childClip,
+        gridQuads: rectangle && dashedRectanglesAsQuads ? _dashedRectangleQuads(points, pattern, color) : null,
+        rectilinear: _rectilinear(points, close)));
     return true;
+  }
+
+  /// Whether every segment of the polyline through [points], closed when [close], runs along an axis.
+  static bool _rectilinear(List<Offset> points, bool close) {
+    final n = points.length;
+    for (var i = 0; i < (close ? n : n - 1); i++) {
+      final a = points[i], b = points[(i + 1) % n];
+      if (a.dx != b.dx && a.dy != b.dy) return false;
+    }
+    return n > 1;
+  }
+
+  /// The area the dashes of the rectangle through [corners] cover when stroked in [pattern], as
+  /// rectangles (left, top, right, bottom), each moved by the stroke's half-pixel shift: a dash's
+  /// piece along each side it runs on, and where it turns a corner the square its miter adds outside
+  /// that corner. Pieces may overlap, so only for an opaque [color]; and only for flat caps and
+  /// mitered joins, whose stroke these rectangles are. Null for any other.
+  Float32List? _dashedRectangleQuads(List<Offset> corners, List<double> pattern, Color color) {
+    final width = lineWidth;
+    if (color.a != 1 || width < 1 || corners.length != 4 ||
+        getStrokeCap(lineCap) != StrokeCap.butt || getStrokeJoin(lineJoin) != StrokeJoin.miter) {
+      return null;
+    }
+    final vertices = [...corners, corners.first];
+    final along = Float64List(5);
+    for (var k = 0; k < 4; k++) {
+      final a = vertices[k], b = vertices[k + 1];
+      if ((a.dx != b.dx) == (a.dy != b.dy)) return null;
+      along[k + 1] = along[k] + (b - a).distance;
+    }
+    final total = along[4];
+    final half = width / 2, shift = _strokeShift(width, true).dx;
+    final out = <double>[];
+    void quad(double l, double t, double r, double b) =>
+        out..add(l + shift)..add(t + shift)..add(r + shift)..add(b + shift);
+    Offset direction(int k) => (vertices[k + 1] - vertices[k]) / (along[k + 1] - along[k]);
+    final period = pattern.fold(0.0, (sum, d) => sum + d);
+    var distance = -(period > 0 ? (state.lineDashOffset ?? 0) % period : 0.0);
+    for (var index = 0; distance < total; index++) {
+      final length = pattern[index % pattern.length];
+      final s = math.max(distance, 0.0), e = math.min(distance + length, total);
+      distance += length;
+      if (index.isOdd || e <= s) continue;
+      for (var k = 0; k < 4; k++) {
+        final ps = math.max(s, along[k]), pe = math.min(e, along[k + 1]);
+        if (pe <= ps) continue;
+        final d = direction(k);
+        final p = vertices[k] + d * (ps - along[k]), q = vertices[k] + d * (pe - along[k]);
+        quad(math.min(p.dx, q.dx) - (d.dx == 0 ? half : 0), math.min(p.dy, q.dy) - (d.dy == 0 ? half : 0),
+            math.max(p.dx, q.dx) + (d.dx == 0 ? half : 0), math.max(p.dy, q.dy) + (d.dy == 0 ? half : 0));
+        // The dash runs on round the corner: the miter fills the square ahead of it and behind the
+        // next side.
+        if (k < 3 && s < along[k + 1] && e > along[k + 1]) {
+          final c = vertices[k + 1], next = direction(k + 1);
+          final x1 = c.dx + d.dx * half - next.dx * half, y1 = c.dy + d.dy * half - next.dy * half;
+          quad(math.min(c.dx, x1), math.min(c.dy, y1), math.max(c.dx, x1), math.max(c.dy, y1));
+        }
+      }
+    }
+    return Float32List.fromList(out);
   }
 
   static List<Offset> _offsets(List<int> points) => [
@@ -1506,7 +1592,7 @@ class GCDrawer extends GCDrawerBase {
     if (!isFilled &&
         _dashedStrokes && _addDashedPolyline(
             [rect.topLeft, rect.topRight, rect.bottomRight, rect.bottomLeft], color,
-            close: true)) {
+            close: true, rectangle: true)) {
       return;
     }
     _addShape(RectShape(rect, color, strokeWidth, lineCap, lineJoin,
@@ -1966,9 +2052,9 @@ class GCDrawer extends GCDrawerBase {
   }
 
 
-  Future<Uint8List?> _paintToPngBytes(List<Shape> shapesToRender) async {
+  Future<Uint8List?> _paintToReadBackBytes(List<Shape> shapesToRender) async {
     final image = await _paintToImage(shapesToRender);
-    final bytes = await ImageUtils.toBytes(image, ui.ImageByteFormat.png);
+    final bytes = await ImageUtils.readBackBytes(image);
     image.dispose();
     return bytes;
   }
@@ -2010,10 +2096,10 @@ class GCDrawer extends GCDrawerBase {
       // Java reads the application's own colours, whichever variant this client paints.
       final render = ref == 0 ? null : ImageUtils.remoteRender(ref);
       final forJava = render == null ? image! : await render.rasterise(inverted: false);
-      final pngBytes = await ImageUtils.toBytes(forJava, ui.ImageByteFormat.png);
-      // Binary path: raw PNG bytes, no base64 (the comm channel carries them verbatim).
-      if (pngBytes != null) {
-        EquoCommService.sendTo(state.wireType, state.id, WireChannel.imageResult, pngBytes);
+      final pixels = await ImageUtils.readBackBytes(forJava);
+      // Binary path, no base64 (the comm channel carries the bytes verbatim).
+      if (pixels != null) {
+        EquoCommService.sendTo(state.wireType, state.id, WireChannel.imageResult, pixels);
       }
     }
     // Unregistered: nothing here owns it, so nothing would ever dispose it.
@@ -2036,7 +2122,7 @@ class GCDrawer extends GCDrawerBase {
   /// Non-terminal counterpart to [_renderAndSend]: paints the current staged + committed shapes
   /// and sends the result on its own channel, without clearing state or unregistering listeners.
   Future<void> _renderSnapshotAndSend() async {
-    final bytes = await _paintToPngBytes([...shapes, ..._staging]);
+    final bytes = await _paintToReadBackBytes([...shapes, ..._staging]);
     if (bytes == null) return;
     EquoCommService.sendTo(state.wireType, state.id, WireChannel.imageSnapshotResult, bytes);
   }
@@ -2522,6 +2608,7 @@ class GCDrawer extends GCDrawerBase {
     super.dispose();
     _baseImage?.dispose();
     _baseImage = null;
+    retained.dispose();
 
     final seen = <ui.Image>{};
     disposeShapeImages(shapes, seen: seen, keep: _released);
@@ -2625,6 +2712,246 @@ String? paintedTextOf(List<Shape> shapes) {
   return parts.isEmpty ? null : parts.join(' ');
 }
 
+/// A GC canvas's scene as last drawn whole, kept as an image while only scoped Paints change it: a
+/// frame then draws the image and the layers committed since, not every shape held, and the layers
+/// are folded into the image as they come. A drag repaints a few rectangles of a large scene, and
+/// redrawing all of it every frame is what native toolkits avoid by keeping their pixels.
+///
+/// Exact by what a layer is: a scoped Paint erases its rectangle opaquely before drawing in it, so
+/// over the image a layer shows what it shows over the shapes the image was drawn from, and ops a
+/// later layer dropped from the shapes are erased in the image by that same layer. Under a transparent
+/// background the scene paints in a layer of its own, where a layer's erase clears: it clears the
+/// image's pixels as it would the shapes'. Kept only under an opaque or a transparent background, at a
+/// whole device pixel ratio (the image then lands on whole device pixels), for a scene large enough to
+/// be worth an image, once two scoped Paints have come in a row or the scene has stood still through a
+/// frame (the renderer keeps no picture between frames: a scene drawn shape by shape is drawn again
+/// whenever anything else on the screen changes), and on a renderer that draws into an image as it
+/// draws on the screen.
+class RetainedScene {
+  /// Bumped by a commit that is not a scoped Paint: the image then differs from what is under the layers.
+  int epoch = 0;
+
+  /// The serial of the newest layer; each scoped Paint takes the next.
+  int lastSerial = 0;
+
+  ui.Image? _image;
+  int _imageEpoch = -1;
+  int _imageSerial = 0;
+  int _imageFonts = -1;
+  double _imageScale = 0;
+  Size _imageSize = Size.zero;
+  Color? _imageBg;
+
+  /// The epoch and serial the last paint saw, to tell scoped Paints in a row.
+  int _seenEpoch = -1;
+  int _seenSerial = 0;
+  int _layersInARow = 0;
+
+  static final Paint _blit = Paint()..filterQuality = FilterQuality.none;
+
+  /// Draws [shapes] from the kept image when it still shows what they draw under their newest layers,
+  /// keeping one first when it is worth it; false when the caller has to draw them itself.
+  bool paint(ui.Canvas canvas, Size size, Color bg, List<Shape> shapes, double scale) {
+    if ((bg.alpha != 0xFF && bg.alpha != 0) || scale <= 0 || scale != scale.roundToDouble() || size.isEmpty) return false;
+    // A renderer that antialiases by multisampling (Impeller) draws into an image as it draws on the
+    // screen. One that does not (the web's) antialiases a path's edges in an image differently from on
+    // the screen, by a level here and there, so the kept image would not be the scene.
+    if (!_TriangleList.multisampled) return false;
+    if (epoch != _seenEpoch) {
+      _seenEpoch = epoch;
+      _layersInARow = 0;
+    } else if (lastSerial != _seenSerial) {
+      _layersInARow++;
+    }
+    _seenSerial = lastSerial;
+    final image = _image;
+    final valid = image != null &&
+        _imageEpoch == epoch &&
+        _imageScale == scale &&
+        _imageSize == size &&
+        _imageBg == bg &&
+        _imageFonts == _TextLayouts.generation;
+    var newer = 0;
+    if (valid) {
+      for (var k = 0; k < shapes.length; k++) {
+        final s = shapes[k];
+        if (s is RegionShape && s.serial > _imageSerial) newer++;
+      }
+    }
+    if (!valid || newer > _maxLayersOver) {
+      if (_draws(shapes) < _minDraws) return false;
+      if (_layersInARow < 2 && !_still) {
+        _watchStill();
+        return false;
+      }
+      _still = false;
+      _keep(shapes, size, bg, scale);
+      newer = 0;
+    }
+    _drawImage(canvas, scale);
+    if (newer > 0) {
+      final over = _over..clear();
+      for (var k = 0; k < shapes.length; k++) {
+        final s = shapes[k];
+        if (s is RegionShape && s.serial > _imageSerial) over.add(s);
+      }
+      if (GcStats.on) {
+        GcStats.layersOver += over.length;
+        for (final s in over) {
+          GcStats.opsOver += (s as RegionShape).ops.length;
+        }
+      }
+      _held = shapes;
+      if (!_folding) _fold(over, size, bg, scale);
+      drawShapeRun(canvas, over, background: bg);
+      over.clear();
+    }
+    if (GcStats.on) GcStats.retainedFrames++;
+    return true;
+  }
+
+  final List<Shape> _over = [];
+
+  /// Whether an image with the layers drawn over the kept one is being made.
+  bool _folding = false;
+
+  /// Makes an image of the kept one with [over] drawn on it, off this thread, and keeps it in its
+  /// place once made: until then each frame draws the layers over the kept image, and after, only
+  /// the layers that came since. A layer a drag left partly showing is then not drawn again on every
+  /// frame after it. One at a time, so a renderer that falls behind is not given images that no frame
+  /// would show.
+  void _fold(List<Shape> over, Size size, Color bg, double scale) {
+    final base = _image!, serial = lastSerial;
+    final picture = _record(scale, (c) {
+      _drawImage(c, scale);
+      drawShapeRun(c, over, background: bg);
+    });
+    _folding = true;
+    picture.toImage(base.width, base.height).then((image) {
+      picture.dispose();
+      _folding = false;
+      if (_disposed || !identical(_image, base)) {
+        image.dispose();
+        return;
+      }
+      base.dispose();
+      _image = image;
+      _imageSerial = serial;
+      _foldHeld(size, bg, scale);
+    }, onError: (Object _) {
+      picture.dispose();
+      _folding = false;
+    });
+  }
+
+  /// The shapes the last frame drew layers of over the image.
+  List<Shape>? _held;
+
+  /// Folds the layers of [_held] that came after the image just made, without waiting for the next
+  /// frame to start it.
+  void _foldHeld(Size size, Color bg, double scale) {
+    final held = _held;
+    if (held == null || _imageEpoch != epoch) return;
+    final over = _over..clear();
+    for (var k = 0; k < held.length; k++) {
+      final s = held[k];
+      if (s is RegionShape && s.serial > _imageSerial) over.add(s);
+    }
+    if (over.isNotEmpty) _fold(over, size, bg, scale);
+    over.clear();
+  }
+
+  void _drawImage(ui.Canvas c, double scale) {
+    final image = _image!;
+    c.drawImageRect(image, Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
+        Rect.fromLTWH(0, 0, image.width / scale, image.height / scale), _blit);
+  }
+
+  /// What [draw] draws on a canvas in the scene's units that maps to device pixels.
+  static ui.Picture _record(double scale, void Function(ui.Canvas) draw) {
+    final recorder = ui.PictureRecorder();
+    final c = ui.Canvas(recorder);
+    c.scale(scale);
+    // Its canvas already maps to device pixels.
+    final ratio = _RenderHints.devicePixelRatio;
+    _RenderHints.devicePixelRatio = 1;
+    try {
+      draw(c);
+    } finally {
+      _RenderHints.devicePixelRatio = ratio;
+    }
+    return recorder.endRecording();
+  }
+
+  /// Notifies when the scene, drawn shape by shape, has stayed the same through a frame: the frame
+  /// drew it again for whatever else changed on the screen, as every later one would, so it is now
+  /// worth keeping as an image (the painter repaints and keeps it).
+  final _Still still = _Still();
+  bool _still = false;
+  bool _watching = false;
+  bool _disposed = false;
+
+  void _watchStill() {
+    if (_watching) return;
+    _watching = true;
+    final drawnEpoch = epoch, drawnSerial = lastSerial;
+    // After the frame that drew it, and then after the next frame, if there is one.
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        _watching = false;
+        if (_disposed || epoch != drawnEpoch || lastSerial != drawnSerial) return;
+        _still = true;
+        still._ring();
+      });
+    });
+  }
+
+  void _keep(List<Shape> shapes, Size size, Color bg, double scale) {
+    final picture = _record(scale, (c) {
+      if (bg.alpha != 0) c.drawRect(Offset.zero & size, Paint()..color = bg);
+      drawShapeRun(c, shapes, background: bg);
+    });
+    _image?.dispose();
+    _image = picture.toImageSync((size.width * scale).ceil(), (size.height * scale).ceil());
+    picture.dispose();
+    _imageEpoch = epoch;
+    _imageSerial = lastSerial;
+    _imageScale = scale;
+    _imageSize = size;
+    _imageBg = bg;
+    _imageFonts = _TextLayouts.generation;
+    if (GcStats.on) GcStats.retainedKeeps++;
+  }
+
+  static int _draws(List<Shape> shapes) {
+    var n = 0;
+    for (var k = 0; k < shapes.length; k++) {
+      final s = shapes[k];
+      n += s is RegionShape ? 1 + s.ops.length : 1;
+    }
+    return n;
+  }
+
+  void dispose() {
+    _image?.dispose();
+    _image = null;
+    _held = null;
+    if (!_disposed) still.dispose();
+    _disposed = true;
+  }
+
+  /// The fewest draws a scene needs to be kept as an image: a small one costs less to draw than to
+  /// copy, and an image costs memory.
+  static const int _minDraws = 1500;
+
+  /// The most layers drawn over the image before it is drawn anew with them.
+  static const int _maxLayersOver = 24;
+}
+
+class _Still extends ChangeNotifier {
+  void _ring() => notifyListeners();
+}
+
 class ScenePainter extends CustomPainter implements PaintedTextSource {
   @override
   String? get paintedText => paintedTextOf(shapes);
@@ -2632,8 +2959,11 @@ class ScenePainter extends CustomPainter implements PaintedTextSource {
   // Repaints on a font change too: the text shapes lay out again in a font that loaded after them.
   // The app's zoom too: which rectangles a run draws depends on where their edges land on device
   // pixels, and the zoom is applied above this painter, out of the canvas transform.
-  ScenePainter(this.bg, this.shapes, {this.originY = 0, required this.devicePixelRatio})
-      : super(repaint: _repaint);
+  ScenePainter(this.bg, this.shapes, {this.originY = 0, required this.devicePixelRatio, this.retained})
+      : super(repaint: retained == null ? _repaint : Listenable.merge([_repaint, retained.still]));
+
+  /// Where the drawer keeps the scene as last drawn whole; null for a painter that draws it every time.
+  final RetainedScene? retained;
   final Color bg;
   final List<Shape> shapes;
 
@@ -2664,7 +2994,10 @@ class ScenePainter extends CustomPainter implements PaintedTextSource {
     _RenderHints.devicePixelRatio = devicePixelRatio * appScaleNotifier.value;
     final startedAt = GcStats.on ? GcStats.now() : 0;
     try {
-      drawShapeRun(canvas, shapes, background: bg);
+      final kept = retained;
+      if (kept == null || originY != 0 || !kept.paint(canvas, size, bg, shapes, devicePixelRatio * appScaleNotifier.value)) {
+        drawShapeRun(canvas, shapes, background: bg);
+      }
     } finally {
       _RenderHints.devicePixelRatio = 1;
     }
@@ -2795,6 +3128,13 @@ void drawShapeRun(ui.Canvas c, List<Shape> shapes, {ui.Color? background}) {
       i = end;
       continue;
     }
+    if (s is XorShape) {
+      if (clipped) c.restore();
+      clipped = false;
+      open = null;
+      i = _drawXorRun(c, shapes, i);
+      continue;
+    }
     if (!s.clipsBody) {
       if (clipped) c.restore();
       clipped = false;
@@ -2804,7 +3144,7 @@ void drawShapeRun(ui.Canvas c, List<Shape> shapes, {ui.Color? background}) {
       i++;
       continue;
     }
-    if (!gridRead && s is RectShape && s.clipRect != null) {
+    if (!gridRead && (s is RectShape || s is PathShape) && s.clipRect != null) {
       _grid.read(c);
       gridRead = true;
     }
@@ -2821,7 +3161,7 @@ void drawShapeRun(ui.Canvas c, List<Shape> shapes, {ui.Color? background}) {
         if (GcStats.on) GcStats.clips++;
       }
     }
-    if (_approximate && s is OvalShape && i + 1 < shapes.length && shapes[i + 1] is OvalShape) {
+    if (_approximate && s is OvalShape && _OvalAtlas.mayFollow(shapes, i)) {
       if (!gridRead) {
         _grid.read(c);
         gridRead = true;
@@ -2905,6 +3245,143 @@ void drawShapeRun(ui.Canvas c, List<Shape> shapes, {ui.Color? background}) {
     ..dx = outerDx
     ..dy = outerDy;
 }
+
+/// Draws the run of XOR shapes from [start] on, in as few layers as stay exact, and returns the
+/// index after the run.
+///
+/// A layer composited with [BlendMode.difference] changes nothing where it is transparent, so one
+/// bounded to what its shapes paint draws what an unbounded one does. Shapes whose areas do not meet
+/// can share a layer: each pixel then holds at most one of them, which the composite treats exactly
+/// as it would treat that shape alone. And XOR draws on areas that do not meet act on different
+/// pixels, so their order does not matter: a shape joins the earliest layer that nothing it meets
+/// is drawn in or after, and a shape meeting one in the last layer opens a new one. The run ends
+/// at the first shape that is not XOR or cannot say what it paints, which is drawn in its place.
+int _drawXorRun(ui.Canvas c, List<Shape> shapes, int start) {
+  final first = shapes[start] as XorShape;
+  if (first.layerBounds == null) {
+    if (GcStats.on) {
+      GcStats.xorLayers++;
+      GcStats.xorShapes++;
+    }
+    first.draw(c);
+    return start + 1;
+  }
+  var end = start;
+  while (end < shapes.length) {
+    final next = shapes[end];
+    if (next is! XorShape || next.layerBounds == null) break;
+    end++;
+  }
+  final layers = _xorLayers;
+  var used = 0;
+  final footprints = _TriangleList.multisampled && _readsGrid(c);
+  for (var k = start; k < end; k++) {
+    final xor = shapes[k] as XorShape;
+    final bounds = footprints && xor.coverageInArea ? _deviceFootprint(xor.areaAt(_grid.scale)) : xor.layerBounds!;
+    var target = used;
+    for (var l = used - 1; l >= 0; l--) {
+      if (layers[l].meets(bounds)) break;
+      target = l;
+    }
+    if (target == used) {
+      if (used == layers.length) layers.add(_XorLayer());
+      layers[used].clear();
+      used++;
+    }
+    layers[target].add(k, bounds);
+  }
+  // A layer's shapes go as one run: its members share no pixel, so drawn together they lay down what
+  // they lay down one member at a time, and their dashes and rectangles can join one triangle list.
+  if (_xorDepth == _xorShapes.length) _xorShapes.add([]);
+  final joined = _xorShapes[_xorDepth++];
+  for (var l = 0; l < used; l++) {
+    final layer = layers[l];
+    c.saveLayer(layer.union, XorShape.layerPaint);
+    if (GcStats.on) GcStats.xorLayerKpx += _deviceArea(c, layer.union) / 1000;
+    joined.clear();
+    for (var m = 0; m < layer.count; m++) {
+      joined.addAll((shapes[layer.members[m]] as XorShape).children);
+    }
+    drawShapeRun(c, joined);
+    c.restore();
+  }
+  joined.clear();
+  _xorDepth--;
+  if (GcStats.on) {
+    GcStats.xorLayers += used;
+    GcStats.xorShapes += end - start;
+  }
+  return end;
+}
+
+/// What a stroke [width] wide along axis-aligned segments within [bounds] covers on a canvas of
+/// [scale] device pixels per unit that multisamples: half its width each side, at least half a device
+/// pixel (the renderer widens a thinner stroke to one), moved by its [_strokeShift]. Square corners
+/// take no join or cap further out.
+Rect _rectilinearStroke(Rect bounds, double width, double scale) {
+  final half = math.max(width, 1 / scale) / 2, shift = _strokeShift(width, true).dx;
+  return Rect.fromLTRB(
+      bounds.left - half + shift, bounds.top - half + shift, bounds.right + half + shift, bounds.bottom + half + shift);
+}
+
+/// [r]'s area in device pixels under [c]'s transform, for [GcStats].
+double _deviceArea(ui.Canvas c, Rect r) {
+  final m = c.getTransform(), ratio = _RenderHints.devicePixelRatio;
+  final sx = math.sqrt(m[0] * m[0] + m[1] * m[1]) * ratio, sy = math.sqrt(m[4] * m[4] + m[5] * m[5]) * ratio;
+  return r.width * sx * r.height * sy;
+}
+
+/// Reads [_grid] for [c]; whether its transform maps canvas units to device pixels by a scale alone.
+bool _readsGrid(ui.Canvas c) {
+  _grid.read(c);
+  return _grid.scale > 0;
+}
+
+/// The device pixels [area] reaches into, in canvas units: [_grid] has been read for the canvas. A
+/// shape that paints only within [area] on a multisampled canvas covers no pixel outside it, so two
+/// shapes whose footprints do not overlap share no pixel, however close their geometry comes.
+Rect _deviceFootprint(Rect area) {
+  final scale = _grid.scale, inv = 1 / scale, dx = _grid.dx, dy = _grid.dy;
+  return Rect.fromLTRB(
+      ((area.left * scale + dx).floorToDouble() - dx) * inv,
+      ((area.top * scale + dy).floorToDouble() - dy) * inv,
+      ((area.right * scale + dx).ceilToDouble() - dx) * inv,
+      ((area.bottom * scale + dy).ceilToDouble() - dy) * inv);
+}
+
+/// The XOR shapes one layer draws: their indices in the run and their areas. Reused across runs.
+final class _XorLayer {
+  final List<int> members = [];
+  final List<Rect> areas = [];
+  Rect union = Rect.zero;
+
+  int get count => members.length;
+
+  void clear() {
+    members.clear();
+    areas.clear();
+  }
+
+  void add(int index, Rect area) {
+    union = members.isEmpty ? area : union.expandToInclude(area);
+    members.add(index);
+    areas.add(area);
+  }
+
+  bool meets(Rect area) {
+    if (!union.overlaps(area)) return false;
+    for (var k = 0; k < areas.length; k++) {
+      if (areas[k].overlaps(area)) return true;
+    }
+    return false;
+  }
+}
+
+final List<_XorLayer> _xorLayers = [];
+
+/// The shapes of one XOR layer joined, a list per nesting depth: a layer's shapes may hold XOR shapes.
+final List<List<Shape>> _xorShapes = [];
+int _xorDepth = 0;
 
 /// [color] as ARGB. A paint draws with a few colours, each the same object every time, and
 /// [Color.toARGB32] works it out from floats on every call: the last few are kept.
@@ -3072,6 +3549,12 @@ class _ConvexFill implements _Piece {
 @visibleForTesting
 bool polylinesJoinRuns = kIsWeb;
 
+/// Whether a dashed rectangle outline carries its dashes as rectangles ([PathShape.gridQuads]): on the
+/// web, where the engine strokes the dashed path and rasterizes its coverage on the CPU. Impeller
+/// strokes it on the GPU for less than the triangles cost.
+@visibleForTesting
+bool dashedRectanglesAsQuads = kIsWeb;
+
 /// Forces whether runs take the canvas to multisample, in place of asking the engine.
 @visibleForTesting
 bool? debugMultisampled;
@@ -3109,6 +3592,23 @@ class _OvalAtlas {
 
   /// Whether a run may start at [first] followed by [second], told without working out their
   /// sprites: where a hairline outline follows every fill, no run forms, and none is looked for.
+  /// Whether a run as long as [drawRun] draws could start at [start]: [_fewest] ovals under one clip.
+  /// Read before the canvas transform, which a figure of fewer ovals (a zoomed diagram draws each
+  /// emitter as a fill and an outline, under a transform of its own) would read for nothing.
+  static bool mayFollow(List<Shape> shapes, int start) {
+    if (start + _fewest > shapes.length) return false;
+    final first = shapes[start];
+    for (var k = start + 1; k < start + _fewest; k++) {
+      final s = shapes[k];
+      if (s is! OvalShape || !_sameClips(s, first)) return false;
+    }
+    return true;
+  }
+
+  /// Whether [s] has [first]'s clip and is drawn under the clip [first] is: a run is drawn under its
+  /// first oval's.
+  static bool _sameClips(Shape s, Shape first) => s.clipRect == first.clipRect && _runClip(s) == _runClip(first);
+
   static bool mayStart(OvalShape first, OvalShape second) =>
       _grid.scale != 0 && _wideEnough(first) && _wideEnough(second);
 
@@ -3163,12 +3663,12 @@ class _OvalAtlas {
   /// Draws the ovals from [start] that share its clip as one atlas draw, and returns how many; 0 when
   /// fewer than [_fewest] can.
   static int drawRun(ui.Canvas c, List<Shape> shapes, int start) {
-    final clip = shapes[start].clipRect;
+    final first = shapes[start];
     var end = start;
     var missing = false;
     while (end < shapes.length) {
       final s = shapes[end];
-      if (s is! OvalShape || s.clipRect != clip) break;
+      if (s is! OvalShape || !_sameClips(s, first)) break;
       final key = _key(s);
       if (key < 0) break;
       final k = end - start;
@@ -3429,7 +3929,8 @@ bool _mayJoinRun(Shape s) =>
     (s is RectShape && s.mayJoinRun) ||
     ((_approximate || _TriangleList.multisampled) && s is PolygonShape && s.isFilled && s.points.length >= 6) ||
     (_approximate && s is GradientRectShape && s._alongAnAxis) ||
-    (polylinesJoinRuns && _approximate && s is PolylineShape && !s.isFilled && s.points.length >= 4);
+    (polylinesJoinRuns && _approximate && s is PolylineShape && !s.isFilled && s.points.length >= 4) ||
+    (s is PathShape && (s.gridQuads?.isNotEmpty ?? false));
 
 /// What a triangle run can draw [s] as, or null when it is drawn on its own.
 _Piece? _pieceOf(Shape s, double px) {
@@ -3449,6 +3950,7 @@ _Piece? _pieceOf(Shape s, double px) {
   if (s is RectShape) return s.joinsRun ? s : null;
   // Where the canvas multisamples, a convex fill is its own triangles and paints what its path does.
   if (s is PolygonShape) return _approximate || _TriangleList.multisampled ? _ConvexFill.of(s, px) : null;
+  if (s is PathShape) return s._quadsJoinRun ? s : null;
   if (!_approximate) return null;
   if (s is GradientRectShape) return s._onGrid ? s : null;
   if (s is PolylineShape) return _PolylineStroke.of(s, px);
@@ -3758,12 +4260,18 @@ int _trianglesFrom(List<Shape> shapes, int start, double px) {
   return end - start;
 }
 
-/// The clip [s] has to be drawn under: none for an on-grid rectangle wholly inside its clip, which then
-/// clips away nothing; [_grid] has been read for the run's canvas.
+/// The clip [s] has to be drawn under: none when what it paints lies wholly inside its clip, which
+/// then clips away nothing: an on-grid rectangle's exact area, a path's on-grid quads, or the painted
+/// bounds of a shape no triangle run takes, which is drawn as itself either way. [_grid] has been read
+/// for the run's canvas.
 Rect? _runClip(Shape s) {
   final clip = s.clipRect;
-  if (clip == null || s is! RectShape || !s.joinsRun) return clip;
-  return _containsRect(clip, s.exactArea) ? null : clip;
+  if (clip == null) return null;
+  if (s is PathShape && s._quadsJoinRun && _containsRect(clip, s.quadBounds)) return null;
+  if (s is RectShape && s.joinsRun && _containsRect(clip, s.exactArea)) return null;
+  if (_mayJoinRun(s)) return clip;
+  final area = s.paintedBounds;
+  return area != null && _containsRect(clip, area) ? null : clip;
 }
 
 /// Pieces in [_run], and shapes in [_passed], of the last [_trianglesFrom].
@@ -3891,9 +4399,13 @@ bool _containsRect(Rect outer, Rect inner) =>
 /// SWT erases the damaged rectangle before the application paints it and keeps every pixel outside
 /// untouched; a composite that reproduces both is indistinguishable from a full repaint.
 class RegionShape extends Shape {
-  RegionShape(this.rect, this.ops);
+  RegionShape(this.rect, this.ops, [this.serial = 0]);
   final Rect rect;
   final List<Shape> ops;
+
+  /// The scoped Paint it came from, counted per drawer from 1; kept by a copy with ops dropped. 0 for
+  /// one not counted, which a [RetainedScene] takes as older than any it kept.
+  final int serial;
 
   @override
   bool get holdsImages => ops.any((s) => s.holdsImages);
@@ -3986,6 +4498,10 @@ class EraseShape extends Shape {
   String describe() => 'Erase ${_dr(rect)}';
 }
 
+/// What an XOR layer's bounds add around its shapes' painted area, in GC units: room for the
+/// antialiased fringe, which may reach past a shape's geometry.
+const double _xorMargin = 2;
+
 /// Ops drawn while `GC.setXORMode(true)` was in force.
 ///
 /// SWT's XOR combines source and destination bitwise. Flutter has no bitwise blend, but
@@ -4003,15 +4519,62 @@ class XorShape extends Shape {
   @override
   bool get holdsImages => children.any((s) => s.holdsImages);
 
+  static final Paint layerPaint = Paint()..blendMode = BlendMode.difference;
+
+  /// The layer this shape needs: what its shapes paint, widened by [_xorMargin] for their
+  /// antialiased edges. Null when any of them cannot say what it paints.
+  Rect? get layerBounds => _area?.inflate(_xorMargin);
+
+  /// Whether, on a canvas that multisamples, its shapes cover only the device pixels their geometry
+  /// reaches into, all within [_area]: rectangles, paths and filled polygons, which the renderer
+  /// tessellates. A shape drawn with an antialiased fringe of its own past its geometry (a line, an
+  /// oval, text, an image) needs [_xorMargin] around it.
+  late final bool coverageInArea = _area != null &&
+      children.every((s) => s is RectShape || s is PathShape || (s is PolygonShape && s.isFilled));
+
+  /// What its shapes paint on a canvas of [scale] device pixels per unit that multisamples, where
+  /// [coverageInArea]: [_area] with each stroked path's area as [PathShape.strokedAreaAt] gives it.
+  Rect areaAt(double scale) {
+    Rect? union;
+    for (final s in children) {
+      final b = s is PathShape
+          ? s.strokedAreaAt(scale)
+          : s is RectShape && !s.isFilled
+              ? _rectilinearStroke(s.rect, s.strokeWidth, scale)
+              : s.paintedBounds!;
+      union = union == null ? b : union.expandToInclude(b);
+    }
+    return union!;
+  }
+
+  /// What its shapes paint, as each reports it; null when any of them cannot say.
+  Rect? get _area {
+    if (_areaKnown) return _areaValue;
+    _areaKnown = true;
+    Rect? union;
+    for (final s in children) {
+      final b = s is PathShape ? s.strokedArea : s.paintedBounds;
+      if (b == null) return null;
+      union = union == null ? b : union.expandToInclude(b);
+    }
+    return _areaValue = union;
+  }
+
+  Rect? _areaValue;
+  bool _areaKnown = false;
+
   @override
   void draw(ui.Canvas c) {
-    c.saveLayer(null, Paint()..blendMode = BlendMode.difference);
+    c.saveLayer(layerBounds, layerPaint);
     drawShapeRun(c, children);
     c.restore();
   }
 
-  // No paintedBounds and no opaqueCoverage on purpose: XOR feedback never hides what is under it,
-  // so a cycle carrying it must not be treated as covering an earlier one.
+  // Where it paints, so a later Paint that erases it all lets it go: a dragged ghost leaves an
+  // earlier layer as soon as no part of it shows. No opaqueCoverage on purpose: XOR feedback never
+  // hides what is under it, so a cycle carrying it must not be treated as covering an earlier one.
+  @override
+  Rect? get paintedBounds => _area;
 
   @override
   String toString() => 'Xor [${children.length} shapes]';
@@ -5923,9 +6486,9 @@ final class _GradientKey {
       other.to == to && other.begin == begin && other.end == end;
 }
 
-class PathShape extends Shape {
+class PathShape extends Shape implements _Piece {
   PathShape(Path path, this.color, this.strokeWidth, this.lineCap, this.lineJoin,
-      {this.isFilled = false, this.clipRect})
+      {this.isFilled = false, this.clipRect, this.gridQuads, this.rectilinear = false})
       : _path = path,
         _source = null,
         _by = Offset.zero;
@@ -5935,7 +6498,9 @@ class PathShape extends Shape {
   PathShape.of(_PathSource source, Offset by, this.color, this.strokeWidth, this.lineCap, this.lineJoin,
       {this.isFilled = false, this.clipRect})
       : _source = source,
-        _by = by;
+        _by = by,
+        gridQuads = null,
+        rectilinear = false;
 
   final _PathSource? _source;
   final Offset _by;
@@ -5949,7 +6514,8 @@ class PathShape extends Shape {
     return source != null && _path == null
         ? PathShape.of(source, _by + by, color, strokeWidth, lineCap, lineJoin,
             isFilled: isFilled, clipRect: clipRect)
-        : PathShape(path.shift(by), color, strokeWidth, lineCap, lineJoin, isFilled: isFilled, clipRect: clipRect);
+        : PathShape(path.shift(by), color, strokeWidth, lineCap, lineJoin,
+            isFilled: isFilled, clipRect: clipRect, rectilinear: rectilinear);
   }
 
   final Color color;
@@ -5960,14 +6526,98 @@ class PathShape extends Shape {
   @override
   final Rect? clipRect;
 
+  /// Whether every segment of the path runs along an axis, as a rectangle's outline does: a stroke
+  /// then turns only square corners, which no join or cap takes further than half its width out.
+  final bool rectilinear;
+
   @override
   bool get clipsBody => true;
 
   @override
   void draw(ui.Canvas c) => _drawClipped(c, this);
 
+  /// The area this path's stroke covers, as rectangles (left, top, right, bottom) in one opaque
+  /// colour, when it is that: where all their edges land on whole device pixels they are drawn in
+  /// its place, as triangles covering wholly the pixels the stroke covers. The engine otherwise
+  /// strokes the path and rasterizes its coverage on the CPU, under Skwasm.
+  final Float32List? gridQuads;
+  List<ui.Vertices>? _quadTriangles;
+  static final _DeviceGrid _quadGrid = _DeviceGrid();
+  double _fitScale = 0, _fitDx = 0, _fitDy = 0;
+  bool _fits = false;
+
+  bool _quadsFit(ui.Canvas c, Float32List quads) => _quadsOnGrid(_quadGrid..read(c), quads);
+
+  /// Whether every edge of [quads] lands on a whole device pixel of [grid].
+  bool _quadsOnGrid(_DeviceGrid grid, Float32List quads) {
+    if (grid.scale == _fitScale && grid.dx == _fitDx && grid.dy == _fitDy) return _fits;
+    _fitScale = grid.scale;
+    _fitDx = grid.dx;
+    _fitDy = grid.dy;
+    var fits = grid.scale != 0;
+    for (var i = 0; fits && i + 3 < quads.length; i += 4) {
+      fits = grid.onX(quads[i]) && grid.onY(quads[i + 1]) && grid.onX(quads[i + 2]) && grid.onY(quads[i + 3]);
+    }
+    return _fits = fits;
+  }
+
+  List<ui.Vertices> _buildQuadTriangles(Float32List quads) {
+    final argb = _argbOf(color), perList = _TriangleList.maxVertices ~/ _TriangleList.quadVertices * 4;
+    return <ui.Vertices>[
+      for (var from = 0; from < quads.length; from += perList)
+        () {
+          final to = math.min(quads.length, from + perList), count = (to - from) ~/ 4;
+          final list = _TriangleList(count * _TriangleList.quadVertices, count * _TriangleList.quadIndices, 1);
+          for (var i = from; i + 3 < to; i += 4) {
+            list.addQuad(quads[i], quads[i + 1], quads[i + 2], quads[i + 3], argb);
+          }
+          return list.build();
+        }(),
+    ];
+  }
+
+  /// The box around [gridQuads].
+  late final Rect quadBounds = () {
+    final q = gridQuads!;
+    var l = q[0], t = q[1], r = q[2], b = q[3];
+    for (var i = 4; i + 3 < q.length; i += 4) {
+      l = math.min(l, q[i]);
+      t = math.min(t, q[i + 1]);
+      r = math.max(r, q[i + 2]);
+      b = math.max(b, q[i + 3]);
+    }
+    return Rect.fromLTRB(l, t, r, b);
+  }();
+
+  /// Whether a run may take [gridQuads] in place of this path: there are some, and they land on whole
+  /// device pixels of the run's canvas, read into [_grid].
+  bool get _quadsJoinRun {
+    final quads = gridQuads;
+    return quads != null && quads.isNotEmpty && _quadsOnGrid(_grid, quads);
+  }
+
+  // As a piece of a triangle run: its quads, drawn as they are on their own.
+  @override
+  int get vertices => gridQuads!.length ~/ 4 * _TriangleList.quadVertices;
+  @override
+  int get indices => gridQuads!.length ~/ 4 * _TriangleList.quadIndices;
+  @override
+  void addTo(_TriangleList list) {
+    final quads = gridQuads!, argb = _argbOf(color);
+    for (var i = 0; i + 3 < quads.length; i += 4) {
+      list.addQuad(quads[i], quads[i + 1], quads[i + 2], quads[i + 3], argb);
+    }
+  }
+
   @override
   void paintBody(ui.Canvas c) {
+    final quads = gridQuads;
+    if (quads != null && quads.isNotEmpty && _quadsFit(c, quads)) {
+      for (final triangles in _quadTriangles ??= _buildQuadTriangles(quads)) {
+        c.drawVertices(triangles, BlendMode.dst, _runPaint);
+      }
+      return;
+    }
     final thin = isFilled ? null : _ThinStroke.of(c, strokeWidth);
     _strokeAligned(c, strokeWidth, !isFilled, () => c.drawPath(path, _strokePaint(strokeWidth, !isFilled)
       ..color = color
@@ -5976,6 +6626,16 @@ class PathShape extends Shape {
       ..strokeCap = getStrokeCap(lineCap)
       ..strokeJoin = getStrokeJoin(lineJoin)));
   }
+
+  /// An area this path paints within, for an XOR layer: its bounds, widened by what a stroke can
+  /// reach past them (a miter join at the default limit of 4 reaches twice the stroke width) and by
+  /// the pixel a stroke is aligned by.
+  Rect get strokedArea => path.getBounds().inflate(isFilled ? 1 : 2 * math.max(strokeWidth, 1) + 1);
+
+  /// [strokedArea] on a canvas of [scale] device pixels per unit that multisamples, exactly where it
+  /// can be: a [rectilinear] stroke's, as [_rectilinearStroke] gives it.
+  Rect strokedAreaAt(double scale) =>
+      isFilled || !rectilinear ? strokedArea : _rectilinearStroke(path.getBounds(), strokeWidth, scale);
 
   @override
   String toString() => '${isFilled ? "Fill" : "Draw"}Path';
@@ -6276,6 +6936,10 @@ class PolygonShape extends Shape {
 }
 
 class PolylineShape extends Shape {
+  // As a polygon's outline: a miter join at the default limit of 4 reaches twice the stroke width.
+  @override
+  late final Rect? paintedBounds = _pointsBounds(points, isFilled ? 1 : 2 * math.max(strokeWidth, 1) + 1);
+
   PolylineShape(this.points, this.color, this.strokeWidth, this.lineCap,
       this.lineJoin, {this.isFilled = false, this.clipRect});
   final List<int> points;

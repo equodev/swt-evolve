@@ -268,7 +268,7 @@ class GCImpl<T extends GCSwt, V extends VGC> extends GCState<T, V> {
     return CustomPaint(
       size: bounds,
       painter: ScenePainter(shapes.isEmpty ? Colors.transparent : canvasBg, shapes,
-          devicePixelRatio: View.of(context).devicePixelRatio),
+          devicePixelRatio: View.of(context).devicePixelRatio, retained: _drawer.retained),
     );
   }
 

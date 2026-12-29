@@ -526,47 +526,54 @@ public class GCHelper {
     }
 
     /**
-     * Updates an image from raw PNG bytes received over the binary comm channel — the desktop
-     * D→J image path. No base64 is involved (the bytes arrive verbatim via {@code sendBytes}).
+     * Updates an image from the read-back bytes received over the binary comm channel (a PNG, or
+     * floats: see {@link dev.equo.swt.ReadBackPixels}) — the desktop D→J image path. No base64 is
+     * involved (the bytes arrive verbatim via {@code sendBytes}).
+     * Returns the pixels the image was given, or null when it kept its own.
      */
-    public static void updateImageFromPngBytes(Image dartImage, Image swtSource, byte[] pngBytes) {
+    public static ImageData updateImageFromPngBytes(Image dartImage, Image swtSource, byte[] pngBytes) {
         // No pixels: the client could not read the frame back.
-        if (pngBytes == null || pngBytes.length == 0) return;
-        updateImageFrom(dartImage, swtSource, new java.io.ByteArrayInputStream(pngBytes));
+        if (pngBytes == null || pngBytes.length == 0) return null;
+        return updateImageFrom(dartImage, swtSource, pngBytes, 0, pngBytes.length);
     }
 
     /**
      * Same, from a buffer the comm lends for the call: the PNG is decoded where it arrived, so the
      * payload is not copied out first.
      */
-    public static void updateImageFromPngBytes(Image dartImage, Image swtSource, java.nio.ByteBuffer pngBytes) {
-        if (pngBytes == null || !pngBytes.hasRemaining()) return;
+    public static ImageData updateImageFromPngBytes(Image dartImage, Image swtSource, java.nio.ByteBuffer pngBytes) {
+        if (pngBytes == null || !pngBytes.hasRemaining()) return null;
         if (!pngBytes.hasArray()) {
             byte[] copy = new byte[pngBytes.remaining()];
             pngBytes.duplicate().get(copy);
-            updateImageFromPngBytes(dartImage, swtSource, copy);
-            return;
+            return updateImageFromPngBytes(dartImage, swtSource, copy);
         }
-        updateImageFrom(dartImage, swtSource, new java.io.ByteArrayInputStream(pngBytes.array(),
-                pngBytes.arrayOffset() + pngBytes.position(), pngBytes.remaining()));
+        return updateImageFrom(dartImage, swtSource, pngBytes.array(),
+                pngBytes.arrayOffset() + pngBytes.position(), pngBytes.remaining());
     }
 
-    private static void updateImageFrom(Image dartImage, Image swtSource, java.io.InputStream png) {
+    private static ImageData updateImageFrom(Image dartImage, Image swtSource, byte[] bytes, int offset, int length) {
         try {
-            ImageData newData = new ImageData(png);
-            if (dartImage.getImpl() instanceof DartImage) { DartImage di = (DartImage) dartImage.getImpl();
-                di._updateImageData(newData);
-                // The buffer now holds what the render side drew, so it may go on the wire again.
-                di.renderOwnsPixels = false;
-                // Its pixels changed, so a client that holds it by name has to be sent it again.
-                dev.equo.swt.Serializer.forgetResource(di.getValue());
-            }
-            if (swtSource != null && !(swtSource.getImpl() instanceof DartImage)) {
-                swtSource.getImpl()._updateImageData(newData);
-            }
+            return updateImageFrom(dartImage, swtSource, dev.equo.swt.ReadBackPixels.decode(bytes, offset, length));
         } catch (Exception e) {
             System.err.println("[GCHelper] Failed to update image from PNG bytes: " + e.getMessage());
+            return null;
         }
+    }
+
+    /** Gives {@code dartImage} (and its native source, if any) the pixels the render side drew. */
+    static ImageData updateImageFrom(Image dartImage, Image swtSource, ImageData newData) {
+        if (dartImage.getImpl() instanceof DartImage) { DartImage di = (DartImage) dartImage.getImpl();
+            di._updateImageData(newData);
+            // The buffer now holds what the render side drew, so it may go on the wire again.
+            di.renderOwnsPixels = false;
+            // Its pixels changed, so a client that holds it by name has to be sent it again.
+            dev.equo.swt.Serializer.forgetResource(di.getValue());
+        }
+        if (swtSource != null && !(swtSource.getImpl() instanceof DartImage)) {
+            swtSource.getImpl()._updateImageData(newData);
+        }
+        return newData;
     }
 
     /**
@@ -627,7 +634,7 @@ public class GCHelper {
             if (png == null || png.length == 0) break;
             ImageData read;
             try {
-                read = new ImageData(new java.io.ByteArrayInputStream(png));
+                read = dev.equo.swt.ReadBackPixels.decode(png, 0, png.length);
             } catch (Exception e) {
                 System.err.println("[Image] Could not decode the pixels Flutter returned for remoteRef "
                         + remoteRef + ": " + e.getMessage());

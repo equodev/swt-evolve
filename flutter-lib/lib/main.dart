@@ -396,8 +396,8 @@ void _registerGcCreateListener() {
 // The answer always goes out, empty included: the caller is blocked on it until its timeout.
 void registerImagePixelsListener() {
   Future<void> answer(int ref) async {
-    final png = await ImageUtils.encodeRemoteImagePng(ref);
-    EquoCommService.sendTo(gen.WireType.image, ref, gen.WireChannel.pixelsResult, png ?? Uint8List(0));
+    final pixels = await ImageUtils.encodeRemoteImagePixels(ref);
+    EquoCommService.sendTo(gen.WireType.image, ref, gen.WireChannel.pixelsResult, pixels ?? Uint8List(0));
   }
 
   // The caller blocks on this with a timeout, so making it wait out a queue of unrelated frames is

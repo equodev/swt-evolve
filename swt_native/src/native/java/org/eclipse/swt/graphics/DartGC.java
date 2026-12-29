@@ -3740,12 +3740,18 @@ public final class DartGC extends DartResource implements IGC {
         Image target = data != null ? data.image : null;
         if (target == null)
             return;
-        java.util.concurrent.CompletableFuture<Void> snapshotFuture = new java.util.concurrent.CompletableFuture<>();
-        drawer.requestRenderSnapshot(bytes -> {
-            GCHelper.updateImageFromPngBytes(target, swtImageSource, bytes);
-            snapshotFuture.complete(null);
-        });
+        dev.equo.swt.RenderedPixels rendered = dev.equo.swt.RenderedPixels.of(target.getDevice());
+        long key = drawer.renderedKey(this);
+        ImageData known = rendered.get(key);
+        if (known != null) {
+            GCHelper.updateImageFrom(target, swtImageSource, known);
+            return;
+        }
+        java.util.concurrent.CompletableFuture<ImageData> snapshotFuture = new java.util.concurrent.CompletableFuture<>();
+        drawer.requestRenderSnapshot(bytes -> snapshotFuture.complete(GCHelper.updateImageFromPngBytes(target, swtImageSource, bytes)));
         DartImage._awaitRender(snapshotFuture);
+        // Only pixels the render side sent: an empty answer left the image as it was.
+        rendered.put(key, snapshotFuture.getNow(null));
     }
 
     public GC getApi() {

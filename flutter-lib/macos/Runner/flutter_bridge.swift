@@ -159,6 +159,143 @@ private func cacheSystemFonts() {
     method_setImplementation(method, imp_implementationWithBlock(override))
 }
 
+// =================================================================================================
+// Frames while a mouse button is held.
+//
+// The engine starts a frame at the next frame start and holds its present until halfway into it;
+// native SWT draws in the event's run loop turn. While a button is held, the frame showing a paint
+// that answers the pointer starts at once with target time now, which the engine presents unheld.
+// A pointer event asks for a vsync before Java's paint arrives, so a request is answered at once at
+// most once per refresh, or kept until the next frame start, which the Dart side's ask brings forward.
+// =================================================================================================
+@MainActor
+private final class PromptVSync {
+    typealias WaitFn = @convention(c) (AnyObject, Selector, UInt) -> Void
+    typealias VSyncBlock = @convention(block) (CFTimeInterval, CFTimeInterval, UInt) -> Void
+
+    static var shared: PromptVSync?
+
+    private let original: WaitFn
+    private let selector: Selector
+    private let blockIvar: Ivar
+    private let linkIvar: Ivar
+    private let lastTargetOffset: Int
+    private var asked = false
+    private var lastUnasked: CFTimeInterval = 0
+    private var kept: (waiter: AnyObject, baton: UInt)?
+    private var keptTimer: Timer?
+
+    init(original: WaitFn, selector: Selector, blockIvar: Ivar, linkIvar: Ivar, lastTargetOffset: Int) {
+        self.original = original
+        self.selector = selector
+        self.blockIvar = blockIvar
+        self.linkIvar = linkIvar
+        self.lastTargetOffset = lastTargetOffset
+    }
+
+    func wait(_ waiter: AnyObject, _ baton: UInt) {
+        let held = NSEvent.pressedMouseButtons != 0
+        if !asked && !held {
+            original(waiter, selector, baton)
+            return
+        }
+        let now = CACurrentMediaTime()
+        let period = refreshPeriod(waiter)
+        if asked || now - lastUnasked >= period * 0.9 {
+            if !asked { lastUnasked = now }
+            asked = false
+            let start = earliestStart(waiter, now, period)
+            fire(waiter, baton, start, start)
+            return
+        }
+        let start = nextFrameStart(waiter, now, period)
+        kept = (waiter, baton)
+        let timer = Timer(timeInterval: max(start - now - 0.001, 0), repeats: false) { _ in
+            MainActor.assumeIsolated { PromptVSync.shared?.fireKept(start, start + period) }
+        }
+        keptTimer = timer
+        RunLoop.main.add(timer, forMode: .common)
+    }
+
+    /// The Dart side committed a paint that answers the held pointer.
+    func ask() {
+        if let (waiter, _) = kept {
+            let start = earliestStart(waiter, CACurrentMediaTime(), refreshPeriod(waiter))
+            fireKept(start, start)
+        } else {
+            asked = true
+        }
+    }
+
+    private func fireKept(_ start: CFTimeInterval, _ target: CFTimeInterval) {
+        guard let (waiter, baton) = kept else { return }
+        kept = nil
+        keptTimer?.invalidate()
+        keptTimer = nil
+        fire(waiter, baton, start, target)
+    }
+
+    private func fire(_ waiter: AnyObject, _ baton: UInt, _ start: CFTimeInterval, _ target: CFTimeInterval) {
+        guard let block = object_getIvar(waiter, blockIvar) else { return }
+        unsafeBitCast(block as AnyObject, to: VSyncBlock.self)(start, target, baton)
+    }
+
+    private func refreshPeriod(_ waiter: AnyObject) -> CFTimeInterval {
+        if let link = object_getIvar(waiter, linkIvar) as? NSObject,
+           let nominal = link.value(forKey: "nominalOutputRefreshPeriod") as? CFTimeInterval, nominal > 0 {
+            return nominal
+        }
+        return 1.0 / 60.0
+    }
+
+    private func lastTarget(_ waiter: AnyObject) -> CFTimeInterval {
+        return Unmanaged.passUnretained(waiter).toOpaque().advanced(by: lastTargetOffset).load(as: CFTimeInterval.self)
+    }
+
+    /// [now], or the start of the frame the display link last started if that is later, so frame times
+    /// never go back: the waiter starts a frame up to its timer compensation ahead of its start.
+    private func earliestStart(_ waiter: AnyObject, _ now: CFTimeInterval, _ period: CFTimeInterval) -> CFTimeInterval {
+        return min(max(now, lastTarget(waiter) - period), now + 0.001)
+    }
+
+    /// The display's next frame start after [now], in the phase of the waiter's last target time.
+    private func nextFrameStart(_ waiter: AnyObject, _ now: CFTimeInterval, _ period: CFTimeInterval) -> CFTimeInterval {
+        let last = lastTarget(waiter)
+        if last <= 0 { return now }
+        var start = now - fmod(now, period) + fmod(last, period)
+        if start < now { start += period }
+        return start
+    }
+}
+
+@_cdecl("evolve_prompt_frame")
+public func evolvePromptFrame() {
+    if Thread.isMainThread {
+        MainActor.assumeIsolated { PromptVSync.shared?.ask() }
+    } else {
+        Task { @MainActor in PromptVSync.shared?.ask() }
+    }
+}
+
+@MainActor
+private func installPromptVSync() {
+    if PromptVSync.shared != nil { return }
+    let sel = NSSelectorFromString("waitForVSync:")
+    guard let cls = NSClassFromString("FlutterVSyncWaiter"),
+          let method = class_getInstanceMethod(cls, sel),
+          let blockIvar = class_getInstanceVariable(cls, "_block"),
+          let linkIvar = class_getInstanceVariable(cls, "_displayLink"),
+          let lastTargetIvar = class_getInstanceVariable(cls, "_lastTargetTimestamp") else { return }
+    let original = unsafeBitCast(method_getImplementation(method), to: PromptVSync.WaitFn.self)
+    let prompt = PromptVSync(original: original, selector: sel, blockIvar: blockIvar, linkIvar: linkIvar,
+                             lastTargetOffset: ivar_getOffset(lastTargetIvar))
+    PromptVSync.shared = prompt
+    let override: @convention(block) (AnyObject, UInt) -> Void = { waiter, baton in
+        MainActor.assumeIsolated { prompt.wait(waiter, baton) }
+    }
+    method_setImplementation(method, imp_implementationWithBlock(override))
+}
+
 /// A Flutter "surface" hosted by the native bridge. Two kinds exist — an embedded view inside a
 /// native SWT parent ({@code FlutterBridgeController}) and a standalone top-level window hosting the
 /// whole Display ({@code FlutterDisplayWindowController}). The JNI entry points operate on this base
@@ -1053,6 +1190,7 @@ public func FlutterNative_initialize(env: UnsafeMutablePointer<JNIEnv?>, cls: jc
         // it is created, not when the toolbar button later makes it stop being opaque.
         // impeller_enabled is the renderer choice Java makes for Windows and Linux both; the macOS engine always renders with Impeller.
         cacheEngineLookups()
+        installPromptVSync()
         let name = jstringToSwift(env, widget_name)
         let themeString = jstringToSwift(env, theme)
         let surface: FlutterSurface

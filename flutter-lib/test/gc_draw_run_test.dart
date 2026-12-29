@@ -404,6 +404,23 @@ void main() {
     }
   });
 
+  test('a shape drawn on its own and wholly inside its clip is drawn without it; one its clip cuts keeps it',
+      () async {
+    // draw2d clips each figure to its bounds: emitters, each an oval under a clip of its own, and a
+    // pipe drawn as a polyline; the last emitter's clip cuts it.
+    List<Shape> emitters() => [
+          for (var k = 0; k < 4; k++)
+            OvalShape(Rect.fromLTWH(4.0 + k * 12, 6, 8, 8), black, 1,
+                isFilled: true, clipRect: Rect.fromLTWH(2.0 + k * 12, 4, k == 3 ? 6 : 12, 12)),
+          PolylineShape([8, 30, 20, 40, 40, 30], red, 2, 0, 1, clipRect: const Rect.fromLTWH(0, 24, 50, 24)),
+        ];
+    final calls = _Calls();
+    drawShapeRun(calls, emitters());
+
+    expect(calls.log.where((call) => call.startsWith('clip ')), hasLength(1), reason: '${calls.log}');
+    await expectSamePixels(emitters(), (c) {});
+  });
+
   test('a figure its clip cuts into keeps the clip and is drawn under it', () async {
     final calls = _Calls();
     drawShapeRun(calls, figures(inset: 2));
