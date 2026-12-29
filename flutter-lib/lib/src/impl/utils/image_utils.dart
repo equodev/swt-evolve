@@ -15,6 +15,9 @@ import 'svg_tint.dart';
 import 'theme_mode_override.dart';
 import '../../testing/wire_stats.dart' show WireStats;
 
+/// An image's filename, and whether it is icon-sized ([ImageUtils.isIconSized]).
+typedef _ReplacedByNameKey = (String filename, bool iconSized);
+
 class ImageUtils {
   static final Map<String, Widget> _iconCache = {};
   static final Map<String, Widget> _imageCache = {};
@@ -29,35 +32,48 @@ class ImageUtils {
   /// The widget [render] resolved to, or null while it is still pending.
   static Widget? resolvedRender(Future<Widget?> render) => _resolvedRenders[render];
   static final Map<String, DecorationImage> _backgroundImageCache = {};
-  static final Map<String, bool> _replacedByName = {};
-  static final Map<String, Future<bool>> _replacedByNamePending = {};
+  static final Map<_ReplacedByNameKey, bool> _replacedByName = {};
+  static final Map<_ReplacedByNameKey, Future<bool>> _replacedByNamePending = {};
 
-  /// Whether Evolve substitutes its own artwork for the icon named [filename] — the bundled set or
-  /// the icon map, the same lookup [buildVImageAsync] performs, remembered so a caller that has to
-  /// choose *which* image to draw can ask without resolving again.
+  /// Whether Evolve substitutes its own artwork for [image] by its filename — the bundled set or
+  /// the icon map, the same lookup [buildVImageAsync] performs (so an image larger than an icon is
+  /// never replaced from them), remembered so a caller that has to choose *which* image to draw can
+  /// ask without resolving again.
   ///
   /// Null while the answer is still unknown: the bundle lookup is asynchronous, so a caller
   /// deciding inside `build()` gets an answer only once [resolveReplacedByName] has run.
-  static bool? replacedByName(String? filename) =>
-      (filename == null || filename.isEmpty) ? null : _replacedByName[filename];
-
-  /// Resolves and remembers [replacedByName]. Safe to call repeatedly; the lookup runs once.
-  static Future<bool> resolveReplacedByName(String filename) {
-    final known = _replacedByName[filename];
-    if (known != null) return Future.value(known);
-    return _replacedByNamePending[filename] ??= _resolveReplacedByName(filename);
+  static bool? replacedByName(VImage? image) {
+    final key = _replacedByNameKey(image);
+    return key == null ? null : _replacedByName[key];
   }
 
-  static Future<bool> _resolveReplacedByName(String filename) async {
+  /// Resolves and remembers [replacedByName]. Safe to call repeatedly; the lookup runs once.
+  static Future<bool> resolveReplacedByName(VImage image) {
+    final key = _replacedByNameKey(image);
+    if (key == null) return Future.value(false);
+    final known = _replacedByName[key];
+    if (known != null) return Future.value(known);
+    return _replacedByNamePending[key] ??= _resolveReplacedByName(image, key);
+  }
+
+  /// The filename, and whether the image is icon-sized: the same name can be both (a toolbar icon
+  /// and a wizard banner), and only the first is replaced.
+  static _ReplacedByNameKey? _replacedByNameKey(VImage? image) {
+    final filename = image?.filename;
+    if (filename == null || filename.isEmpty) return null;
+    return (filename, isIconSized(image!));
+  }
+
+  static Future<bool> _resolveReplacedByName(VImage image, _ReplacedByNameKey key) async {
     var replaced = false;
     try {
-      replaced = await AssetsManager.loadReplacement(filename) != null;
+      replaced = await loadReplacementFor(image) != null;
     } catch (_) {
       // Treated as "no replacement", same as buildVImageAsync does.
     }
-    replaced = replaced || buildIconWidget(filename) != null;
-    _replacedByName[filename] = replaced;
-    _replacedByNamePending.remove(filename);
+    replaced = replaced || (isIconSized(image) && buildIconWidget(image.filename!) != null);
+    _replacedByName[key] = replaced;
+    _replacedByNamePending.remove(key);
     return replaced;
   }
 
@@ -731,7 +747,7 @@ class ImageUtils {
     // Try AssetsManager replacement first (if filename exists)
     if (name != null) {
       try {
-        final replacement = await AssetsManager.loadReplacement(name);
+        final replacement = await loadReplacementFor(image);
         if (replacement != null) {
           return _buildReplacementWidget(
             replacement,
@@ -752,7 +768,7 @@ class ImageUtils {
     }
 
     // Try icon filename (from iconMap)
-    if (name != null) {
+    if (name != null && isIconSized(image)) {
       final iconWidget = buildIconWidget(
         name,
         size: size ?? width ?? height,
@@ -848,13 +864,16 @@ class ImageUtils {
       // Same precedence as the async path: a resolved replacement wins, then our icon map, then
       // the application's own bytes. loadReplacement is always consulted so an assets_path
       // override applies even with disable_evolve_icons on; the flag gates what it falls back to.
-      Widget? syncFallback = buildIconWidget(
-        filename,
-        size: size ?? width ?? height,
-        color: color,
-        enabled: nameEnabled,
-        disabledOpacity: disabledOpacity,
-      );
+      final iconSized = isIconSized(image);
+      Widget? syncFallback = iconSized
+          ? buildIconWidget(
+              filename,
+              size: size ?? width ?? height,
+              color: color,
+              enabled: nameEnabled,
+              disabledOpacity: disabledOpacity,
+            )
+          : null;
       if (syncFallback == null && useBinaryImage && image.imageData?.data != null) {
         syncFallback = _buildBinaryImage(
           data: image.imageData!.data!,
@@ -866,11 +885,11 @@ class ImageUtils {
       }
 
       final fallback = syncFallback ?? const SizedBox.shrink();
-      // Keyed by file: a FutureBuilder keeps the previous future's data while a new one resolves,
-      // and that drawing, built under this file's name, would be cached as this file's.
+      // Keyed by file and size class: a FutureBuilder keeps the previous future's data while a new
+      // one resolves, and that drawing would show for an image that resolves to other artwork.
       return FutureBuilder<Object?>(
-        key: ValueKey(filename),
-        future: AssetsManager.loadReplacement(filename),
+        key: ValueKey((filename, iconSized)),
+        future: loadReplacementFor(image),
         builder: (context, snapshot) {
           final data = snapshot.data;
           if (data != null) {
@@ -940,6 +959,26 @@ class ImageUtils {
         positive(image?.height) ??
         positive(image?.imageData?.height);
     return width == null || height == null ? null : Size(width.toDouble(), height.toDouble());
+  }
+
+  /// Largest side, in points, of an image Evolve's own artwork stands in for. Its icons are drawn for
+  /// toolbar, menu and tree sizes; a larger image under the same name is other artwork (a wizard's
+  /// 75x66 banner is `new_wiz` like the 16 px toolbar icon) and keeps its own.
+  static const int iconSizedMax = 32;
+
+  /// Whether [image] is icon-sized, so Evolve's artwork may stand in for it. An image whose size
+  /// is not known is taken as an icon, as before sizes were considered.
+  static bool isIconSized(VImage image) {
+    final size = logicalSize(image);
+    return size == null || size.longestSide <= iconSizedMax;
+  }
+
+  /// The artwork that stands in for [image] by its name ([AssetsManager.loadReplacement]):
+  /// Evolve's bundled set only when the image is icon-sized. Null for an image with no name.
+  static Future<Object?> loadReplacementFor(VImage image) {
+    final name = _replaceableName(image);
+    if (name == null) return Future.value(null);
+    return AssetsManager.loadReplacement(name, allowBundled: isIconSized(image));
   }
 
   /// Returns a stable string key for a VImage suitable for use as a widget key.

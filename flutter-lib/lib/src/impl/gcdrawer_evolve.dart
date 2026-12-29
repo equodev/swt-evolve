@@ -7324,7 +7324,7 @@ class ImageShape extends Shape {
           vImage.filename != null &&
           vImage.filename!.isNotEmpty) {
         try {
-          replacement = await AssetsManager.loadReplacement(vImage.filename!);
+          replacement = await ImageUtils.loadReplacementFor(vImage);
         } catch (e) {
           // Asset not found or failed to load
         }

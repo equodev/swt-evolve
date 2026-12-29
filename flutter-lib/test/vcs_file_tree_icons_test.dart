@@ -36,7 +36,7 @@ void main() {
   for (final name in _names) {
     test('an application icon named $name.png is replaced by a vector drawing in the set\'s style',
         () async {
-      final replacement = await AssetsManager.loadReplacement('icons/$name.png');
+      final replacement = await AssetsManager.loadReplacement('icons/$name.png', allowBundled: true);
 
       expect(replacement, isA<String>(), reason: 'assets/icons/$name.svg is in the set');
       final svg = replacement as String;

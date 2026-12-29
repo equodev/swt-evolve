@@ -76,14 +76,17 @@ class AssetsManager {
   @visibleForTesting
   static const iconAliases = aliases.iconAliases;
 
-  static Future<Object?> loadReplacement(String filename) async {
+  /// The artwork that stands in for the image named [filename]: the product's own, from its assets
+  /// path, else Evolve's bundled set when [allowBundled] (an image larger than an icon keeps its
+  /// artwork). Images go through ImageUtils.loadReplacementFor, which sets it from their size.
+  static Future<Object?> loadReplacement(String filename, {required bool allowBundled}) async {
     final assetsPath = await _resolveAssetsPath();
     if (assetsPath != null) {
       final result = await _loadFromExternalPath(filename, assetsPath);
       if (result != null) return result;
     }
 
-    if (useEvolveIcons) {
+    if (allowBundled && useEvolveIcons) {
       return await _loadFromBundleAssets(filename);
     }
 

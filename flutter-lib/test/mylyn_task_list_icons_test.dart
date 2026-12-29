@@ -37,7 +37,7 @@ void main() {
 
   for (final name in [..._toolbar, ..._viewMenu]) {
     test('the Task List image $name shows a replacement icon', () async {
-      final replacement = await AssetsManager.loadReplacement(name);
+      final replacement = await AssetsManager.loadReplacement(name, allowBundled: true);
       expect(replacement != null || getIconByName(name) != null, isTrue,
           reason: '$name has neither a bundled SVG nor an icon map entry');
     });

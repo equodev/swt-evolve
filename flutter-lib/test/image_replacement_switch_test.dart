@@ -1,5 +1,5 @@
-// A control whose image changes from one pack icon to another shows the second one, as a wizard's
-// title image does going from the wizard selection page to the chosen wizard's page.
+// A control whose image changes from one pack icon to another shows the second one, as a tool
+// item does when its action swaps the icon.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -32,14 +32,14 @@ void main() {
   testWidgets('the second pack icon replaces the first', (tester) async {
     // A stroke only the first drawing has, and one only the second has.
     const first = 'M12 4v10M8 10l4 4 4-4';
-    const second = 'M14.5 19.5v2.5h8v-2.5';
+    const second = 'M12 14V4M8 8l4-4 4 4';
 
-    await tester.pumpWidget(_host(_image('icons/full/wizban/import_wiz.png')));
+    await tester.pumpWidget(_host(_image('icons/full/etool16/import_wiz.png')));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pump();
     expect(await _shownSvg(tester), allOf(contains(first), isNot(contains(second))));
 
-    await tester.pumpWidget(_host(_image('icons/full/wizban/importpref_wiz.png')));
+    await tester.pumpWidget(_host(_image('icons/full/etool16/export_wiz.png')));
     for (var i = 0; i < 5; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
       await tester.pump();

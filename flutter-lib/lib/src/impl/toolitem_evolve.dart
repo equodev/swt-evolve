@@ -174,7 +174,7 @@ class ToolItemImpl<T extends ToolItemSwt, V extends VToolItem>
   bool _isReplaced(VImage? image) {
     if (image == null) return false;
     if (image.svgContent?.isNotEmpty ?? false) return true;
-    return ImageUtils.replacedByName(image.filename) ?? false;
+    return ImageUtils.replacedByName(image) ?? false;
   }
 
   /// Resolves the by-filename answer for every image this item can draw, so the choice made on the
@@ -184,10 +184,10 @@ class ToolItemImpl<T extends ToolItemSwt, V extends VToolItem>
       final filename = image?.filename;
       if (filename == null || filename.isEmpty) continue;
       if ((image!.svgContent?.isNotEmpty ?? false) ||
-          ImageUtils.replacedByName(filename) != null) {
+          ImageUtils.replacedByName(image) != null) {
         continue;
       }
-      ImageUtils.resolveReplacedByName(filename).then((_) {
+      ImageUtils.resolveReplacedByName(image).then((_) {
         if (mounted) setState(() {});
       });
     }

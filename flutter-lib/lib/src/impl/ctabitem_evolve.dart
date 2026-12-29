@@ -26,9 +26,9 @@ class CTabItemImpl<T extends CTabItemSwt, V extends VCTabItem>
     if (image.svgContent?.isNotEmpty ?? false) return true;
     final filename = image.filename;
     if (filename == null || filename.isEmpty) return false;
-    final known = ImageUtils.replacedByName(filename);
+    final known = ImageUtils.replacedByName(image);
     if (known != null) return known;
-    ImageUtils.resolveReplacedByName(filename).then((replaced) {
+    ImageUtils.resolveReplacedByName(image).then((replaced) {
       if (replaced && mounted) setState(() {});
     });
     return false;

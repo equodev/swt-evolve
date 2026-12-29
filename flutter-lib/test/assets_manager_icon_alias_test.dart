@@ -866,23 +866,28 @@ const _hdlIdeIconFiles = [
   'waivers_wizard',
 ];
 
-/// Wizard images of the Eclipse SDK and PDE (page banners and wizard icons), loaded by path. Each
-/// shows a pack icon.
+/// 16 px wizard icons of the Eclipse SDK and PDE, loaded by the path they ship at. Each shows a
+/// pack icon.
 const _eclipseWizardImages = [
+  'icons/full/etool16/exportapp_wiz.png', 'icons/full/etool16/exportjar_wiz.png',
+  'icons/full/etool16/exportrunnablejar_wiz.png', 'icons/full/etool16/importjar_wiz.png',
+  'icons/full/elcl16/newstream_wiz.png', 'icons/etool16/new_target_wiz.png',
+  'icons/etool16/newcatdef_wiz.png', 'icons/etool16/newefix_wiz.png', 'icons/etool16/newexp_wiz.png',
+  'icons/etool16/newexpfile_wiz.png', 'icons/etool16/newexprj_wiz.png',
+  'icons/etool16/prd_config_wiz.png', 'icons/etool16/script_wiz.png', 'newcss_wiz',
+];
+
+/// Wizard images the Eclipse SDK and PDE ship only as page banners (75x66 under `wizban/`). A
+/// banner keeps its own artwork, so the pack draws none of them.
+const _eclipseWizardBanners = [
   'cleanmanifest_wiz', 'cleanup_wiz', 'coderefact_wiz', 'compunitrefact_wiz', 'convjpprj_wiz',
   'debug_wiz', 'defcon_wiz', 'edtsrclkup_wiz', 'exp_deployfeat_wiz', 'exp_deployplug_wiz',
-  'exportapp_wiz', 'export_brkpts_wizban', 'export_config_wizban', 'exportjar_wiz',
-  'export_javadoc_wiz', 'exportpref_wiz', 'export_projectset_wizban', 'export_runnable_jar_wiz',
-  'exportrunnablejar_wiz', 'extractsupertype_wiz', 'extstr_wiz', 'fieldrefact_wiz', 'fixdepr_wiz',
-  'imp_extfeat_wiz', 'imp_extplug_wiz', 'import_brkpts_wizban', 'import_config_wizban',
-  'importjar_wiz', 'importpref_wiz', 'import_projectset_wizban', 'importproj_wiz', 'jar_pack_wiz',
-  'jarToPlugin_wiz', 'java_app_wiz', 'java_attach_wiz', 'java_workingset_wiz', 'methrefact_wiz',
-  'migrate_30_wiz', 'newcatdef_wiz', 'newcss_wiz', 'newefix_wiz', 'newexpfile_wiz', 'newexprj_wiz',
-  'newexp_wiz',
-  'newstream_wiz', 'new_target_wiz', 'packrefact_wiz', 'prd_config_wiz', 'product_wiz',
-  'profile_wiz', 'pullup_wiz', 'refactor_wiz', 'replacejar_wiz', 'run_wiz', 'saveas_wiz',
-  'schema_wiz', 'script_wiz', 'share_wizban', 'target_wiz', 'typerefact_wiz', 'workset_wiz',
-  'xhtml_wiz',
+  'export_javadoc_wiz', 'exportpref_wiz', 'extractsupertype_wiz', 'extstr_wiz', 'fieldrefact_wiz',
+  'fixdepr_wiz', 'imp_extfeat_wiz', 'imp_extplug_wiz', 'importpref_wiz', 'importproj_wiz',
+  'jarToPlugin_wiz', 'jar_pack_wiz', 'java_app_wiz', 'java_attach_wiz', 'java_workingset_wiz',
+  'methrefact_wiz', 'migrate_30_wiz', 'packrefact_wiz', 'product_wiz', 'profile_wiz', 'pullup_wiz',
+  'refactor_wiz', 'replacejar_wiz', 'run_wiz', 'saveas_wiz', 'schema_wiz', 'target_wiz',
+  'typerefact_wiz', 'workset_wiz', 'xhtml_wiz',
 ];
 
 /// Image names of a Java IDE's Maven, Gradle, Ant, JUnit, Markdown, server and container tooling,
@@ -1009,7 +1014,7 @@ const _mcuIdeIconFiles = [
   'lock_co', 'memory_mode', 'memory_view', 'monitorexpression_tsk', 'new', 'newmngc_app',
   'newmngcc_app', 'nostackusage', 'object', 'periph', 'periph_group', 'pin', 'read_obj', 'rec16',
   'rec32', 'refresh', 'refresh_icon', 'register', 'register_autoupdate', 'rem_all_co', 'rem_co',
-  'restart_wizban', 'rxBuffer_empty', 'sample', 'section_mode', 'selected_field',
+  'rxBuffer_empty', 'sample', 'section_mode', 'selected_field',
   'selected_peripheral_reggroup', 'selected_register', 'selected_restart', 'stackframe',
   'startup_tab', 'static', 'SWV_Exception_spreadsheet', 'SWV_spreadsheet',
   'SWV_statistical_profiling', 'taskrun', 'term_restart', 'time_obj', 'time_zoom_in',
@@ -1042,7 +1047,7 @@ const _databaseIdeIconFiles = [
   'dashboard_folder', 'data', 'data_file', 'data_type', 'database', 'database_category',
   'database_connect', 'database_icon', 'database_icon_big', 'database_navigator',
   'database_shared', 'database_type', 'databases', 'datetime', 'dbf_icon', 'dbf_icon_big',
-  'def_wizban', 'delete', 'derived_column', 'details', 'disconnect', 'document', 'dots_button',
+  'delete', 'derived_column', 'details', 'disconnect', 'document', 'dots_button',
   'download', 'dragHandle', 'dragHandle-rotated', 'driver_manager', 'drop_down', 'dup_allowed',
   'dup_restricted', 'edit', 'edit_column', 'edit_database', 'edit_location_next',
   'edit_location_previous', 'edit_table', 'erase', 'erd', 'erd_folder', 'error', 'error_small',
@@ -1223,21 +1228,21 @@ void main() {
 
   for (final MapEntry(key: alias, value: icon) in _aliases.entries) {
     test('$alias shows the pack\'s $icon', () async {
-      final expected = await AssetsManager.loadReplacement(icon);
+      final expected = await AssetsManager.loadReplacement(icon, allowBundled: true);
       expect(expected, isA<String>(), reason: '$icon is in the pack');
-      expect(await AssetsManager.loadReplacement(alias), expected);
+      expect(await AssetsManager.loadReplacement(alias, allowBundled: true), expected);
     });
   }
 
   for (final name in _appIconKeys) {
     test('icon://IMG_${name.toUpperCase()} shows a pack icon in the set\'s style', () async {
-      await _expectPackStyle(await AssetsManager.loadReplacement(name), name);
+      await _expectPackStyle(await AssetsManager.loadReplacement(name, allowBundled: true), name);
     });
   }
 
   for (final file in _appIconFiles) {
     test('a bundle file named $file shows a pack icon', () async {
-      final replacement = await AssetsManager.loadReplacement('icons/16x16/$file');
+      final replacement = await AssetsManager.loadReplacement('icons/16x16/$file', allowBundled: true);
 
       expect(replacement, isA<String>(), reason: '$file has a pack icon');
       expect(replacement as String, contains('<svg'));
@@ -1246,40 +1251,40 @@ void main() {
 
   for (final file in _idePluginIconFiles) {
     test('a plugin image named $file shows a pack icon in the set\'s style', () async {
-      await _expectPackStyle(await AssetsManager.loadReplacement('icons/full/obj16/$file'), file);
+      await _expectPackStyle(await AssetsManager.loadReplacement('icons/full/obj16/$file', allowBundled: true), file);
     });
   }
 
   for (final file in _traceViewerIconFiles) {
     test('a trace viewer image named $file shows a pack icon in the set\'s style', () async {
-      await _expectPackStyle(await AssetsManager.loadReplacement('icons/obj16/$file'), file);
+      await _expectPackStyle(await AssetsManager.loadReplacement('icons/obj16/$file', allowBundled: true), file);
     });
   }
 
   for (final file in _embeddedIdeIconFiles) {
     test('an embedded IDE image named $file shows a pack icon in the set\'s style', () async {
-      await _expectPackStyle(await AssetsManager.loadReplacement('icons/obj16/$file'), file);
+      await _expectPackStyle(await AssetsManager.loadReplacement('icons/obj16/$file', allowBundled: true), file);
     });
   }
 
   for (final MapEntry(key: file, value: key) in _filesOfKeys.entries) {
     test('a bundle file named $file shows the drawing of icon key $key', () async {
-      final expected = await AssetsManager.loadReplacement(key);
+      final expected = await AssetsManager.loadReplacement(key, allowBundled: true);
       expect(expected, isA<String>(), reason: '$key is in the pack');
-      expect(await AssetsManager.loadReplacement('icons/16x16/$file'), expected);
+      expect(await AssetsManager.loadReplacement('icons/16x16/$file', allowBundled: true), expected);
     });
   }
 
   test('the (re)start icon draws its start arrow, not an empty frame', () async {
     for (final name in ['term_restart', 'restart']) {
-      final svg = await AssetsManager.loadReplacement(name) as String;
+      final svg = await AssetsManager.loadReplacement(name, allowBundled: true) as String;
       expect(svg, contains('fill="#000000"'), reason: '$name fills its start arrow');
     }
   });
 
   for (final name in _ideToolIcons) {
     test('an image named $name shows a pack icon in the set\'s style', () async {
-      final replacement = await AssetsManager.loadReplacement(name);
+      final replacement = await AssetsManager.loadReplacement(name, allowBundled: true);
 
       expect(replacement, isA<String>(), reason: '$name has a pack icon');
       final svg = replacement as String;
@@ -1295,55 +1300,60 @@ void main() {
 
   for (final file in _hdlIdeIconFiles) {
     test('a hardware design IDE image named $file shows a pack icon in the set\'s style', () async {
-      await _expectPackStyle(await AssetsManager.loadReplacement('icons/obj16/$file.png'), file);
+      await _expectPackStyle(await AssetsManager.loadReplacement('icons/obj16/$file.png', allowBundled: true), file);
     });
   }
 
   for (final name in _javaIdeToolingImages) {
     test('a Java IDE tooling image named $name shows a pack icon in the set\'s style', () async {
-      await _expectPackStyle(await AssetsManager.loadReplacement(name), name);
+      await _expectPackStyle(await AssetsManager.loadReplacement(name, allowBundled: true), name);
     });
   }
 
   for (final name in _mavenToolingImages) {
     test('a Maven tooling image named $name carries an M, as Java project images carry a J', () async {
-      final svg = await AssetsManager.loadReplacement(name);
+      final svg = await AssetsManager.loadReplacement(name, allowBundled: true);
       expect(svg, isA<String>(), reason: '$name has a pack icon');
       expect(svg as String, matches(RegExp(r'<text[^>]*font-weight="bold"[^>]*>M</text>')),
           reason: 'pack letters are bold <text> glyphs, like the Java project J');
     });
   }
 
-  for (final name in _eclipseWizardImages) {
-    test('a wizard image named $name shows a pack icon in the set\'s style', () async {
-      final replacement = await AssetsManager.loadReplacement('icons/full/wizban/$name.png');
-      await _expectPackStyle(replacement, name);
+  for (final path in _eclipseWizardImages) {
+    test('a wizard icon at $path shows a pack icon in the set\'s style', () async {
+      await _expectPackStyle(await AssetsManager.loadReplacement(path, allowBundled: true), path);
+    });
+  }
+
+  for (final name in _eclipseWizardBanners) {
+    test('the pack draws nothing for the wizard banner $name', () async {
+      expect(await AssetsManager.loadReplacement(name, allowBundled: true), isNull);
     });
   }
 
   for (final MapEntry(key: kind, value: names) in _bareImageNames.entries) {
     for (final name in names) {
       test('$kind named $name shows a pack icon in the set\'s style', () async {
-        await _expectPackStyle(await AssetsManager.loadReplacement(name), name);
+        await _expectPackStyle(await AssetsManager.loadReplacement(name, allowBundled: true), name);
       });
     }
   }
 
   for (final name in _mcuIdeIconFiles) {
     test('a microcontroller IDE image named $name shows a pack icon in the set\'s style', () async {
-      await _expectPackStyle(await AssetsManager.loadReplacement('icons/$name.gif'), name);
+      await _expectPackStyle(await AssetsManager.loadReplacement('icons/$name.gif', allowBundled: true), name);
     });
   }
 
   for (final name in _databaseIdeIconFiles) {
     test('a database IDE image named $name shows a pack icon in the set\'s style', () async {
-      await _expectPackStyle(await AssetsManager.loadReplacement('icons/tree/$name.svg'), name);
+      await _expectPackStyle(await AssetsManager.loadReplacement('icons/tree/$name.svg', allowBundled: true), name);
     });
   }
 
   for (final name in _designerIdeIconFiles) {
     test('a visual designer IDE image named $name shows a pack icon in the set\'s style', () async {
-      await _expectPackStyle(await AssetsManager.loadReplacement('icons/$name.png'), name);
+      await _expectPackStyle(await AssetsManager.loadReplacement('icons/$name.png', allowBundled: true), name);
     });
   }
 

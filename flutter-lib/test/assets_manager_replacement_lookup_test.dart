@@ -27,12 +27,12 @@ void main() {
     final asked = <String>[];
     _answerAssetsWithThePage(asked);
 
-    expect(await AssetsManager.loadReplacement('not_in_the_pack_obj'), isNull);
+    expect(await AssetsManager.loadReplacement('not_in_the_pack_obj', allowBundled: true), isNull);
     final first = asked.length;
     expect(first, greaterThan(0));
 
     for (var i = 0; i < 5; i++) {
-      expect(await AssetsManager.loadReplacement('not_in_the_pack_obj'), isNull);
+      expect(await AssetsManager.loadReplacement('not_in_the_pack_obj', allowBundled: true), isNull);
     }
     expect(asked.length, first, reason: 'later draws are answered without asking again: $asked');
   });
@@ -42,7 +42,7 @@ void main() {
     _answerAssetsWithThePage(asked);
 
     final results = await Future.wait(
-      List.generate(3, (_) => AssetsManager.loadReplacement('also_not_in_the_pack_obj')),
+      List.generate(3, (_) => AssetsManager.loadReplacement('also_not_in_the_pack_obj', allowBundled: true)),
     );
     expect(results, everyElement(isNull));
     expect(asked.toSet().length, asked.length, reason: 'each format asked once: $asked');
@@ -50,9 +50,9 @@ void main() {
 
   test('CDT folders are in the pack, like the plain folder', () async {
     for (final name in ['fldr_obj', 'cfolder_obj', 'sroot_obj']) {
-      expect(await AssetsManager.loadReplacement(name), isA<String>(), reason: name);
+      expect(await AssetsManager.loadReplacement(name, allowBundled: true), isA<String>(), reason: name);
     }
-    expect(await AssetsManager.loadReplacement('not_in_the_pack_obj'), isNull);
+    expect(await AssetsManager.loadReplacement('not_in_the_pack_obj', allowBundled: true), isNull);
   });
 }
 

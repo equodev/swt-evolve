@@ -20,7 +20,7 @@ void main() {
 
   test('each Error Log severity is drawn with a glyph of its own', () async {
     final glyphs = <String, Object?>{
-      for (final name in _severities) name: await AssetsManager.loadReplacement(name),
+      for (final name in _severities) name: await AssetsManager.loadReplacement(name, allowBundled: true),
     };
     for (final name in _severities) {
       expect(glyphs[name], isA<String>(), reason: '$name has no bundled SVG');
