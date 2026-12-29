@@ -50,9 +50,35 @@ class SwingIslandJavaScaleTest {
                         + "so the JDK's own reading can only be reproduced under the engine's "
                         + "launch flags; the properties it read are what is left here")
                 .isNull();
-        assertThat(SwingIslandHost.javaScale()).isEqualTo(
+        assertThat(SwingIslandHost.javaScale("Linux")).isEqualTo(
                 SwingIslandHost.javaScale(System.getProperty("sun.java2d.uiScale.enabled", "true"),
                         System.getProperty("sun.java2d.uiScale")));
+    }
+
+    @Test
+    @DisplayName("on macOS a Swing pixel is a point, whatever scale the JVM took")
+    void macOS() {
+        assertThat(SwingIslandHost.swingPixelIsAPoint("Mac OS X")).isTrue();
+        assertThat(SwingIslandHost.swingPixelIsAPoint("Windows 11")).isFalse();
+        assertThat(SwingIslandHost.swingPixelIsAPoint("Linux")).isFalse();
+    }
+
+    @Test
+    @DisplayName("a macOS JVM at the engine's scale of 1 lays the island out at the monitor's")
+    void macOSAtTheEnginesScale() {
+        String before = System.getProperty("sun.java2d.uiScale");
+        System.setProperty("sun.java2d.uiScale", "1");
+        try {
+            assertThat(SwingIslandHost.javaScale("Mac OS X"))
+                    .as("a macOS JDK lays Swing out in points, whatever its uiScale")
+                    .isEqualTo(0.0);
+            assertThat(SwingIslandHost.javaScale("Windows 11"))
+                    .as("elsewhere the JDK lays Swing out at the scale it took")
+                    .isEqualTo(1.0);
+        } finally {
+            if (before == null) System.clearProperty("sun.java2d.uiScale");
+            else System.setProperty("sun.java2d.uiScale", before);
+        }
     }
 
     /** A JVM that took 1.5, as {@code SunGraphicsEnvironment} reports one. */

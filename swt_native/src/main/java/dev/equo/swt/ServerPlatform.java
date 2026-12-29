@@ -11,7 +11,12 @@ public final class ServerPlatform {
     }
 
     public static String get() {
-        String os = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT);
+        return of(System.getProperty("os.name", ""));
+    }
+
+    /** The platform of a JVM whose {@code os.name} is {@code osName}. */
+    public static String of(String osName) {
+        String os = osName.toLowerCase(java.util.Locale.ROOT);
         if (os.contains("win"))
             return "win32";
         if (os.contains("mac"))

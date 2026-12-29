@@ -490,13 +490,30 @@ public final class SwingIslandHost {
      * ({@code Composite.WM_SIZE} on win32), which SWT counts at its zoom and the JDK at this scale,
      * so Swing's frame is the composite's size times SWT's zoom over this scale. The mirror lays the
      * island out at the same ratio.
+     *
+     * <p>On macOS it is always the monitor's: see {@link #swingPixelIsAPoint}.
      */
     static double javaScale() {
+        return javaScale(System.getProperty("os.name", ""));
+    }
+
+    /** {@link #javaScale()} for a JVM on {@code osName}. */
+    static double javaScale(String osName) {
+        if (swingPixelIsAPoint(osName)) return 0;
         Double taken = takenScale(JDK_GRAPHICS_ENVIRONMENT);
         if (taken != null) return taken;
         // The JDK's own reading of the same properties, which it made when its graphics started.
         return javaScale(System.getProperty("sun.java2d.uiScale.enabled", "true"),
                 System.getProperty("sun.java2d.uiScale"));
+    }
+
+    /**
+     * Whether the JDK on {@code osName} lays Swing out in the monitor's points whatever its
+     * {@code sun.java2d.uiScale}, which then only sets the rasterisation: macOS's does. A Swing
+     * pixel is then an SWT unit, so the island takes the monitor's scale.
+     */
+    static boolean swingPixelIsAPoint(String osName) {
+        return "cocoa".equals(dev.equo.swt.ServerPlatform.of(osName));
     }
 
     /** Where the JDK keeps the scale it took; reachable only with {@code sun.java2d} exported. */
