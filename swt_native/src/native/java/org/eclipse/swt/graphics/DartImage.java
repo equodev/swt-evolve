@@ -668,6 +668,7 @@ public final class DartImage extends DartResource implements Drawable, IImage {
         pixelCreators = GraphicsUtils.providerSources(imageDataProvider);
         try {
             initUsingImageDataProvider(imageDataProvider);
+            DevicePicture.sizeByItsZoom(this);
             init();
         } finally {
         }
@@ -944,27 +945,27 @@ public final class DartImage extends DartResource implements Drawable, IImage {
         // caller mutating the returned data can't alter the image (changingImageDataDoesNotAffectImage).
         // A buffer allocated at the raster scale (see _allocateScratchBuffer) is stored at that
         // zoom; every other image at 100%.
-        int storedZoom = logicalWidth > 0 && this.imageData.width != logicalWidth ? Math.round(100f * this.imageData.width / logicalWidth) : 100;
+        int storedZoom = DevicePicture.zoomHeldBy(this);
         if (zoom == storedZoom)
-            return GraphicsUtils.copyImageData(this.imageData);
+            return ImageDataZoom.mark(GraphicsUtils.copyImageData(this.imageData), zoom);
         // The provider is asked for any zoom, as GTK and Win32 do; Cocoa only asks it for 200%.
         if (imageDataProvider != null) {
             ImageData atZoom = imageDataProvider.getImageData(zoom);
             if (atZoom != null)
-                return GraphicsUtils.copyImageData(atZoom);
+                return ImageDataZoom.markAnswer(this, GraphicsUtils.copyImageData(atZoom), zoom);
         } else if (imageFileNameProvider != null) {
             String atZoomPath = imageFileNameProvider.getImagePath(zoom);
             if (atZoomPath != null)
-                return new ImageData(atZoomPath);
+                return ImageDataZoom.markAnswer(this, new ImageData(atZoomPath), zoom);
         }
         if (storedZoom != 100 && org.eclipse.swt.internal.DPIUtil.isSmoothScalingEnabled() && this.imageData.getTransparencyType() != SWT.TRANSPARENCY_MASK)
-            return GraphicsUtils.scaleRasterBuffer(device, this.imageData, logicalWidth, logicalHeight, zoom);
+            return ImageDataZoom.mark(GraphicsUtils.scaleRasterBuffer(device, this.imageData, logicalWidth, logicalHeight, zoom), zoom);
         // Scale to the requested zoom (matches upstream, which falls back to
         // DPIUtil.scaleImageData(device, getImageData(100), zoom, 100)). A device that does not
         // auto-scale gets the data back unchanged, so that is copied too.
         // DPIUtil renamed autoScaleImageData -> scaleImageData in 3.127.
         ImageData scaled = org.eclipse.swt.internal.DPIUtil.scaleImageData(device, this.imageData, zoom, storedZoom);
-        return scaled == this.imageData ? GraphicsUtils.copyImageData(scaled) : scaled;
+        return scaled == this.imageData ? ImageDataZoom.mark(GraphicsUtils.copyImageData(scaled), storedZoom) : ImageDataZoom.mark(scaled, zoom);
     }
 
     /**
@@ -1426,7 +1427,7 @@ public final class DartImage extends DartResource implements Drawable, IImage {
         return imageData != null ? imageData.height : 0;
     }
 
-    private int logicalWidth = -1, logicalHeight = -1;
+    int logicalWidth = -1, logicalHeight = -1;
 
     private ImageData _allocateScratchBuffer(int width, int height) {
         logicalWidth = width;
@@ -1438,11 +1439,11 @@ public final class DartImage extends DartResource implements Drawable, IImage {
     }
 
     public int _logicalWidth() {
-        return DevicePicture.heldBy(this) != null ? width : logicalWidth;
+        return logicalWidth == -1 && DevicePicture.heldBy(this) != null ? width : logicalWidth;
     }
 
     public int _logicalHeight() {
-        return DevicePicture.heldBy(this) != null ? height : logicalHeight;
+        return logicalHeight == -1 && DevicePicture.heldBy(this) != null ? height : logicalHeight;
     }
 
     int wireLogicalWidth() {

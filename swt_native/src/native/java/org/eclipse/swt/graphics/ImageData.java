@@ -477,7 +477,7 @@ public final class ImageData implements Cloneable, dev.equo.swt.WireObject {
         if (alphaData != null) {
             cloneAlphaData = alphaData.clone();
         }
-        return new ImageData(width, height, depth, palette, scanlinePad, cloneData, maskPad, cloneMaskData, cloneAlphaData, alpha, transparentPixel, type, x, y, disposalMethod, delayTime);
+        return ImageDataZoom.keep(this, new ImageData(width, height, depth, palette, scanlinePad, cloneData, maskPad, cloneMaskData, cloneAlphaData, alpha, transparentPixel, type, x, y, disposalMethod, delayTime));
     }
 
     /**
@@ -2579,6 +2579,8 @@ public final class ImageData implements Cloneable, dev.equo.swt.WireObject {
     public void setData(byte[] encoded) {
         ImageDataCodec.decode(this, encoded);
     }
+
+    ImageDataZoom madeFor;
 
     @Override
     public int wireTypeId() {

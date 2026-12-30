@@ -157,6 +157,173 @@ class DevicePictureNativeTest {
         }
     }
 
+    /** An icon cache keeps the picture for the device's zoom and answers with it whatever zoom it is asked for. */
+    @Test
+    @DisplayName("an image whose provider only has the picture for the zoom in use has the size of one that has them all")
+    void providerWithOnlyTheZoomsPicture() {
+        Image image = provided();
+        ImageData cached = image.getImageData(200);
+        Image again = new Image(display, (ImageDataProvider) zoom -> cached);
+        ToolBar bar = new ToolBar(canvas.getShell(), SWT.VERTICAL);
+        ToolItem item = new ToolItem(bar, SWT.CHECK);
+        ToolItem itemAgain = new ToolItem(bar, SWT.CHECK);
+        item.setImage(image);
+        itemAgain.setImage(again);
+
+        assertThat(again.getBounds()).as("bounds").isEqualTo(image.getBounds());
+        assertThat(sent(again)).as("sent").containsExactly(sent(image));
+        assertThat(itemAgain.getWidth()).as("item width").isEqualTo(item.getWidth());
+        image.dispose();
+        again.dispose();
+    }
+
+    private static final Rectangle SIXTEEN_POINTS = new Rectangle(0, 0, 16, 16);
+
+    private Image answering(ImageData data) {
+        return new Image(display, (ImageDataProvider) zoom -> data);
+    }
+
+    @Test
+    @DisplayName("an image from a cache filled at 200% has its size before it is drawn, in a copy, and through a second cache")
+    void cachedPictureKeepsItsSize() {
+        for (int zoom : new int[] {125, 150, 200, 300}) {
+            Config.setClientDeviceZoom(zoom);
+            Image cached = answering(provided().getImageData(zoom));
+            assertThat(cached.getBounds()).as("at " + zoom).isEqualTo(SIXTEEN_POINTS);
+            Image copy = new Image(display, cached, SWT.IMAGE_COPY), gray = new Image(display, cached, SWT.IMAGE_GRAY);
+            for (Image image : new Image[] {cached, copy, gray}) {
+                draw(image);
+                assertThat(image.getBounds()).isEqualTo(SIXTEEN_POINTS);
+                assertThat(sent(image)).containsExactly(16 * zoom / 100, 16 * zoom / 100, 16, 16);
+            }
+            for (int asked : new int[] {100, zoom})
+                assertThat(answering(cached.getImageData(asked)).getBounds()).as("cached again from " + asked).isEqualTo(SIXTEEN_POINTS);
+            assertThat(answering((ImageData) cached.getImageData(zoom).clone()).getBounds()).as("cloned").isEqualTo(SIXTEEN_POINTS);
+        }
+    }
+
+    @Test
+    @DisplayName("a cache filled before the zoom is known and one filled after give images of the same size")
+    void cacheFilledBeforeTheZoomIsKnown() {
+        Config.resetClientDeviceZoom();
+        org.eclipse.swt.internal.DPIUtil.setDeviceZoom(100);
+        ImageData early = provided().getImageData(100);
+        Image before = answering(early);
+        Config.setClientDeviceZoom(200);
+        Image after = answering(early), late = answering(provided().getImageData(200));
+        for (Image image : new Image[] {before, after, late}) {
+            draw(image);
+            assertThat(image.getBounds()).isEqualTo(SIXTEEN_POINTS);
+        }
+    }
+
+    @Test
+    @DisplayName("an image from a cache keeps its size when the zoom changes")
+    void cachedPictureAtAnotherZoom() {
+        Image image = answering(provided().getImageData(200));
+        Label label = new Label(canvas.getShell(), SWT.NONE);
+        label.setImage(image);
+        for (int zoom : new int[] {100, 300, 200}) {
+            Config.setClientDeviceZoom(zoom);
+            FlutterBridge.showAtNewZoom(display);
+            assertThat(image.getBounds()).as("bounds at " + zoom).isEqualTo(SIXTEEN_POINTS);
+            assertThat(sent(image)).as("sent at " + zoom).containsExactly(32, 32, 16, 16);
+        }
+    }
+
+    @Test
+    @DisplayName("a provider that answers with its own 100% picture at every zoom keeps that size")
+    void ownPictureAtEveryZoom() {
+        for (Image image : new Image[] {answering(square(100)), answering(provided().getImageData())}) {
+            draw(image);
+            assertThat(image.getBounds()).isEqualTo(SIXTEEN_POINTS);
+            assertThat(sent(image)).containsExactly(16, 16, 0, 0);
+        }
+    }
+
+    @Test
+    @DisplayName("a provider with one picture for every zoom gives a cache pictures of its size")
+    void onePictureForEveryZoom(@TempDir Path dir) {
+        String file = write(dir, "icon.png", square(100));
+        for (Image image : new Image[] {new Image(display, (ImageFileNameProvider) zoom -> file), answering(square(100))})
+            for (int zoom : new int[] {100, 125, 200})
+                assertThat(answering(image.getImageData(zoom)).getBounds()).as("cached at " + zoom).isEqualTo(SIXTEEN_POINTS);
+    }
+
+    @Test
+    @DisplayName("a provider that answers with its 200% picture at 150% gives a cache a picture of the same size")
+    void anotherZoomsPicture(@TempDir Path dir) {
+        String at100 = write(dir, "icon.png", square(100)), at200 = write(dir, "icon@2x.png", square(200));
+        Image files = new Image(display, (ImageFileNameProvider) zoom -> zoom == 100 ? at100 : at200);
+        Image data = new Image(display, (ImageDataProvider) zoom -> square(zoom == 100 ? 100 : 200));
+        for (Image image : new Image[] {files, data})
+            assertThat(answering(image.getImageData(150)).getBounds()).isEqualTo(SIXTEEN_POINTS);
+    }
+
+    @Test
+    @DisplayName("an icon replaced by a file keeps its size, also through a cache")
+    void replacedIcon(@TempDir Path dir) {
+        String file = write(dir, "icon.png", square(100));
+        for (Image image : new Image[] {new Image(display, (ImageFileNameProvider) zoom -> file), answering(square(100))}) {
+            assertThat(image.getBounds()).isEqualTo(SIXTEEN_POINTS);
+            // What GraphicsUtils leaves in place of the pixels: the file's bytes in a 1x1 ImageData.
+            ((DartImage) image.getImpl()).imageData = new ImageData(1, 1, 32, new PaletteData(0xFF0000, 0xFF00, 0xFF));
+            DevicePicture.drop((DartImage) image.getImpl());
+            assertThat(answering(image.getImageData(200)).getBounds()).isEqualTo(SIXTEEN_POINTS);
+        }
+    }
+
+    @Test
+    @DisplayName("a narrow image keeps its size through a second cache, and so does its gray copy")
+    void narrowImageThroughTwoCaches() {
+        for (int zoom : new int[] {125, 150, 175, 200})
+            for (int width : new int[] {1, 2, 3, 5}) {
+                int narrow = width;
+                Image image = new Image(display, (ImageDataProvider) at -> new ImageData(Math.round(narrow * at / 100f), 32 * at / 100, 24,
+                        new PaletteData(0xFF0000, 0xFF00, 0xFF)));
+                Image cached = answering(image.getImageData(zoom)), gray = new Image(display, cached, SWT.IMAGE_GRAY);
+                Rectangle size = new Rectangle(0, 0, width, 32);
+                assertThat(cached.getBounds()).as(width + " wide at " + zoom).isEqualTo(size);
+                for (Image each : new Image[] {cached, gray})
+                    assertThat(answering(each.getImageData(zoom)).getBounds()).as(width + " wide at " + zoom + ", twice").isEqualTo(size);
+            }
+    }
+
+    @Test
+    @DisplayName("a cache is asked for the zoom of its picture once, when the image is made")
+    void aCacheIsAskedOnce() {
+        ImageData cached = provided().getImageData(200);
+        asked.clear();
+        Image image = new Image(display, (ImageDataProvider) zoom -> {
+            asked.add(zoom);
+            return cached;
+        });
+        draw(image);
+        draw(new Image(display, image, SWT.IMAGE_COPY));
+        assertThat(asked).containsExactly(100, 200);
+        assertThat(sent(image)).containsExactly(32, 32, 16, 16);
+    }
+
+    @Test
+    @DisplayName("a zoom's pixels given as the 100% picture, resized or edited to another size are as many points")
+    void pixelsUsedAsPoints() {
+        Rectangle asMany = new Rectangle(0, 0, 32, 32);
+        ImageData at200 = provided().getImageData(200);
+        assertThat(new Image(display, at200).getBounds()).as("plain").isEqualTo(asMany);
+        Image enlarged = new Image(display, (ImageDataProvider) zoom -> zoom == 100 ? at200 : null);
+        assertThat(enlarged.getBounds()).as("no other zoom").isEqualTo(asMany);
+        assertThat(answering(enlarged.getImageData()).getBounds()).as("read back").isEqualTo(asMany);
+        Image throwing = new Image(display, (ImageDataProvider) zoom -> {
+            if (zoom != 100) throw new IllegalStateException("no picture at " + zoom);
+            return at200;
+        });
+        assertThat(throwing.getBounds()).as("throws for another zoom").isEqualTo(asMany);
+        assertThat(answering(at200.scaledTo(48, 48)).getBounds()).as("resized").isEqualTo(new Rectangle(0, 0, 48, 48));
+        ImageData cropped = (ImageData) at200.clone();
+        cropped.height = 20;
+        assertThat(answering(cropped).getBounds()).as("cropped by hand").isEqualTo(new Rectangle(0, 0, 32, 20));
+    }
+
     @Test
     @DisplayName("part of an image at a fractional zoom stays within its pixels")
     void partOfAnImageAtAFractionalZoom() {

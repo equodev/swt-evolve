@@ -1,5 +1,6 @@
 package org.eclipse.swt.graphics;
 
+import dev.equo.swt.Config;
 import dev.equo.swt.FlutterBridge;
 import dev.equo.swt.harness.RecordingBridge;
 import org.eclipse.swt.SWT;
@@ -75,5 +76,41 @@ class ImageSvgNativeTest {
         assertThat(copy.getBounds()).isEqualTo(new Rectangle(0, 0, 4, 4));
         copy.dispose();
         image.dispose();
+    }
+
+    private static String svgFile() throws java.io.IOException {
+        File svg = File.createTempFile("imageimpl", ".svg");
+        svg.deleteOnExit();
+        Files.write(svg.toPath(), "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"><rect/></svg>".getBytes());
+        return svg.getAbsolutePath();
+    }
+
+    @Test
+    @DisplayName("an SVG file keeps its size at 200% and is sent as its markup")
+    void svgFileAt200() throws Exception {
+        String svg = svgFile();
+        Config.setClientDeviceZoom(200);
+        try {
+            Image image = new Image(display, (ImageFileNameProvider) zoom -> svg);
+            DevicePicture.take(image);
+            assertThat(image.getBounds()).isEqualTo(new Rectangle(0, 0, 16, 16));
+            VImage value = impl(image).getValue();
+            assertThat(value.getSvgContent()).contains("<rect");
+            assertThat(new int[] {value.getWidth(), value.getHeight(), value.getLogicalWidth()}).containsExactly(16, 16, 0);
+        } finally {
+            Config.setClientDeviceZoom(100);
+        }
+    }
+
+    @Test
+    @DisplayName("an SVG a cache answers with for its picture's zoom does not leak into the next image")
+    void svgForTheZoomOfACachedPicture() throws Exception {
+        String svg = svgFile();
+        ImageData at200 = new Image(display, (ImageDataProvider) zoom -> direct(16 * zoom / 100, 16 * zoom / 100)).getImageData(200);
+
+        Image image = new Image(display, (ImageDataProvider) zoom -> zoom == 100 ? at200 : new ImageData(svg));
+
+        assertThat(image.getBounds()).isEqualTo(new Rectangle(0, 0, 32, 32));
+        assertThat(impl(new Image(display, direct(2, 2)))._svgContent()).isNull();
     }
 }

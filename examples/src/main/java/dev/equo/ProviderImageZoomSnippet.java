@@ -15,13 +15,15 @@ import org.eclipse.swt.widgets.Shell;
 
 /**
  * An image whose {@code ImageDataProvider} has one picture for 100 % and another for higher zooms, on a
- * {@code Label} and drawn by a {@code Canvas}.
+ * {@code Label} and drawn by a {@code Canvas}, and a second {@code Label} whose provider answers with the
+ * same 200 % pixels at every zoom, as an application's image cache does.
  *
  * <pre>
  * ./gradlew :examples:runWebExample -PmainClass=dev.equo.ProviderImageZoomSnippet
  * </pre>
  *
  * <p>What to look at: both squares are red on a 100 % monitor and blue on a 200 % one, at the same size.
+ * The green square is as large as them on either.
  */
 public class ProviderImageZoomSnippet {
 
@@ -50,7 +52,17 @@ public class ProviderImageZoomSnippet {
         Canvas canvas = new Canvas(parent, SWT.NONE);
         canvas.setLayoutData(new GridData(SIZE, SIZE));
         canvas.addPaintListener(e -> e.gc.drawImage(image, 0, 0));
-        canvas.addDisposeListener(e -> image.dispose());
+
+        Image source = new Image(parent.getDisplay(), (ImageDataProvider) zoom -> square(zoom, 0x00FF00));
+        ImageData cached = source.getImageData(200);
+        source.dispose();
+        Image fromCache = new Image(parent.getDisplay(), (ImageDataProvider) zoom -> cached);
+        new Label(parent, SWT.NONE).setImage(fromCache);
+
+        canvas.addDisposeListener(e -> {
+            image.dispose();
+            fromCache.dispose();
+        });
     }
 
     private static ImageData square(int zoom, int colour) {
