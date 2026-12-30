@@ -2,6 +2,7 @@ package org.eclipse.swt.graphics;
 
 import dev.equo.swt.ConfigFlags;
 import dev.equo.swt.FlutterBridge;
+import dev.equo.swt.harness.PixelsAnswer;
 import dev.equo.swt.harness.RecordingBridge;
 import dev.equo.swt.harness.RecordingComm;
 import org.eclipse.swt.SWT;
@@ -69,7 +70,7 @@ class GCHelperNativeTest {
             long ref = ByteBuffer.wrap(payload).getLong();
             Consumer<byte[]> handler = (Consumer<byte[]>) handlers.get("Image/" + ref + "/pixelsResult");
             if (handler != null)
-                handler.accept(answer);
+                handler.accept(PixelsAnswer.of(answer));
         }
     }
 
@@ -239,7 +240,7 @@ class GCHelperNativeTest {
         private void answer(long ref) {
             Consumer<byte[]> handler = (Consumer<byte[]>) handlers.get("Image/" + ref + "/pixelsResult");
             if (handler != null)
-                handler.accept(answer);
+                handler.accept(PixelsAnswer.of(answer));
         }
     }
 

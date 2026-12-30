@@ -6,6 +6,7 @@ import dev.equo.swt.SerializeTestBase;
 import dev.equo.swt.comm.CommService;
 import dev.equo.swt.comm.MessageBatch;
 import dev.equo.swt.harness.GcFrames;
+import dev.equo.swt.harness.PixelsAnswer;
 import dev.equo.swt.harness.WireValues;
 import org.assertj.core.api.Condition;
 import org.junit.jupiter.api.AfterEach;
@@ -552,7 +553,7 @@ class ImageGcDrawerTrafficTest extends SerializeTestBase {
             } else if (eventName.equals("Image/requestPixels")) {
                 pixelsAskedAfterARender.add(sent.stream().anyMatch(e -> e.endsWith("/gcDispose")));
                 // Answered either way, so a test that gets the order wrong fails rather than waits.
-                answer("/pixelsResult", png(16, 16));
+                answer("/pixelsResult", PixelsAnswer.of(png(16, 16)));
             }
         }
 

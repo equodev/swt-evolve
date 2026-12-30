@@ -4,6 +4,7 @@ import dev.equo.swt.Config;
 import dev.equo.swt.ConfigFlags;
 import dev.equo.swt.FlutterBridge;
 import dev.equo.swt.SerializeTestBase;
+import dev.equo.swt.harness.PixelsAnswer;
 import dev.equo.swt.harness.RecordingComm;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.internal.DPIUtil;
@@ -153,7 +154,7 @@ class ImageReadBackAtOtherZoomTest extends SerializeTestBase {
             }
             if (eventName.equals("Image/requestPixels")) {
                 long ref = ByteBuffer.wrap(payload).getLong();
-                answer("Image/" + ref + "/pixelsResult", png(lastDescribed));
+                answer("Image/" + ref + "/pixelsResult", PixelsAnswer.of(png(lastDescribed)));
             }
         }
 

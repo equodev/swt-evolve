@@ -124,6 +124,21 @@ Object? get appGroundPick {
   return from == null || to == null || appColorsInverted ? null : (launch: from, picked: to);
 }
 
+/// [pick], an [appGroundPick], as the numbers that carry it to another page; none for null.
+List<double> groundPickNumbers(Object? pick) {
+  if (pick == null) return const [];
+  final (:launch, :picked) = pick as ({ThemeAnchors launch, ThemeAnchors picked});
+  return [launch.ground, launch.text, picked.ground, picked.text];
+}
+
+/// The [appGroundPick] [groundPickNumbers] wrote as [numbers].
+Object? groundPickOf(List<double> numbers) => numbers.length != 4
+    ? null
+    : (
+        launch: (ground: numbers[0], text: numbers[1]),
+        picked: (ground: numbers[2], text: numbers[3])
+      );
+
 /// Moves premultiplied RGBA [pixels], rows of [width] in the application's colours, to the painted
 /// variant when they are a ground: one colour, or a band between two, whose ends are grounds. A
 /// drawing is none. [drawnUnder] is the [appGroundPick] they were drawn under: one drawn for the

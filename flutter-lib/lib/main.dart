@@ -120,6 +120,7 @@ void main(List<String> args) async {
   // Every topology, not just under a Display: the Image channels are keyed by remoteRef rather than
   // by widget, and an off-screen engine never reaches the Display branch below.
   _registerImageReleaseListener();
+  registerImageRestoreListener();
   registerImagePixelsListener();
   // Display-scoped: GC/create is one channel for the whole session, so a detached window listening
   // too would draw every GC a second time.
@@ -394,8 +395,8 @@ void _registerGcCreateListener() {
 // The answer always goes out, empty included: the caller is blocked on it until its timeout.
 void registerImagePixelsListener() {
   Future<void> answer(int ref) async {
-    final pixels = await ImageUtils.encodeRemoteImagePixels(ref);
-    EquoCommService.sendTo(gen.WireType.image, ref, gen.WireChannel.pixelsResult, pixels ?? Uint8List(0));
+    final render = await ImageUtils.encodeRemoteImage(ref);
+    EquoCommService.sendTo(gen.WireType.image, ref, gen.WireChannel.pixelsResult, render ?? Uint8List(0));
   }
 
   // The caller blocks on this with a timeout, so making it wait out a queue of unrelated frames is
@@ -424,6 +425,15 @@ void _registerImageReleaseListener() {
   });
   EquoCommService.onBytesAt(gen.WireChannel.imageForget, (data, start, end) {
     forgetImage(_int64At(data, start));
+  });
+}
+
+// A page that connected after a GC render was drawn on another is handed its pixels under the
+// render's ref (see RenderCopies.java). The frames behind wait for the decode, so one that names the
+// ref finds the render.
+void registerImageRestoreListener() {
+  EquoCommService.onBytesAt(gen.WireChannel.imageRestoreRender, (data, start, end) {
+    return ImageUtils.restoreRemoteImage(_int64At(data, start), data.sublist(start + 8, end));
   });
 }
 

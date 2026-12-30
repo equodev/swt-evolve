@@ -163,7 +163,7 @@ Widget mapWidget(String swt, int id) {
 }
 
 /// The table's fingerprint, which Java compares with its own when this client connects.
-const int wireFingerprint = -1342840188;
+const int wireFingerprint = -655600156;
 
 /// Property numbers, for code that reads a frame by hand.
 abstract final class WireKey {
@@ -1274,6 +1274,7 @@ const Map<int, String> wireChannelNames = {
   50: 'Image/forget',
   51: 'Image/releaseRemoteRef',
   52: 'Image/requestPixels',
+  259: 'Image/restoreRender',
   53: 'ImeComposition',
   54: 'Key/KeyDown',
   55: 'Key/KeyUp',
@@ -1737,6 +1738,7 @@ abstract final class WireChannel {
   static const int swtEvolveMoveHandled = 256; // swt.evolve.move.handled
   static const int viewRailsShow = 257; // ViewRails/show
   static const int dialogFrameMaximize = 258; // DialogFrame/maximize
+  static const int imageRestoreRender = 259; // Image/restoreRender
 }
 
 /// Map keys by the number a map sent as tagged values names them with.

@@ -2,6 +2,7 @@ package org.eclipse.swt.graphics;
 
 import dev.equo.swt.FlutterBridge;
 import dev.equo.swt.SerializeTestBase;
+import dev.equo.swt.harness.PixelsAnswer;
 import dev.equo.swt.harness.RecordingComm;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.SWTException;
@@ -97,7 +98,7 @@ class ImageReadBackOfAnotherSizeTest extends SerializeTestBase {
                 long ref = ByteBuffer.wrap(payload).getLong();
                 int[] size = sizes[Math.min(reads++, sizes.length - 1)];
                 byte[] png = png(size[0], size[1]);
-                answer("Image/" + ref + "/pixelsResult", png);
+                answer("Image/" + ref + "/pixelsResult", PixelsAnswer.of(png));
             }
         }
 

@@ -2,6 +2,7 @@ package org.eclipse.swt.graphics;
 
 import dev.equo.swt.ConfigFlags;
 import dev.equo.swt.FlutterBridge;
+import dev.equo.swt.harness.PixelsAnswer;
 import dev.equo.swt.harness.RecordingBridge;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.SWTException;
@@ -298,7 +299,7 @@ class ImageImplementationNativeTest {
                 long ref = java.nio.ByteBuffer.wrap(payload).getLong();
                 java.util.function.Consumer<byte[]> handler = (java.util.function.Consumer<byte[]>) handlers.get("Image/" + ref + "/pixelsResult");
                 if (handler != null)
-                    handler.accept(answer);
+                    handler.accept(PixelsAnswer.of(answer));
             }
         };
     }

@@ -118,9 +118,12 @@ class ImageUtils {
   /// Widgets that were handed [ref] before its render landed here, waiting for it.
   static final Map<int, List<Completer<void>>> _remoteWaiters = {};
 
-  static void registerRemoteImage(int ref, ui.Image image) {
+  static void registerRemoteImage(int ref, ui.Image image) =>
+      _registerRemote(ref, RemoteRender.ofImage(image));
+
+  static void _registerRemote(int ref, RemoteRender render) {
     final previous = _remoteImageCache[ref];
-    _remoteImageCache[ref] = RemoteRender.ofImage(image);
+    _remoteImageCache[ref] = render;
     previous?.dispose();
     _wakeRemoteWaiters(ref);
   }
@@ -128,10 +131,7 @@ class ImageUtils {
   /// Holds a render as a picture; pixels are made only when something reads them.
   static void registerRemotePicture(int ref, ui.Picture picture, int width, int height,
       {int depth = 0, int contentKey = 0}) {
-    final previous = _remoteImageCache[ref];
-    _remoteImageCache[ref] = RemoteRender(picture, width, height, depth, contentKey);
-    previous?.dispose();
-    _wakeRemoteWaiters(ref);
+    _registerRemote(ref, RemoteRender(picture, width, height, depth, contentKey));
   }
 
   static void _wakeRemoteWaiters(int ref) {
@@ -159,9 +159,11 @@ class ImageUtils {
   /// The render behind [ref], still as a picture where it never needed to be pixels.
   static RemoteRender? remoteRender(int ref) => _remoteImageCache[ref];
 
-  /// The rendered pixels behind [ref], as [readBackBytes] gives them — the answer to Java's explicit
-  /// `Image/requestPixels`. Null when nothing is registered under that ref in time.
-  static Future<Uint8List?> encodeRemoteImagePixels(int ref) async {
+  /// The render behind [ref] as the answer to Java's explicit `Image/requestPixels`: a byte counting
+  /// the [groundPickNumbers] it was drawn under, those as big-endian doubles, then its pixels as
+  /// [readBackBytes] gives them. Java hands the answer as it is to a page that reloads
+  /// ([restoreRemoteImage]). Null when nothing is registered under that ref in time.
+  static Future<Uint8List?> encodeRemoteImage(int ref) async {
     // A page that has just connected can be asked before the render it was sent is in.
     final render = await _awaitRemoteRender(ref, timeout: const Duration(seconds: 20));
     if (render == null) {
@@ -169,7 +171,14 @@ class ImageUtils {
       return null;
     }
     // Java reads the application's own colours, whichever variant this client paints.
-    return readBackBytes(await render.rasterise(inverted: false));
+    final pixels = await readBackBytes(await render.rasterise(inverted: false));
+    if (pixels == null) return null;
+    final pick = groundPickNumbers(render.groundPick);
+    final header = ByteData(1 + 8 * pick.length)..setUint8(0, pick.length);
+    for (var i = 0; i < pick.length; i++) {
+      header.setFloat64(1 + 8 * i, pick[i]);
+    }
+    return (BytesBuilder(copy: false)..add(header.buffer.asUint8List())..add(pixels)).takeBytes();
   }
 
   /// Marks a [readBackBytes] answer laid out as SWT's PNG reader lays out an RGBA image; a PNG starts
@@ -244,7 +253,28 @@ class ImageUtils {
   static Future<Uint8List?> toBytes(ui.Image image, ui.ImageByteFormat format) async =>
       (await image.toByteData(format: format))?.buffer.asUint8List();
 
+  /// Registers [copy], what [encodeRemoteImage] answered on another page, as the render behind [ref],
+  /// for a page that connected after Java's GC drew it there (see RenderCopies.java). A render already
+  /// held here is kept: this client drew it.
+  static Future<void> restoreRemoteImage(int ref, Uint8List copy) async {
+    if (_remoteImageCache.containsKey(ref)) return;
+    _restoring.add(ref);
+    final header = ByteData.sublistView(copy);
+    final pick = [for (var i = 0; i < copy[0]; i++) header.getFloat64(1 + 8 * i)];
+    final image = await _decode(Uint8List.sublistView(copy, 1 + 8 * pick.length));
+    // Released while it was decoded: nothing names it any more.
+    if (!_restoring.remove(ref) || image == null || _remoteImageCache.containsKey(ref)) {
+      image?.dispose();
+      return;
+    }
+    _registerRemote(ref, RemoteRender.restored(image, groundPickOf(pick)));
+  }
+
+  /// Refs whose restored render is being decoded.
+  static final Set<int> _restoring = {};
+
   static void releaseRemoteImage(int ref) {
+    _restoring.remove(ref);
     // This release arrives on a different comm registry than a drawImage() referencing
     // the same ref, so dispatch order isn't guaranteed to match send order even though
     // Java always sends the draw first. Evicting synchronously could beat an in-flight
@@ -1127,9 +1157,17 @@ class ImageUtils {
 
 /// A GC render kept as a picture, rasterised at most once and only when its pixels are read.
 class RemoteRender {
-  RemoteRender(this.picture, this.width, this.height, [this.depth = 0, this.contentKey = 0]);
+  RemoteRender(this.picture, this.width, this.height, [this.depth = 0, this.contentKey = 0])
+      : inverted = appColorsInverted,
+        groundPick = appGroundPick;
 
-  RemoteRender.ofImage(ui.Image image)
+  RemoteRender.ofImage(ui.Image image) : this._ofImage(image, appColorsInverted, appGroundPick);
+
+  /// A render another page drew under [groundPick], from the pixels Java read there, which are in the
+  /// application's own colours.
+  RemoteRender.restored(ui.Image image, Object? groundPick) : this._ofImage(image, false, groundPick);
+
+  RemoteRender._ofImage(ui.Image image, this.inverted, this.groundPick)
       : picture = null,
         width = image.width,
         height = image.height,
@@ -1149,10 +1187,10 @@ class RemoteRender {
   ui.Image? _raster;
 
   /// Whether the application's colours were remapped ([appColorsInverted]) when this was painted.
-  final bool inverted = appColorsInverted;
+  final bool inverted;
 
   /// The pick this was drawn under ([appGroundPick]).
-  final Object? groundPick = appGroundPick;
+  final Object? groundPick;
 
   /// Whether this was painted in other colours than the variant painted now, so drawing it needs
   /// [rasterise]'s converted pixels rather than [picture] or [rasteriseSync].

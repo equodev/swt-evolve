@@ -631,6 +631,8 @@ public abstract class DisplayBridge extends FlutterBridge implements WindowBridg
                     // Only for a client that holds nothing (first ClientReady, or a page refresh): a
                     // viewport change resizes shells, which travel on their own; the Display has no bounds.
                     if (first || p.isFirst) {
+                        // A refreshed page holds none of the GC renders it is about to be sent the refs of.
+                        if (!first) dev.equo.swt.RenderCopies.restore(api);
                         displaySent.forget();
                         displayPopupsSent.forget();
                         sendDisplayUpdate(display);

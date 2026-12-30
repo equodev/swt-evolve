@@ -340,6 +340,8 @@ public class GCImageDrawer extends EmbeddedBridge {
             // Its pixels change, so a client must be sent the image again, not just its name.
             Serializer.forgetResource(dart.getValue());
             dart._adoptRemoteRender(remoteRef, c, RenderedPixels.key(contentKey));
+            // The render is this client's alone: a page that connects later holds nothing under its ref.
+            RenderCopies.drawn(image, remoteRef, c);
         }
         return wantPixels;
     }
@@ -361,6 +363,11 @@ public class GCImageDrawer extends EmbeddedBridge {
         return key == 0 ? 1 : key;
     }
 
+    /** Whether an image of {@code width} x {@code height} is small enough to be keyed by its pixels. */
+    static boolean keyedSize(int width, int height) {
+        return width > 0 && height > 0 && (long) width * height <= MAX_KEYED_PIXELS;
+    }
+
     /**
      * What a GC on {@code image} starts from, as a hash: its size, background and pixels. 0 for one
      * that starts from a render, a file or an SVG, whose pixels this side does not hold, and for one
@@ -369,7 +376,7 @@ public class GCImageDrawer extends EmbeddedBridge {
     static long baseKey(org.eclipse.swt.graphics.VImage image) {
         if (image.getRemoteRef() != null || image.getFilename() != null || image.getSvgContent() != null) return 0;
         int width = image.getWidth(), height = image.getHeight();
-        if (width <= 0 || height <= 0 || (long) width * height > MAX_KEYED_PIXELS) return 0;
+        if (!keyedSize(width, height)) return 0;
         long h = Fnv.ofLong(Fnv.ofLong(Fnv.EMPTY, width), height);
         org.eclipse.swt.graphics.Color background = image.getBackground();
         h = Fnv.ofLong(h, background == null || background.isDisposed() ? -1 : background.getRGB().hashCode());

@@ -10,7 +10,7 @@ public final class WireTable {
     }
 
     /** The table's fingerprint, which the client compares with its own when it connects. */
-    public static final int FINGERPRINT = -1342840188;
+    public static final int FINGERPRINT = -655600156;
 
     /** Channel names by number: a global name, or what follows a widget's type and id. */
     public static final String[] CHANNELS = {
@@ -273,6 +273,7 @@ public final class WireTable {
             "swt.evolve.move.handled",
             "ViewRails/show",
             "DialogFrame/maximize",
+            "Image/restoreRender",
     };
 
     /** Record type names by number. */
@@ -2422,6 +2423,9 @@ public final class WireTable {
 
     /** The channel `DialogFrame/maximize`. */
     public static final int CHANNEL_DIALOG_FRAME_MAXIMIZE = 258;
+
+    /** The channel `Image/restoreRender`. */
+    public static final int CHANNEL_IMAGE_RESTORE_RENDER = 259;
 
     /** The type `Accessible`. */
     public static final int TYPE_ACCESSIBLE = 1;

@@ -673,7 +673,18 @@ public class GCHelper {
         comm.send(0, 0, dev.equo.swt.WireTable.CHANNEL_IMAGE_REQUEST_PIXELS, java.nio.ByteBuffer.allocate(8).putLong(remoteRef).array());
         awaitOnDisplay(display, comm, answered, timeoutMs);
         if (!answered.isDone()) comm.remove(dev.equo.swt.WireTable.TYPE_IMAGE, remoteRef, dev.equo.swt.WireTable.CHANNEL_PIXELS_RESULT);
-        return result[0];
+        else dev.equo.swt.RenderCopies.read(display, comm, remoteRef, result[0]);
+        return pixelsOf(result[0]);
+    }
+
+    /**
+     * The pixels ({@link dev.equo.swt.ReadBackPixels}) in a client's answer to {@code Image/requestPixels},
+     * which starts with a byte counting the doubles that name the theme pick the render was drawn under,
+     * and those doubles.
+     */
+    static byte[] pixelsOf(byte[] answer) {
+        if (answer == null || answer.length == 0) return answer;
+        return java.util.Arrays.copyOfRange(answer, Math.min(answer.length, 1 + 8 * answer[0]), answer.length);
     }
 
     /**
