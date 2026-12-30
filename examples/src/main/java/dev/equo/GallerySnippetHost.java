@@ -60,6 +60,7 @@ final class GallerySnippetHost {
             entry("CTabFolderTrackerDrag", new Hosted(CTabFolderTrackerDragSnippet::build)),
             entry("CTabFolderShortTabHeight", new Hosted(CTabFolderShortTabHeightSnippet::build)),
             entry("CTabFolderWrappedToolBar", new Hosted(CTabFolderWrappedToolBarSnippet::build)),
+            entry("CTabFolderPackedDialog", new Hosted(CTabFolderPackedDialogSnippet::build)),
             entry("TrimFrameGripDrag", new Hosted(TrimFrameGripDragSnippet::build)),
             entry("CTabFolderNarrow", new Hosted(CTabFolderNarrowSnippet::build,
                     flags -> flags.ctabfolder_tab_scroll = false)),

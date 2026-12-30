@@ -29,7 +29,7 @@ class DartCTabFolderLayout extends DartLayout implements ICTabFolderLayout {
 
     @Override
     public Point computeSize(Composite composite, int wHint, int hHint, boolean flushCache) {
-        return Sizes.compute((DartCTabFolder) composite.getImpl());
+        return Sizes.compute((DartCTabFolder) composite.getImpl(), wHint, hHint, flushCache);
     }
 
     @Override

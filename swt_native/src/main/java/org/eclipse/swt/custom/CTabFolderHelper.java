@@ -866,6 +866,23 @@ public class CTabFolderHelper {
         return !parent.showSelectedImage && !parent.showUnselectedImage;
     }
 
+    /** The width that shows every tab ({@code SWT.SINGLE}: the widest one) beside the visible top controls. */
+    public static int stripWidth(DartCTabFolder folder) {
+        int selected = Math.max(0, folder.selectedIndex);
+        int tabs = 0;
+        for (int i = 0; i < folder.items.length; i++) {
+            int tab = drawnSize(folder, i, folder.single || i == selected ? SWT.SELECTED : SWT.NONE).x;
+            tabs = folder.single ? Math.max(tabs, tab) : tabs + tab;
+        }
+        int controls = 0;
+        for (Control control : folder.controls) {
+            if (control.isDisposed() || !control.getVisible()) continue;
+            controls += control.computeSize(SWT.DEFAULT, SWT.DEFAULT).x;
+        }
+        if (controls > 0) controls += 2 * DartCTabFolder.SPACING;
+        return tabs + controls;
+    }
+
     /**
      * A tab at the size the render side draws it: its label, the icon and close button when they
      * are drawn, and the padding around them.

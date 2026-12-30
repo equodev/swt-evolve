@@ -8,6 +8,7 @@ import org.eclipse.swt.SWT;
 import java.util.List;
 import org.eclipse.swt.custom.DartCCombo;
 import org.eclipse.swt.custom.DartCLabel;
+import org.eclipse.swt.custom.CTabFolder;
 import org.eclipse.swt.custom.CTabFolderHelper;
 import org.eclipse.swt.custom.CTabItem;
 import org.eclipse.swt.custom.DartCTabFolder;
@@ -23,24 +24,23 @@ public class Sizes {
     private static final double AVERAGE_CHAR_WIDTH = 7.974;
     private static final double HORIZONTAL_PADDING = 12.0;
 
-    public static Point compute(DartCTabFolder impl) {
-        int tabsWidth = impl.getItems().length * 80;
-        int contentWidth = 0;
-        int contentHeight = 0;
-        int selectedIndex = impl.getSelectionIndex();
-        if (selectedIndex != -1) {
-            CTabItem item = impl.getItem(selectedIndex);
-            Control control = item != null ? item.getControl() : null;
-            if (control != null && !control.isDisposed()) {
-                Point size = control.computeSize(SWT.DEFAULT, SWT.DEFAULT, true);
-                contentWidth = size.x;
-                contentHeight = size.y;
-            }
+    /**
+     * The area that fits any page of the folder, showing or not, and all its tabs beside its top controls.
+     * {@link #computeSize(DartComposite, int, int, boolean)} adds the strip and the frame around it.
+     */
+    public static Point compute(DartCTabFolder impl, int wHint, int hHint, boolean flushCache) {
+        int width = CTabFolderHelper.stripWidth(impl);
+        int height = 0;
+        int margin = ((CTabFolder) impl.getApi()).marginWidth;
+        for (CTabItem item : impl.getItems()) {
+            Control control = item.getControl();
+            if (control == null || control.isDisposed()) continue;
+            Point size = control.computeSize(wHint, hHint, flushCache);
+            width = Math.max(width, size.x + margin);
+            height = Math.max(height, size.y);
         }
-        // Through computeTrim, so the strip and the frame a folder reserves for its page are the
-        // same numbers it asks for when it is sized to that page.
-        Rectangle trim = computeTrim(impl, 0, 0, Math.max(tabsWidth, contentWidth), contentHeight);
-        return new Point(trim.width, trim.height);
+        if (impl.getMinimized()) height = 0;
+        return new Point(width == 0 ? DartWidget.DEFAULT_WIDTH : width, height == 0 ? DartWidget.DEFAULT_HEIGHT : height);
     }
 
     /**
