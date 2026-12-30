@@ -215,9 +215,8 @@ class ToolBarImpl<T extends ToolBarSwt, V extends VToolBar>
     // inherited colour would cover it, so only a colour the bar set itself is painted over it.
     final inheritedImage = ParentBackgroundScope.backgroundImageOf(context);
     final showsInheritedImage = !isInToolbarArea &&
-        state.backgroundImage == null &&
-        !(state.hasOwnBackground ?? false) &&
-        inheritedImage != null;
+        ParentBackgroundScope.showsImageBehind(context,
+            ownImage: state.backgroundImage, paintsOwnColor: state.hasOwnBackground ?? false);
     final Color? backgroundColor = showsInheritedImage
         ? Colors.transparent
         : getBackgroundColor(

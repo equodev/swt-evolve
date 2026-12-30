@@ -559,6 +559,12 @@ class ParentBackgroundScope extends InheritedWidget {
     return (element?.widget as ParentBackgroundScope?)?.backgroundImage;
   }
 
+  /// Whether a control shows the background image an ancestor painted behind it: it has no image of
+  /// its own, and no colour of its own to paint over that one ([paintsOwnColor]).
+  static bool showsImageBehind(BuildContext context,
+          {required VImage? ownImage, required bool paintsOwnColor}) =>
+      ownImage == null && !paintsOwnColor && backgroundImageOf(context) != null;
+
   @override
   bool updateShouldNotify(ParentBackgroundScope oldWidget) =>
       background != oldWidget.background ||

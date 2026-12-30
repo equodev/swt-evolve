@@ -399,9 +399,12 @@ class CompositeImpl<T extends CompositeSwt, V extends VComposite>
     );
     final decorationImage = ImageUtils.buildTiledBackgroundImage(state.backgroundImage);
     // Inherited backgroundImage is already painted once by the ancestor that owns it
-    // (ShellImpl.buildComposite); stay transparent so it isn't occluded by our own fill.
-    final showsInheritedImage = state.backgroundImage == null &&
-        ParentBackgroundScope.backgroundImageOf(context) != null;
+    // (ShellImpl.buildComposite); stay transparent so it isn't occluded by our own fill. A colour
+    // the application set on this Composite is no inherited background, and hides the image.
+    final showsInheritedImage = ParentBackgroundScope.showsImageBehind(context,
+        ownImage: state.backgroundImage,
+        paintsOwnColor:
+            (state.hasOwnBackground ?? false) && paintsAppBackground(context, state.background));
     _renderedGround = decorationImage == null && !showsInheritedImage ? backgroundColor : null;
 
     Widget fillGround(Widget child) {

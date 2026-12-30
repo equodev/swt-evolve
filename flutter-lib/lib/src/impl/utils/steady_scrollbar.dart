@@ -1,6 +1,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import 'scroll_bar_painter.dart';
+
 /// Material's desktop [Scrollbar], except that a thumb shown at all times is there from the first
 /// frame, as a native scroll bar is, instead of fading in over 300 ms. Colors, thickness, track and
 /// hover behave as Material's do; a scroll bar that shows only while scrolling still fades.
@@ -44,6 +46,112 @@ class SteadyScrollbar extends StatelessWidget {
   }
 }
 
+/// Draws over [child] the bars of the axes with nothing to scroll, which Flutter's scroll bars leave
+/// out: a thumb as long as its track, in [SteadyScrollbar]'s looks. A null controller has no bar.
+class FullScrollbars extends StatefulWidget {
+  const FullScrollbars({super.key, this.horizontal, this.vertical, required this.child});
+
+  final ScrollController? horizontal;
+  final ScrollController? vertical;
+  final Widget child;
+
+  @override
+  State<FullScrollbars> createState() => _FullScrollbarsState();
+}
+
+class _FullScrollbarsState extends State<FullScrollbars> {
+  final _drawn = _DrawnBars();
+
+  @override
+  void dispose() {
+    _drawn.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => NotificationListener<ScrollMetricsNotification>(
+        onNotification: (_) {
+          _drawn.check(widget.horizontal, widget.vertical);
+          return false;
+        },
+        child: CustomPaint(
+          foregroundPainter: _FullThumbsPainter(
+            horizontal: widget.horizontal,
+            vertical: widget.vertical,
+            colorScheme: Theme.of(context).colorScheme,
+            theme: ScrollbarTheme.of(context),
+            drawn: _drawn,
+          ),
+          child: widget.child,
+        ),
+      );
+}
+
+/// The bars [_FullThumbsPainter] drew last. A view's range changes far more often than whether it has
+/// something to scroll, and a scrollable inside the content reports its own too.
+class _DrawnBars extends ChangeNotifier {
+  (bool, bool) _bars = (false, false);
+
+  static (bool, bool) _full(ScrollController? horizontal, ScrollController? vertical) =>
+      (_nothingToScroll(horizontal), _nothingToScroll(vertical));
+
+  static bool _nothingToScroll(ScrollController? controller) =>
+      controller != null && (!controller.hasClients || controller.position.maxScrollExtent <= 0);
+
+  (bool, bool) take(ScrollController? horizontal, ScrollController? vertical) =>
+      _bars = _full(horizontal, vertical);
+
+  /// Asks for a paint when the bars to draw differ from the drawn ones.
+  void check(ScrollController? horizontal, ScrollController? vertical) {
+    if (_full(horizontal, vertical) != _bars) notifyListeners();
+  }
+}
+
+class _FullThumbsPainter extends CustomPainter {
+  _FullThumbsPainter({
+    required this.horizontal,
+    required this.vertical,
+    required this.colorScheme,
+    required this.theme,
+    required this.drawn,
+  }) : super(repaint: drawn);
+
+  final ScrollController? horizontal;
+  final ScrollController? vertical;
+  final ColorScheme colorScheme;
+  final ScrollbarThemeData theme;
+  final _DrawnBars drawn;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final (drawHorizontal, drawVertical) = drawn.take(horizontal, vertical);
+    // Where both bars show, each ends before the corner, as the scroll bars do.
+    final corner = horizontal != null && vertical != null ? scrollBarRoom : 0.0;
+    const idle = <WidgetState>{};
+    final thickness = theme.thickness?.resolve(idle) ?? _thickness;
+    final cross = theme.crossAxisMargin ?? _margin;
+    final main = theme.mainAxisMargin ?? 0.0;
+    final paint = Paint()..color = theme.thumbColor?.resolve(idle) ?? _idleThumbColor(colorScheme);
+    void draw(Rect thumb) =>
+        canvas.drawRRect(RRect.fromRectAndRadius(thumb, theme.radius ?? _radius), paint);
+    if (drawHorizontal) {
+      draw(Rect.fromLTWH(
+          main, size.height - cross - thickness, size.width - corner - 2 * main, thickness));
+    }
+    if (drawVertical) {
+      draw(Rect.fromLTWH(
+          size.width - cross - thickness, main, thickness, size.height - corner - 2 * main));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_FullThumbsPainter old) =>
+      old.horizontal != horizontal ||
+      old.vertical != vertical ||
+      old.colorScheme != colorScheme ||
+      old.theme != theme;
+}
+
 const double _thickness = 8.0;
 const double _thicknessWithTrack = 12.0;
 const double _margin = 2.0;
@@ -52,6 +160,9 @@ const Radius _radius = Radius.circular(8.0);
 
 /// An opacity as an 8-bit alpha, rounded as Material's `withOpacity` rounds it.
 int _alpha(double opacity) => (255 * opacity).round();
+
+Color _idleThumbColor(ColorScheme colors) =>
+    colors.onSurface.withAlpha(_alpha(colors.brightness == Brightness.dark ? 0.3 : 0.1));
 
 class _SteadyScrollbar extends RawScrollbar {
   const _SteadyScrollbar({
@@ -96,7 +207,7 @@ class _SteadyScrollbarState extends RawScrollbarState<_SteadyScrollbar> {
     final dark = _colorScheme.brightness == Brightness.dark;
     final dragColor = onSurface.withAlpha(_alpha(dark ? 0.75 : 0.6));
     final hoverColor = onSurface.withAlpha(_alpha(dark ? 0.65 : 0.5));
-    final idleColor = onSurface.withAlpha(_alpha(dark ? 0.3 : 0.1));
+    final idleColor = _idleThumbColor(_colorScheme);
     final themed = _scrollbarTheme.thumbColor?.resolve(states);
     if (states.contains(WidgetState.dragged)) return themed ?? dragColor;
     // With the track showing, the thumb takes its hover color at once.

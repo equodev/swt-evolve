@@ -17,6 +17,10 @@ double confineToTrack(double value, double lo, double hi) {
   return value.clamp(lo, hi);
 }
 
+/// The room a scroll bar takes from the content beside it, as Java's client area counts it
+/// (`Sizes.SCROLL_BAR_SIZE`).
+const double scrollBarRoom = 17.0;
+
 /// The floor a thumb is never drawn below, so it stays grabbable. Java repeats it in
 /// ScrollBarHelper (MIN_THUMB) to answer getThumbBounds without a round trip: change both together.
 const double scrollBarMinThumbSize = 16.0;

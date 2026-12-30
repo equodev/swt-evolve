@@ -146,9 +146,8 @@ class LabelImpl<T extends LabelSwt, V extends VLabel>
     // side); ParentBackgroundScope would unconditionally shadow it with a stale ancestor value.
     // An ancestor's background image is already painted behind this label; an inherited colour
     // would cover it, so only a colour the label set itself is painted over it.
-    final stayTransparentForImage = state.backgroundImage == null &&
-        !(state.hasOwnBackground ?? false) &&
-        ParentBackgroundScope.backgroundImageOf(context) != null;
+    final stayTransparentForImage = ParentBackgroundScope.showsImageBehind(context,
+        ownImage: state.backgroundImage, paintsOwnColor: state.hasOwnBackground ?? false);
     final backgroundColor = stayTransparentForImage
         ? null
         : getBackgroundColor(
@@ -169,9 +168,15 @@ class LabelImpl<T extends LabelSwt, V extends VLabel>
     // has already sized the label for every line.
     final singleLine = hasValidBounds && !shouldWrap && _fitsOneLine(text) && state.image == null;
     _builtSingleLine = singleLine;
+    final wrappedText = hasValidBounds && shouldWrap && text.isNotEmpty && state.image == null;
+    // The fit places the text itself, padding included.
+    final fitsText = singleLine || wrappedText;
 
-    final Widget child = singleLine
-        ? _LabelLineFit(
+    final Widget child = fitsText
+        ? _LabelTextFit(
+            // Each of the two has a render object of its own.
+            key: ValueKey(wrappedText),
+            wraps: wrappedText,
             padding: padding,
             boundsWidth: state.bounds!.width.toDouble(),
             boundsHeight: state.bounds!.height.toDouble(),
@@ -179,7 +184,15 @@ class LabelImpl<T extends LabelSwt, V extends VLabel>
                 _horizontalOf(getMainAxisAlignmentFromTextAlign(
                     textAlign, widgetTheme.mainAxisAlignment)),
                 -1), // From the top, as in _contentAlignment.
-            child: _lineTextFor(widgetTheme, enabled, textAlign),
+            child: singleLine
+                ? _lineTextFor(widgetTheme, enabled, textAlign)
+                : MnemonicText(
+                    state.text,
+                    textAlign: textAlign,
+                    softWrap: true,
+                    overflow: TextOverflow.visible,
+                    style: _labelTextStyle(context, widgetTheme, enabled),
+                  ),
           )
         : _buildLabelContent(
             context,
@@ -204,7 +217,7 @@ class LabelImpl<T extends LabelSwt, V extends VLabel>
       child: wrap(
           Container(
             constraints: constraints,
-            padding: singleLine ? null : padding,
+            padding: fitsText ? null : padding,
             margin: widgetTheme.margin,
             decoration: backgroundColor != null
                 ? BoxDecoration(
@@ -220,7 +233,7 @@ class LabelImpl<T extends LabelSwt, V extends VLabel>
                         : null,
                   )
                 : null,
-            child: hasValidBounds && !singleLine
+            child: hasValidBounds && !fitsText
                 ? Align(
                     alignment: _contentAlignment(textAlign),
                     child: child,
@@ -405,8 +418,12 @@ class LabelImpl<T extends LabelSwt, V extends VLabel>
 /// come from the font's own line height and the theme draws the text larger, is scaled down to fit
 /// too, rather than clipped. Anything else is laid out again at the available width, where
 /// it ellipsizes; a paragraph laid out again at a new width keeps its shaped text.
-class _LabelLineFit extends SingleChildRenderObjectWidget {
-  const _LabelLineFit({
+///
+/// Text that [wraps] is fitted by [RenderLabelWrapFit] instead.
+class _LabelTextFit extends SingleChildRenderObjectWidget {
+  const _LabelTextFit({
+    super.key,
+    required this.wraps,
     required this.padding,
     required this.boundsWidth,
     required this.boundsHeight,
@@ -414,14 +431,16 @@ class _LabelLineFit extends SingleChildRenderObjectWidget {
     required super.child,
   });
 
+  final bool wraps;
   final EdgeInsets padding;
   final double boundsWidth;
   final double boundsHeight;
   final Alignment alignment;
 
   @override
-  RenderLabelLineFit createRenderObject(BuildContext context) =>
-      RenderLabelLineFit(padding, boundsWidth, boundsHeight, alignment);
+  RenderLabelLineFit createRenderObject(BuildContext context) => wraps
+      ? RenderLabelWrapFit(padding, boundsWidth, boundsHeight, alignment)
+      : RenderLabelLineFit(padding, boundsWidth, boundsHeight, alignment);
 
   @override
   void updateRenderObject(BuildContext context, RenderLabelLineFit renderObject) {
@@ -503,7 +522,12 @@ class RenderLabelLineFit extends RenderBox with RenderObjectWithChildMixin<Rende
       child.layout(BoxConstraints(maxWidth: math.max(maxWidth, 0), maxHeight: math.max(maxHeight, 0)),
           parentUsesSize: true);
     }
-    final drawn = child.size * _scale;
+    _place(pad);
+  }
+
+  /// Sizes this box and places the laid out child in it, inside [pad].
+  void _place(EdgeInsets pad) {
+    final drawn = child!.size * _scale;
     size = constraints.hasBoundedWidth && constraints.hasBoundedHeight
         ? constraints.biggest
         : constraints.constrain(Size(drawn.width + pad.horizontal, drawn.height + pad.vertical));
@@ -569,6 +593,70 @@ class RenderLabelLineFit extends RenderBox with RenderObjectWithChildMixin<Rende
   void applyPaintTransform(RenderBox child, Matrix4 transform) {
     transform.multiply(_transform);
   }
+}
+
+/// Wrapped label text inside bounds, with the label's padding.
+///
+/// Text taller than the bounds, as when the application sized them for a number of lines of the
+/// font's own height and the theme draws the text larger, first gives up the padding and is then
+/// scaled down, wrapping again at each size, until its last line fits. Text that does not fit at the
+/// smallest size a single line is scaled to keeps its size, and the bounds cut it.
+class RenderLabelWrapFit extends RenderLabelLineFit {
+  RenderLabelWrapFit(super.padding, super.boundsWidth, super.boundsHeight, super.alignment);
+
+  static const _minScale = 1 / RenderLabelLineFit._maxFitOverflow;
+  static const _scaleSteps = 5;
+
+  double _layoutAt(double scale, double maxWidth) {
+    child!.layout(BoxConstraints(maxWidth: math.max(maxWidth, 0) / scale), parentUsesSize: true);
+    return child!.size.height * scale;
+  }
+
+  @override
+  void performLayout() {
+    if (child == null) {
+      size = constraints.smallest;
+      return;
+    }
+    final maxWidth = math.min(constraints.maxWidth, _boundsWidth);
+    final maxHeight = math.min(constraints.maxHeight, _boundsHeight);
+    var pad = _padding;
+    _scale = 1;
+    if (_layoutAt(1, maxWidth - pad.horizontal) > maxHeight - pad.vertical) {
+      pad = EdgeInsets.zero;
+      if (_layoutAt(1, maxWidth) > maxHeight) _scale = _fittingScale(maxWidth, maxHeight);
+    }
+    _place(pad);
+  }
+
+  /// The largest scale the text fits at, with the child laid out for it; 1 when none does.
+  double _fittingScale(double maxWidth, double maxHeight) {
+    if (_layoutAt(_minScale, maxWidth) > maxHeight) {
+      _layoutAt(1, maxWidth);
+      return 1;
+    }
+    var fits = _minScale, tooLarge = 1.0;
+    for (var i = 0; i < _scaleSteps; i++) {
+      final scale = (fits + tooLarge) / 2;
+      if (_layoutAt(scale, maxWidth) > maxHeight) {
+        tooLarge = scale;
+      } else {
+        fits = scale;
+      }
+    }
+    _layoutAt(fits, maxWidth);
+    return fits;
+  }
+
+  double _textWidth(double width) => math.max(width - _padding.horizontal, 0);
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      (child?.getMinIntrinsicHeight(_textWidth(width)) ?? 0) + _padding.vertical;
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      (child?.getMaxIntrinsicHeight(_textWidth(width)) ?? 0) + _padding.vertical;
 }
 
 /// The single line of a label: its text ellipsized on one line, drawn as [ColorCachedText] draws it.

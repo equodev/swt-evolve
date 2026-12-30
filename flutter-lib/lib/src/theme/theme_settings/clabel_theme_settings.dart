@@ -81,22 +81,28 @@ CLabelThemeExtension _getCLabelTheme({
 /// otherwise, and the background only when it has neither; null when that leaves nothing to paint.
 ///
 /// The background is the label's own colour, or [parentBackground] or the theme's when it has none.
-/// A label without an image of its own stays transparent [overParentImage], so the image an
-/// ancestor already painted shows through. The application chose these colours and this image for
-/// the label, so `use_swt_colors` does not gate them the way it does the plain background.
+/// A label without an image or a painted colour of its own stays transparent over the image an
+/// ancestor already painted. The application chose the gradient colours
+/// and the image for the label, so `use_swt_colors` does not gate them the way it does the plain
+/// background.
 BoxDecoration? getCLabelDecoration(
+  BuildContext context,
   CLabelThemeExtension theme,
   VCLabel state, {
   Color? parentBackground,
-  bool overParentImage = false,
   bool showsParentGround = false,
 }) {
   final background = getBackgroundColor(
     background: showsParentGround ? null : state.background,
     defaultColor: parentBackground ?? theme.backgroundColor,
+    context: context,
   );
   final image = ImageUtils.buildTiledBackgroundImage(state.backgroundImage);
-  var color = state.backgroundImage == null && overParentImage ? null : background;
+  final showsImageBehind = ParentBackgroundScope.showsImageBehind(context,
+      ownImage: state.backgroundImage,
+      paintsOwnColor:
+          (state.hasOwnBackground ?? false) && paintsAppBackground(context, state.background));
+  var color = showsImageBehind ? null : background;
   Gradient? gradient;
   final colors = state.gradientColors;
   if (state.backgroundImage == null && colors != null && colors.isNotEmpty) {

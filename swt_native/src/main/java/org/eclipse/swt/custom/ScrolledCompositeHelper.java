@@ -4,6 +4,7 @@ import org.eclipse.swt.graphics.DartGC;
 import org.eclipse.swt.graphics.FontMetrics;
 import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.widgets.ScrollBar;
+import org.eclipse.swt.widgets.Scrollable;
 
 /**
  * Logic of {@code DartScrolledComposite} and its layout kept out of the generated classes: the generator strips
@@ -26,6 +27,12 @@ public class ScrolledCompositeHelper {
         org.eclipse.swt.widgets.Control content = sc.content;
         if (content == null || content.isDisposed()) return new org.eclipse.swt.graphics.Point(0, 0);
         return sc.getOrigin();
+    }
+
+    /** Whether {@code parent} shows its scroll bars with nothing to scroll too ({@code setAlwaysShowScrollBars}). */
+    public static boolean alwaysShowsBars(Scrollable parent) {
+        return parent instanceof ScrolledComposite
+                && ((DartScrolledComposite) ((ScrolledComposite) parent).getImpl()).alwaysShowScroll;
     }
 
     /** Sets the bars' increments to the composite font's average character width and line height. */

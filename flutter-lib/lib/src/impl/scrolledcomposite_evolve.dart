@@ -1,3 +1,5 @@
+import 'dart:math' show max;
+
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderProxyBox, ScrollDirection;
@@ -16,6 +18,7 @@ import 'utils/widget_utils.dart';
 import 'utils/timed_layout_builder.dart';
 import 'utils/at_least.dart';
 import 'utils/quiet_animations.dart';
+import 'utils/scroll_bar_painter.dart';
 import 'utils/steady_scrollbar.dart';
 import 'utils/wheel_input.dart' show isWheelNotch, wheelLinesPerEvent;
 
@@ -27,6 +30,11 @@ class ScrolledCompositeImpl<
   /// A click focuses no ScrolledComposite natively, empty or not: the focus belongs to its content.
   @override
   void takeFocusOnPress() {}
+
+  /// The application places the content in whole pixels: half a pixel off, its fills cover half of a
+  /// line drawn beside them.
+  @override
+  bool get insetsForBorder => false;
 
   ScrollController? _horizontalController;
   ScrollController? _verticalController;
@@ -232,12 +240,12 @@ class ScrolledCompositeImpl<
       state,
       widgetTheme,
     );
-    final alwaysShowScrollBars = shouldAlwaysShowScrollBars(state);
     final expandHorizontal = shouldExpandHorizontal(state);
     final expandVertical = shouldExpandVertical(state);
 
     if (state.content == null) {
-      return wrap(_buildEmptyContainer(widgetTheme, minContentSize, backgroundColor));
+      return wrap(_withAskedBars(
+          _buildEmptyContainer(widgetTheme, minContentSize, backgroundColor)));
     }
 
     Widget contentWidget = mapWidgetFromValue(state.content!);
@@ -253,7 +261,7 @@ class ScrolledCompositeImpl<
 
     _followSelectionUntilScrolled();
 
-    return wrap(
+    return wrap(_withAskedBars(
       NotificationListener<ScrollNotification>(
         onNotification: _onScroll,
         child: Listener(
@@ -265,16 +273,31 @@ class ScrolledCompositeImpl<
             hasVScroll: hasVScroll,
             expandHorizontal: expandHorizontal,
             expandVertical: expandVertical,
+            barRoom: EdgeInsets.only(
+              right: _asksFor(SWT.V_SCROLL, state.verticalBar) ? scrollBarRoom : 0,
+              bottom: _asksFor(SWT.H_SCROLL, state.horizontalBar) ? scrollBarRoom : 0,
+            ),
             minContentSize: minContentSize,
-            alwaysShowScrollBars: alwaysShowScrollBars,
             widgetTheme: widgetTheme,
             backgroundColor: backgroundColor,
             child: contentWidget,
           ),
         ),
       ),
-    );
+    ));
   }
+
+  /// `setAlwaysShowScrollBars(true)` also shows the bars that have nothing to scroll; the others show
+  /// whatever it says. Without content Java's layout hides no bar, so one it left visible stays.
+  Widget _withAskedBars(Widget child) => FullScrollbars(
+        horizontal: _asksFor(SWT.H_SCROLL, state.horizontalBar) ? _horizontalController : null,
+        vertical: _asksFor(SWT.V_SCROLL, state.verticalBar) ? _verticalController : null,
+        child: child,
+      );
+
+  bool _asksFor(int style, VScrollBar? bar) =>
+      hasStyle(state.style, style) &&
+      ((state.alwaysShowScrollBars ?? false) || state.content == null && (bar?.visible ?? false));
 
   Widget _buildEmptyContainer(
     ScrolledCompositeThemeExtension widgetTheme,
@@ -385,8 +408,11 @@ class _ThemedScrolledComposite extends StatelessWidget {
   final bool hasVScroll;
   final bool expandHorizontal;
   final bool expandVertical;
+
+  /// The room of the bars shown whether or not they scroll, which the views leave free as Java's
+  /// client area does.
+  final EdgeInsets barRoom;
   final Size minContentSize;
-  final bool alwaysShowScrollBars;
   final ScrolledCompositeThemeExtension widgetTheme;
   final Color backgroundColor;
   final Widget child;
@@ -398,8 +424,8 @@ class _ThemedScrolledComposite extends StatelessWidget {
     required this.hasVScroll,
     required this.expandHorizontal,
     required this.expandVertical,
+    required this.barRoom,
     required this.minContentSize,
-    required this.alwaysShowScrollBars,
     required this.widgetTheme,
     required this.backgroundColor,
     required this.child,
@@ -415,8 +441,8 @@ class _ThemedScrolledComposite extends StatelessWidget {
     Widget? built;
     return TimedLayoutBuilder(
       builder: (context, constraints) {
-        final vpW = constraints.maxWidth;
-        final vpH = constraints.maxHeight;
+        final vpW = max(0.0, constraints.maxWidth - barRoom.right);
+        final vpH = max(0.0, constraints.maxHeight - barRoom.bottom);
 
         // Honor SWT setExpand{Horizontal,Vertical}: on an expanded axis, fill the
         // viewport (bounded) instead of wrapping in a scroll view, which would
@@ -481,13 +507,14 @@ class _ThemedScrolledComposite extends StatelessWidget {
   Widget _buildBothScrollbars(BuildContext context, Widget content) {
     return SteadyScrollbar(
       controller: verticalController,
-      thumbVisibility: alwaysShowScrollBars,
+      thumbVisibility: true,
       notificationPredicate: (notification) => notification.depth == 0,
       child: SteadyScrollbar(
         controller: horizontalController,
-        thumbVisibility: alwaysShowScrollBars,
+        thumbVisibility: true,
         notificationPredicate: (notification) => notification.depth == 1,
         child: _WithoutOwnScrollbars(
+          room: barRoom,
           child: SingleChildScrollView(
             controller: verticalController,
             scrollDirection: Axis.vertical,
@@ -506,8 +533,9 @@ class _ThemedScrolledComposite extends StatelessWidget {
   Widget _buildVerticalScrollbar(BuildContext context, Widget content) {
     return SteadyScrollbar(
       controller: verticalController,
-      thumbVisibility: alwaysShowScrollBars,
+      thumbVisibility: true,
       child: _WithoutOwnScrollbars(
+        room: barRoom,
         child: SingleChildScrollView(
           controller: verticalController,
           scrollDirection: Axis.vertical,
@@ -520,8 +548,9 @@ class _ThemedScrolledComposite extends StatelessWidget {
   Widget _buildHorizontalScrollbar(BuildContext context, Widget content) {
     return SteadyScrollbar(
       controller: horizontalController,
-      thumbVisibility: alwaysShowScrollBars,
+      thumbVisibility: true,
       child: _WithoutOwnScrollbars(
+        room: barRoom,
         child: SingleChildScrollView(
           controller: horizontalController,
           scrollDirection: Axis.horizontal,
@@ -533,18 +562,19 @@ class _ThemedScrolledComposite extends StatelessWidget {
   }
 }
 
-/// [child] under the enclosing scroll behavior with its own scrollbars off, the [SteadyScrollbar]s
-/// above drawing them instead. Read in a context of its own, so a change to that behavior rebuilds
-/// it even when the layout builder above returns what it built before.
+/// [child] beside [room], under the enclosing scroll behavior with its own scrollbars off, the
+/// [SteadyScrollbar]s above drawing them instead. Read in a context of its own, so a change to that
+/// behavior rebuilds it even when the layout builder above returns what it built before.
 class _WithoutOwnScrollbars extends StatelessWidget {
-  const _WithoutOwnScrollbars({required this.child});
+  const _WithoutOwnScrollbars({required this.room, required this.child});
 
+  final EdgeInsets room;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => ScrollConfiguration(
         behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
-        child: child,
+        child: Padding(padding: room, child: child),
       );
 }
 

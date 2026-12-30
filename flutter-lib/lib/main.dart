@@ -185,9 +185,7 @@ void main(List<String> args) async {
   // The theme Java opened this window in; "system", or none, leaves it to this client's system.
   var theme = parseForcedThemeMode(getTheme(args)) ?? systemThemeMode;
   int? backgroundColor = getBackgroundColor(args);
-  int? parentBackgroundColor = getParentBackgroundColor(args);
   setCurrentTheme(theme == ThemeMode.dark);
-  setParentBackgroundColor(parentBackgroundColor);
   unawaited(initSwtEvolveProperties());
   FocusRequests.listen();
 

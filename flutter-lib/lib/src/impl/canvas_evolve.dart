@@ -35,8 +35,6 @@ import '../theme/theme_extensions/canvas_theme_extension.dart';
 import '../theme/theme_extensions/scrolledcomposite_theme_extension.dart';
 import 'utils/timed_layout_builder.dart';
 
-const double _kBarSize = 17.0;
-
 /// Around the GC a Canvas paints with, so the GC finds its Canvas without walking its ancestors.
 class CanvasGcScope extends InheritedWidget {
   const CanvasGcScope({super.key, required this.canvas, required super.child});
@@ -484,8 +482,8 @@ class CanvasImpl<T extends CanvasSwt, V extends VCanvas> extends CompositeImpl<T
             Positioned(
               top: 0,
               right: 0,
-              bottom: showHBar ? _kBarSize : 0,
-              width: _kBarSize,
+              bottom: showHBar ? scrollBarRoom : 0,
+              width: scrollBarRoom,
               child: _claimsPointers(
                 _CanvasScrollBar(
                   bar: vBar!,
@@ -502,9 +500,9 @@ class CanvasImpl<T extends CanvasSwt, V extends VCanvas> extends CompositeImpl<T
           if (showHBar)
             Positioned(
               left: 0,
-              right: showVBar ? _kBarSize : 0,
+              right: showVBar ? scrollBarRoom : 0,
               bottom: 0,
-              height: _kBarSize,
+              height: scrollBarRoom,
               child: _claimsPointers(
                 _CanvasScrollBar(
                   bar: hBar!,
@@ -522,8 +520,8 @@ class CanvasImpl<T extends CanvasSwt, V extends VCanvas> extends CompositeImpl<T
             Positioned(
               right: 0,
               bottom: 0,
-              width: _kBarSize,
-              height: _kBarSize,
+              width: scrollBarRoom,
+              height: scrollBarRoom,
               // The corner between the bars is no more the client area than the bars are.
               child: Listener(
                 behavior: HitTestBehavior.opaque,

@@ -112,11 +112,6 @@ Size getScrolledCompositeMinContentSize(
   return Size(minWidth, minHeight);
 }
 
-// Helper to check if scrollbars should always be visible
-bool shouldAlwaysShowScrollBars(VScrolledComposite state) {
-  return state.alwaysShowScrollBars ?? true;
-}
-
 // Helper to check expand flags
 bool shouldExpandHorizontal(VScrolledComposite state) {
   return state.expandHorizontal ?? false;

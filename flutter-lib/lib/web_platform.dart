@@ -139,10 +139,6 @@ bool getEnableTestSemantics(List<String> args) {
 /// Whether to trace how keys are routed while a pop-up menu is up (`MenuKeyTrace`).
 bool getTraceMenuKeys(List<String> args) => Uri.base.queryParameters['traceMenuKeys'] == 'true';
 
-int? getParentBackgroundColor(List<String> args) {
-  return null;
-}
-
 bool getUiThreadOwn(List<String> args) => false;
 
 /// The browser engine asks for the semantics tree only once its accessibility is turned on.

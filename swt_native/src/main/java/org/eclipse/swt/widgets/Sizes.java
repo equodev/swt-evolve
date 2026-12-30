@@ -5,6 +5,7 @@ import dev.equo.swt.ConfigFlags;
 import dev.equo.swt.FontMetricsUtil;
 import dev.equo.swt.size.*;
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.custom.ScrolledCompositeHelper;
 import java.util.List;
 import org.eclipse.swt.custom.DartCCombo;
 import org.eclipse.swt.custom.DartCLabel;
@@ -1228,12 +1229,14 @@ public class Sizes {
 
     /**
      * Whether a scroll bar takes room from its parent's client area. The client draws a visible bar
-     * only while it has a range to scroll, and the content fills the place of one it does not draw.
+     * only while it has a range to scroll or its parent always shows its bars, and the content fills
+     * the place of one it does not draw.
      */
     static boolean takesRoom(ScrollBar bar) {
         if (bar == null || !bar.isVisible()) return false;
         Object impl = bar.getImpl();
-        return !(impl instanceof DartScrollBar) || ((DartScrollBar) impl).hasRange;
+        return !(impl instanceof DartScrollBar) || ((DartScrollBar) impl).hasRange
+                || ScrolledCompositeHelper.alwaysShowsBars(((DartScrollBar) impl).parent);
     }
 
     public static Point getSize(DartScrollBar scrollBar) {

@@ -11,7 +11,6 @@ import 'package:swtflutter/src/theme/theme_extensions/color_scheme_extension.dar
 import 'window_views.dart';
 
 bool _useDarkTheme = false;
-int? _parentBackgroundColor;
 
 void setCurrentTheme(bool isDark) {
   _useDarkTheme = isDark;
@@ -118,7 +117,6 @@ void resetConfigFlags() {
   loggedThemeConfig = null;
   _useDarkTheme = false;
   _currentColorSchemeExtension = null;
-  _parentBackgroundColor = null;
   configFlags = ConfigFlags();
   _lastAppliedConfig = null;
   configFlagsVersion.value = 0;
@@ -128,14 +126,6 @@ void resetConfigFlags() {
 
 bool getCurrentTheme() {
   return _useDarkTheme;
-}
-
-void setParentBackgroundColor(int? color) {
-  _parentBackgroundColor = color;
-}
-
-int? getCurrentParentBackgroundColor() {
-  return _parentBackgroundColor;
 }
 
 ConfigFlags getConfigFlags() {

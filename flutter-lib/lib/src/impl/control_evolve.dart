@@ -635,34 +635,6 @@ abstract class ControlImpl<T extends ControlSwt, V extends VControl>
     return const Text("Control");
   }
 
-  Color? getSwtBackgroundColor(BuildContext context) {
-    // Same guard as clabel_evolve.dart's stayTransparentForImage: an ancestor's own
-    // backgroundImage is already painted by that ancestor, so paint nothing here and let
-    // it show through -- otherwise state.background (an explicit color set somewhere up
-    // the chain, resolved regardless of any image) would flatly paint over it.
-    if (state.backgroundImage == null &&
-        ParentBackgroundScope.backgroundImageOf(context) != null) {
-      return null;
-    }
-    var swtBackground = state.background;
-    if (swtBackground != null) {
-      return Color.fromARGB(
-        swtBackground.alpha,
-        swtBackground.red,
-        swtBackground.green,
-        swtBackground.blue,
-      );
-    }
-
-    // If it has no color of its own, use the parent color
-    int? parentColor = getCurrentParentBackgroundColor();
-    if (parentColor != null) {
-      return Color(0xFF000000 | parentColor);
-    }
-
-    return null;
-  }
-
   Color? getSwtForegroundColor(BuildContext context) {
     var swtForeground = state.foreground;
     if (swtForeground != null) {
@@ -1027,6 +999,9 @@ abstract class ControlImpl<T extends ControlSwt, V extends VControl>
   /// at a fraction of the colour the theme chose.
   bool get fadesWhenDisabled => true;
 
+  /// Whether [wrap] keeps the inset of an `SWT.BORDER` frame around what the control draws.
+  bool get insetsForBorder => true;
+
   /// Whether [wrap] puts this control in [inOwnLayer]: every Composite does, so that a change to
   /// one of its controls repaints the Composite rather than the shell. A control that builds its own
   /// top instead of going through [wrap] puts that top there itself.
@@ -1289,7 +1264,7 @@ abstract class ControlImpl<T extends ControlSwt, V extends VControl>
       widget = MouseRegion(cursor: mouseCursor, child: widget);
     }
 
-    if (state.style.has(SWT.BORDER)) {
+    if (state.style.has(SWT.BORDER) && insetsForBorder) {
       // A control stands out by its fill; the frame keeps its inset so the layout does not move.
       widget = Container(
         decoration: BoxDecoration(border: Border.all(width: 0.5, color: Colors.transparent)),

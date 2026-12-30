@@ -53,13 +53,6 @@ bool getEnableTestSemantics(List<String> args) => false;
 /// Whether to trace how keys are routed while a pop-up menu is up (`MenuKeyTrace`).
 bool getTraceMenuKeys(List<String> args) => Platform.environment['EVOLVE_TRACE_MENU_KEYS'] == 'true';
 
-int? getParentBackgroundColor(List<String> args) {
-  if (args.length >= 6) {
-    return int.parse(args[5]);
-  }
-  return null;
-}
-
 /// Whether the runner gave the UI isolate a thread of its own (the Linux runner does).
 bool getUiThreadOwn(List<String> args) => args.length >= 7 && args[6] == 'ui-thread=own';
 

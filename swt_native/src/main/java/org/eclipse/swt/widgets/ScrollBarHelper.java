@@ -1,6 +1,7 @@
 package org.eclipse.swt.widgets;
 
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.custom.ScrolledCompositeHelper;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.graphics.Rectangle;
 
@@ -45,14 +46,14 @@ public final class ScrollBarHelper {
     /**
      * Records whether {@code bar}'s new range is larger than its thumb. The client draws a bar, and the bar
      * takes room from its parent's client area ({@link Sizes}), only while it is, so a change resizes the
-     * parent as showing or hiding the bar does.
+     * parent as showing or hiding the bar does. A parent that always shows its bars keeps their room.
      */
     static void updateRange(DartScrollBar bar, int minimum, int maximum, int thumb) {
         boolean scrolls = maximum - minimum > thumb;
         if (scrolls == bar.hasRange)
             return;
         bar.hasRange = scrolls;
-        if (bar.getApi().getVisible())
+        if (bar.getApi().getVisible() && !ScrolledCompositeHelper.alwaysShowsBars(bar.parent))
             ((DartScrollable) bar.parent.getImpl()).sendEvent(SWT.Resize);
     }
 

@@ -57,6 +57,7 @@ final class GallerySnippetHost {
             entry("UnsizedDialog", new Hosted(UnsizedDialogSnippet::build)),
             entry("StartupMessageBox", new Hosted(StartupMessageBoxSnippet::build)),
             entry("FileDialog", new Hosted(FileDialogSnippet::build)),
+            entry("FilledBox", new Hosted(FilledBoxSnippet::build, flags -> flags.force_theme = "light")),
             entry("CTabFolderTrackerDrag", new Hosted(CTabFolderTrackerDragSnippet::build)),
             entry("CTabFolderShortTabHeight", new Hosted(CTabFolderShortTabHeightSnippet::build)),
             entry("CTabFolderWrappedToolBar", new Hosted(CTabFolderWrappedToolBarSnippet::build)),
