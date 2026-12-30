@@ -2,30 +2,12 @@ package dev.equo.swt;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
 import java.net.URISyntaxException;
 import java.net.URL;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.LinkOption;
-import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.Enumeration;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.ServiceLoader;
-import java.util.Set;
-import java.util.UUID;
-import java.util.jar.JarEntry;
-import java.util.jar.JarFile;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 /**
  * Manages the extraction and loading of native Flutter libraries.
@@ -52,7 +34,6 @@ public class FlutterLibraryLoader {
     private static final String MACOS_LIB_NAME = "libflutter_bridge.dylib";
     public static final String CONTENTS = "Contents";
     public static final String SWTFLUTTER_APP = "swtflutter.app";
-    private static final String LINKS_SUFFIX = ".links";
     // With -Ddev.equo.swt.dartDebug=true the desktop Flutter frameworks were built with --debug (JIT)
     // so the embedded engine exposes a Dart VM Service (DTD/MCP introspection). Flutter writes those
     // artifacts under its Debug/debug output dirs instead of Release/release. Only the dev (build-dir)
@@ -135,8 +116,7 @@ public class FlutterLibraryLoader {
             File baseDir = bundledDirectory(SWTFLUTTER_APP, targetDir, lib,
                     frameworks + "FlutterMacOS.framework/Versions/A/FlutterMacOS",
                     frameworks + "FlutterMacOS.framework/Versions/A/Resources/icudtl.dat",
-                    frameworks + "App.framework/Versions/A/App",
-                    SWTFLUTTER_APP + LINKS_SUFFIX);
+                    frameworks + "App.framework/Versions/A/App");
             File libFile = new File(baseDir, SWTFLUTTER_APP + SEP + CONTENTS + SEP + MACOS_LIB_NAME);
             loadLibrary(libFile.getAbsolutePath());
         } else {
@@ -158,9 +138,6 @@ public class FlutterLibraryLoader {
             for (File required : new File[] { flutFile, webviewFile, libFile }) {
                 if (!required.exists())
                     throw new IOException("Essential Linux library not found after extraction: " + required.getAbsolutePath());
-                // A bundle directory may be read-only (a shared Eclipse install); dlopen does not need the execute bit.
-                if (baseDir.equals(targetDir))
-                    setExecutablePermission(required);
             }
             // Pre-load the engine, then the bridge (which links against it). The webview plugin is not
             // pre-loaded: the bridge dlopens it lazily, so where no build of the plugin loads (no
@@ -221,38 +198,20 @@ public class FlutterLibraryLoader {
 
     /**
      * Returns the directory that holds {@code directoryPath}: the bundle directory itself when this
-     * class loads from an exploded bundle, else {@code extractionBase}, after extracting the
-     * directory from the jar into it. {@code requiredFiles}, relative to the returned directory, are
-     * the files the caller loads.
+     * class loads from an exploded bundle, else its copy under {@code extractionBase} ({@link BundledTree}).
+     * {@code requiredFiles}, relative to the returned directory, are the files the caller loads.
      */
     static File bundledDirectory(String directoryPath, File extractionBase, String... requiredFiles) throws IOException {
         return bundledDirectory(codeSourceLocation(), directoryPath, extractionBase, requiredFiles);
     }
 
     static File bundledDirectory(File codeSource, String directoryPath, File extractionBase, String... requiredFiles) throws IOException {
-        return bundledDirectory(codeSource, directoryPath, extractionBase, MOVE, requiredFiles);
-    }
-
-    /** Moves an extracted file into place; a test substitutes one that fails, as a file in use does on Windows. */
-    interface Mover {
-        void move(Path from, Path to) throws IOException;
-    }
-
-    private static final Mover MOVE = (from, to) ->
-            Files.move(from, to, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-
-    static File bundledDirectory(File codeSource, String directoryPath, File extractionBase, Mover mover,
-                                 String... requiredFiles) throws IOException {
-        if (codeSource.isDirectory()) {
-            if (!new File(codeSource, directoryPath).isDirectory()) {
-                throw new IOException("'" + directoryPath + "' not found in bundle directory " + codeSource.getAbsolutePath());
-            }
-            System.out.println("Loading '" + directoryPath + "' in place from " + codeSource.getAbsolutePath());
-            createLinks(codeSource, directoryPath);
-            return codeSource;
+        File dir = BundledTree.directory(codeSource, directoryPath, extractionBase, requiredFiles);
+        if (dir == null) {
+            throw new IOException("'" + directoryPath + "' not found in " + codeSource.getAbsolutePath());
         }
-        extractDirectoryFromJar(codeSource, directoryPath, extractionBase, mover, requiredFiles);
-        return extractionBase;
+        System.out.println("Loading '" + directoryPath + "' from " + dir.getAbsolutePath());
+        return dir;
     }
 
     private static File codeSourceLocation() throws IOException {
@@ -264,168 +223,6 @@ public class FlutterLibraryLoader {
             return Paths.get(classUrl.toURI()).toFile();
         } catch (URISyntaxException | IllegalArgumentException e) {
             return new File(classUrl.getPath());
-        }
-    }
-
-    /**
-     * Extracts a directory and its contents from the jar to a target directory, unless a previous
-     * launch already extracted it from this same jar. The jar is identified by its size and
-     * modification time, so a launch that skips the extraction never opens it. The stamp is
-     * written last, and only when every file was replaced, so an interrupted extraction, or one
-     * that had to keep a file another process holds, is redone on the next launch.
-     */
-    private static void extractDirectoryFromJar(File jarFileSource, String directoryPathInJar, File targetBaseDir,
-                                                Mover mover, String... requiredFiles) throws IOException {
-        try (BootTrace.Span span = BootTrace.span("extract " + directoryPathInJar)) {
-            String stamp = jarFileSource.length() + ":" + jarFileSource.lastModified();
-            File stampFile = new File(targetBaseDir, directoryPathInJar + ".stamp");
-            if (isExtracted(stampFile, stamp, targetBaseDir, directoryPathInJar, requiredFiles)) {
-                return;
-            }
-
-            System.out.println("Extracting '" + directoryPathInJar + "' from " + jarFileSource.getAbsolutePath() + " to " + targetBaseDir.getAbsolutePath());
-            ensureDirectoryExists(targetBaseDir);
-            Files.deleteIfExists(stampFile.toPath());
-            boolean allReplaced = true;
-            Set<String> extracted = new HashSet<>();
-            try (JarFile jarFile = new JarFile(jarFileSource)) {
-                String normalizedPath = directoryPathInJar.endsWith("/") ? directoryPathInJar : directoryPathInJar + "/";
-                Enumeration<JarEntry> entries = jarFile.entries();
-                while (entries.hasMoreElements()) {
-                    JarEntry entry = entries.nextElement();
-                    if (entry.getName().startsWith(normalizedPath) && !entry.isDirectory()) {
-                        File targetFile = new File(targetBaseDir, entry.getName());
-                        ensureDirectoryExists(targetFile.getParentFile());
-                        allReplaced &= extractAtomically(jarFile, entry, targetFile, mover);
-                        extracted.add(entry.getName());
-                    }
-                }
-                JarEntry links = jarFile.getJarEntry(directoryPathInJar + LINKS_SUFFIX);
-                if (links != null) {
-                    allReplaced &= extractAtomically(jarFile, links, new File(targetBaseDir, links.getName()), mover);
-                }
-            }
-            allReplaced &= removeDropped(targetBaseDir, directoryPathInJar, extracted);
-            createLinks(targetBaseDir, directoryPathInJar);
-            if (allReplaced) {
-                writeAtomically(stampFile, stamp);
-            }
-        }
-    }
-
-    /**
-     * Deletes the files under {@code directoryPath} that this jar does not have, left by an extraction
-     * from another jar: anything in the directory is found and served, so it holds only what this jar
-     * ships. The links {@link #createLinks} owns, and what lies under them, are kept. Returns false when a
-     * file could not be deleted, as one another process holds on Windows, so the next launch retries.
-     */
-    private static boolean removeDropped(File base, String directoryPath, Set<String> extracted) throws IOException {
-        Path root = base.toPath().resolve(directoryPath);
-        if (!Files.isDirectory(root, LinkOption.NOFOLLOW_LINKS)) {
-            return true;
-        }
-        List<Path> links = new ArrayList<>();
-        for (String link : readLinks(base, directoryPath).keySet()) {
-            links.add(base.toPath().resolve(link));
-        }
-        List<Path> files;
-        try (Stream<Path> paths = Files.walk(root)) {
-            files = paths.filter(path -> !Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS)).collect(Collectors.toList());
-        } catch (UncheckedIOException e) {
-            // A process extracting at the same time renamed a file during the walk.
-            return false;
-        }
-        boolean removed = true;
-        for (Path file : files) {
-            String entry = base.toPath().relativize(file).toString().replace(File.separatorChar, '/');
-            if (extracted.contains(entry) || links.stream().anyMatch(file::startsWith)) {
-                continue;
-            }
-            try {
-                Files.deleteIfExists(file);
-            } catch (IOException e) {
-                removed = false;
-            }
-        }
-        return removed;
-    }
-
-    private static boolean isExtracted(File stampFile, String stamp, File targetBaseDir, String directoryPath,
-                                       String... requiredFiles) throws IOException {
-        if (!stampFile.isFile() || !stamp.equals(new String(Files.readAllBytes(stampFile.toPath()), StandardCharsets.UTF_8))) {
-            return false;
-        }
-        for (String required : requiredFiles) {
-            if (!new File(targetBaseDir, required).isFile()) {
-                return false;
-            }
-        }
-        for (Map.Entry<String, String> link : readLinks(targetBaseDir, directoryPath).entrySet()) {
-            if (!isLink(targetBaseDir.toPath().resolve(link.getKey()), link.getValue())) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    /**
-     * The symlinks a jar cannot hold (a macOS framework's {@code Versions/Current}, and the links to it),
-     * listed in {@code <directoryPath>.links} as {@code link<TAB>target} lines relative to {@code base}.
-     */
-    private static Map<String, String> readLinks(File base, String directoryPath) throws IOException {
-        Map<String, String> links = new LinkedHashMap<>();
-        File list = new File(base, directoryPath + LINKS_SUFFIX);
-        if (!list.isFile()) {
-            return links;
-        }
-        for (String line : Files.readAllLines(list.toPath(), StandardCharsets.UTF_8)) {
-            int tab = line.indexOf('\t');
-            if (tab > 0) {
-                links.put(line.substring(0, tab), line.substring(tab + 1));
-            }
-        }
-        return links;
-    }
-
-    /**
-     * Creates the links {@link #readLinks} lists that are not already in place. Each one is created
-     * under a temporary name and renamed over its path, so a process starting at the same time sees
-     * either the old entry or the link. A directory in its place, a copy an older extraction made by
-     * following the link, is deleted first.
-     */
-    static void createLinks(File base, String directoryPath) throws IOException {
-        for (Map.Entry<String, String> link : readLinks(base, directoryPath).entrySet()) {
-            Path path = base.toPath().resolve(link.getKey());
-            if (isLink(path, link.getValue())) {
-                continue;
-            }
-            if (Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS)) {
-                deleteRecursively(path);
-            }
-            ensureDirectoryExists(path.getParent().toFile());
-            Path temp = path.resolveSibling(path.getFileName() + "." + UUID.randomUUID() + ".link");
-            try {
-                Files.createSymbolicLink(temp, Paths.get(link.getValue()));
-                Files.move(temp, path, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-            } catch (IOException e) {
-                if (!isLink(path, link.getValue())) {
-                    throw new IOException("Cannot create the link " + path + " -> " + link.getValue(), e);
-                }
-            } finally {
-                Files.deleteIfExists(temp);
-            }
-        }
-    }
-
-    private static boolean isLink(Path path, String target) throws IOException {
-        return Files.isSymbolicLink(path) && Files.readSymbolicLink(path).equals(Paths.get(target));
-    }
-
-    private static void deleteRecursively(Path directory) throws IOException {
-        try (Stream<Path> paths = Files.walk(directory)) {
-            for (Path path : paths.sorted(Comparator.reverseOrder()).toArray(Path[]::new)) {
-                Files.deleteIfExists(path);
-            }
         }
     }
 
@@ -506,53 +303,6 @@ public class FlutterLibraryLoader {
         }
     }
 
-    /**
-     * Writes the entry next to its target and moves it into place, so a process starting at the
-     * same time never loads a half-written file. If the move fails while the target exists (another
-     * process put it there first, and it may already be loaded), that file is used.
-     *
-     * @return false when the existing file was kept instead
-     */
-    private static boolean extractAtomically(JarFile jarFile, JarEntry entry, File targetFile, Mover mover) throws IOException {
-        Path target = targetFile.toPath();
-        Path temp = Files.createTempFile(target.getParent(), targetFile.getName(), ".part");
-        try {
-            try (InputStream inputStream = jarFile.getInputStream(entry)) {
-                Files.copy(inputStream, temp, StandardCopyOption.REPLACE_EXISTING);
-            }
-            try {
-                mover.move(temp, target);
-                return true;
-            } catch (IOException moveFailed) {
-                if (!Files.isRegularFile(target)) {
-                    throw moveFailed;
-                }
-                return false;
-            }
-        } finally {
-            Files.deleteIfExists(temp);
-        }
-    }
-
-    private static void writeAtomically(File targetFile, String content) throws IOException {
-        Path target = targetFile.toPath();
-        Path temp = Files.createTempFile(target.getParent(), targetFile.getName(), ".part");
-        try {
-            Files.write(temp, content.getBytes(StandardCharsets.UTF_8));
-            Files.move(temp, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-        } finally {
-            Files.deleteIfExists(temp);
-        }
-    }
-
-    private static void ensureDirectoryExists(File directory) throws IOException {
-        // mkdirs() is also false when another process created the directory first, e.g. two apps
-        // starting together on a fresh machine; only a directory that still is not there is a failure.
-        if (!directory.mkdirs() && !directory.isDirectory()) {
-            throw new IOException("Failed to create directory: " + directory.getAbsolutePath());
-        }
-    }
-
     // NOTE: dev.equo.ewt.bundleDir is intentionally NOT consulted here. It names the
     // EXTERNAL app-bundle dir (EWT-owned combined bundle), not where Evolve loads its own
     // native bridge/engine from. The bundle path is handed to the bridge via setBundleDir
@@ -591,13 +341,30 @@ public class FlutterLibraryLoader {
      * caller passes {@code ServiceLoader.load(ExternalBundleProvider.class)}.
      */
     static String firstBundleBaseDir(Iterable<ExternalBundleProvider> providers) {
-        for (ExternalBundleProvider p : providers) {
-            String base = p.extractAndGetBundleBaseDir();
+        List<ExternalBundleProvider> all = new ArrayList<>();
+        providers.forEach(all::add);
+        for (int i = 0; i < all.size(); i++) {
+            String base = all.get(i).extractAndGetBundleBaseDir();
             if (base != null && !base.trim().isEmpty()) {
+                warnIgnoredProviders(all, i);
                 return base;
             }
         }
         return null;
+    }
+
+    /**
+     * The engine boots one app, so a product carries one external app: an app that composes several
+     * add-ons is built as one. More than one provider is a packaging mistake, reported, not resolved.
+     */
+    static <P> void warnIgnoredProviders(List<P> providers, int used) {
+        if (providers.size() < 2) return;
+        StringBuilder ignored = new StringBuilder();
+        for (int i = 0; i < providers.size(); i++) {
+            if (i != used) ignored.append(ignored.length() == 0 ? "" : ", ").append(providers.get(i).getClass().getName());
+        }
+        System.err.println("[Equo] WARNING: more than one external app is installed; booting "
+                + providers.get(used).getClass().getName() + "'s and ignoring " + ignored);
     }
 
     /**
